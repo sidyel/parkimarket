@@ -17,8 +17,15 @@ spring:
 app:
   cors:
     allowed-origins: ${FRONTEND_URL:http://localhost:4200}
+  features:
+    # Cache court des drapeaux : une modification de l'admin s'applique sans redéploiement (9.7).
+    cache-ttl: 30s
 
 management:
+  health:
+    mail:
+      # Une panne SMTP ne doit pas déclarer l'API hors service.
+      enabled: false
   endpoints:
     web:
       exposure:
