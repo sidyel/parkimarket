@@ -4,7 +4,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 
 | Lot | Contenu | État |
 | --- | --- | --- |
-| 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé en local ; CI à confirmer au premier push |
+| 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles | À faire |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
@@ -30,6 +30,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 05/12/2026 · En-tête, pied de page, accueil provisoire (9.7, UX-22) · `5147bc5`
 - 05/12/2026 · Dockerfiles, profil Compose `app`, CI · `4e14dea`
 - 05/12/2026 · Correctif du premier démarrage du serveur de développement · `61fab3b`
+- 05/12/2026 · Documentation de l’API fermée hors profil `dev` (SEC-03) ; dépôt privé et première CI verte
 
 ## Reporté aux lots suivants
 
