@@ -29,7 +29,7 @@ dont le taux est **toujours fixé par l'administrateur**.
 | --- | --- |
 | Backend | Spring Boot (dernière version stable), Java 21 minimum, Maven Wrapper (`./mvnw`) |
 | Base | PostgreSQL 16 + extensions `btree_gist`, `pg_trgm`, migrations Flyway uniquement |
-| Frontend | Angular (dernière version stable), composants standalone, signals, PrimeNG, SCSS, `@ngx-translate/core` |
+| Frontend | Angular 21 avec SSR, composants standalone, signals, PrimeNG 21 (MIT), SCSS, `@ngx-translate/core`, `@lucide/angular`. Ne pas passer à Angular 22 ni à PrimeNG 22 sans accord. Compatible Node 20.19 en local ; Node 24 dans Docker et la CI |
 | API | REST `/api/v1`, OpenAPI via springdoc ; client Angular généré (`npm run api:generate`) |
 | Tests | JUnit 5, Mockito, Testcontainers ; tests unitaires Angular ; Playwright pour les parcours |
 | Local | `docker-compose.yml` : PostgreSQL + Mailpit. En dev, les fichiers sont stockés sur disque (`./data/uploads`) derrière l'interface `FileStorage` (au lieu de MinIO, prévu en 12.1) ; S3 en production |
@@ -42,12 +42,20 @@ repository d'un autre module : il passe par son service.
 
 ```bash
 docker compose up -d                                   # PostgreSQL (5432) + Mailpit (8025)
-cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-cd backend && ./mvnw verify                            # tests + qualité, doit passer avant de finir
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # API :8080, /swagger-ui
+cd backend && ./mvnw verify                            # tests, format, couverture ; Docker requis
+cd backend && ./mvnw spotless:apply                    # formate le code Java
+cd frontend && npm ci                                  # première installation
 cd frontend && npm start                               # http://localhost:4200 (proxy vers :8080)
 cd frontend && npm test && npm run lint && npm run build
+cd frontend && npm run format                          # formate le code (Prettier)
 cd frontend && npm run api:generate                    # après tout changement d'API (backend lancé)
+docker compose --profile app up -d --build             # application complète (:4200 et :8080)
+docker compose --profile app down                      # arrête tout (les volumes sont conservés)
 ```
+
+Sous PowerShell, remplacer `./mvnw` par `.\mvnw.cmd` et mettre les options `-D…` entre guillemets.
+Les tests d'intégration sont les classes `*IT` ; `src/app/api` est généré, ne pas le modifier à la main.
 
 Mets à jour cette section si tu ajoutes ou changes une commande.
 
@@ -88,7 +96,7 @@ Mets à jour cette section si tu ajoutes ou changes une commande.
 - **Design** (section 14 et `docs/charte/README.md`, à lire avant tout écran) : couleurs, rayons,
   espacements et polices uniquement via les variables CSS de `tokens.css` (copié dans
   `frontend/src/styles/tokens.css`) ; PrimeNG thématisé avec ces tokens ; polices Syne + Figtree ;
-  icônes `lucide-angular` ; un seul bouton terracotta par écran ; montants avec espaces insécables
+  icônes `@lucide/angular` ; un seul bouton terracotta par écran ; montants avec espaces insécables
   (pipe Angular dédié). Reproduis les maquettes fidèlement : ne remplace jamais la charte par le style
   par défaut d'une bibliothèque, et n'ajoute ni dégradé, ni emoji, ni police générique.
 - **SEO et mesure** (section 15) : pages publiques rendues côté serveur avec `title`, `meta

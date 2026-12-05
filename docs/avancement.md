@@ -4,7 +4,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 
 | Lot | Contenu | État |
 | --- | --- | --- |
-| 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | À faire |
+| 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé en local ; CI à confirmer au premier push |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles | À faire |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
@@ -17,3 +17,25 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 ## Journal
 
 <!-- Une ligne par fonctionnalité terminée : date · identifiants · commit -->
+
+- 05/12/2026 · Projet Spring Boot 4.2, Spotless, JaCoCo · `46c6569`
+- 05/12/2026 · Packages des modules (12.2, 10.7) · `9c567ba`
+- 05/12/2026 · Erreurs RFC 7807, pagination, horloge, CORS, sécurité minimale (SEC-03, SEC-08, SEC-09) · `32365b9`
+- 05/12/2026 · Migration V1 : extensions, `settings`, `audit_logs`, drapeaux (9.7, F-ADM-53) · `b1f2008`
+- 05/12/2026 · `GET /api/v1/public/features` (9.7) · `6ba6cc9`
+- 05/12/2026 · Profils `dev` et `test`, `/swagger-ui` · `7dde39c`
+- 05/12/2026 · Application Angular 21 avec SSR (ENF-07, ENF-09) · `e4bae4c`
+- 05/12/2026 · Charte, thème PrimeNG, Button, Badge, Field (UX-01, UX-03, UX-09, ENF-06) · `86408a4`
+- 05/12/2026 · Client d'API généré (`npm run api:generate`) · `ef9e448`
+- 05/12/2026 · En-tête, pied de page, accueil provisoire (9.7, UX-22) · `5147bc5`
+- 05/12/2026 · Dockerfiles, profil Compose `app`, CI · `4e14dea`
+- 05/12/2026 · Correctif du premier démarrage du serveur de développement · `61fab3b`
+
+## Reporté aux lots suivants
+
+- Lot 1 : `PUT /admin/features` avec la règle « au moins un mode de paiement actif » (9.7), fermeture
+  côté API des modules désactivés, authentification JWT, renseignement de `created_by`.
+- Avec leurs lots : interfaces et mocks de paiement, SMS et stockage (seule la configuration existe),
+  pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
+- Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).
+- Mise en production : HTTPS, HSTS et CSP (SEC-08).

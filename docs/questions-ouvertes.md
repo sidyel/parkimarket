@@ -17,3 +17,9 @@ valeur par défaut qu'il a appliquée en attendant.
 | Transitaires partenaires | — | |
 | Code électoral : documents à demander aux candidats pour les appels d'offres | Profil organisation standard | |
 | CGU, CGV, déclaration CDP | À rédiger par un juriste | |
+| Version d'Angular et de PrimeNG (PrimeNG 22 n'est plus sous licence MIT et exige une clé) | Angular 21 et PrimeNG 21 (MIT) | Validé au lot 0 (05/12/2026). Pas de passage à Angular 22 ou PrimeNG 22 sans accord |
+| Version de Node | Compatibilité Node 20.19 en local (`engines`) ; Node 24 dans les images Docker et la CI. À noter : Node 20 n'est plus maintenu | Validé au lot 0 (05/12/2026) |
+| Icônes : `lucide-angular` (cité en UX-09 et dans la charte) est déprécié | Remplacé par `@lucide/angular` | Validé au lot 0 (05/12/2026) |
+| La maquette Main montre « À importer » et « Appels d'offres », modules désactivés avant les lots 8 et 7 | Maquette reproduite, mais liens des modules désactivés masqués (en-tête et pied de page, 9.7) | Validé au lot 0 (05/12/2026) |
+| Documentation de l'API (`/swagger-ui`, `/v3/api-docs`) : la fermer en production ? | Ouverte dans tous les profils | |
+| Alertes `npm audit` sur des outils de développement (`openapi-generator-cli` 2.35.0, dernière version compatible Node 20.19, et Angular CLI) ; aucune sur les dépendances de production | Acceptées ; `shell-quote` forcé en version corrigée | |

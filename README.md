@@ -14,50 +14,75 @@ et appels d'offres. Backend Spring Boot, frontend Angular, développé avec Clau
 | `docs/questions-ouvertes.md` | Décisions à prendre |
 | `docs/charte/` | Charte graphique « Dakar moderne » : couleurs, polices, composants |
 | `docs/maquettes/` | Maquettes des écrans clés |
-| `docker-compose.yml` | PostgreSQL et Mailpit pour le développement |
+| `docker-compose.yml` | PostgreSQL et Mailpit ; application complète avec le profil `app` |
 | `.env.example` | Variables d'environnement à copier dans `.env` |
-
-Les dossiers `backend/` et `frontend/` seront créés par Claude Code au lot 0.
+| `backend/` | API Spring Boot (Java 21, Maven Wrapper) |
+| `frontend/` | Application Angular 21 avec rendu serveur |
+| `.github/workflows/ci.yml` | Intégration continue : build, tests, lint, images Docker |
 
 ## 1. Installer les outils (une seule fois)
 
 - **Git**
 - **Java 21** (JDK, par exemple Eclipse Temurin)
-- **Node.js**, version LTS
-- **Docker Desktop**
-- **Claude Code**, avec un abonnement Claude payant ou un compte Anthropic Console :
-  - macOS, Linux, WSL : `curl -fsSL https://claude.ai/install.sh | bash`
-  - Windows PowerShell : `irm https://claude.ai/install.ps1 | iex`
-  - Vérifier avec `claude --version` dans un nouveau terminal.
+- **Node.js 20.19 ou plus récent** (`^20.19.0 || ^22.12.0 || >=24.0.0`, voir `engines` dans
+  `frontend/package.json`). Le projet doit rester utilisable avec Node 20.19 en local ; Node 24 est
+  utilisé uniquement dans les images Docker et la CI. `npm` refuse d'installer une dépendance
+  incompatible avec votre version (`engine-strict`).
+- **Docker Desktop** (nécessaire aussi pour les tests d'intégration)
 
-## 2. Préparer le projet
-
-```bash
-cd parkimarket
-cp .env.example .env
-git init
-git add .
-git commit -m "chore: cahier des charges et consignes Claude Code"
-docker compose up -d
-```
-
-Conseil : crée un dépôt **privé** sur GitHub et pousse-y le projet, pour garder un historique sûr.
-
-## 3. Lancer le lot 0
+## 2. Lancer en développement
 
 ```bash
-claude
+cp .env.example .env            # facultatif : le profil dev a des valeurs par défaut
+docker compose up -d            # PostgreSQL et Mailpit
+
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+
+cd frontend                     # dans un second terminal
+npm ci
+npm start
 ```
 
-Au premier lancement, Claude Code demande de se connecter. Ensuite, colle la demande du **lot 0**
-depuis `docs/prompts.md`. Claude Code présente son plan : lis-le, corrige si besoin, puis valide.
+| Adresse | Contenu |
+| --- | --- |
+| http://localhost:4200 | Application |
+| http://localhost:8080/swagger-ui | Documentation de l'API |
+| http://localhost:8080/actuator/health | État de l'API |
+| http://localhost:8025 | E-mails reçus par Mailpit |
 
-## 4. Bonnes habitudes
+`npm start` met du temps à servir la première page (environ une à deux minutes la toute première
+fois, moins ensuite) ; les suivantes sont immédiates. La bibliothèque d'icônes est volontairement
+exclue de la pré-compilation du serveur de développement (`prebundle.exclude` dans `angular.json`) :
+sans cela, le rendu serveur dépasse le délai de 60 secondes au premier démarrage.
 
-- Un lot à la fois, et vérifie chaque fonctionnalité quand Claude Code s'arrête.
-- Tape `/clear` entre deux lots pour repartir d'une conversation propre.
-- Ne valide pas une étape si les tests ne passent pas.
-- Quand tu prends une décision (agrégateur de paiement, prix…), note-la dans
-  `docs/questions-ouvertes.md` : Claude Code la lira.
-- Si tu modifies le cahier des charges en ligne, exporte-le de nouveau en Markdown dans
+## 3. Lancer l'application complète dans Docker
+
+```bash
+docker compose --profile app up -d --build
+docker compose --profile app down
+```
+
+Nginx (port 4200) sert les fichiers statiques, relaie `/api` vers le backend et les pages vers le
+serveur de rendu Angular. Le backend y tourne avec le profil `dev` (services externes simulés) : cette
+configuration sert à essayer l'application en local, pas à la mettre en production.
+
+## 4. Vérifier avant de valider
+
+```bash
+cd backend && ./mvnw verify
+cd frontend && npm test && npm run lint && npm run build
+```
+
+Après un changement d'API, backend lancé : `cd frontend && npm run api:generate`.
+
+## 5. Travailler avec Claude Code
+
+- Les demandes de chaque lot sont dans `docs/prompts.md`.
+- Un lot à la fois, et vérifiez chaque fonctionnalité quand Claude Code s'arrête.
+- Tapez `/clear` entre deux lots pour repartir d'une conversation propre.
+- Ne validez pas une étape si les tests ne passent pas.
+- Quand vous prenez une décision (agrégateur de paiement, prix…), notez-la dans
+  `docs/questions-ouvertes.md`.
+- Si vous modifiez le cahier des charges en ligne, exportez-le de nouveau en Markdown dans
   `docs/cahier-des-charges.md`.
