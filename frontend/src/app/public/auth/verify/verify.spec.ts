@@ -48,7 +48,9 @@ describe('Verify (F-CLI-01, SEC-05)', () => {
   it('rappelle où le code est parti', async () => {
     const { element } = await render();
 
-    expect(element.textContent).toContain('par SMS au +221•••••••67');
+    expect(element.textContent).toContain(
+      'Nous vous avons envoyé un code par SMS au +221•••••••67',
+    );
   });
 
   it('valide le compte et oublie l’inscription en attente', async () => {

@@ -1,5 +1,7 @@
 package sn.parkimarket.auth.application;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -10,8 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.auth.domain.OtpChannel;
 import sn.parkimarket.auth.domain.OtpPurpose;
-import sn.parkimarket.auth.domain.PasswordPolicy;
+import sn.parkimarket.auth.domain.PendingRegistration;
 import sn.parkimarket.auth.domain.PhoneNumber;
+import sn.parkimarket.auth.infrastructure.PendingRegistrationRepository;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.user.application.NewAccount;
 import sn.parkimarket.user.application.UserService;
@@ -21,6 +24,9 @@ import sn.parkimarket.user.domain.User;
  * Inscription et validation par code (F-CLI-01). Le code part par SMS vers les pays autorisés, sinon
  * par e-mail, alors obligatoire. Il n'emprunte qu'un seul canal, pour que sa saisie prouve bien la
  * coordonnée.
+ *
+ * <p>La demande ne révèle jamais si un compte existe : la réponse est la même, seul le message reçu
+ * change.
  */
 @Service
 @RequiredArgsConstructor
@@ -29,79 +35,90 @@ public class RegistrationService {
 
     public static final String INVALID_PHONE = "INVALID_PHONE";
     public static final String EMAIL_REQUIRED = "EMAIL_REQUIRED";
-    public static final String WEAK_PASSWORD = "WEAK_PASSWORD";
     public static final String REGISTRATION_NOT_FOUND = "REGISTRATION_NOT_FOUND";
-    static final String PASSWORD_MIN_LENGTH = "security.password.min_length";
     static final String SMS_COUNTRIES = "sms.allowed_countries";
+    static final String RETENTION_HOURS = "security.registration.retention_hours";
 
+    private final PendingRegistrationRepository registrations;
     private final UserService users;
     private final OtpService otp;
+    private final PasswordRules passwords;
     private final SettingService settings;
     private final PasswordEncoder passwordEncoder;
+    private final Clock clock;
 
     @Transactional(readOnly = true)
     public RegistrationOptions options() {
-        return new RegistrationOptions(
-                smsCountries(), settings.getInt(PASSWORD_MIN_LENGTH), settings.getInt(OtpService.LENGTH));
+        return new RegistrationOptions(smsCountries(), passwords.minLength(), settings.getInt(OtpService.LENGTH));
     }
 
-    public PendingRegistration register(RegistrationCommand command) {
+    public RegistrationReceipt register(RegistrationCommand command) {
         PhoneNumber phone = PhoneNumber.parse(command.phone())
                 .orElseThrow(() -> badRequest(INVALID_PHONE, "Ce numéro de téléphone n'est pas valide."));
         String email = User.normalizeEmail(command.email());
         OtpChannel channel = channelFor(phone.region());
-        if (channel == OtpChannel.EMAIL && email == null) {
-            throw badRequest(
-                    EMAIL_REQUIRED,
-                    "Nous n'envoyons pas de SMS vers ce pays. Indiquez une adresse e-mail pour recevoir le code.");
-        }
-        int minLength = settings.getInt(PASSWORD_MIN_LENGTH);
-        if (!new PasswordPolicy(minLength).accepts(command.password())) {
-            throw badRequest(
-                    WEAK_PASSWORD,
-                    "Choisissez un mot de passe d'au moins " + minLength
-                            + " caractères avec une lettre et un chiffre.");
-        }
-        User user = users.createPendingAccount(new NewAccount(
-                command.firstName(),
-                command.lastName(),
+        requireEmail(channel, email);
+        passwords.check(command.password());
+
+        registrations.deleteByCreatedAtBefore(
+                clock.instant().minus(Duration.ofHours(settings.getInt(RETENTION_HOURS))));
+        PendingRegistration pending = registrations.save(new PendingRegistration(
+                command.firstName().strip(),
+                command.lastName().strip(),
                 phone.e164(),
                 email,
-                passwordEncoder.encode(command.password())));
-        return send(user, channel);
+                passwordEncoder.encode(command.password()),
+                channel));
+        return send(pending);
     }
 
-    public PendingRegistration resend(UUID registrationId) {
-        User user = pending(registrationId);
-        String region = PhoneNumber.parse(user.getPhone())
+    public RegistrationReceipt resend(UUID registrationId) {
+        PendingRegistration pending = find(registrationId);
+        String region = PhoneNumber.parse(pending.getPhone())
                 .map(PhoneNumber::region)
                 .orElseThrow(() -> new IllegalStateException("Numéro enregistré invalide"));
         OtpChannel channel = channelFor(region);
-        if (channel == OtpChannel.EMAIL && user.getEmail() == null) {
-            // La liste des pays a changé depuis l'inscription : recommencer avec une adresse e-mail.
-            throw badRequest(EMAIL_REQUIRED, "Recommencez l'inscription en indiquant une adresse e-mail.");
-        }
-        return send(user, channel);
+        requireEmail(channel, pending.getEmail());
+        pending.useChannel(channel);
+        return send(pending);
     }
 
     @Transactional(noRollbackFor = OtpException.class)
     public void verify(UUID registrationId, String code) {
-        User user = pending(registrationId);
-        switch (otp.verify(user.getId(), OtpPurpose.INSCRIPTION, code)) {
-            case SMS -> user.confirmPhone();
-            case EMAIL -> user.confirmEmail();
+        PendingRegistration pending = find(registrationId);
+        OtpChannel proven = otp.verify(pending.getId(), OtpPurpose.INSCRIPTION, code);
+        if (accountExists(pending)) {
+            // Aucun code n'a été envoyé pour ce cas : le refus est celui d'un code faux.
+            throw OtpService.invalid();
         }
+        users.create(new NewAccount(
+                pending.getFirstName(),
+                pending.getLastName(),
+                pending.getPhone(),
+                pending.getEmail(),
+                pending.getPasswordHash(),
+                proven == OtpChannel.SMS,
+                proven == OtpChannel.EMAIL));
+        registrations.deleteByPhone(pending.getPhone());
     }
 
-    private PendingRegistration send(User user, OtpChannel channel) {
-        String target = channel == OtpChannel.SMS ? user.getPhone() : user.getEmail();
-        IssuedOtp issued = otp.issue(user.getId(), target, channel, OtpPurpose.INSCRIPTION);
-        String masked = channel == OtpChannel.SMS ? Masking.phone(target) : Masking.email(target);
-        return new PendingRegistration(user.getId(), channel, masked, issued.expiresAt());
+    private RegistrationReceipt send(PendingRegistration pending) {
+        String target = pending.target();
+        IssuedOtp issued = otp.issue(
+                pending.getId(), target, pending.getChannel(), OtpPurpose.INSCRIPTION, accountExists(pending));
+        String masked = pending.getChannel() == OtpChannel.SMS ? Masking.phone(target) : Masking.email(target);
+        return new RegistrationReceipt(pending.getId(), pending.getChannel(), masked, issued.expiresAt());
     }
 
-    private User pending(UUID registrationId) {
-        return users.findPending(registrationId)
+    /** Un compte tient déjà le numéro, ou l'adresse que cette inscription prétend prouver. */
+    private boolean accountExists(PendingRegistration pending) {
+        return users.phoneTaken(pending.getPhone())
+                || (pending.getChannel() == OtpChannel.EMAIL && users.verifiedEmailTaken(pending.getEmail()));
+    }
+
+    private PendingRegistration find(UUID registrationId) {
+        return registrations
+                .findById(registrationId)
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.NOT_FOUND,
                         REGISTRATION_NOT_FOUND,
@@ -114,6 +131,14 @@ public class RegistrationService {
 
     private List<String> smsCountries() {
         return settings.getStringList(SMS_COUNTRIES);
+    }
+
+    private static void requireEmail(OtpChannel channel, String email) {
+        if (channel == OtpChannel.EMAIL && email == null) {
+            throw badRequest(
+                    EMAIL_REQUIRED,
+                    "Nous n'envoyons pas de SMS vers ce pays. Indiquez une adresse e-mail pour recevoir le code.");
+        }
     }
 
     private static ApiException badRequest(String code, String detail) {

@@ -48,12 +48,12 @@ class OtpServiceTest {
         when(settings.getInt(OtpService.MAX_ATTEMPTS)).thenReturn(5);
         when(settings.getInt(OtpService.MAX_SENDS_PER_HOUR)).thenReturn(3);
         when(encoder.encode(anyString())).thenReturn("haché");
-        when(codes.findByUserIdAndPurposeAndConsumedAtIsNull(any(), any())).thenReturn(List.of());
+        when(codes.findBySubjectIdAndPurposeAndConsumedAtIsNull(any(), any())).thenReturn(List.of());
     }
 
     @Test
     void sec05_sendsSixDigitsAndStoresOnlyTheHash() {
-        IssuedOtp issued = service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION);
+        IssuedOtp issued = service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION, false);
 
         ArgumentCaptor<String> sent = ArgumentCaptor.forClass(String.class);
         verify(notifier).sendBySms(eq(PHONE), sent.capture(), eq(Duration.ofMinutes(10)));
@@ -69,7 +69,7 @@ class OtpServiceTest {
         when(codes.countByTargetAndCreatedAtAfter(PHONE, NOW.minus(Duration.ofHours(1))))
                 .thenReturn(3L);
 
-        assertThatThrownBy(() -> service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION))
+        assertThatThrownBy(() -> service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION, false))
                 .isInstanceOfSatisfying(ApiException.class, ex -> {
                     assertThat(ex.getCode()).isEqualTo(OtpService.OTP_RATE_LIMITED);
                     assertThat(ex.getStatus().value()).isEqualTo(429);

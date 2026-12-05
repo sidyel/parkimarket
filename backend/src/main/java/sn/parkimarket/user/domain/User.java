@@ -78,7 +78,7 @@ public class User extends BaseEntity {
     @Column(name = "role", nullable = false)
     private Set<Role> roles = new HashSet<>();
 
-    /** Inscription (F-CLI-01) : le compte reste à valider par un code. */
+    /** Compte créé une fois le code saisi (F-CLI-01). */
     public static User register(String firstName, String lastName, String phone, String email, String passwordHash) {
         User user = new User();
         user.firstName = firstName.strip();
@@ -96,11 +96,6 @@ public class User extends BaseEntity {
 
     public Set<Role> getRoles() {
         return roles.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(roles));
-    }
-
-    /** Un compte est validé dès qu'un code a prouvé le téléphone ou l'adresse e-mail. */
-    public boolean isActivated() {
-        return phoneVerified || emailVerified;
     }
 
     public void confirmPhone() {

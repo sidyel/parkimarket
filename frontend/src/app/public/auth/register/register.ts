@@ -29,9 +29,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Champ concerné par chaque refus de l'API. */
 const ERROR_FIELDS: Readonly<Record<string, FieldName>> = {
   INVALID_PHONE: 'phone',
-  PHONE_ALREADY_USED: 'phone',
   EMAIL_REQUIRED: 'email',
-  EMAIL_ALREADY_USED: 'email',
   WEAK_PASSWORD: 'password',
 };
 

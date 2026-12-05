@@ -32,6 +32,18 @@ public class OtpNotifier {
                 text("otp.email.body", code, validity)));
     }
 
+    /** Envoyé à la place d'un code à qui tente de s'inscrire alors qu'un compte existe (F-CLI-01). */
+    public void sendAccountNoticeBySms(String phone) {
+        deliver(() -> sms.send(phone, messages.getMessage("account.exists", null, Locale.FRENCH)));
+    }
+
+    public void sendAccountNoticeByEmail(String address) {
+        deliver(() -> email.send(
+                address,
+                messages.getMessage("account.exists.subject", null, Locale.FRENCH),
+                messages.getMessage("account.exists", null, Locale.FRENCH)));
+    }
+
     private String text(String key, String code, Duration validity) {
         return messages.getMessage(key, new Object[] {code, String.valueOf(validity.toMinutes())}, Locale.FRENCH);
     }

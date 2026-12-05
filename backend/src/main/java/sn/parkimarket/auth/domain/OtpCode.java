@@ -20,7 +20,9 @@ import sn.parkimarket.common.persistence.BaseEntity;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OtpCode extends BaseEntity {
 
-    private UUID userId;
+    /** Inscription en attente ou compte auquel le code est destiné. */
+    @Column(nullable = true)
+    private UUID subjectId;
 
     @Column(nullable = false, updatable = false)
     private String target;
@@ -45,8 +47,8 @@ public class OtpCode extends BaseEntity {
     private Instant consumedAt;
 
     public OtpCode(
-            UUID userId, String target, OtpChannel channel, OtpPurpose purpose, String codeHash, Instant expiresAt) {
-        this.userId = userId;
+            UUID subjectId, String target, OtpChannel channel, OtpPurpose purpose, String codeHash, Instant expiresAt) {
+        this.subjectId = subjectId;
         this.target = target;
         this.channel = channel;
         this.purpose = purpose;

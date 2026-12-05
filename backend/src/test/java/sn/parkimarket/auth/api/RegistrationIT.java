@@ -39,6 +39,7 @@ import sn.parkimarket.MutableClock;
 import sn.parkimarket.TestcontainersConfiguration;
 import sn.parkimarket.notification.application.EmailSender;
 import sn.parkimarket.notification.application.SmsSender;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** F-CLI-01 de bout en bout, sur une vraie base. */
@@ -84,6 +85,7 @@ class RegistrationIT {
     void emptyAccounts() {
         jdbc.sql("DELETE FROM otp_codes").update();
         jdbc.sql("DELETE FROM users").update();
+        jdbc.sql("DELETE FROM pending_registrations").update();
     }
 
     @Test
@@ -107,7 +109,11 @@ class RegistrationIT {
     void sec01_storesABcryptHashAtCostTwelve() throws Exception {
         register(PHONE, null).andExpect(status().isCreated());
 
-        assertThat(column("password_hash")).startsWith("$2a$12$").doesNotContain("Dakar2026");
+        assertThat(jdbc.sql("SELECT password_hash FROM pending_registrations")
+                        .query(String.class)
+                        .single())
+                .startsWith("$2a$12$")
+                .doesNotContain("Dakar2026");
     }
 
     @Test
@@ -183,38 +189,77 @@ class RegistrationIT {
     }
 
     @Test
-    void rg03_refusesAPhoneAlreadyHeldByAValidatedAccount() throws Exception {
-        String id = registrationId(register(PHONE, null));
-        verifyCode(id, lastSmsCode(PHONE));
+    void fCli01_neverRevealsThatThePhoneAlreadyHasAnAccount() throws Exception {
+        JsonNode first = body(register(PHONE, null).andExpect(status().isCreated()));
+        verifyCode(first.get("registrationId").asString(), lastSmsCode(PHONE)).andExpect(status().isNoContent());
 
-        register("+221 77 123 45 67", null)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("PHONE_ALREADY_USED"));
+        JsonNode again = body(register("+221 77 123 45 67", null).andExpect(status().isCreated()));
+
+        // Même réponse que pour une première inscription ; seul le message reçu change.
+        assertThat(again.propertyNames()).containsExactlyElementsOf(first.propertyNames());
+        assertThat(again.get("channel")).isEqualTo(first.get("channel"));
+        assertThat(again.get("destination")).isEqualTo(first.get("destination"));
+        assertThat(lastSms(PHONE))
+                .isEqualTo("Vous avez déjà un compte ParkiMarket. Connectez-vous ou réinitialisez votre mot de passe.");
+        // La suite se comporte comme une inscription au code faux.
+        String id = again.get("registrationId").asString();
+        verifyCode(id, "000000")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OTP_INVALID"));
+        resend(id).andExpect(status().isOk());
+        assertThat(count("users")).isEqualTo(1);
     }
 
     @Test
-    void fCli01_refusesAnEmailAlreadyHeldByAValidatedAccount() throws Exception {
+    void fCli01_neverRevealsThatTheEmailAlreadyHasAnAccount() throws Exception {
         String id = registrationId(register(FRENCH_PHONE, "awa@example.sn"));
         verifyCode(id, lastEmailCode("awa@example.sn")).andExpect(status().isNoContent());
 
-        register(PHONE, "AWA@example.sn")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("EMAIL_ALREADY_USED"));
+        register("+32470123456", "AWA@example.sn")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.channel").value("EMAIL"))
+                .andExpect(jsonPath("$.destination").value("a•••@example.sn"));
+
+        assertThat(lastEmail("awa@example.sn")).startsWith("Vous avez déjà un compte ParkiMarket.");
+        assertThat(count("users")).isEqualTo(1);
     }
 
     @Test
-    void fCli01_aNewAttemptReplacesAnUnvalidatedRegistration() throws Exception {
-        String first = registrationId(register(PHONE, null));
-        String second = registrationId(register(PHONE, null));
-        String code = lastSmsCode(PHONE);
+    void fCli01_anUnprovenEmailBlocksNobodyAndTellsNothing() throws Exception {
+        String id = registrationId(register(FRENCH_PHONE, "awa@example.sn"));
+        verifyCode(id, lastEmailCode("awa@example.sn"));
 
-        // L'ancien identifiant ne peut plus valider le compte remplaçant.
-        verifyCode(first, code)
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("REGISTRATION_NOT_FOUND"));
-        verifyCode(second, code).andExpect(status().isNoContent());
-        assertThat(jdbc.sql("SELECT count(*) FROM users").query(Long.class).single())
+        // Inscription par SMS avec l'adresse d'autrui : elle se déroule normalement.
+        String other = registrationId(register(PHONE, "awa@example.sn").andExpect(status().isCreated()));
+        verifyCode(other, lastSmsCode(PHONE)).andExpect(status().isNoContent());
+
+        assertThat(jdbc.sql("SELECT count(*) FROM users WHERE email_verified")
+                        .query(Long.class)
+                        .single())
                 .isEqualTo(1);
+    }
+
+    @Test
+    void fCli01_aThirdPartyCannotCancelOrHijackAPendingRegistration() throws Exception {
+        String mine = registrationId(register(PHONE, null));
+        String myCode = lastSmsCode(PHONE);
+        String theirs = registrationId(register(PHONE, null));
+
+        verifyCode(mine, myCode).andExpect(status().isNoContent());
+
+        verifyCode(theirs, lastSmsCode(PHONE)).andExpect(jsonPath("$.code").value("REGISTRATION_NOT_FOUND"));
+        assertThat(count("users")).isEqualTo(1);
+        assertThat(count("pending_registrations")).isZero();
+    }
+
+    @Test
+    void fCli01_forgetsRegistrationsNeverValidated() throws Exception {
+        register(PHONE, null);
+
+        clock.advance(Duration.ofHours(25));
+        register("+221781234567", null);
+
+        assertThat(count("pending_registrations")).isEqualTo(1);
     }
 
     @Test
@@ -270,8 +315,7 @@ class RegistrationIT {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.code").value("OTP_DELIVERY_FAILED"));
 
-        assertThat(jdbc.sql("SELECT count(*) FROM users").query(Long.class).single())
-                .isZero();
+        assertThat(count("pending_registrations")).isZero();
     }
 
     private ResultActions register(String phone, String address) throws Exception {
@@ -307,15 +351,31 @@ class RegistrationIT {
     }
 
     private String lastSmsCode(String phone) {
-        ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
-        verify(sms, atLeastOnce()).send(eq(phone), message.capture());
-        return codeIn(message.getValue());
+        return codeIn(lastSms(phone));
     }
 
     private String lastEmailCode(String address) {
+        return codeIn(lastEmail(address));
+    }
+
+    private String lastSms(String phone) {
+        ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
+        verify(sms, atLeastOnce()).send(eq(phone), message.capture());
+        return message.getValue();
+    }
+
+    private String lastEmail(String address) {
         ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
         verify(email, atLeastOnce()).send(eq(address), anyString(), body.capture());
-        return codeIn(body.getValue());
+        return body.getValue();
+    }
+
+    private JsonNode body(ResultActions result) throws Exception {
+        return json.readTree(result.andReturn().getResponse().getContentAsString());
+    }
+
+    private long count(String table) {
+        return jdbc.sql("SELECT count(*) FROM " + table).query(Long.class).single();
     }
 
     private static String codeIn(String message) {

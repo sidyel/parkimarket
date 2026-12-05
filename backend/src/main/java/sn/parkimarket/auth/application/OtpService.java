@@ -39,7 +39,12 @@ public class OtpService {
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    public IssuedOtp issue(UUID userId, String target, OtpChannel channel, OtpPurpose purpose) {
+    /**
+     * @param accountNotice le destinataire a déjà un compte : un message le lui dit à la place du
+     *     code. Le reste est identique (essais, durée, limite), pour que rien ne le distingue.
+     */
+    public IssuedOtp issue(
+            UUID subjectId, String target, OtpChannel channel, OtpPurpose purpose, boolean accountNotice) {
         Instant now = clock.instant();
         codes.lockTarget(target);
         if (codes.countByTargetAndCreatedAtAfter(target, now.minus(SEND_WINDOW))
@@ -49,23 +54,37 @@ public class OtpService {
                     OTP_RATE_LIMITED,
                     "Trop de codes demandés. Réessayez dans une heure.");
         }
-        codes.findByUserIdAndPurposeAndConsumedAtIsNull(userId, purpose).forEach(previous -> previous.revoke(now));
+        codes.findBySubjectIdAndPurposeAndConsumedAtIsNull(subjectId, purpose)
+                .forEach(previous -> previous.revoke(now));
 
         String code = randomDigits(settings.getInt(LENGTH));
         Duration validity = Duration.ofMinutes(settings.getInt(VALIDITY_MINUTES));
         Instant expiresAt = now.plus(validity);
-        codes.save(new OtpCode(userId, target, channel, purpose, passwordEncoder.encode(code), expiresAt));
+        codes.save(new OtpCode(subjectId, target, channel, purpose, passwordEncoder.encode(code), expiresAt));
         switch (channel) {
-            case SMS -> notifier.sendBySms(target, code, validity);
-            case EMAIL -> notifier.sendByEmail(target, code, validity);
+            case SMS -> {
+                if (accountNotice) {
+                    notifier.sendAccountNoticeBySms(target);
+                } else {
+                    notifier.sendBySms(target, code, validity);
+                }
+            }
+            case EMAIL -> {
+                if (accountNotice) {
+                    notifier.sendAccountNoticeByEmail(target);
+                } else {
+                    notifier.sendByEmail(target, code, validity);
+                }
+            }
         }
         return new IssuedOtp(channel, target, expiresAt);
     }
 
     /** @return le canal qui vient d'être prouvé */
     @Transactional(noRollbackFor = OtpException.class)
-    public OtpChannel verify(UUID userId, OtpPurpose purpose, String code) {
-        OtpCode current = codes.findFirstByUserIdAndPurposeAndConsumedAtIsNullOrderByCreatedAtDesc(userId, purpose)
+    public OtpChannel verify(UUID subjectId, OtpPurpose purpose, String code) {
+        OtpCode current = codes.findFirstBySubjectIdAndPurposeAndConsumedAtIsNullOrderByCreatedAtDesc(
+                        subjectId, purpose)
                 .orElseThrow(OtpService::invalid);
         OtpCheck result = current.attempt(
                 hash -> passwordEncoder.matches(code, hash), clock.instant(), settings.getInt(MAX_ATTEMPTS));
@@ -79,7 +98,7 @@ public class OtpService {
         };
     }
 
-    private static OtpException invalid() {
+    static OtpException invalid() {
         return new OtpException(OtpException.OTP_INVALID, "Code incorrect. Vérifiez le message reçu.");
     }
 

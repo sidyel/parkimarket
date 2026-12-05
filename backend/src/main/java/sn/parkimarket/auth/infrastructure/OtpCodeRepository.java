@@ -16,12 +16,12 @@ public interface OtpCodeRepository extends JpaRepository<OtpCode, UUID> {
 
     long countByTargetAndCreatedAtAfter(String target, Instant after);
 
-    List<OtpCode> findByUserIdAndPurposeAndConsumedAtIsNull(UUID userId, OtpPurpose purpose);
+    List<OtpCode> findBySubjectIdAndPurposeAndConsumedAtIsNull(UUID subjectId, OtpPurpose purpose);
 
     /** Code en cours, verrouillé : des essais simultanés sont comptés un par un (SEC-05). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<OtpCode> findFirstByUserIdAndPurposeAndConsumedAtIsNullOrderByCreatedAtDesc(
-            UUID userId, OtpPurpose purpose);
+    Optional<OtpCode> findFirstBySubjectIdAndPurposeAndConsumedAtIsNullOrderByCreatedAtDesc(
+            UUID subjectId, OtpPurpose purpose);
 
     /** Sérialise les envois vers un même destinataire jusqu'à la fin de la transaction (SEC-04). */
     @Query(value = "SELECT CAST(pg_advisory_xact_lock(hashtext(:target)) AS text)", nativeQuery = true)

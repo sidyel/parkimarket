@@ -106,7 +106,7 @@ Chaque fonctionnalité porte un identifiant à citer dans les commits et les tes
 
 | ID | Fonctionnalité | Détail | Lot |
 | --- | --- | --- | --- |
-| F-CLI-01 | Inscription | Nom, prénom, téléphone (obligatoire, format +221), e-mail (facultatif), mot de passe. Validation par code OTP envoyé par SMS ou e-mail. | 1 |
+| F-CLI-01 | Inscription | Nom, prénom, téléphone (obligatoire, numéro international au format E.164, +221 proposé par défaut), e-mail, mot de passe. Validation par code OTP envoyé par SMS si le pays du numéro figure dans le paramètre `sms.allowed_countries`, sinon par e-mail, alors obligatoire. L'inscription ne révèle pas si un compte existe : la réponse est la même, et le titulaire d'un compte existant reçoit à la place du code un message l'invitant à se connecter ou à réinitialiser son mot de passe. | 1 |
 | F-CLI-02 | Connexion | Par téléphone ou e-mail + mot de passe. Jeton JWT d'accès (15 min) et jeton de rafraîchissement (7 jours). | 1 |
 | F-CLI-03 | Mot de passe oublié | Réinitialisation par code OTP, valable 10 minutes. | 1 |
 | F-CLI-04 | Profil | Photo, adresse, ville, date de naissance, langue préférée. | 1 |

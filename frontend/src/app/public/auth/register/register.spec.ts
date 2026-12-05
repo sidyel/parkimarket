@@ -118,16 +118,16 @@ describe('Register (F-CLI-01)', () => {
     http.expectNone('/api/v1/auth/register');
   });
 
-  it('place le refus de l’API sous le champ concerné (RG-03)', async () => {
+  it('place le refus de l’API sous le champ concerné', async () => {
     const { fixture, fill, submit, errors, http } = await render();
     fill();
     await submit();
 
     http
       .expectOne('/api/v1/auth/register')
-      .flush({ code: 'PHONE_ALREADY_USED' }, { status: 409, statusText: 'Conflict' });
+      .flush({ code: 'INVALID_PHONE' }, { status: 400, statusText: 'Bad Request' });
     await fixture.whenStable();
 
-    expect(errors()).toEqual(['Un compte existe déjà avec ce numéro.']);
+    expect(errors()).toEqual(['Ce numéro n’est pas valide. Vérifiez le pays et les chiffres.']);
   });
 });
