@@ -39,6 +39,8 @@
               }
             ],
             "styles": [
+              "src/styles/tokens.css",
+              "src/styles/charte.css",
               "src/styles.scss"
             ],
             "server": "src/main.server.ts",

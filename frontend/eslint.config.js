@@ -28,13 +28,13 @@ module.exports = defineConfig([
           style: 'camelCase',
         },
       ],
+      // Les attributs servent aux composants posés sur un élément natif (button, a).
       '@angular-eslint/component-selector': [
         'error',
-        {
-          type: 'element',
-          prefix: 'pm',
-          style: 'kebab-case',
-        },
+        [
+          { type: 'element', prefix: 'pm', style: 'kebab-case' },
+          { type: 'attribute', prefix: 'pm', style: 'camelCase' },
+        ],
       ],
     },
   },

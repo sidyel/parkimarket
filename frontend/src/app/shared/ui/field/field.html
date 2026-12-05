@@ -1,0 +1,15 @@
+<label class="pm-field__label" [for]="controlId">{{ label() }}</label>
+<div [class.pm-input-group]="!!suffix()">
+  <ng-content />
+  @if (suffix()) {
+    <span class="pm-input-group__suffix">{{ suffix() }}</span>
+  }
+</div>
+@if (error()) {
+  <span class="pm-field__error" [id]="messageId" role="alert">
+    <svg lucideCircleAlert class="pm-ico pm-ico--sm" [size]="16"></svg>
+    {{ error() }}
+  </span>
+} @else if (hint()) {
+  <span class="pm-field__hint" [id]="messageId">{{ hint() }}</span>
+}

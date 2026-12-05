@@ -1,3 +1,5 @@
 src/app/api/
 dist/
 .angular/
+src/styles/tokens.css
+src/styles/charte.css
