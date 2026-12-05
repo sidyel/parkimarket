@@ -1,3 +1,29 @@
 spring:
   application:
     name: parkimarket
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Le schéma est géré uniquement par Flyway (cahier des charges 10).
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  cors:
+    allowed-origins: ${FRONTEND_URL:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
