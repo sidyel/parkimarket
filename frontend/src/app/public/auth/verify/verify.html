@@ -1,0 +1,57 @@
+<section class="auth pm-container" aria-labelledby="verify-title">
+  <div class="auth__card">
+    @if (done()) {
+      <h1 id="verify-title" class="auth__title">{{ 'verify.doneTitle' | translate }}</h1>
+      <p class="auth__intro" role="status">{{ 'verify.doneText' | translate }}</p>
+      <a pmButton variant="primary" size="lg" block routerLink="/">
+        {{ 'verify.home' | translate }}
+      </a>
+    } @else if (pending(); as registration) {
+      <h1 id="verify-title" class="auth__title">{{ 'verify.title' | translate }}</h1>
+      <p class="auth__intro">
+        {{
+          (registration.channel === sms ? 'verify.sentBySms' : 'verify.sentByEmail')
+            | translate: { destination: registration.destination }
+        }}
+      </p>
+      <form class="auth__form" (ngSubmit)="submit()" [formGroup]="form" novalidate>
+        <pm-field [label]="'verify.code' | translate" [error]="error()">
+          <input
+            pmInput
+            formControlName="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="10"
+          />
+        </pm-field>
+        @if (notice()) {
+          <p class="auth__notice" role="status">{{ notice() }}</p>
+        }
+        <div class="auth__actions">
+          <button pmButton variant="primary" size="lg" block type="submit" [disabled]="busy()">
+            {{ 'verify.submit' | translate }}
+          </button>
+          <button
+            pmButton
+            variant="ghost"
+            block
+            type="button"
+            [disabled]="busy()"
+            (click)="resend()"
+          >
+            {{ 'verify.resend' | translate }}
+          </button>
+          <a pmButton variant="ghost" block routerLink="/inscription">
+            {{ 'verify.restart' | translate }}
+          </a>
+        </div>
+      </form>
+    } @else {
+      <h1 id="verify-title" class="auth__title">{{ 'verify.title' | translate }}</h1>
+      <p class="auth__intro">{{ 'verify.nothing' | translate }}</p>
+      <a pmButton variant="primary" size="lg" block routerLink="/inscription">
+        {{ 'verify.restart' | translate }}
+      </a>
+    }
+  </div>
+</section>

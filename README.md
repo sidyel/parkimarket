@@ -51,6 +51,9 @@ npm start
 | http://localhost:8080/actuator/health | État de l'API |
 | http://localhost:8025 | E-mails reçus par Mailpit |
 
+En `dev`, aucun SMS n'est envoyé : le code à usage unique s'affiche dans les logs du backend
+(« SMS simulé vers … »). Les codes envoyés par e-mail arrivent dans Mailpit.
+
 `npm start` met du temps à servir la première page (environ une à deux minutes la toute première
 fois, moins ensuite) ; les suivantes sont immédiates. La bibliothèque d'icônes est volontairement
 exclue de la pré-compilation du serveur de développement (`prebundle.exclude` dans `angular.json`) :

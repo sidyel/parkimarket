@@ -5,7 +5,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | Lot | Contenu | État |
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
-| 1 | Comptes : inscription, OTP, connexion, profil, rôles | À faire |
+| 1 | Comptes : inscription, OTP, connexion, profil, rôles | En cours : 1.1 inscription faite ; restent 1.2 connexion, 1.3 mot de passe oublié, 1.4 profil, 1.5 modules, 1.6 clôture |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
@@ -31,6 +31,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 05/12/2026 · Dockerfiles, profil Compose `app`, CI · `4e14dea`
 - 05/12/2026 · Correctif du premier démarrage du serveur de développement · `61fab3b`
 - 05/12/2026 · Documentation de l’API fermée hors profil `dev` (SEC-03) ; dépôt privé et première CI verte
+- 05/12/2026 · 1.1 Inscription et validation par code (F-CLI-01, RG-03, SEC-01, SEC-04 envois, SEC-05)
 
 ## Reporté aux lots suivants
 

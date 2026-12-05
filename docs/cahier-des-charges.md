@@ -738,15 +738,19 @@ Les préfixes indiquent le rôle : `/public` sans connexion, `/me` utilisateur c
 
 | Méthode | Chemin | Description |
 | --- | --- | --- |
+| GET | `/public/registration-options` | Pays couverts par SMS, longueur minimale du mot de passe, longueur du code |
 | POST | `/auth/register` | Inscription, envoie un OTP |
-| POST | `/auth/verify-otp` | Valide le téléphone |
-| POST | `/auth/login` | Renvoie access token et refresh token |
-| POST | `/auth/refresh` | Nouveau access token |
-| POST | `/auth/logout` | Révoque le refresh token |
+| POST | `/auth/verify-otp` | Valide le téléphone (SMS) ou l'adresse e-mail |
+| POST | `/auth/resend-otp` | Nouvel envoi du code d'inscription |
+| POST | `/auth/login` | Renvoie l'access token ; le refresh token est posé dans un cookie `HttpOnly`, `Secure`, `SameSite=Strict`, limité aux routes `/api/v1/auth` |
+| POST | `/auth/refresh` | Lit le cookie, renvoie un nouvel access token et remplace le cookie (rotation) |
+| POST | `/auth/logout` | Révoque le refresh token et efface le cookie |
 | POST | `/auth/forgot-password`, `/auth/reset-password` | Réinitialisation par OTP |
 | GET, PUT | `/me` | Profil |
 | POST | `/me/identity-documents` | Envoi de pièces d'identité (multipart) |
 | GET, PUT | `/me/notification-preferences` | Préférences |
+
+L'access token reste en mémoire dans l'application web (ni `localStorage`, ni cookie lisible) et se transmet dans l'en-tête `Authorization`. Le refresh token n'apparaît jamais dans le corps d'une réponse.
 | DELETE | `/me` | Suppression du compte |
 
 ### 11.2 Catalogue public

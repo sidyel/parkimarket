@@ -31,7 +31,13 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @EnableConfigurationProperties(CorsProperties.class)
 public class SecurityConfig {
 
-    private static final String[] PUBLIC_PATHS = {"/api/v1/public/**", "/actuator/health"};
+    private static final String[] PUBLIC_PATHS = {
+        "/api/v1/public/**",
+        "/actuator/health",
+        "/api/v1/auth/register",
+        "/api/v1/auth/verify-otp",
+        "/api/v1/auth/resend-otp"
+    };
 
     /** Ouverts seulement quand la documentation est activée, c'est-à-dire en développement. */
     private static final String[] API_DOCS_PATHS = {

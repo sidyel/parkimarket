@@ -1,0 +1,116 @@
+package sn.parkimarket.user.domain;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import sn.parkimarket.common.persistence.BaseEntity;
+
+/** Compte d'une personne (cahier des charges 10.1). */
+@Entity
+@Table(name = "users")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class User extends BaseEntity {
+
+    @Column(nullable = false)
+    private String firstName;
+
+    @Column(nullable = false)
+    private String lastName;
+
+    /** Numéro au format E.164, unique (RG-03). */
+    @Column(nullable = false, unique = true)
+    private String phone;
+
+    private String email;
+
+    @Column(nullable = false)
+    private String passwordHash;
+
+    private String avatarUrl;
+    private String address;
+    private String city;
+    private LocalDate birthDate;
+
+    @Column(nullable = false)
+    private String locale = "fr";
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserStatus status = UserStatus.ACTIF;
+
+    @Column(nullable = false)
+    private boolean phoneVerified;
+
+    @Column(nullable = false)
+    private boolean emailVerified;
+
+    @Column(nullable = false)
+    private boolean identityVerified;
+
+    @Column(nullable = false)
+    private int noShowCount;
+
+    @Column(nullable = false)
+    private boolean mustChangePassword;
+
+    private Instant deletedAt;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
+    private Set<Role> roles = new HashSet<>();
+
+    /** Inscription (F-CLI-01) : le compte reste à valider par un code. */
+    public static User register(String firstName, String lastName, String phone, String email, String passwordHash) {
+        User user = new User();
+        user.firstName = firstName.strip();
+        user.lastName = lastName.strip();
+        user.phone = phone;
+        user.email = normalizeEmail(email);
+        user.passwordHash = passwordHash;
+        user.roles.add(Role.CLIENT);
+        return user;
+    }
+
+    public static String normalizeEmail(String email) {
+        return email == null || email.isBlank() ? null : email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    public Set<Role> getRoles() {
+        return roles.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(roles));
+    }
+
+    /** Un compte est validé dès qu'un code a prouvé le téléphone ou l'adresse e-mail. */
+    public boolean isActivated() {
+        return phoneVerified || emailVerified;
+    }
+
+    public void confirmPhone() {
+        this.phoneVerified = true;
+    }
+
+    public void confirmEmail() {
+        if (email == null) {
+            throw new IllegalStateException("Aucune adresse e-mail à confirmer");
+        }
+        this.emailVerified = true;
+    }
+}

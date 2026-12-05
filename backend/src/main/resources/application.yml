@@ -22,7 +22,14 @@ spring:
     problemdetails:
       enabled: true
 
+  messages:
+    basename: messages/notifications
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
 app:
+  mail:
+    from: ${MAIL_FROM:no-reply@parkimarket.local}
   cors:
     allowed-origins: ${FRONTEND_URL:http://localhost:4200}
   features:

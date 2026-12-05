@@ -1,0 +1,60 @@
+<section class="auth pm-container" aria-labelledby="register-title">
+  <div class="auth__card">
+    <h1 id="register-title" class="auth__title">{{ 'register.title' | translate }}</h1>
+    <p class="auth__intro">{{ 'register.intro' | translate }}</p>
+
+    <form class="auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="auth__row">
+        <pm-field [label]="'register.firstName' | translate" [error]="errors().firstName">
+          <input pmInput formControlName="firstName" autocomplete="given-name" maxlength="80" />
+        </pm-field>
+        <pm-field [label]="'register.lastName' | translate" [error]="errors().lastName">
+          <input pmInput formControlName="lastName" autocomplete="family-name" maxlength="80" />
+        </pm-field>
+      </div>
+
+      <pm-field [label]="'register.country' | translate">
+        <select pmInput formControlName="country" autocomplete="country">
+          @for (country of countries; track country.code) {
+            <option [value]="country.code">{{ country.name }} ({{ country.dial }})</option>
+          }
+        </select>
+      </pm-field>
+      <pm-field
+        [label]="'register.phone' | translate"
+        [hint]="'register.phoneHint' | translate: { dial: dial() }"
+        [error]="errors().phone"
+      >
+        <input pmInput formControlName="phone" type="tel" autocomplete="tel-national" />
+      </pm-field>
+
+      <pm-field
+        [label]="(emailRequired() ? 'register.email' : 'register.emailOptional') | translate"
+        [hint]="emailRequired() ? ('register.emailRequiredHint' | translate) : undefined"
+        [error]="errors().email"
+      >
+        <input pmInput formControlName="email" type="email" autocomplete="email" maxlength="254" />
+      </pm-field>
+
+      <pm-field
+        [label]="'register.password' | translate"
+        [hint]="
+          passwordLength()
+            ? ('register.passwordHint' | translate: { length: passwordLength() })
+            : undefined
+        "
+        [error]="errors().password"
+      >
+        <input pmInput formControlName="password" type="password" autocomplete="new-password" />
+      </pm-field>
+
+      @if (failure()) {
+        <p class="auth__alert" role="alert">{{ failure() }}</p>
+      }
+
+      <button pmButton variant="primary" size="lg" block type="submit" [disabled]="sending()">
+        {{ (sending() ? 'register.sending' : 'register.submit') | translate }}
+      </button>
+    </form>
+  </div>
+</section>

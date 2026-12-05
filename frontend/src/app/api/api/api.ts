@@ -1,3 +1,5 @@
 export * from './features.service';
 import { FeaturesService } from './features.service';
-export const APIS = [FeaturesService];
+export * from './registration.service';
+import { RegistrationService } from './registration.service';
+export const APIS = [FeaturesService, RegistrationService];
