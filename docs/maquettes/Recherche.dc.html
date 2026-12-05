@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Résultats de recherche – ParkiMarket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF6EE}
+a{color:#0B4F6C}a:hover{color:#083B52}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; color: #1E1A16; background: #FBF6EE; font-size: 15px; line-height: 24px">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3D6C2">
+ <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+  <a href="Main.dc.html" style="font-family: Syne, sans-serif; font-weight: 800; font-size: 22px; color: #0B4F6C; text-decoration: none; letter-spacing: -0.02em">ParkiMarket</a>
+  <div style="flex: 1 1 520px; display: flex; flex-wrap: wrap; align-items: center; gap: 0; border: 1px solid #8C7B64; border-radius: 999px; padding: 4px 4px 4px 20px; min-width: 0">
+   <span style="flex: 1 1 160px; font-weight: 600">Dakar · Almadies</span>
+   <span style="flex: 1 1 200px; color: #655B50; border-left: 1px solid #E3D6C2; padding-left: 16px">12 déc., 9 h → 15 déc., 18 h</span>
+   <a href="#" aria-label="Modifier la recherche" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: #B54A24; color: #FFFFFF">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></a>
+  </div>
+  <a href="#" style="font-weight: 600; color: #1E1A16; text-decoration: none">Se connecter</a>
+ </div>
+</header>
+
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px">
+ <nav aria-label="Fil d'Ariane" style="font-size: 13px; color: #655B50">Accueil › Location › Dakar › Almadies</nav>
+ <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 8px">
+  <div>
+   <h1 style="margin: 0; font-family: Syne, sans-serif; font-weight: 700; font-size: 32px; line-height: 38px; letter-spacing: -0.01em">Location de voitures à Dakar</h1>
+   <p style="margin: 4px 0 0; color: #655B50">[N] véhicules disponibles du 12 au 15 décembre · prix total pour 3 jours</p>
+  </div>
+  <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">Trier par
+   <select style="height: 40px; padding: 0 12px; border: 1px solid #8C7B64; border-radius: 8px; background: #FFFFFF; font: 600 14px Figtree, sans-serif; color: #1E1A16"><option>Recommandés</option><option>Prix croissant</option><option>Mieux notés</option><option>Plus proches</option></select>
+  </label>
+ </div>
+
+ <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px">
+  <sc-for list="{{chips}}" as="chip" hint-placeholder-count="7">
+   <button onClick="{{chip.toggle}}" style="height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid {{chip.border}}; background: {{chip.bg}}; color: {{chip.fg}}; font: 600 14px Figtree, sans-serif; cursor: pointer">{{chip.label}}</button>
+  </sc-for>
+ </div>
+
+ <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+  <aside style="flex: 1 1 240px; max-width: 280px; background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 20px">
+   <div><strong style="display: block; font-size: 15px">Prix par jour</strong>
+    <div style="display: flex; gap: 8px; margin-top: 8px"><input aria-label="Prix minimum" value="10 000" style="width: 50%; height: 44px; padding: 0 10px; border: 1px solid #8C7B64; border-radius: 8px; font: 15px Figtree, sans-serif"><input aria-label="Prix maximum" value="60 000" style="width: 50%; height: 44px; padding: 0 10px; border: 1px solid #8C7B64; border-radius: 8px; font: 15px Figtree, sans-serif"></div>
+    <span style="font-size: 13px; color: #655B50">en FCFA</span></div>
+   <fieldset style="border: 0; margin: 0; padding: 0"><legend style="font-weight: 700; padding: 0">Catégorie</legend>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 8px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #0B4F6C"> Citadine</label>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 6px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #0B4F6C"> SUV et 4x4</label>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 6px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #0B4F6C"> Minibus</label>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 6px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #0B4F6C"> Utilitaire</label>
+   </fieldset>
+   <fieldset style="border: 0; margin: 0; padding: 0"><legend style="font-weight: 700; padding: 0">Boîte</legend>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 8px"><input type="radio" name="bv" checked style="width: 20px; height: 20px; accent-color: #0B4F6C"> Indifférent</label>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 6px"><input type="radio" name="bv" style="width: 20px; height: 20px; accent-color: #0B4F6C"> Automatique</label>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 6px"><input type="radio" name="bv" style="width: 20px; height: 20px; accent-color: #0B4F6C"> Manuelle</label>
+   </fieldset>
+   <fieldset style="border: 0; margin: 0; padding: 0"><legend style="font-weight: 700; padding: 0">Paiement</legend>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 8px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #0B4F6C"> Paiement sécurisé</label>
+    <label style="display: flex; gap: 10px; align-items: center; margin-top: 6px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #0B4F6C"> Paiement direct accepté</label>
+   </fieldset>
+   <button style="height: 44px; border: 0; border-radius: 8px; background: transparent; color: #0B4F6C; font: 600 14px Figtree, sans-serif; text-align: left; padding: 0; cursor: pointer">Effacer les filtres</button>
+  </aside>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+   <sc-for list="{{results}}" as="r" hint-placeholder-count="5">
+    <a href="Fiche.dc.html" style="display: flex; flex-wrap: wrap; background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 20px; overflow: hidden; color: #1E1A16; text-decoration: none">
+     <div style="flex: 1 1 260px; max-width: 320px; min-height: 200px; background: #F2E8D8; position: relative">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" role="img" aria-label="Photo du véhicule" style="position: absolute; inset: 0"><rect width="400" height="300" fill="{{r.sky}}"></rect><path d="M260 176 A44 44 0 0 1 348 176 Z" fill="#E3A72F"></path><rect y="176" width="400" height="26" fill="#0B4F6C" opacity="0.85"></rect><rect y="202" width="400" height="98" fill="#EADCC6"></rect><path d="M88 236 L96 198 Q104 180 128 178 L166 150 Q176 142 192 142 L280 142 Q298 142 310 154 L334 178 Q360 180 370 194 L374 236 Z" fill="{{r.body}}"></path><circle cx="146" cy="238" r="24" fill="#1E1A16"></circle><circle cx="146" cy="238" r="10" fill="#EADCC6"></circle><circle cx="318" cy="238" r="24" fill="#1E1A16"></circle><circle cx="318" cy="238" r="10" fill="#EADCC6"></circle></svg>
+     </div>
+     <div style="flex: 999 1 300px; padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between">
+      <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px">
+       <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: #E2F0E8; color: #2E6A4E; font-size: 12.5px; font-weight: 600">Établissement vérifié</span><sc-if value="{{r.driver}}" hint-placeholder-val="{{ true }}"><span style="height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: #F2E8D8; color: #655B50; font-size: 12.5px; font-weight: 600">Avec chauffeur</span></sc-if></div>
+       <strong style="font-size: 19px; line-height: 26px">{{r.name}}</strong>
+       <span style="font-size: 14px; color: #655B50">{{r.specs}}</span>
+       <span style="font-size: 14px; color: #655B50">{{r.place}} · <strong style="color: #1E1A16">★ {{r.rating}}</strong> ({{r.reviews}} avis)</span>
+       <span style="font-size: 13px; color: #2E6A4E; font-weight: 600">{{r.cancel}}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 8px; text-align: right">
+       <span><strong style="display: block; font-size: 22px; line-height: 28px; font-weight: 800; white-space: nowrap">{{r.total}}</strong><span style="font-size: 13px; color: #655B50">total 3 jours · {{r.daily}} / jour</span></span>
+       <span style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 12px; background: #0B4F6C; color: #FFFFFF; font-weight: 600">Voir le véhicule</span>
+      </div>
+     </div>
+    </a>
+   </sc-for>
+   <div style="margin-top: 8px; background: #F7E4DA; border-radius: 20px; padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+    <span style="flex: 1 1 360px"><strong style="display: block; font-size: 17px">Vous ne trouvez pas ce qu'il vous faut ?</strong><span style="color: #1E1A16">Publiez votre besoin : les établissements de Dakar vous envoient leurs offres.</span></span>
+    <a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #96391A; color: #96391A; font-weight: 600; text-decoration: none; background: #FFFFFF">Publier mon besoin</a>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1350}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: { 'SUV et 4x4': true, 'Automatique': false } }; }
+  renderVals() {
+    const labels = ['SUV et 4x4', 'Automatique', 'Avec chauffeur', '7 places et plus', 'Annulation gratuite', 'Livraison à domicile', 'À moins de 5 km'];
+    const chips = labels.map((label) => {
+      const on = !!this.state.on[label];
+      return { label, bg: on ? '#E1EEF3' : '#FFFFFF', fg: on ? '#0B4F6C' : '#1E1A16', border: on ? '#0B4F6C' : '#E3D6C2',
+        toggle: () => this.setState({ on: { ...this.state.on, [label]: !on } }) };
+    });
+    const results = [
+      { name: 'Toyota Land Cruiser Prado 2021', specs: '7 places · Automatique · Diesel · Climatisation', place: 'Parking Liberté 6, Dakar', rating: '4,8', reviews: '126', cancel: 'Annulation gratuite jusqu’à 24 h avant', total: '165 000 FCFA', daily: '55 000 FCFA', driver: true, sky: '#F2E8D8', body: '#0E2A36' },
+      { name: 'Kia Sportage 2023', specs: '5 places · Automatique · Essence · Climatisation', place: 'Almadies Cars, Ngor', rating: '4,9', reviews: '58', cancel: 'Annulation gratuite jusqu’à 5 jours avant', total: '105 000 FCFA', daily: '35 000 FCFA', driver: false, sky: '#FBEFD3', body: '#0B4F6C' },
+      { name: 'Mitsubishi Pajero 2019', specs: '7 places · Manuelle · Diesel · 4x4', place: 'Auto Plateau, Dakar', rating: '4,5', reviews: '74', cancel: 'Annulation gratuite jusqu’à 24 h avant', total: '120 000 FCFA', daily: '40 000 FCFA', driver: true, sky: '#E1EEF3', body: '#B54A24' },
+      { name: 'Hyundai Tucson 2021', specs: '5 places · Automatique · Diesel · Climatisation', place: 'Sacré-Cœur Location, Dakar', rating: '4,7', reviews: '39', cancel: 'Annulation gratuite jusqu’à 24 h avant', total: '96 000 FCFA', daily: '32 000 FCFA', driver: false, sky: '#F2E8D8', body: '#655B50' }
+    ];
+    return { chips, results };
+  }
+}
+</script>
+</body>
+</html>

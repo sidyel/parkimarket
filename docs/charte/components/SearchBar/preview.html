@@ -1,0 +1,19 @@
+<!-- @dsCard group="Recherche" height=230 subtitle="Barre de recherche de la page d'accueil" -->
+<div class="pm" style="padding:28px;background:var(--night)">
+ <div class="pm-search" style="max-width:920px">
+  <div class="pm-search__tabs" role="tablist">
+   <button class="pm-search__tab" role="tab" aria-selected="true">Louer</button>
+   <button class="pm-search__tab" role="tab" aria-selected="false">Acheter</button>
+   <button class="pm-search__tab" role="tab" aria-selected="false">À importer</button>
+   <button class="pm-search__tab" role="tab" aria-selected="false">Place de parking</button>
+   <button class="pm-search__tab" role="tab" aria-selected="false">Publier un besoin</button>
+  </div>
+  <div class="pm-search__row">
+   <div class="pm-search__cell"><label for="s1">Où ?</label><input id="s1" placeholder="Dakar, Thiès, Saint-Louis…" value="Dakar · Almadies"></div>
+   <div class="pm-search__cell"><label for="s2">Départ</label><input id="s2" value="ven. 12 déc., 9 h"></div>
+   <div class="pm-search__cell"><label for="s3">Retour</label><input id="s3" value="lun. 15 déc., 18 h"></div>
+   <button class="pm-btn pm-btn--accent pm-btn--lg pm-search__submit"><svg class="pm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Rechercher</button>
+  </div>
+ </div>
+</div>
+<script>document.querySelectorAll('.pm-search__tab').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.pm-search__tab').forEach(function(o){o.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true')})});</script>

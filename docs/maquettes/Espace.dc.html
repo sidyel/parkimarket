@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Espace établissement – ParkiMarket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF6EE}
+a{color:#0B4F6C}a:hover{color:#083B52}
+</style>
+</helmet>
+<div style="font-family: Figtree, system-ui, sans-serif; color: #1E1A16; background: #FBF6EE; font-size: 15px; line-height: 24px; display: flex; flex-wrap: wrap; min-height: 900px">
+
+<nav aria-label="Menu de l'espace" style="flex: 1 1 240px; max-width: 260px; background: #0E2A36; color: #B8C7CD; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px">
+ <span style="font-family: Syne, sans-serif; font-weight: 800; font-size: 22px; color: #F3ECE1; padding: 0 12px 20px">ParkiMarket</span>
+ <label style="margin: 0 4px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Établissement
+  <select style="height: 40px; border-radius: 8px; border: 1px solid #3A5664; background: #13394A; color: #F3ECE1; padding: 0 10px; font: 600 14px Figtree, sans-serif"><option>Parking Liberté 6</option><option>Parking Ouakam</option></select>
+ </label>
+ <sc-for list="{{menu}}" as="m" hint-placeholder-count="8">
+  <a href="#" style="display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 12px; border-radius: 8px; background: {{m.bg}}; color: {{m.fg}}; font-weight: 600; font-size: 14px; text-decoration: none">{{m.label}}<sc-if value="{{m.count}}" hint-placeholder-val="{{ false }}"><span style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 999px; background: #E3A72F; color: #1E1A16; font-size: 12px">{{m.count}}</span></sc-if></a>
+ </sc-for>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px 48px">
+ <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+  <div><span style="color: #655B50; font-size: 14px">Vendredi 12 décembre</span><h1 style="margin: 2px 0 0; font-family: Syne, sans-serif; font-weight: 700; font-size: 32px; line-height: 38px">Bonjour, Ibrahima</h1></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+   <a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #0B4F6C; color: #0B4F6C; background: #FFFFFF; font-weight: 600; text-decoration: none">Réservation au guichet</a>
+   <a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 12px; background: #0B4F6C; color: #FFFFFF; font-weight: 600; text-decoration: none">Ajouter un véhicule</a>
+  </div>
+ </div>
+
+ <div style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+  <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 20px; padding: 20px"><span style="font-size: 13px; font-weight: 600; color: #655B50">Chiffre d'affaires de décembre</span><strong style="display: block; margin-top: 6px; font-family: Syne, sans-serif; font-size: 28px; line-height: 34px">[MONTANT] <small style="font: 600 14px Figtree, sans-serif; color: #655B50">FCFA</small></strong><span style="font-size: 13px; color: #2E6A4E; font-weight: 600">[± %] vs novembre</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 20px; padding: 20px"><span style="font-size: 13px; font-weight: 600; color: #655B50">Taux d'occupation du parc</span><strong style="display: block; margin-top: 6px; font-family: Syne, sans-serif; font-size: 28px; line-height: 34px">[N] %</strong><span style="font-size: 13px; color: #655B50">véhicules loués aujourd'hui</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 20px; padding: 20px"><span style="font-size: 13px; font-weight: 600; color: #655B50">Départs et retours aujourd'hui</span><strong style="display: block; margin-top: 6px; font-family: Syne, sans-serif; font-size: 28px; line-height: 34px">3 · 2</strong><span style="font-size: 13px; color: #655B50">Prochain départ à 9 h</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 20px; padding: 20px"><span style="font-size: 13px; font-weight: 600; color: #655B50">Solde avec ParkiMarket</span><strong style="display: block; margin-top: 6px; font-family: Syne, sans-serif; font-size: 28px; line-height: 34px">[MONTANT] <small style="font: 600 14px Figtree, sans-serif; color: #655B50">FCFA</small></strong><span style="font-size: 13px; color: #655B50">Prochain règlement le 31 déc.</span></div>
+ </div>
+
+ <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+  <section style="flex: 999 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 20px; padding: 24px">
+   <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 20px; line-height: 28px">Aujourd'hui</h2><a href="#" style="font-weight: 600; font-size: 14px; text-decoration: none">Voir le planning</a></div>
+   <div style="margin-top: 12px; overflow-x: auto">
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
+     <thead><tr style="text-align: left; color: #655B50; font-size: 13px"><th style="padding: 10px 8px; border-bottom: 1px solid #E3D6C2; font-weight: 600">Heure</th><th style="padding: 10px 8px; border-bottom: 1px solid #E3D6C2; font-weight: 600">Client</th><th style="padding: 10px 8px; border-bottom: 1px solid #E3D6C2; font-weight: 600">Véhicule</th><th style="padding: 10px 8px; border-bottom: 1px solid #E3D6C2; font-weight: 600">Paiement</th><th style="padding: 10px 8px; border-bottom: 1px solid #E3D6C2; font-weight: 600"></th></tr></thead>
+     <tbody>
+      <sc-for list="{{today}}" as="t" hint-placeholder-count="5">
+       <tr>
+        <td style="padding: 12px 8px; border-bottom: 1px solid #E3D6C2; white-space: nowrap"><strong>{{t.time}}</strong><span style="display: block; font-size: 12px; color: #655B50">{{t.kind}}</span></td>
+        <td style="padding: 12px 8px; border-bottom: 1px solid #E3D6C2">{{t.client}}</td>
+        <td style="padding: 12px 8px; border-bottom: 1px solid #E3D6C2">{{t.car}}</td>
+        <td style="padding: 12px 8px; border-bottom: 1px solid #E3D6C2"><span style="height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: {{t.payBg}}; color: {{t.payFg}}; font-size: 12.5px; font-weight: 600; white-space: nowrap">{{t.pay}}</span></td>
+        <td style="padding: 12px 8px; border-bottom: 1px solid #E3D6C2; text-align: right"><a href="#" style="display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; background: #0B4F6C; color: #FFFFFF; font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap">{{t.action}}</a></td>
+       </tr>
+      </sc-for>
+     </tbody>
+    </table>
+   </div>
+  </section>
+
+  <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 24px">
+   <section style="background: #F7E4DA; border-radius: 20px; padding: 24px">
+    <span style="font-size: 13px; font-weight: 700; color: #96391A">Appels d'offres pour vous</span>
+    <h2 style="margin: 6px 0 0; font-size: 18px; line-height: 26px">15 × 4x4 avec chauffeur, du 1er au 21 février</h2>
+    <p style="margin: 6px 0 0; font-size: 14px; line-height: 22px">Organisation vérifiée · Dakar et régions · offres partielles acceptées</p>
+    <p style="margin: 6px 0 0; font-size: 13px; color: #96391A; font-weight: 600">Date limite : 18 déc. à 18 h</p>
+    <a href="#" style="margin-top: 16px; display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #96391A; color: #96391A; font-weight: 600; text-decoration: none">Faire une offre</a>
+   </section>
+   <section style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 20px; padding: 24px">
+    <h2 style="margin: 0; font-size: 18px; line-height: 26px">À vérifier</h2>
+    <ul style="margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 22px">
+     <li style="display: flex; gap: 10px"><span style="flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 999px; background: #8A5A00"></span>Assurance du Kia Sportage DK-2231-B : expire le 28 déc.</li>
+     <li style="display: flex; gap: 10px"><span style="flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 999px; background: #8A5A00"></span>2 réservations attendent votre confirmation</li>
+     <li style="display: flex; gap: 10px"><span style="flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 999px; background: #0B4F6C"></span>1 offre d'achat sur le Hyundai Tucson</li>
+    </ul>
+   </section>
+  </div>
+ </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const items = [['Tableau de bord', 0], ['Réservations', 2], ['Planning', 0], ['Véhicules', 0], ['Ventes et offres', 1], ['Appels d’offres', 1], ['Places de parking', 0], ['Finances', 0], ['Paramètres', 0]];
+    const menu = items.map(([label, count], i) => ({ label, count, bg: i === 0 ? '#13394A' : 'transparent', fg: i === 0 ? '#F3ECE1' : '#B8C7CD' }));
+    const secure = { payBg: '#E2F0E8', payFg: '#2E6A4E' };
+    const direct = { payBg: '#FBEFD3', payFg: '#8A5A00' };
+    const today = [
+      { time: '9 h 00', kind: 'Départ', client: 'Aminata Diop', car: 'Land Cruiser Prado · DK-4521-A', pay: 'Sécurisé · payé', action: 'Faire le check-in', ...secure },
+      { time: '10 h 30', kind: 'Départ', client: 'Cheikh Fall', car: 'Hyundai Accent · DK-1187-C', pay: 'Direct · à encaisser', action: 'Encaisser', ...direct },
+      { time: '14 h 00', kind: 'Retour', client: 'Fatou Sarr', car: 'Kia Sportage · DK-2231-B', pay: 'Sécurisé · payé', action: 'Faire le check-out', ...secure },
+      { time: '16 h 00', kind: 'Départ', client: 'Ousmane Ba', car: 'Toyota Hiace · DK-9902-A', pay: 'Direct · acompte payé', action: 'Faire le check-in', ...direct },
+      { time: '18 h 00', kind: 'Retour', client: 'Mariama Sy', car: 'Mitsubishi Pajero · DK-3310-D', pay: 'Sécurisé · payé', action: 'Faire le check-out', ...secure }
+    ];
+    return { menu, today };
+  }
+}
+</script>
+</body>
+</html>

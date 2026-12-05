@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mobile – fiche véhicule</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B4F6C}a:hover{color:#083B52}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FBF6EE; font-family: Figtree, system-ui, sans-serif; color: #1E1A16; font-size: 15px; line-height: 24px">
+ <div style="position: relative; height: 280px; background: #F2E8D8">
+  <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" role="img" aria-label="Photo principale du véhicule"><rect width="400" height="300" fill="#F2E8D8"></rect><path d="M48 176 A44 44 0 0 1 136 176 Z" fill="#E3A72F"></path><rect y="176" width="400" height="26" fill="#0B4F6C" opacity="0.85"></rect><rect y="202" width="400" height="98" fill="#EADCC6"></rect><path d="M88 236 L96 198 Q104 180 128 178 L166 150 Q176 142 192 142 L280 142 Q298 142 310 154 L334 178 Q360 180 370 194 L374 236 Z" fill="#0E2A36"></path><circle cx="146" cy="238" r="24" fill="#1E1A16"></circle><circle cx="146" cy="238" r="10" fill="#EADCC6"></circle><circle cx="318" cy="238" r="24" fill="#1E1A16"></circle><circle cx="318" cy="238" r="10" fill="#EADCC6"></circle></svg>
+  <a href="#" aria-label="Retour" style="position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; display: grid; place-items: center; color: #1E1A16">
+   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></a>
+  <button aria-label="Ajouter aux favoris" style="position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 999px; background: #FFFFFF; display: grid; place-items: center; color: #1E1A16">
+   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></button>
+  <span style="position: absolute; right: 16px; bottom: 16px; height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: #FFFFFF; font-size: 12.5px; font-weight: 600">1 / 12</span>
+ </div>
+
+ <div style="padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; flex-wrap: wrap; gap: 6px">
+   <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: #E2F0E8; color: #2E6A4E; font-size: 12.5px; font-weight: 600">Établissement vérifié</span>
+   <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: #F2E8D8; color: #655B50; font-size: 12.5px; font-weight: 600">Avec chauffeur</span>
+  </div>
+  <h1 style="margin: 0; font-family: Syne, sans-serif; font-weight: 700; font-size: 26px; line-height: 32px; letter-spacing: -0.01em">Toyota Land Cruiser Prado 2021</h1>
+  <span style="color: #655B50; font-size: 14px">Parking Liberté 6, Dakar · <strong style="color: #1E1A16">★ 4,8</strong> (126)</span>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+   <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 12px; padding: 10px 12px"><span style="font-size: 12px; color: #655B50">Places</span><strong style="display: block">7</strong></div>
+   <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 12px; padding: 10px 12px"><span style="font-size: 12px; color: #655B50">Boîte</span><strong style="display: block">Automatique</strong></div>
+   <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 12px; padding: 10px 12px"><span style="font-size: 12px; color: #655B50">Carburant</span><strong style="display: block">Diesel</strong></div>
+   <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 12px; padding: 10px 12px"><span style="font-size: 12px; color: #655B50">Inclus</span><strong style="display: block">200 km / jour</strong></div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #E3D6C2; border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center">
+   <span style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #E1EEF3; color: #0B4F6C; display: grid; place-items: center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+   <span style="font-size: 13px; line-height: 20px">Paiement sécurisé ou direct, au choix. Annulation gratuite jusqu'à 24 h avant.</span>
+  </div>
+ </div>
+
+ <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E3D6C2; padding: 12px 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 -6px 20px rgba(30,26,22,0.07)">
+  <span><strong style="display: block; font-size: 19px; line-height: 24px; font-weight: 800">165 000 FCFA</strong><span style="font-size: 12px; color: #655B50">12 – 15 déc. · 3 jours</span></span>
+  <a href="#" style="display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 24px; border-radius: 12px; background: #B54A24; color: #FFFFFF; font-weight: 700; font-size: 16px; text-decoration: none">Réserver</a>
+ </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

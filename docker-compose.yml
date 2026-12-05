@@ -1,0 +1,33 @@
+# Infrastructure locale pour le développement.
+# Les services backend et frontend seront ajoutés au lot 0 sous le profil "app".
+services:
+  postgres:
+    image: postgres:16
+    container_name: parkimarket-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-parkimarket}
+      POSTGRES_USER: ${DB_USER:-parkimarket}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-parkimarket}
+      TZ: UTC
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: parkimarket-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # interface web : http://localhost:8025
+
+volumes:
+  postgres-data:

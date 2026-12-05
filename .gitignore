@@ -1,0 +1,25 @@
+# Secrets et données locales
+.env
+secrets/
+data/
+
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+coverage/
+
+# IDE et système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Claude Code : réglages personnels
+.claude/settings.local.json
