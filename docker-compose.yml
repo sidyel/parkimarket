@@ -1,5 +1,5 @@
 # Infrastructure locale pour le développement.
-# Les services backend et frontend seront ajoutés au lot 0 sous le profil "app".
+# Sans profil : PostgreSQL et Mailpit. Avec --profile app : l'application complète sur :4200.
 services:
   postgres:
     image: postgres:16
@@ -29,5 +29,59 @@ services:
       - "1025:1025"   # SMTP
       - "8025:8025"   # interface web : http://localhost:8025
 
+  backend:
+    profiles: ["app"]
+    build: ./backend
+    container_name: parkimarket-backend
+    restart: unless-stopped
+    environment:
+      # Exécution locale : profil dev (services externes simulés).
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-parkimarket}
+      DB_USER: ${DB_USER:-parkimarket}
+      DB_PASSWORD: ${DB_PASSWORD:-parkimarket}
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      FRONTEND_URL: http://localhost:${FRONTEND_PORT:-4200}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - uploads:/app/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  frontend-ssr:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+      target: ssr
+    container_name: parkimarket-frontend-ssr
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://backend:8080
+      # Noms d'hôte acceptés par le rendu serveur (protection SSRF d'Angular).
+      NG_ALLOWED_HOSTS: ${SSR_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      NG_TRUST_PROXY_HEADERS: x-forwarded-for,x-forwarded-proto
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+      target: nginx
+    container_name: parkimarket-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      - backend
+      - frontend-ssr
+
 volumes:
   postgres-data:
+  uploads:
