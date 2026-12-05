@@ -3,6 +3,7 @@ package sn.parkimarket.admin.api;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -11,9 +12,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import sn.parkimarket.TestcontainersConfiguration;
 
+@ActiveProfiles("test")
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(properties = "app.features.cache-ttl=0s")
 @AutoConfigureMockMvc
@@ -55,6 +58,11 @@ class PublicFeatureControllerIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paths['/api/v1/public/features'].get.operationId")
                         .value("getFeatures"));
+    }
+
+    @Test
+    void servesSwaggerUiOnItsShortAddress() throws Exception {
+        mvc.perform(get("/swagger-ui")).andExpect(redirectedUrl("/swagger-ui.html"));
     }
 
     @Test

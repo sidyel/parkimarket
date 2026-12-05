@@ -1,0 +1,23 @@
+# Tests : la base est fournie par Testcontainers (@ServiceConnection) ; aucun service externe réel.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost/remplace-par-testcontainers
+    username: test
+    password: test
+  mail:
+    host: localhost
+    port: 1025
+
+app:
+  payment:
+    provider: mock
+  sms:
+    provider: mock
+  storage:
+    provider: local
+    local-path: target/test-uploads
+
+logging:
+  level:
+    root: WARN
+    sn.parkimarket: INFO

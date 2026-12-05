@@ -1,0 +1,22 @@
+# Développement local : PostgreSQL et Mailpit du docker-compose, services externes simulés.
+spring:
+  config:
+    # Le fichier .env de la racine du dépôt est lu s'il existe.
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5432}/${DB_NAME:parkimarket}}
+    username: ${DB_USER:parkimarket}
+    password: ${DB_PASSWORD:parkimarket}
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+
+app:
+  # Les interfaces et leurs implémentations simulées arrivent avec leurs lots.
+  payment:
+    provider: ${PAYMENT_PROVIDER:mock}
+  sms:
+    provider: ${SMS_PROVIDER:mock}
+  storage:
+    provider: ${STORAGE_PROVIDER:local}
+    local-path: ${STORAGE_LOCAL_PATH:./data/uploads}
