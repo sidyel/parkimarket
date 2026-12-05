@@ -40,5 +40,9 @@ management:
         include: health
 
 springdoc:
+  # Documentation de l'API fermée par défaut, donc en production ; seul le profil dev l'ouvre (SEC-03).
+  api-docs:
+    enabled: false
   swagger-ui:
+    enabled: false
     path: /swagger-ui.html

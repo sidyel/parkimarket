@@ -3,7 +3,6 @@ package sn.parkimarket.admin.api;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -50,19 +49,10 @@ class PublicFeatureControllerIT {
     }
 
     @Test
-    void exposesHealthAndTheApiDocumentation() throws Exception {
+    void exposesHealth() throws Exception {
         mvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
-        mvc.perform(get("/v3/api-docs"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.paths['/api/v1/public/features'].get.operationId")
-                        .value("getFeatures"));
-    }
-
-    @Test
-    void servesSwaggerUiOnItsShortAddress() throws Exception {
-        mvc.perform(get("/swagger-ui")).andExpect(redirectedUrl("/swagger-ui.html"));
     }
 
     @Test

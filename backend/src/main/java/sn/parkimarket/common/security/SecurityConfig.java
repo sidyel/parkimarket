@@ -1,8 +1,11 @@
 package sn.parkimarket.common.security;
 
 import jakarta.servlet.DispatcherType;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,20 +31,23 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @EnableConfigurationProperties(CorsProperties.class)
 public class SecurityConfig {
 
-    private static final String[] PUBLIC_PATHS = {
-        "/api/v1/public/**",
-        "/actuator/health",
-        "/v3/api-docs/**",
-        "/v3/api-docs.yaml",
-        "/swagger-ui",
-        "/swagger-ui.html",
-        "/swagger-ui/**"
+    private static final String[] PUBLIC_PATHS = {"/api/v1/public/**", "/actuator/health"};
+
+    /** Ouverts seulement quand la documentation est activée, c'est-à-dire en développement. */
+    private static final String[] API_DOCS_PATHS = {
+        "/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui", "/swagger-ui.html", "/swagger-ui/**"
     };
 
     @Bean
     SecurityFilterChain securityFilterChain(
-            HttpSecurity http, @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver)
+            HttpSecurity http,
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver,
+            @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsEnabled)
             throws Exception {
+        String[] openPaths = apiDocsEnabled
+                ? Stream.concat(Arrays.stream(PUBLIC_PATHS), Arrays.stream(API_DOCS_PATHS))
+                        .toArray(String[]::new)
+                : PUBLIC_PATHS;
         return http
                 // API sans session ni cookie d'authentification : pas de surface CSRF.
                 .csrf(AbstractHttpConfigurer::disable)
@@ -52,7 +58,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests.dispatcherTypeMatchers(DispatcherType.ERROR)
                         .permitAll()
-                        .requestMatchers(PUBLIC_PATHS)
+                        .requestMatchers(openPaths)
                         .permitAll()
                         .anyRequest()
                         .authenticated())

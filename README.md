@@ -47,7 +47,7 @@ npm start
 | Adresse | Contenu |
 | --- | --- |
 | http://localhost:4200 | Application |
-| http://localhost:8080/swagger-ui | Documentation de l'API |
+| http://localhost:8080/swagger-ui | Documentation de l'API (profil `dev` seulement, fermée en production) |
 | http://localhost:8080/actuator/health | État de l'API |
 | http://localhost:8025 | E-mails reçus par Mailpit |
 
