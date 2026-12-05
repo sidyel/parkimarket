@@ -1,3 +1,46 @@
-<section>
-  <h1>{{ 'home.title' | translate }}</h1>
+<section class="hero pm-container">
+  <h1 class="hero__title">{{ 'home.title' | translate }}</h1>
+  <p class="hero__intro">{{ 'home.intro' | translate }}</p>
+</section>
+
+<section class="modules pm-container" aria-labelledby="modules-title">
+  <h2 id="modules-title" class="heading-1 pm-horizon">{{ 'home.modules' | translate }}</h2>
+  @switch (features.status()) {
+    @case ('ready') {
+      <ul class="modules__list">
+        @for (module of modules(); track module.name) {
+          <li class="modules__item">
+            <span class="heading-3">{{ 'features.' + module.name | translate }}</span>
+            @if (module.enabled) {
+              <pm-badge variant="verified">
+                <svg lucideCircleCheck class="pm-ico" [size]="14"></svg>
+                {{ 'features.enabled' | translate }}
+              </pm-badge>
+            } @else {
+              <pm-badge variant="neutral">
+                <svg lucideCircleMinus class="pm-ico" [size]="14"></svg>
+                {{ 'features.disabled' | translate }}
+              </pm-badge>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @case ('error') {
+      <div class="modules__error" role="alert">
+        <p>{{ 'home.error' | translate }}</p>
+        <button pmButton variant="secondary" type="button" (click)="features.load()">
+          {{ 'home.retry' | translate }}
+        </button>
+      </div>
+    }
+    @default {
+      <!-- Squelette aux couleurs de la charte (UX-22). -->
+      <div class="modules__list" role="status" [attr.aria-label]="'home.loading' | translate">
+        @for (module of modules(); track module.name) {
+          <span class="modules__skeleton"></span>
+        }
+      </div>
+    }
+  }
 </section>

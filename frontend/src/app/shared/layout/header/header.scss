@@ -1,0 +1,56 @@
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding-block: var(--space-4);
+}
+
+.header__logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  color: var(--ocean);
+  text-decoration: none;
+}
+
+.header__nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  font-weight: 600;
+}
+
+.header__link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Boutons d'en-tête de la maquette : 44 px, petit rayon. */
+.header__action.pm-btn {
+  height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+}
+
+.header__action.pm-btn--ghost {
+  color: var(--ink);
+}
+
+.header__action.pm-btn--secondary {
+  color: var(--ocean);
+}

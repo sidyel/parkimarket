@@ -1,14 +1,31 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideApi } from './api';
 import { App } from './app';
+import { provideI18n } from './core/i18n/provide-i18n';
 
 describe('App', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideI18n(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideApi(''),
+      ],
+    }),
+  );
 
-  it('contient la zone de contenu principale', async () => {
+  it('encadre le contenu par l’en-tête et le pied de page', async () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
 
-    expect(fixture.nativeElement.querySelector('main router-outlet')).not.toBeNull();
+    expect(element.querySelector('pm-header header')).not.toBeNull();
+    expect(element.querySelector('main router-outlet')).not.toBeNull();
+    expect(element.querySelector('pm-footer footer')).not.toBeNull();
   });
 });

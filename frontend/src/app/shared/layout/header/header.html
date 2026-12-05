@@ -1,0 +1,18 @@
+<header class="header">
+  <div class="header__inner pm-container">
+    <a class="header__logo" routerLink="/">{{ 'app.name' | translate }}</a>
+    <nav class="header__nav" [attr.aria-label]="'header.navigation' | translate">
+      @for (link of links(); track link.label) {
+        <a class="header__link" [routerLink]="link.path">{{ link.label | translate }}</a>
+      }
+    </nav>
+    <div class="header__actions">
+      <a pmButton variant="ghost" class="header__action" routerLink="/">
+        {{ 'header.signIn' | translate }}
+      </a>
+      <a pmButton variant="secondary" class="header__action" routerLink="/">
+        {{ 'header.publish' | translate }}
+      </a>
+    </div>
+  </div>
+</header>

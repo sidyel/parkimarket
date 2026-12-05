@@ -2,9 +2,57 @@
   "app": {
     "name": "ParkiMarket"
   },
+  "header": {
+    "navigation": "Navigation principale",
+    "rent": "Louer",
+    "buy": "Acheter",
+    "import": "À importer",
+    "spots": "Places de parking",
+    "tenders": "Appels d’offres",
+    "signIn": "Se connecter",
+    "publish": "Publier mon véhicule"
+  },
+  "footer": {
+    "tagline": "Véhicules et parkings de confiance au Sénégal.",
+    "clients": {
+      "title": "Clients",
+      "rent": "Louer un véhicule",
+      "buy": "Acheter un véhicule",
+      "import": "Importer un véhicule",
+      "tender": "Publier un besoin"
+    },
+    "owners": {
+      "title": "Établissements",
+      "open": "Ouvrir mon espace",
+      "foreign": "Vendeurs à l’étranger",
+      "tenders": "Répondre aux appels d’offres"
+    },
+    "help": {
+      "title": "Aide",
+      "howItWorks": "Comment ça marche",
+      "securePayment": "Paiement sécurisé",
+      "contact": "Nous contacter (WhatsApp)",
+      "terms": "Conditions générales"
+    }
+  },
   "home": {
     "metaTitle": "ParkiMarket – Véhicules et parkings de confiance au Sénégal",
-    "metaDescription": "Louez ou achetez un véhicule auprès d'établissements vérifiés au Sénégal. Payez en ligne en toute sécurité, ou directement sur place.",
-    "title": "La bonne voiture, au bon prix, en toute confiance."
+    "metaDescription": "Louez ou achetez un véhicule auprès d’établissements vérifiés au Sénégal. Payez en ligne en toute sécurité, ou directement sur place.",
+    "title": "La bonne voiture, au bon prix, en toute confiance.",
+    "intro": "La plateforme est en construction. Voici les modules ouverts aujourd’hui.",
+    "modules": "État des modules",
+    "loading": "Chargement des modules…",
+    "error": "Impossible de charger les modules. Vérifiez votre connexion puis réessayez.",
+    "retry": "Réessayer"
+  },
+  "features": {
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "subscriptions": "Abonnements des établissements",
+    "promotions": "Mises en avant payantes",
+    "tenders": "Appels d’offres",
+    "imports": "Vente depuis l’étranger",
+    "paymentSecure": "Paiement sécurisé",
+    "paymentDirect": "Paiement direct"
   }
 }
