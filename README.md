@@ -54,6 +54,12 @@ npm start
 En `dev`, aucun SMS n'est envoyé : le code à usage unique s'affiche dans les logs du backend
 (« SMS simulé vers … »). Les codes envoyés par e-mail arrivent dans Mailpit.
 
+Les clés des jetons sont créées dans `backend/secrets/` au premier démarrage en `dev`. Pour obtenir un
+compte administrateur, renseignez `ADMIN_PHONE` et `ADMIN_PASSWORD` dans `.env` avant de lancer le
+backend : le compte est créé s'il n'existe aucun administrateur, et son mot de passe devra être changé
+à la première connexion. En production, les clés (`JWT_PRIVATE_KEY_PATH`, `JWT_PUBLIC_KEY_PATH`) sont
+obligatoires.
+
 `npm start` met du temps à servir la première page (environ une à deux minutes la toute première
 fois, moins ensuite) ; les suivantes sont immédiates. La bibliothèque d'icônes est volontairement
 exclue de la pré-compilation du serveur de développement (`prebundle.exclude` dans `angular.json`) :

@@ -9,6 +9,10 @@ spring:
     port: 1025
 
 app:
+  jwt:
+    private-key-path: target/test-secrets/jwt-private.pem
+    public-key-path: target/test-secrets/jwt-public.pem
+    generate-if-missing: true
   payment:
     provider: mock
   sms:

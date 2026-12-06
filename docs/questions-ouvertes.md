@@ -34,3 +34,8 @@ valeur par défaut qu'il a appliquée en attendant.
 | Fournisseur SMS absent en production | L'application ne démarre pas sans fournisseur : seul le faux service existe (`app.sms.provider=mock`) | |
 | L'inscription ne doit pas révéler qu'un compte existe | Réponse identique ; le titulaire reçoit « Vous avez déjà un compte ParkiMarket… » à la place du code. Une adresse n'est unique que parmi les adresses prouvées : une adresse seulement déclarée ne bloque personne | Validé (05/12/2026) |
 | Limite restante : numéro hors pays SMS déjà pris | Le code partirait à l'adresse saisie par le demandeur, qui reçoit alors le message « Vous avez déjà un compte » et apprend que le numéro est pris. Inévitable tant que ce numéro, non prouvé, reste unique (RG-03) ; la limite par IP (SEC-04, étape 1.6) freinera les essais | |
+| Connexion par adresse e-mail (F-CLI-02) | Seulement avec une adresse prouvée par un code. Les comptes inscrits par SMS pourront prouver la leur dans le profil (étape 1.4) | |
+| Comptage des tentatives de connexion (SEC-04) | Toutes les tentatives comptent, un succès remet le compteur à zéro ; compteurs en mémoire (une seule instance d'API) | |
+| Blocage volontaire d'un compte | La limite par téléphone permet à un tiers de bloquer 15 minutes la connexion d'autrui ; la limite par IP (étape 1.6) le freinera | |
+| Jeton d'accès après déconnexion ou changement de mot de passe | Reste valable jusqu'à son expiration (15 min au plus) ; seul le renouvellement est révoqué immédiatement (SEC-02) | |
+| Avertissement de taille du premier chargement Angular | Seuil relevé de 500 à 550 ko (507 ko bruts, 120 ko compressés) ; erreur toujours à 1 Mo | |

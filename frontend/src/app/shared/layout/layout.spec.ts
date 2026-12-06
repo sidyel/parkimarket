@@ -1,22 +1,27 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Features } from '../../api';
+import { Features, Me } from '../../api';
+import { AuthSession } from '../../core/auth/auth-session';
 import { FeatureName, FeaturesService } from '../../core/features/features.service';
 import { provideI18n } from '../../core/i18n/provide-i18n';
 import { LAUNCH_FEATURES } from '../../core/testing/features.fixture';
+import { CLIENT } from '../../core/testing/session.fixture';
 import { Footer } from './footer/footer';
 import { Header } from './header/header';
 
 describe('En-tête et pied de page (maquette Main, 9.7)', () => {
   const features = signal<Features>(LAUNCH_FEATURES);
+  const user = signal<Me | null>(null);
 
   beforeEach(() => {
     features.set(LAUNCH_FEATURES);
+    user.set(null);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         provideI18n(),
+        { provide: AuthSession, useValue: { user } },
         {
           provide: FeaturesService,
           useValue: { isEnabled: (name: FeatureName) => features()[name] },
@@ -40,6 +45,16 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
     expect(footer).toContain('Paiement sécurisé');
     expect(footer).not.toContain('Importer un véhicule');
     expect(footer).not.toContain('Répondre aux appels d’offres');
+  });
+
+  it('propose la déconnexion à un compte connecté (F-CLI-02)', async () => {
+    user.set(CLIENT);
+
+    expect(await texts(Header, '.header__actions .header__action')).toEqual([
+      'Awa',
+      'Se déconnecter',
+      'Publier mon véhicule',
+    ]);
   });
 
   it('reproduit la maquette quand les modules sont activés', async () => {

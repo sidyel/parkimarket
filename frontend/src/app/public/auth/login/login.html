@@ -1,0 +1,32 @@
+<section class="auth pm-container" aria-labelledby="login-title">
+  <div class="auth__card">
+    <h1 id="login-title" class="auth__title">{{ 'login.title' | translate }}</h1>
+    <p class="auth__intro">{{ 'login.intro' | translate }}</p>
+
+    <form class="auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <pm-field
+        [label]="'login.identifier' | translate"
+        [hint]="'login.identifierHint' | translate"
+        [error]="errors().identifier"
+      >
+        <input pmInput formControlName="identifier" autocomplete="username" maxlength="254" />
+      </pm-field>
+      <pm-field [label]="'login.password' | translate" [error]="errors().password">
+        <input pmInput formControlName="password" type="password" autocomplete="current-password" />
+      </pm-field>
+
+      @if (failure()) {
+        <p class="auth__alert" role="alert">{{ failure() }}</p>
+      }
+
+      <div class="auth__actions">
+        <button pmButton variant="primary" size="lg" block type="submit" [disabled]="sending()">
+          {{ 'login.submit' | translate }}
+        </button>
+        <a pmButton variant="ghost" block routerLink="/inscription">
+          {{ 'login.register' | translate }}
+        </a>
+      </div>
+    </form>
+  </div>
+</section>

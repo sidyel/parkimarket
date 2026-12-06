@@ -43,10 +43,13 @@ services:
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       FRONTEND_URL: http://localhost:${FRONTEND_PORT:-4200}
+      ADMIN_PHONE: ${ADMIN_PHONE:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     volumes:
       - uploads:/app/data/uploads
+      - jwt-keys:/app/secrets
     depends_on:
       postgres:
         condition: service_healthy
@@ -85,3 +88,4 @@ services:
 volumes:
   postgres-data:
   uploads:
+  jwt-keys:

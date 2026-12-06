@@ -3,8 +3,8 @@
     @if (done()) {
       <h1 id="verify-title" class="auth__title">{{ 'verify.doneTitle' | translate }}</h1>
       <p class="auth__intro" role="status">{{ 'verify.doneText' | translate }}</p>
-      <a pmButton variant="primary" size="lg" block routerLink="/">
-        {{ 'verify.home' | translate }}
+      <a pmButton variant="primary" size="lg" block routerLink="/connexion">
+        {{ 'verify.signIn' | translate }}
       </a>
     } @else if (pending(); as registration) {
       <h1 id="verify-title" class="auth__title">{{ 'verify.title' | translate }}</h1>

@@ -15,6 +15,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -22,8 +23,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * Sécurité minimale du socle : seules les routes publiques sont ouvertes, tout le reste est fermé
- * (SEC-03). L'authentification JWT arrive au lot 1.
+ * Seules les routes publiques sont ouvertes ; tout le reste exige un jeton d'accès valide (SEC-02,
+ * SEC-03).
  */
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
@@ -36,7 +37,10 @@ public class SecurityConfig {
         "/actuator/health",
         "/api/v1/auth/register",
         "/api/v1/auth/verify-otp",
-        "/api/v1/auth/resend-otp"
+        "/api/v1/auth/resend-otp",
+        "/api/v1/auth/login",
+        "/api/v1/auth/refresh",
+        "/api/v1/auth/logout"
     };
 
     /** Ouverts seulement quand la documentation est activée, c'est-à-dire en développement. */
@@ -55,7 +59,8 @@ public class SecurityConfig {
                         .toArray(String[]::new)
                 : PUBLIC_PATHS;
         return http
-                // API sans session ni cookie d'authentification : pas de surface CSRF.
+                // Sans session : les requêtes s'authentifient par l'en-tête Authorization. Le seul
+                // cookie, celui de renouvellement, est SameSite=Strict (11.1).
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> {})
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -68,6 +73,11 @@ public class SecurityConfig {
                         .permitAll()
                         .anyRequest()
                         .authenticated())
+                .oauth2ResourceServer(
+                        server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(new TokenAuthorities()))
+                                .authenticationEntryPoint((request, response, ex) ->
+                                        resolver.resolveException(request, response, null, ex)))
+                .addFilterAfter(new PasswordChangeRequiredFilter(resolver), BearerTokenAuthenticationFilter.class)
                 // Les refus passent par GlobalExceptionHandler pour garder le format RFC 7807.
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(
                                 (request, response, ex) -> resolver.resolveException(request, response, null, ex))

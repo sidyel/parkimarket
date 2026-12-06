@@ -28,6 +28,15 @@ spring:
     fallback-to-system-locale: false
 
 app:
+  jwt:
+    # SEC-02 : clés RS256 au format PEM. Sans elles, l'application ne démarre pas.
+    private-key-path: ${JWT_PRIVATE_KEY_PATH}
+    public-key-path: ${JWT_PUBLIC_KEY_PATH}
+    generate-if-missing: false
+  admin:
+    # Premier administrateur, créé au démarrage s'il n'en existe aucun.
+    phone: ${ADMIN_PHONE:}
+    password: ${ADMIN_PASSWORD:}
   mail:
     from: ${MAIL_FROM:no-reply@parkimarket.local}
   cors:

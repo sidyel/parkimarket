@@ -98,6 +98,30 @@ public class User extends BaseEntity {
         return roles.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(roles));
     }
 
+    /** Un compte suspendu ou supprimé n'ouvre plus de connexion. */
+    public boolean canSignIn() {
+        return status == UserStatus.ACTIF && !isDeleted();
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null || status == UserStatus.SUPPRIME;
+    }
+
+    /** Premier super-administrateur : mot de passe provisoire, à changer à la première connexion. */
+    public static User firstAdministrator(String phone, String passwordHash) {
+        User user = register("Administrateur", "ParkiMarket", phone, null, passwordHash);
+        user.roles.clear();
+        user.roles.add(Role.SUPER_ADMIN);
+        user.phoneVerified = true;
+        user.mustChangePassword = true;
+        return user;
+    }
+
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.mustChangePassword = false;
+    }
+
     public void confirmPhone() {
         this.phoneVerified = true;
     }

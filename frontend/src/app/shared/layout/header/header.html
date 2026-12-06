@@ -7,9 +7,18 @@
       }
     </nav>
     <div class="header__actions">
-      <a pmButton variant="ghost" class="header__action" routerLink="/">
-        {{ 'header.signIn' | translate }}
-      </a>
+      @if (user(); as account) {
+        <a pmButton variant="ghost" class="header__action" routerLink="/changer-mot-de-passe">
+          {{ account.firstName }}
+        </a>
+        <button pmButton variant="ghost" class="header__action" type="button" (click)="signOut()">
+          {{ 'header.signOut' | translate }}
+        </button>
+      } @else {
+        <a pmButton variant="ghost" class="header__action" routerLink="/connexion">
+          {{ 'header.signIn' | translate }}
+        </a>
+      }
       <a pmButton variant="secondary" class="header__action" routerLink="/">
         {{ 'header.publish' | translate }}
       </a>

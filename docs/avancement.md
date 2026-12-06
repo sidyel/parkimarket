@@ -5,7 +5,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | Lot | Contenu | État |
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
-| 1 | Comptes : inscription, OTP, connexion, profil, rôles | En cours : 1.1 inscription faite ; restent 1.2 connexion, 1.3 mot de passe oublié, 1.4 profil, 1.5 modules, 1.6 clôture |
+| 1 | Comptes : inscription, OTP, connexion, profil, rôles | En cours : 1.1 inscription et 1.2 connexion faites ; restent 1.3 mot de passe oublié, 1.4 profil, 1.5 modules, 1.6 clôture |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
@@ -32,11 +32,13 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 05/12/2026 · Correctif du premier démarrage du serveur de développement · `61fab3b`
 - 05/12/2026 · Documentation de l’API fermée hors profil `dev` (SEC-03) ; dépôt privé et première CI verte
 - 05/12/2026 · 1.1 Inscription et validation par code (F-CLI-01, RG-03, SEC-01, SEC-04 envois, SEC-05)
+- 05/12/2026 · Inscription sans révélation des comptes existants (F-CLI-01) · `e2e1090`
+- 06/12/2026 · 1.2 Connexion, jetons, rôles, guards, premier administrateur (F-CLI-02, SEC-01 à 04)
 
 ## Reporté aux lots suivants
 
 - Lot 1 : `PUT /admin/features` avec la règle « au moins un mode de paiement actif » (9.7), fermeture
-  côté API des modules désactivés, authentification JWT, renseignement de `created_by`.
+  côté API des modules désactivés (étape 1.5).
 - Avec leurs lots : interfaces et mocks de paiement, SMS et stockage (seule la configuration existe),
   pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
 - Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).

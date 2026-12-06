@@ -1,9 +1,11 @@
 package sn.parkimarket.user.application;
 
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sn.parkimarket.user.domain.Role;
 import sn.parkimarket.user.domain.User;
 import sn.parkimarket.user.infrastructure.UserRepository;
 
@@ -37,6 +39,26 @@ public class UserService {
             user.confirmEmail();
         }
         return users.saveAndFlush(user);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean hasSuperAdmin() {
+        return users.countByRole(Role.SUPER_ADMIN) > 0;
+    }
+
+    public User createFirstAdministrator(String phone, String passwordHash) {
+        return users.save(User.firstAdministrator(phone, passwordHash));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<User> findById(UUID id) {
+        return users.findById(id);
+    }
+
+    /** @param email en minuscules */
+    @Transactional(readOnly = true)
+    public Optional<User> findByVerifiedEmail(String email) {
+        return users.findByVerifiedEmail(email);
     }
 
     @Transactional(readOnly = true)

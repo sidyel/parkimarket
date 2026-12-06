@@ -18,6 +18,11 @@ springdoc:
     enabled: true
 
 app:
+  jwt:
+    private-key-path: ${JWT_PRIVATE_KEY_PATH:./secrets/jwt-private.pem}
+    public-key-path: ${JWT_PUBLIC_KEY_PATH:./secrets/jwt-public.pem}
+    # En développement seulement : les clés absentes sont créées.
+    generate-if-missing: true
   # Les interfaces et leurs implémentations simulées arrivent avec leurs lots.
   payment:
     provider: ${PAYMENT_PROVIDER:mock}

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthSession } from '../../../core/auth/auth-session';
 import { FeaturesService } from '../../../core/features/features.service';
 import { Button } from '../../ui/button/button';
 import { SiteLink } from '../site-link';
@@ -24,8 +25,16 @@ const LINKS: readonly SiteLink[] = [
 })
 export class Header {
   private readonly features = inject(FeaturesService);
+  private readonly session = inject(AuthSession);
+  private readonly router = inject(Router);
+
+  protected readonly user = this.session.user;
 
   protected readonly links = computed(() =>
     LINKS.filter((link) => !link.feature || this.features.isEnabled(link.feature)),
   );
+
+  protected signOut(): void {
+    this.session.logout().subscribe(() => void this.router.navigateByUrl('/'));
+  }
 }

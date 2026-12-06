@@ -1,5 +1,6 @@
 package sn.parkimarket.common.security;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -7,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -14,8 +16,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,6 +32,9 @@ class SecurityConfigTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     @Test
     void sec03_publicRoutesAreOpen() throws Exception {
@@ -47,6 +55,25 @@ class SecurityConfigTest {
         mvc.perform(get("/api/v1/admin/probe"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test
+    void sec03_rolesComeFromTheTokenAndASuperAdminIsAnAdmin() throws Exception {
+        when(jwtDecoder.decode("client")).thenReturn(token("CLIENT"));
+        when(jwtDecoder.decode("super")).thenReturn(token("SUPER_ADMIN"));
+
+        mvc.perform(get("/api/v1/admin/probe").header(HttpHeaders.AUTHORIZATION, "Bearer client"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/admin/probe").header(HttpHeaders.AUTHORIZATION, "Bearer super"))
+                .andExpect(status().isOk());
+    }
+
+    private static Jwt token(String role) {
+        return Jwt.withTokenValue(role)
+                .header("alg", "RS256")
+                .subject("6f1c1f4e-1d2a-4c55-9d0a-2f4a1d2b3c4d")
+                .claim(TokenClaims.ROLES, List.of(role))
+                .build();
     }
 
     @Test

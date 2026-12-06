@@ -747,6 +747,7 @@ Les préfixes indiquent le rôle : `/public` sans connexion, `/me` utilisateur c
 | POST | `/auth/logout` | Révoque le refresh token et efface le cookie |
 | POST | `/auth/forgot-password`, `/auth/reset-password` | Réinitialisation par OTP |
 | GET, PUT | `/me` | Profil |
+| POST | `/me/password` | Changement de mot de passe ; ferme les autres connexions |
 | POST | `/me/identity-documents` | Envoi de pièces d'identité (multipart) |
 | GET, PUT | `/me/notification-preferences` | Préférences |
 

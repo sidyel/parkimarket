@@ -1,7 +1,19 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth/guards';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./public/home/home').then((m) => m.Home) },
+  {
+    path: 'connexion',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./public/auth/login/login').then((m) => m.Login),
+  },
+  {
+    path: 'changer-mot-de-passe',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/change-password/change-password').then((m) => m.ChangePassword),
+  },
   {
     path: 'inscription',
     loadComponent: () => import('./public/auth/register/register').then((m) => m.Register),

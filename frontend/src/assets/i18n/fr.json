@@ -10,7 +10,8 @@
     "spots": "Places de parking",
     "tenders": "Appels d’offres",
     "signIn": "Se connecter",
-    "publish": "Publier mon véhicule"
+    "publish": "Publier mon véhicule",
+    "signOut": "Se déconnecter"
   },
   "footer": {
     "tagline": "Véhicules et parkings de confiance au Sénégal.",
@@ -90,8 +91,8 @@
     "restart": "Recommencer l’inscription",
     "nothing": "Aucune inscription n’est en cours sur cet appareil.",
     "doneTitle": "Votre compte est validé",
-    "doneText": "Votre inscription est terminée. La connexion arrive à la prochaine étape.",
-    "home": "Retour à l’accueil"
+    "doneText": "Votre inscription est terminée. Vous pouvez vous connecter.",
+    "signIn": "Me connecter"
   },
   "errors": {
     "generic": "Une erreur est survenue. Réessayez dans un instant.",
@@ -105,6 +106,43 @@
     "OTP_TOO_MANY_ATTEMPTS": "Trop d’essais. Demandez un nouveau code.",
     "OTP_RATE_LIMITED": "Trop de codes demandés. Réessayez dans une heure.",
     "OTP_DELIVERY_FAILED": "Le code n’a pas pu être envoyé. Réessayez dans un instant.",
-    "REGISTRATION_NOT_FOUND": "Cette inscription n’est plus en cours. Recommencez l’inscription."
+    "REGISTRATION_NOT_FOUND": "Cette inscription n’est plus en cours. Recommencez l’inscription.",
+    "INVALID_CREDENTIALS": "Identifiant ou mot de passe incorrect.",
+    "ACCOUNT_SUSPENDED": "Ce compte est suspendu. Contactez l’assistance.",
+    "LOGIN_RATE_LIMITED": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "SESSION_EXPIRED": "Votre session a pris fin. Reconnectez-vous.",
+    "CURRENT_PASSWORD_INVALID": "Le mot de passe actuel est incorrect.",
+    "PASSWORD_UNCHANGED": "Choisissez un mot de passe différent de l’actuel.",
+    "PASSWORD_CHANGE_REQUIRED": "Changez votre mot de passe avant de continuer."
+  },
+  "login": {
+    "metaTitle": "Se connecter – ParkiMarket",
+    "title": "Se connecter",
+    "intro": "Retrouvez vos réservations et vos annonces.",
+    "identifier": "Téléphone ou adresse e-mail",
+    "identifierHint": "Hors du Sénégal, commencez le numéro par l’indicatif (+33…).",
+    "password": "Mot de passe",
+    "submit": "Me connecter",
+    "register": "Créer un compte",
+    "errors": {
+      "identifier": "Saisissez votre téléphone ou votre adresse e-mail.",
+      "password": "Saisissez votre mot de passe."
+    }
+  },
+  "password": {
+    "metaTitle": "Changer mon mot de passe – ParkiMarket",
+    "title": "Changer mon mot de passe",
+    "intro": "Vos autres connexions seront fermées.",
+    "required": "Choisissez un nouveau mot de passe avant de continuer.",
+    "current": "Mot de passe actuel",
+    "next": "Nouveau mot de passe",
+    "confirmation": "Confirmez le nouveau mot de passe",
+    "submit": "Enregistrer mon mot de passe",
+    "done": "Votre mot de passe est changé.",
+    "home": "Retour à l’accueil",
+    "errors": {
+      "current": "Saisissez votre mot de passe actuel.",
+      "confirmation": "Les deux saisies sont différentes."
+    }
   }
 }
