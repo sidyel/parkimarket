@@ -73,6 +73,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(openPaths)
                         .permitAll()
+                        .requestMatchers("/api/v1/admin/**")
+                        .hasRole("ADMIN")
                         .anyRequest()
                         .authenticated())
                 .oauth2ResourceServer(

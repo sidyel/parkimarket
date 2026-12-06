@@ -1,0 +1,64 @@
+<section class="auth modules pm-container" aria-labelledby="modules-title">
+  <div class="auth__card">
+    <h1 id="modules-title" class="auth__title">{{ 'admin.modules.title' | translate }}</h1>
+    <p class="auth__intro">{{ 'admin.modules.intro' | translate }}</p>
+
+    @switch (status()) {
+      @case ('loading') {
+        <p role="status">{{ 'admin.modules.loading' | translate }}</p>
+      }
+      @case ('error') {
+        <p class="auth__alert" role="alert">{{ 'admin.modules.loadError' | translate }}</p>
+        <button pmButton variant="secondary" type="button" (click)="load()">
+          {{ 'admin.modules.retry' | translate }}
+        </button>
+      }
+      @default {
+        <form class="auth__form" (submit)="$event.preventDefault(); save()" novalidate>
+          <ul class="modules__list">
+            @for (name of modules; track name) {
+              <li class="modules__item">
+                <input
+                  class="modules__check"
+                  type="checkbox"
+                  role="switch"
+                  [id]="'module-' + name"
+                  [checked]="enabled(name)"
+                  [disabled]="locked(name) || sending()"
+                  (change)="toggle(name, $any($event.target).checked)"
+                />
+                <label class="modules__label" [for]="'module-' + name">
+                  <span class="modules__name">
+                    {{ 'admin.modules.items.' + name + '.label' | translate }}
+                  </span>
+                  <span class="modules__hint">
+                    {{ 'admin.modules.items.' + name + '.hint' | translate }}
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+          <p class="modules__note">{{ 'admin.modules.paymentRule' | translate }}</p>
+
+          @if (failure()) {
+            <p class="auth__alert" role="alert">{{ failure() }}</p>
+          }
+          @if (done()) {
+            <p role="status">{{ 'admin.modules.done' | translate }}</p>
+          }
+
+          <button
+            pmButton
+            variant="primary"
+            size="lg"
+            block
+            type="submit"
+            [disabled]="!changed() || sending()"
+          >
+            {{ 'admin.modules.save' | translate }}
+          </button>
+        </form>
+      }
+    }
+  </div>
+</section>

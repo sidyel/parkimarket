@@ -84,8 +84,9 @@ class FirstAdminIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.mustChangePassword").value(false)));
 
+        // Une fois le mot de passe choisi, le super-administrateur accède à l'espace admin (9.7).
         withToken(get("/api/v1/admin/features"), renewed.get("accessToken").asString())
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
         login(INITIAL).andExpect(status().isUnauthorized());
         assertThat(output.getAll()).contains("Premier administrateur créé").doesNotContain(INITIAL, CHOSEN);
     }

@@ -593,7 +593,7 @@ Ces règles sont la référence des tests métier : chaque règle RG-xx doit avo
 
 ### 9.7 Fonctionnalités activables et abonnements
 
-L'admin active ou désactive chaque module depuis ses paramètres, sans redéploiement. Les drapeaux sont stockés dans `settings` (clé `feature.<nom>.enabled`), lus par le backend avec un cache court, et exposés au frontend par `GET /public/features`, qui masque les écrans d'un module désactivé. L'admin les modifie par `GET` / `PUT /admin/features`. Ce mécanisme est construit dès le lot 1.
+L'admin active ou désactive chaque module depuis ses paramètres, sans redéploiement. Les drapeaux sont stockés dans `settings` (clé `feature.<nom>.enabled`), lus par le backend avec un cache court, et exposés au frontend par `GET /public/features`, qui masque les écrans d'un module désactivé. L'admin les modifie par `GET` / `PUT /admin/features` (réservé à l'administrateur ; le `PUT` reçoit l'état des six modules, refuse avec `PAYMENT_MODE_REQUIRED` (409) de désactiver les deux modes de paiement, journalise la modification et vide le cache). Une route d'un module désactivé répond `404 FEATURE_DISABLED` (annotation `@RequiresFeature`) : la fermeture est faite côté API, pas seulement masquée dans Angular. Ce mécanisme est construit dès le lot 1.
 
 | Module (clé) | État au lancement | Quand il est désactivé |
 | --- | --- | --- |

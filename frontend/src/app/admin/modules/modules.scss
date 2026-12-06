@@ -1,0 +1,44 @@
+/* Modules : une ligne par interrupteur, aux variables de la charte. */
+.modules__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modules__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.modules__check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--ocean);
+}
+
+.modules__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+
+.modules__name {
+  font-weight: 600;
+}
+
+.modules__hint,
+.modules__note {
+  color: var(--ink-muted);
+}
+
+.modules__note {
+  margin: 0;
+}

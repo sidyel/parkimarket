@@ -3,6 +3,7 @@ export * from './email-change';
 export * from './email-change-request';
 export * from './email-confirmation-request';
 export * from './features';
+export * from './features-update';
 export * from './forgot-password-request';
 export * from './login-request';
 export * from './me';

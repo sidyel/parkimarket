@@ -5,7 +5,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | Lot | Contenu | État |
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
-| 1 | Comptes : inscription, OTP, connexion, profil, rôles | En cours : 1.1 inscription, 1.2 connexion, 1.3 mot de passe oublié et 1.4 profil faits ; restent 1.5 modules, 1.6 clôture |
+| 1 | Comptes : inscription, OTP, connexion, profil, rôles | En cours : 1.1 inscription, 1.2 connexion, 1.3 mot de passe oublié et 1.4 profil et 1.5 modules faits ; reste 1.6 clôture |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
@@ -37,12 +37,13 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 06/12/2026 · 1.3 Mot de passe oublié, limites de connexion par téléphone et adresse IP (F-CLI-03, SEC-04, SEC-05) · `daa716e`
 - 06/12/2026 · Limites d’envoi de codes par destinataire et adresse IP (SEC-04, SEC-05) · `560615a`
 - 06/12/2026 · 1.4 Profil, photo, changement d’adresse e-mail (F-CLI-04, SEC-06) · `921b2e8`
-- 06/12/2026 · Alerte de sécurité à chaque changement d’e-mail ou de mot de passe (F-CLI-04, SEC-10)
+- 06/12/2026 · Alerte de sécurité à chaque changement d’e-mail ou de mot de passe (F-CLI-04, SEC-10) · `fd13217`
+- 06/12/2026 · 1.5 Modules : `GET`/`PUT /admin/features`, un mode de paiement au moins actif, modules fermés côté API, journal d’audit, écran `/admin/modules` (9.7, F-ADM-53, SEC-10)
 
 ## Reporté aux lots suivants
 
-- Lot 1 : `PUT /admin/features` avec la règle « au moins un mode de paiement actif » (9.7), fermeture
-  côté API des modules désactivés (étape 1.5).
+- Lots 2 à 8 : poser `@RequiresFeature` sur chaque contrôleur de module (abonnements, mises en avant,
+  appels d'offres, imports) ; consultation du journal d'audit par l'admin (F-ADM-53, lot 3).
 - Avec leurs lots : interfaces et mocks de paiement, SMS et stockage (seule la configuration existe),
   pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
 - Lot 2, avec F-ADM-10 (suspension des comptes) : couper l'accès immédiatement, sans attendre l'expiration

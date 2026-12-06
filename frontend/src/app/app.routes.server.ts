@@ -6,6 +6,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'mot-de-passe-oublie', renderMode: RenderMode.Client },
   { path: 'mon-compte', renderMode: RenderMode.Client },
   { path: 'changer-mot-de-passe', renderMode: RenderMode.Client },
+  { path: 'admin/modules', renderMode: RenderMode.Client },
   { path: 'inscription', renderMode: RenderMode.Client },
   { path: 'verification', renderMode: RenderMode.Client },
   // Rendu à la demande : les drapeaux de fonctionnalités changent sans redéploiement (9.7).

@@ -3,6 +3,7 @@
 README.md
 api.base.service.ts
 api.module.ts
+api/admin-features.service.ts
 api/api.ts
 api/auth.service.ts
 api/email.service.ts
@@ -19,6 +20,7 @@ model/change-password-request.ts
 model/email-change-request.ts
 model/email-change.ts
 model/email-confirmation-request.ts
+model/features-update.ts
 model/features.ts
 model/forgot-password-request.ts
 model/login-request.ts

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/guards';
+import { authGuard, guestGuard, roleGuard } from './core/auth/guards';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./public/home/home').then((m) => m.Home) },
@@ -24,6 +24,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./client/change-password/change-password').then((m) => m.ChangePassword),
+  },
+  {
+    path: 'admin/modules',
+    canActivate: [authGuard, roleGuard('ADMIN')],
+    loadComponent: () => import('./admin/modules/modules').then((m) => m.AdminModules),
   },
   {
     path: 'inscription',

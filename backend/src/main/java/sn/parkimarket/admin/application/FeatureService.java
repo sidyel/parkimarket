@@ -41,6 +41,11 @@ public class FeatureService {
         return cache.get(CACHE_KEY);
     }
 
+    /** Oublie les drapeaux lus : la prochaine lecture interroge la base. */
+    public void refresh() {
+        cache.invalidateAll();
+    }
+
     public boolean isEnabled(Feature feature) {
         return enabledFeatures().contains(feature);
     }

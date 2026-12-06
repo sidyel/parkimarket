@@ -1,3 +1,5 @@
+export * from './admin-features.service';
+import { AdminFeaturesService } from './admin-features.service';
 export * from './auth.service';
 import { AuthService } from './auth.service';
 export * from './email.service';
@@ -12,4 +14,4 @@ export * from './profile.service';
 import { ProfileService } from './profile.service';
 export * from './registration.service';
 import { RegistrationService } from './registration.service';
-export const APIS = [AuthService, EmailService, FeaturesService, MeService, PasswordResetService, ProfileService, RegistrationService];
+export const APIS = [AdminFeaturesService, AuthService, EmailService, FeaturesService, MeService, PasswordResetService, ProfileService, RegistrationService];

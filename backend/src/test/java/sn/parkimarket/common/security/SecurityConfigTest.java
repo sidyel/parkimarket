@@ -24,6 +24,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import sn.parkimarket.admin.application.FeatureService;
 
 @WebMvcTest(controllers = SecurityConfigTest.ProbeController.class)
 @Import({SecurityConfig.class, SecurityConfigTest.ProbeController.class})
@@ -35,6 +36,10 @@ class SecurityConfigTest {
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+
+    // Requis par l'intercepteur qui ferme les modules désactivés (9.7).
+    @MockitoBean
+    private FeatureService features;
 
     @Test
     void sec03_publicRoutesAreOpen() throws Exception {

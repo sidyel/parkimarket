@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Features, Me } from '../../api';
+import { Features, Me, MeRolesEnum } from '../../api';
 import { AuthSession } from '../../core/auth/auth-session';
 import { FeatureName, FeaturesService } from '../../core/features/features.service';
 import { provideI18n } from '../../core/i18n/provide-i18n';
@@ -21,7 +21,10 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
       providers: [
         provideRouter([]),
         provideI18n(),
-        { provide: AuthSession, useValue: { user } },
+        {
+          provide: AuthSession,
+          useValue: { user, hasRole: (role: string) => !!user()?.roles.some((r) => r === role) },
+        },
         {
           provide: FeaturesService,
           useValue: { isEnabled: (name: FeatureName) => features()[name] },
@@ -55,6 +58,14 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
       'Se déconnecter',
       'Publier mon véhicule',
     ]);
+  });
+
+  it('réserve le lien Modules aux administrateurs (9.7)', async () => {
+    user.set(CLIENT);
+    expect(await texts(Header, '.header__actions .header__action')).not.toContain('Modules');
+
+    user.set({ ...CLIENT, roles: [MeRolesEnum.Admin] });
+    expect(await texts(Header, '.header__actions .header__action')).toContain('Modules');
   });
 
   it('reproduit la maquette quand les modules sont activés', async () => {

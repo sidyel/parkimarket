@@ -37,6 +37,13 @@ public class Setting extends BaseEntity {
         this.description = description;
     }
 
+    public void changeBooleanValue(boolean enabled) {
+        if (type != SettingType.BOOLEAN) {
+            throw new IllegalStateException("Paramètre non booléen : " + key);
+        }
+        this.value = Boolean.toString(enabled);
+    }
+
     public boolean booleanValue() {
         return type == SettingType.BOOLEAN && Boolean.parseBoolean(value);
     }

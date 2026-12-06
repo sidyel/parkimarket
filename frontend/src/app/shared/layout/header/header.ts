@@ -29,6 +29,7 @@ export class Header {
   private readonly router = inject(Router);
 
   protected readonly user = this.session.user;
+  protected readonly isAdmin = computed(() => !!this.user() && this.session.hasRole('ADMIN'));
 
   protected readonly links = computed(() =>
     LINKS.filter((link) => !link.feature || this.features.isEnabled(link.feature)),
