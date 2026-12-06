@@ -1,0 +1,45 @@
+<h2 class="account__subtitle">{{ 'account.photo.title' | translate }}</h2>
+<div class="account__photo">
+  @if (user()?.avatarUrl; as url) {
+    <img
+      class="account__avatar"
+      [src]="url"
+      [alt]="'account.photo.alt' | translate"
+      width="96"
+      height="96"
+    />
+  } @else {
+    <span class="account__avatar" aria-hidden="true">{{ initials() }}</span>
+  }
+  <p class="account__fact">{{ 'account.photo.hint' | translate }}</p>
+</div>
+
+@if (failure()) {
+  <p class="auth__alert" role="alert">{{ failure() }}</p>
+}
+
+<input
+  #picker
+  type="file"
+  accept="image/jpeg,image/png"
+  hidden
+  (change)="choose(picker)"
+  [attr.aria-label]="'account.photo.choose' | translate"
+/>
+<div class="auth__actions">
+  <button
+    pmButton
+    variant="secondary"
+    block
+    type="button"
+    [disabled]="busy()"
+    (click)="picker.click()"
+  >
+    {{ 'account.photo.choose' | translate }}
+  </button>
+  @if (user()?.avatarUrl) {
+    <button pmButton variant="ghost" block type="button" [disabled]="busy()" (click)="remove()">
+      {{ 'account.photo.remove' | translate }}
+    </button>
+  }
+</div>

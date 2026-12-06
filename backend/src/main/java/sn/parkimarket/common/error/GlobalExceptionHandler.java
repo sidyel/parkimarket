@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -65,6 +66,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail body = ex.getBody();
         body.setProperty(CODE_PROPERTY, ErrorCode.VALIDATION_ERROR);
         body.setProperty(ERRORS_PROPERTY, violations);
+        return handleExceptionInternal(ex, body, headers, status, request);
+    }
+
+    /** Fichier au-delà du plafond technique du serveur ; la taille autorisée est vérifiée ensuite. */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        ProblemDetail body = ex.getBody();
+        body.setProperty(CODE_PROPERTY, ErrorCode.FILE_TOO_LARGE);
         return handleExceptionInternal(ex, body, headers, status, request);
     }
 

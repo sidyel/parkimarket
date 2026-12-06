@@ -113,7 +113,12 @@
     "SESSION_EXPIRED": "Votre session a pris fin. Reconnectez-vous.",
     "CURRENT_PASSWORD_INVALID": "Le mot de passe actuel est incorrect.",
     "PASSWORD_UNCHANGED": "Choisissez un mot de passe différent de l’actuel.",
-    "PASSWORD_CHANGE_REQUIRED": "Changez votre mot de passe avant de continuer."
+    "PASSWORD_CHANGE_REQUIRED": "Changez votre mot de passe avant de continuer.",
+    "INVALID_BIRTH_DATE": "Vérifiez la date de naissance.",
+    "UNSUPPORTED_LOCALE": "Cette langue n’est pas proposée.",
+    "UNSUPPORTED_PHOTO": "Choisissez une photo au format JPEG ou PNG.",
+    "FILE_TOO_LARGE": "Cette photo est trop lourde ou trop grande.",
+    "EMAIL_UNCHANGED": "Cette adresse est déjà celle de votre compte."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -157,5 +162,48 @@
     "resent": "Si un compte correspond, un nouveau code vient d’être envoyé.",
     "restart": "Changer d’identifiant",
     "done": "Votre mot de passe est changé. Connectez-vous avec le nouveau."
+  },
+  "locales": {
+    "fr": "Français"
+  },
+  "account": {
+    "metaTitle": "Mon compte – ParkiMarket",
+    "title": "Mon compte",
+    "photo": {
+      "title": "Photo de profil",
+      "alt": "Ma photo de profil",
+      "hint": "JPEG ou PNG.",
+      "choose": "Choisir une photo",
+      "remove": "Retirer la photo"
+    },
+    "profile": {
+      "title": "Mes informations",
+      "address": "Adresse",
+      "city": "Ville",
+      "birthDate": "Date de naissance",
+      "locale": "Langue préférée",
+      "submit": "Enregistrer",
+      "saved": "Vos informations sont enregistrées."
+    },
+    "email": {
+      "title": "Adresse e-mail",
+      "none": "Aucune adresse enregistrée.",
+      "verified": "vérifiée",
+      "unverified": "à vérifier",
+      "add": "Ajouter une adresse",
+      "change": "Changer d’adresse",
+      "verify": "Vérifier cette adresse",
+      "address": "Nouvelle adresse e-mail",
+      "passwordHint": "Demandé pour protéger votre compte.",
+      "sent": "Un message vient d’être envoyé à {{destination}}. Saisissez le code reçu.",
+      "confirm": "Confirmer l’adresse",
+      "retry": "Recommencer",
+      "cancel": "Annuler",
+      "saved": "Votre adresse e-mail est enregistrée."
+    },
+    "security": {
+      "title": "Sécurité",
+      "phone": "Téléphone : {{phone}} (non modifiable pour le moment)."
+    }
   }
 }

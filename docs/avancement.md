@@ -5,7 +5,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | Lot | Contenu | État |
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
-| 1 | Comptes : inscription, OTP, connexion, profil, rôles | En cours : 1.1 inscription, 1.2 connexion et 1.3 mot de passe oublié faits ; restent 1.4 profil, 1.5 modules, 1.6 clôture |
+| 1 | Comptes : inscription, OTP, connexion, profil, rôles | En cours : 1.1 inscription, 1.2 connexion, 1.3 mot de passe oublié et 1.4 profil faits ; restent 1.5 modules, 1.6 clôture |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
@@ -35,7 +35,8 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 05/12/2026 · Inscription sans révélation des comptes existants (F-CLI-01) · `e2e1090`
 - 06/12/2026 · 1.2 Connexion, jetons, rôles, guards, premier administrateur (F-CLI-02, SEC-01 à 04) · `e9a24c5`
 - 06/12/2026 · 1.3 Mot de passe oublié, limites de connexion par téléphone et adresse IP (F-CLI-03, SEC-04, SEC-05) · `daa716e`
-- 06/12/2026 · Limites d’envoi de codes par destinataire et adresse IP (SEC-04, SEC-05)
+- 06/12/2026 · Limites d’envoi de codes par destinataire et adresse IP (SEC-04, SEC-05) · `560615a`
+- 06/12/2026 · 1.4 Profil, photo, changement d’adresse e-mail (F-CLI-04, SEC-06)
 
 ## Reporté aux lots suivants
 
@@ -47,4 +48,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
   du jeton d'accès (15 min) : contrôle du statut du compte à chaque requête ou liste de révocation, et
   fermeture des jetons de renouvellement.
 - Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).
+- Mise en production : stockage S3 derrière `FileStorage` et fournisseur SMS (sans eux, l'API ne
+  démarre pas hors `dev`).
+- Lot 2 : photos en WebP et trois tailles (UX-21).
 - Mise en production : HTTPS, HSTS et CSP (SEC-08).

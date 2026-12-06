@@ -1,0 +1,17 @@
+<section class="auth account pm-container" aria-labelledby="account-title">
+  <h1 id="account-title" class="account__heading">{{ 'account.title' | translate }}</h1>
+  @if (user(); as account) {
+    <pm-photo-section class="auth__card account__section" [options]="options()" />
+    <pm-profile-section class="auth__card account__section" [options]="options()" />
+    <pm-email-section class="auth__card account__section" />
+    <div class="auth__card account__section">
+      <h2 class="account__subtitle">{{ 'account.security.title' | translate }}</h2>
+      <p class="account__fact">
+        {{ 'account.security.phone' | translate: { phone: account.phone } }}
+      </p>
+      <a pmButton variant="secondary" block routerLink="/changer-mot-de-passe">
+        {{ 'password.title' | translate }}
+      </a>
+    </div>
+  }
+</section>

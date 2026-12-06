@@ -2,37 +2,62 @@ package sn.parkimarket.user.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.io.IOException;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
-import sn.parkimarket.common.error.ApiException;
-import sn.parkimarket.common.error.ErrorCode;
+import org.springframework.web.multipart.MultipartFile;
 import sn.parkimarket.common.security.CurrentUser;
-import sn.parkimarket.user.application.UserService;
-import sn.parkimarket.user.domain.User;
+import sn.parkimarket.user.application.ProfileService;
 
-/** Chacun ne lit que son propre compte : l'identifiant vient du jeton, jamais de la requête (SEC-03). */
+/** Chacun ne lit et ne modifie que son compte : l'identifiant vient du jeton (SEC-03). */
 @RestController
 @RequestMapping("/api/v1/me")
+@PreAuthorize("isAuthenticated()")
 @RequiredArgsConstructor
 @Tag(name = "Me")
 public class MeController {
 
-    private final UserService users;
+    private final ProfileService profiles;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("isAuthenticated()")
     @Operation(operationId = "getMe")
     public MeResponse getMe() {
-        return CurrentUser.id()
-                .flatMap(users::findById)
-                .filter(User::canSignIn)
-                .map(MeResponse::of)
-                .orElseThrow(
-                        () -> new ApiException(HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED, "Reconnectez-vous."));
+        return MeResponse.of(profiles.get(userId()));
+    }
+
+    @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "updateMe", summary = "Modifie le profil (F-CLI-04)")
+    public MeResponse updateMe(@Valid @RequestBody UpdateProfileRequest request) {
+        return MeResponse.of(profiles.update(userId(), request.toUpdate()));
+    }
+
+    @PostMapping(
+            path = "/photo",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "uploadPhoto", summary = "Photo de profil JPEG ou PNG (F-CLI-04, SEC-06)")
+    public MeResponse uploadPhoto(@RequestPart("file") MultipartFile file) throws IOException {
+        return MeResponse.of(profiles.changePhoto(userId(), file.getBytes()));
+    }
+
+    @DeleteMapping(path = "/photo", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "deletePhoto")
+    public MeResponse deletePhoto() {
+        return MeResponse.of(profiles.removePhoto(userId()));
+    }
+
+    private static UUID userId() {
+        return CurrentUser.id().orElseThrow();
     }
 }

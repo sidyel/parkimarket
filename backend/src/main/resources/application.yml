@@ -21,6 +21,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  servlet:
+    # Plafond technique, aligné sur Nginx ; les tailles autorisées sont dans les réglages (SEC-06).
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
 
   messages:
     basename: messages/notifications
@@ -33,6 +38,9 @@ server:
   forward-headers-strategy: native
 
 app:
+  storage:
+    # « local » en dev ; l'implémentation S3 de production reste à écrire.
+    provider: ${STORAGE_PROVIDER}
   jwt:
     # SEC-02 : clés RS256 au format PEM. Sans elles, l'application ne démarre pas.
     private-key-path: ${JWT_PRIVATE_KEY_PATH}

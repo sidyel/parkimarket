@@ -8,7 +8,7 @@
     </nav>
     <div class="header__actions">
       @if (user(); as account) {
-        <a pmButton variant="ghost" class="header__action" routerLink="/changer-mot-de-passe">
+        <a pmButton variant="ghost" class="header__action" routerLink="/mon-compte">
           {{ account.firstName }}
         </a>
         <button pmButton variant="ghost" class="header__action" type="button" (click)="signOut()">

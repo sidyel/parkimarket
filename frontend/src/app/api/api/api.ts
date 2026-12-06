@@ -1,11 +1,15 @@
 export * from './auth.service';
 import { AuthService } from './auth.service';
+export * from './email.service';
+import { EmailService } from './email.service';
 export * from './features.service';
 import { FeaturesService } from './features.service';
 export * from './me.service';
 import { MeService } from './me.service';
 export * from './password-reset.service';
 import { PasswordResetService } from './password-reset.service';
+export * from './profile.service';
+import { ProfileService } from './profile.service';
 export * from './registration.service';
 import { RegistrationService } from './registration.service';
-export const APIS = [AuthService, FeaturesService, MeService, PasswordResetService, RegistrationService];
+export const APIS = [AuthService, EmailService, FeaturesService, MeService, PasswordResetService, ProfileService, RegistrationService];

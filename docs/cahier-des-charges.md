@@ -109,7 +109,7 @@ Chaque fonctionnalité porte un identifiant à citer dans les commits et les tes
 | F-CLI-01 | Inscription | Nom, prénom, téléphone (obligatoire, numéro international au format E.164, +221 proposé par défaut), e-mail, mot de passe. Validation par code OTP envoyé par SMS si le pays du numéro figure dans le paramètre `sms.allowed_countries`, sinon par e-mail, alors obligatoire. L'inscription ne révèle pas si un compte existe : la réponse est la même, et le titulaire d'un compte existant reçoit à la place du code un message l'invitant à se connecter ou à réinitialiser son mot de passe. | 1 |
 | F-CLI-02 | Connexion | Par téléphone ou e-mail + mot de passe. Jeton JWT d'accès (15 min) et jeton de rafraîchissement (7 jours). | 1 |
 | F-CLI-03 | Mot de passe oublié | Réinitialisation par code OTP, valable 10 minutes. SMS vers un numéro d’un pays couvert, copie à l’adresse e-mail prouvée. Même réponse que le compte existe ou non. Ferme les connexions ouvertes. | 1 |
-| F-CLI-04 | Profil | Photo, adresse, ville, date de naissance, langue préférée. | 1 |
+| F-CLI-04 | Profil | Prénom, nom, photo, adresse, ville, date de naissance, langue préférée. Changement d’e-mail confirmé par un code envoyé à la nouvelle adresse ; téléphone non modifiable au lot 1. | 1 |
 | F-CLI-05 | Vérification d'identité | Téléversement CNI ou passeport et permis de conduire. Obligatoire avant la première location sans chauffeur. Validation par l'admin ou le propriétaire. | 3 |
 | F-CLI-06 | Suppression du compte | Possible seulement sans réservation en cours ni solde dû. Données anonymisées, historique financier conservé. | 6 |
 
@@ -739,6 +739,8 @@ Les préfixes indiquent le rôle : `/public` sans connexion, `/me` utilisateur c
 | Méthode | Chemin | Description |
 | --- | --- | --- |
 | GET | `/public/registration-options` | Pays couverts par SMS, longueur minimale du mot de passe, longueur du code |
+| GET | `/public/profile-options` | Langues proposées, taille maximale d’une photo |
+| GET | `/public/avatars/{fichier}` | Photos de profil |
 | POST | `/auth/register` | Inscription, envoie un OTP |
 | POST | `/auth/verify-otp` | Valide le téléphone (SMS) ou l'adresse e-mail |
 | POST | `/auth/resend-otp` | Nouvel envoi du code d'inscription |
@@ -747,6 +749,8 @@ Les préfixes indiquent le rôle : `/public` sans connexion, `/me` utilisateur c
 | POST | `/auth/logout` | Révoque le refresh token et efface le cookie |
 | POST | `/auth/forgot-password`, `/auth/reset-password` | Réinitialisation par OTP |
 | GET, PUT | `/me` | Profil |
+| POST, DELETE | `/me/photo` | Photo de profil (multipart, JPEG ou PNG) |
+| POST | `/me/email`, `/me/email/confirm` | Nouvelle adresse (mot de passe redemandé), appliquée après le code reçu à cette adresse |
 | POST | `/me/password` | Changement de mot de passe ; ferme les autres connexions |
 | POST | `/me/identity-documents` | Envoi de pièces d'identité (multipart) |
 | GET, PUT | `/me/notification-preferences` | Préférences |

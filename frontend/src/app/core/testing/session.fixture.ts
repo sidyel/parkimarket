@@ -8,6 +8,7 @@ export const CLIENT: Me = {
   emailVerified: false,
   roles: [MeRolesEnum.Client],
   mustChangePassword: false,
+  locale: 'fr',
 };
 
 export function sessionOf(user: Partial<Me> = {}, token = 'jeton'): Session {

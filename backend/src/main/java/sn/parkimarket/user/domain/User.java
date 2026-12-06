@@ -122,6 +122,31 @@ public class User extends BaseEntity {
         this.mustChangePassword = false;
     }
 
+    public void updateProfile(
+            String firstName, String lastName, String address, String city, LocalDate birthDate, String locale) {
+        this.firstName = firstName.strip();
+        this.lastName = lastName.strip();
+        this.address = blankToNull(address);
+        this.city = blankToNull(city);
+        this.birthDate = birthDate;
+        this.locale = locale;
+    }
+
+    /** @param url adresse de la photo, ou {@code null} pour la retirer */
+    public void changeAvatar(String url) {
+        this.avatarUrl = url;
+    }
+
+    /** Adresse prouvée par un code : elle remplace la précédente. */
+    public void changeVerifiedEmail(String newEmail) {
+        this.email = normalizeEmail(newEmail);
+        confirmEmail();
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+
     public void confirmPhone() {
         this.phoneVerified = true;
     }

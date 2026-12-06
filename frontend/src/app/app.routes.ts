@@ -15,6 +15,11 @@ export const routes: Routes = [
       import('./public/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
   {
+    path: 'mon-compte',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/account/account').then((m) => m.Account),
+  },
+  {
     path: 'changer-mot-de-passe',
     canActivate: [authGuard],
     loadComponent: () =>

@@ -1,0 +1,40 @@
+<h2 class="account__subtitle">{{ 'account.profile.title' | translate }}</h2>
+<form class="auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="auth__row">
+    <pm-field [label]="'register.firstName' | translate" [error]="errors().firstName">
+      <input pmInput formControlName="firstName" autocomplete="given-name" maxlength="80" />
+    </pm-field>
+    <pm-field [label]="'register.lastName' | translate" [error]="errors().lastName">
+      <input pmInput formControlName="lastName" autocomplete="family-name" maxlength="80" />
+    </pm-field>
+  </div>
+  <pm-field [label]="'account.profile.address' | translate">
+    <input pmInput formControlName="address" autocomplete="street-address" maxlength="255" />
+  </pm-field>
+  <div class="auth__row">
+    <pm-field [label]="'account.profile.city' | translate">
+      <input pmInput formControlName="city" autocomplete="address-level2" maxlength="100" />
+    </pm-field>
+    <pm-field [label]="'account.profile.birthDate' | translate" [error]="errors().birthDate">
+      <input pmInput formControlName="birthDate" type="date" autocomplete="bday" />
+    </pm-field>
+  </div>
+  <pm-field [label]="'account.profile.locale' | translate">
+    <select pmInput formControlName="locale">
+      @for (locale of options()?.locales ?? [form.controls.locale.value]; track locale) {
+        <option [value]="locale">{{ 'locales.' + locale | translate }}</option>
+      }
+    </select>
+  </pm-field>
+
+  @if (saved()) {
+    <p class="auth__notice" role="status">{{ 'account.profile.saved' | translate }}</p>
+  }
+  @if (failure()) {
+    <p class="auth__alert" role="alert">{{ failure() }}</p>
+  }
+
+  <button pmButton variant="primary" size="lg" block type="submit" [disabled]="busy()">
+    {{ 'account.profile.submit' | translate }}
+  </button>
+</form>

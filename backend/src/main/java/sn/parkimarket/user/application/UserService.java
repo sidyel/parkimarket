@@ -46,6 +46,12 @@ public class UserService {
         return users.countByRole(Role.SUPER_ADMIN) > 0;
     }
 
+    /** @param email adresse que son titulaire vient de prouver */
+    public void changeVerifiedEmail(User user, String email) {
+        user.changeVerifiedEmail(email);
+        users.saveAndFlush(user);
+    }
+
     public User createFirstAdministrator(String phone, String passwordHash) {
         return users.save(User.firstAdministrator(phone, passwordHash));
     }

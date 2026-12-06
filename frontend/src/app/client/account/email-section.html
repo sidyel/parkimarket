@@ -1,0 +1,80 @@
+<h2 class="account__subtitle">{{ 'account.email.title' | translate }}</h2>
+@if (user(); as account) {
+  <p class="account__fact">
+    @if (account.email) {
+      {{ account.email }} ·
+      {{
+        (account.emailVerified ? 'account.email.verified' : 'account.email.unverified') | translate
+      }}
+    } @else {
+      {{ 'account.email.none' | translate }}
+    }
+  </p>
+}
+
+@if (saved()) {
+  <p class="auth__notice" role="status">{{ 'account.email.saved' | translate }}</p>
+}
+
+@if (step() === 'closed') {
+  <button pmButton variant="secondary" block type="button" (click)="open()">
+    {{
+      (!user()?.email
+        ? 'account.email.add'
+        : user()?.emailVerified
+          ? 'account.email.change'
+          : 'account.email.verify'
+      ) | translate
+    }}
+  </button>
+} @else if (step() === 'address') {
+  <form class="auth__form" [formGroup]="addressForm" (ngSubmit)="request()" novalidate>
+    <pm-field [label]="'account.email.address' | translate" [error]="errors().email">
+      <input pmInput formControlName="email" type="email" autocomplete="email" maxlength="254" />
+    </pm-field>
+    <pm-field
+      [label]="'password.current' | translate"
+      [hint]="'account.email.passwordHint' | translate"
+      [error]="errors().password"
+    >
+      <input pmInput formControlName="password" type="password" autocomplete="current-password" />
+    </pm-field>
+    @if (failure()) {
+      <p class="auth__alert" role="alert">{{ failure() }}</p>
+    }
+    <div class="auth__actions">
+      <button pmButton variant="primary" block type="submit" [disabled]="busy()">
+        {{ 'forgot.submit' | translate }}
+      </button>
+      <button pmButton variant="ghost" block type="button" (click)="close()">
+        {{ 'account.email.cancel' | translate }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <p class="account__fact" role="status">
+    {{ 'account.email.sent' | translate: { destination: target() } }}
+  </p>
+  <form class="auth__form" [formGroup]="codeForm" (ngSubmit)="confirm()" novalidate>
+    <pm-field [label]="'verify.code' | translate" [error]="errors().code">
+      <input
+        pmInput
+        formControlName="code"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="10"
+      />
+    </pm-field>
+    @if (failure()) {
+      <p class="auth__alert" role="alert">{{ failure() }}</p>
+    }
+    <div class="auth__actions">
+      <button pmButton variant="primary" block type="submit" [disabled]="busy()">
+        {{ 'account.email.confirm' | translate }}
+      </button>
+      <button pmButton variant="ghost" block type="button" (click)="step.set('address')">
+        {{ 'account.email.retry' | translate }}
+      </button>
+    </div>
+  </form>
+}

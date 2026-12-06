@@ -21,6 +21,11 @@ export interface Me {
     emailVerified: boolean;
     roles: Array<MeRolesEnum>;
     mustChangePassword: boolean;
+    avatarUrl?: string;
+    address?: string;
+    city?: string;
+    birthDate?: string;
+    locale: string;
 }
 export enum MeRolesEnum {
     Client = 'CLIENT',

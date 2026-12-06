@@ -60,6 +60,11 @@ export class AuthSession {
     return this.api.changePassword(request).pipe(tap((session) => this.start(session)));
   }
 
+  /** Compte modifié par son titulaire. */
+  update(user: Me): void {
+    this.current.set(user);
+  }
+
   logout(): Observable<void> {
     return this.api.logout().pipe(
       catchError(() => of(undefined)),

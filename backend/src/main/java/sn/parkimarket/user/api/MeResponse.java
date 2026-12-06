@@ -2,6 +2,7 @@ package sn.parkimarket.user.api;
 
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import sn.parkimarket.user.domain.Role;
@@ -19,7 +20,12 @@ public record MeResponse(
         @ArraySchema(arraySchema = @Schema(requiredMode = Schema.RequiredMode.REQUIRED))
         List<Role> roles,
 
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean mustChangePassword) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean mustChangePassword,
+        String avatarUrl,
+        String address,
+        String city,
+        LocalDate birthDate,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String locale) {
 
     public static MeResponse of(User user) {
         return new MeResponse(
@@ -30,6 +36,11 @@ public record MeResponse(
                 user.getEmail(),
                 user.isEmailVerified(),
                 user.getRoles().stream().sorted().toList(),
-                user.isMustChangePassword());
+                user.isMustChangePassword(),
+                user.getAvatarUrl(),
+                user.getAddress(),
+                user.getCity(),
+                user.getBirthDate(),
+                user.getLocale());
     }
 }
