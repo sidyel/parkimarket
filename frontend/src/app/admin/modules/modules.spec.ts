@@ -1,11 +1,16 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Features, provideApi } from '../../api';
+import { AdminFeatures, provideApi } from '../../api';
 import { FeaturesService } from '../../core/features/features.service';
 import { provideI18n } from '../../core/i18n/provide-i18n';
 import { LAUNCH_FEATURES } from '../../core/testing/features.fixture';
 import { AdminModules } from './modules';
+
+const LAUNCH_STATE: AdminFeatures = {
+  ...LAUNCH_FEATURES,
+  availableFromLot: { subscriptions: 6, promotions: 6, tenders: 7, imports: 8 },
+};
 
 describe('Modules de l’administrateur (9.7, F-ADM-53)', () => {
   const load = vi.fn();
@@ -23,7 +28,7 @@ describe('Modules de l’administrateur (9.7, F-ADM-53)', () => {
     });
   });
 
-  async function render(state: Features = LAUNCH_FEATURES) {
+  async function render(state: AdminFeatures = LAUNCH_STATE) {
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(AdminModules);
     http.expectOne('/api/v1/admin/features').flush(state);
@@ -54,18 +59,32 @@ describe('Modules de l’administrateur (9.7, F-ADM-53)', () => {
   it('envoie l’état complet puis recharge les drapeaux publics', async () => {
     const { http, toggle, save, element, check, fixture } = await render();
 
-    await toggle('tenders');
+    await toggle('paymentDirect');
     await save();
     const request = http.expectOne('/api/v1/admin/features');
     expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ ...LAUNCH_FEATURES, tenders: true });
-    request.flush({ ...LAUNCH_FEATURES, tenders: true });
+    expect(request.request.body).toEqual({ ...LAUNCH_FEATURES, paymentDirect: false });
+    request.flush({ ...LAUNCH_STATE, paymentDirect: false });
     fixture.detectChanges();
     await fixture.whenStable();
 
     expect(load).toHaveBeenCalled();
-    expect(check('tenders').checked).toBe(true);
+    expect(check('paymentDirect').checked).toBe(false);
     expect(element.textContent).toContain('Modifications enregistrées.');
+  });
+
+  it('grise les modules pas encore construits avec leur lot', async () => {
+    const { element, check, toggle } = await render();
+
+    for (const name of ['subscriptions', 'promotions', 'tenders', 'imports']) {
+      expect(check(name).disabled).toBe(true);
+    }
+    expect(check('paymentSecure').disabled).toBe(false);
+    expect(element.textContent).toContain('Disponible au lot 7');
+    expect(element.textContent).toContain('Disponible au lot 8');
+    expect(element.textContent).toContain('Disponible au lot 6');
+    await toggle('tenders');
+    expect(check('tenders').checked).toBe(false);
   });
 
   it('ne laisse pas couper le dernier mode de paiement', async () => {
@@ -81,7 +100,7 @@ describe('Modules de l’administrateur (9.7, F-ADM-53)', () => {
   it('affiche le refus de l’API', async () => {
     const { http, toggle, save, element, fixture } = await render();
 
-    await toggle('imports');
+    await toggle('paymentDirect');
     await save();
     http
       .expectOne('/api/v1/admin/features')
@@ -101,7 +120,7 @@ describe('Modules de l’administrateur (9.7, F-ADM-53)', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('[role=alert]')).not.toBeNull();
     element.querySelector<HTMLButtonElement>('button')!.click();
-    http.expectOne('/api/v1/admin/features').flush(LAUNCH_FEATURES);
+    http.expectOne('/api/v1/admin/features').flush(LAUNCH_STATE);
     await fixture.whenStable();
     expect(element.querySelectorAll('input[type=checkbox]')).toHaveLength(6);
   });

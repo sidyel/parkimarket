@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { VisitorContext, visitorAddress } from './visitor-address';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -30,7 +31,8 @@ app.use(
  */
 app.use((req, res, next) => {
   angularApp
-    .handle(req)
+    // L'API limite les requêtes par adresse : elle doit connaître celle du visiteur (SEC-04).
+    .handle(req, { forwardedFor: visitorAddress(req) } satisfies VisitorContext)
     .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
     .catch(next);
 });

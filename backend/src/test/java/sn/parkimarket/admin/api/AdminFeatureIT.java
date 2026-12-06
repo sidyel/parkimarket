@@ -1,6 +1,8 @@
 package sn.parkimarket.admin.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -21,12 +23,14 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.TestcontainersConfiguration;
+import sn.parkimarket.admin.application.ImplementedFeatures;
 import sn.parkimarket.admin.application.RequiresFeature;
 import sn.parkimarket.admin.domain.Feature;
 import sn.parkimarket.user.application.NewAccount;
@@ -82,10 +86,15 @@ class AdminFeatureIT {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    /** Les modules des lots suivants sont déclarés construits, sauf dans le test dédié. */
+    @MockitoBean
+    private ImplementedFeatures implemented;
+
     private String adminToken;
 
     @BeforeEach
     void admin() throws Exception {
+        when(implemented.isImplemented(any())).thenReturn(true);
         jdbc.sql("DELETE FROM audit_logs").update();
         jdbc.sql("DELETE FROM users").update();
         account(ADMIN, "ADMIN");
@@ -183,6 +192,37 @@ class AdminFeatureIT {
         update(adminToken, state(false, false, false)).andExpect(status().isConflict());
         assertThat(flag("payment.secure")).isEqualTo("false");
         assertThat(flag("payment.direct")).isEqualTo("true");
+    }
+
+    @Test
+    void feature_refusesToEnableAModuleThatIsNotBuiltYet() throws Exception {
+        when(implemented.isImplemented(Feature.TENDERS)).thenReturn(false);
+
+        mvc.perform(get("/api/v1/admin/features").header(HttpHeaders.AUTHORIZATION, adminToken))
+                .andExpect(jsonPath("$.availableFromLot.tenders").value(7))
+                .andExpect(jsonPath("$.availableFromLot.imports").doesNotExist());
+
+        update(adminToken, state(true))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("FEATURE_NOT_IMPLEMENTED"));
+        assertThat(flag("tenders")).isEqualTo("false");
+        assertThat(flag("imports")).isEqualTo("false");
+        assertThat(auditCount()).isZero();
+
+        Map<String, Boolean> others = state(true);
+        others.put("tenders", false);
+        update(adminToken, others).andExpect(status().isOk());
+        assertThat(flag("imports")).isEqualTo("true");
+    }
+
+    @Test
+    void feature_stillLetsAnAdministratorSwitchAModuleOff() throws Exception {
+        setting("tenders", "true");
+        when(implemented.isImplemented(Feature.TENDERS)).thenReturn(false);
+
+        update(adminToken, state(false)).andExpect(status().isOk());
+
+        assertThat(flag("tenders")).isEqualTo("false");
     }
 
     @Test

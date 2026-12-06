@@ -17,7 +17,7 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { Features } from '../model/features';
+import { AdminFeatures } from '../model/admin-features';
 // @ts-ignore
 import { FeaturesUpdate } from '../model/features-update';
 
@@ -44,9 +44,9 @@ export class AdminFeaturesService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getAdminFeatures(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Features>;
-    public getAdminFeatures(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Features>>;
-    public getAdminFeatures(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Features>>;
+    public getAdminFeatures(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AdminFeatures>;
+    public getAdminFeatures(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AdminFeatures>>;
+    public getAdminFeatures(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AdminFeatures>>;
     public getAdminFeatures(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarHeaders = this.defaultHeaders;
@@ -76,7 +76,7 @@ export class AdminFeaturesService extends BaseService {
 
         let localVarPath = `/api/v1/admin/features`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Features>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<AdminFeatures>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -97,9 +97,9 @@ export class AdminFeaturesService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public updateFeatures(featuresUpdate: FeaturesUpdate, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Features>;
-    public updateFeatures(featuresUpdate: FeaturesUpdate, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Features>>;
-    public updateFeatures(featuresUpdate: FeaturesUpdate, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Features>>;
+    public updateFeatures(featuresUpdate: FeaturesUpdate, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AdminFeatures>;
+    public updateFeatures(featuresUpdate: FeaturesUpdate, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AdminFeatures>>;
+    public updateFeatures(featuresUpdate: FeaturesUpdate, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AdminFeatures>>;
     public updateFeatures(featuresUpdate: FeaturesUpdate, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (featuresUpdate === null || featuresUpdate === undefined) {
             throw new Error('Required parameter featuresUpdate was null or undefined when calling updateFeatures.');
@@ -141,7 +141,7 @@ export class AdminFeaturesService extends BaseService {
 
         let localVarPath = `/api/v1/admin/features`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Features>('put', `${basePath}${localVarPath}`,
+        return this.httpClient.request<AdminFeatures>('put', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 body: featuresUpdate,

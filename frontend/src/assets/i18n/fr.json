@@ -121,7 +121,8 @@
     "FILE_TOO_LARGE": "Cette photo est trop lourde ou trop grande.",
     "EMAIL_UNCHANGED": "Cette adresse est déjà celle de votre compte.",
     "PAYMENT_MODE_REQUIRED": "Au moins un mode de paiement doit rester actif.",
-    "FEATURE_DISABLED": "Cette fonctionnalité n’est pas disponible."
+    "FEATURE_DISABLED": "Cette fonctionnalité n’est pas disponible.",
+    "FEATURE_NOT_IMPLEMENTED": "Ce module n’est pas encore disponible."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -245,7 +246,8 @@
           "label": "Vente internationale",
           "hint": "Véhicules à importer proposés par des vendeurs étrangers."
         }
-      }
+      },
+      "available": "Disponible au lot {{lot}}"
     }
   }
 }

@@ -49,6 +49,7 @@ cd frontend && npm ci                                  # première installation
 cd frontend && npm start                               # http://localhost:4200 (proxy vers :8080)
 cd frontend && npm test && npm run lint && npm run build
 cd frontend && npm run format                          # formate le code (Prettier)
+cd frontend && npm run e2e                             # parcours Playwright (docker compose up -d requis ; PW_CHANNEL=msedge pour Edge)
 cd frontend && npm run api:generate                    # après tout changement d'API (backend lancé)
 docker compose --profile app up -d --build             # application complète (:4200 et :8080)
 docker compose --profile app down                      # arrête tout (les volumes sont conservés)
@@ -74,6 +75,10 @@ Mets à jour cette section si tu ajoutes ou changes une commande.
 - **Aucun taux ni prix dans le code.** Commissions, prix des abonnements, frais, seuils, délais : tout
   vient de la base (`commission_rates`, `subscription_plans`, `settings`), modifiable par l'admin. Les
   valeurs du cahier des charges ne servent qu'aux données initiales (migration de seed) et aux tests.
+- **Modules activables** : tout contrôleur d'un module activable (abonnements, mises en avant, appels
+  d'offres, imports, modes de paiement) porte `@RequiresFeature`. Un module reste dans la liste des modules
+  non implémentés (`ImplementedFeatures`) tant que son code n'existe pas, et l'API refuse de l'activer ; le
+  lot qui le construit le retire de cette liste.
 - **Drapeaux de fonctionnalités** (section 9.7) : `subscriptions` et `promotions` désactivés au lancement,
   `payment.secure` et `payment.direct` activés. Un module désactivé est fermé côté API (pas seulement
   masqué côté Angular). Jamais les deux modes de paiement désactivés en même temps.

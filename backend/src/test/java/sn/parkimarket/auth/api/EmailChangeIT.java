@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -32,11 +33,13 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import sn.parkimarket.AsyncWork;
 import sn.parkimarket.MutableClock;
 import sn.parkimarket.TestcontainersConfiguration;
 import sn.parkimarket.notification.application.EmailSender;
@@ -93,6 +96,14 @@ class EmailChangeIT {
     private SmsSender sms;
 
     private String token;
+
+    @Autowired
+    private ThreadPoolTaskExecutor applicationTaskExecutor;
+
+    @AfterEach
+    void settleAsyncSends() throws InterruptedException {
+        AsyncWork.awaitIdle(applicationTaskExecutor);
+    }
 
     @BeforeEach
     void signedIn() throws Exception {

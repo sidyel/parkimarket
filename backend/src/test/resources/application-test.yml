@@ -9,6 +9,9 @@ spring:
     port: 1025
 
 app:
+  # SEC-04 : sans quoi tous les tests, venus de la même adresse, se partageraient les 100 requêtes par minute.
+  rate-limit:
+    enabled: false
   jwt:
     private-key-path: target/test-secrets/jwt-private.pem
     public-key-path: target/test-secrets/jwt-public.pem

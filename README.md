@@ -85,6 +85,11 @@ cd frontend && npm test && npm run lint && npm run build
 
 Après un changement d'API, backend lancé : `cd frontend && npm run api:generate`.
 
+Parcours de bout en bout (Playwright), avec `docker compose up -d` : `cd frontend && npm run e2e`. Ils
+démarrent leur propre API (port 8081) et leur propre site (port 4201) sur une base `parkimarket_e2e`
+recréée à chaque lancement ; votre base de développement n'est jamais touchée. Sans navigateur
+Playwright, utilisez celui de la machine : `PW_CHANNEL=msedge npm run e2e`.
+
 ## 5. Travailler avec Claude Code
 
 - Les demandes de chaque lot sont dans `docs/prompts.md`.

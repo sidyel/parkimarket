@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,11 +21,13 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import sn.parkimarket.AsyncWork;
 import sn.parkimarket.TestcontainersConfiguration;
 import sn.parkimarket.notification.application.EmailSender;
 import sn.parkimarket.notification.application.SmsSender;
@@ -67,6 +70,14 @@ class SecurityAlertIT {
 
     @MockitoBean
     private EmailSender email;
+
+    @Autowired
+    private ThreadPoolTaskExecutor applicationTaskExecutor;
+
+    @AfterEach
+    void settleAsyncSends() throws InterruptedException {
+        AsyncWork.awaitIdle(applicationTaskExecutor);
+    }
 
     @BeforeEach
     void cleanSlate() {

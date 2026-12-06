@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.admin.application.FeatureAdminService;
 import sn.parkimarket.admin.application.FeatureService;
+import sn.parkimarket.admin.application.ImplementedFeatures;
 
 /** Activation des modules par l'administrateur (9.7, F-ADM-53). */
 @RestController
@@ -26,20 +27,21 @@ public class AdminFeatureController {
 
     private final FeatureService features;
     private final FeatureAdminService admin;
+    private final ImplementedFeatures implemented;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getAdminFeatures", summary = "État des modules (9.7)")
-    public FeaturesResponse getFeatures() {
+    public AdminFeaturesResponse getFeatures() {
         features.refresh();
-        return FeaturesResponse.of(features.enabledFeatures());
+        return AdminFeaturesResponse.of(features.enabledFeatures(), implemented);
     }
 
     @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             operationId = "updateFeatures",
             summary = "Active ou désactive les modules ; un mode de paiement au moins reste actif")
-    public FeaturesResponse updateFeatures(
+    public AdminFeaturesResponse updateFeatures(
             @Valid @RequestBody FeaturesRequest request, @Parameter(hidden = true) HttpServletRequest http) {
-        return FeaturesResponse.of(admin.update(request.toMap(), http.getRemoteAddr()));
+        return AdminFeaturesResponse.of(admin.update(request.toMap(), http.getRemoteAddr()), implemented);
     }
 }

@@ -4,6 +4,7 @@ import jakarta.servlet.DispatcherType;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -54,12 +55,15 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver,
+            ObjectProvider<RequestRateLimiter> rateLimiter,
             @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsEnabled)
             throws Exception {
         String[] openPaths = apiDocsEnabled
                 ? Stream.concat(Arrays.stream(PUBLIC_PATHS), Arrays.stream(API_DOCS_PATHS))
                         .toArray(String[]::new)
                 : PUBLIC_PATHS;
+        rateLimiter.ifAvailable(limiter -> http.addFilterBefore(
+                new RequestRateLimitFilter(limiter, resolver), BearerTokenAuthenticationFilter.class));
         return http
                 // Sans session : les requêtes s'authentifient par l'en-tête Authorization. Le seul
                 // cookie, celui de renouvellement, est SameSite=Strict (11.1).

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { AdminFeaturesService, Features } from '../../api';
+import { AdminFeatures, AdminFeaturesService, Features } from '../../api';
 import { errorMessage } from '../../core/errors/error-message';
 import { problemCode } from '../../core/errors/problem';
 import { FeaturesService } from '../../core/features/features.service';
@@ -37,6 +37,8 @@ export class AdminModules {
   protected readonly status = signal<Status>('loading');
   protected readonly saved = signal<Features | null>(null);
   protected readonly draft = signal<Features | null>(null);
+  /** Module → lot qui le construit, pour ceux dont le code n'existe pas encore. */
+  protected readonly pending = signal<Record<string, number>>({});
   protected readonly failure = signal<string | null>(null);
   protected readonly sending = signal(false);
   protected readonly done = signal(false);
@@ -56,12 +58,23 @@ export class AdminModules {
     this.status.set('loading');
     this.api.getAdminFeatures().subscribe({
       next: (features) => {
-        this.saved.set(features);
-        this.draft.set(features);
+        this.apply(features);
         this.status.set('ready');
       },
       error: () => this.status.set('error'),
     });
+  }
+
+  private apply(features: AdminFeatures): void {
+    const { availableFromLot, ...flags } = features;
+    this.saved.set(flags);
+    this.draft.set(flags);
+    this.pending.set(availableFromLot);
+  }
+
+  /** Lot qui construira le module, ou `null` s'il existe déjà. */
+  protected lot(name: ModuleName): number | null {
+    return this.pending()[name] ?? null;
   }
 
   protected enabled(name: ModuleName): boolean {
@@ -71,7 +84,7 @@ export class AdminModules {
   /** Confort : on ne propose pas de couper le dernier mode de paiement ; l'API le refuse aussi. */
   protected locked(name: ModuleName): boolean {
     const draft = this.draft();
-    if (!draft) {
+    if (!draft || (this.lot(name) !== null && !draft[name])) {
       return true;
     }
     return (
@@ -94,8 +107,7 @@ export class AdminModules {
     this.failure.set(null);
     this.api.updateFeatures(draft).subscribe({
       next: (features) => {
-        this.saved.set(features);
-        this.draft.set(features);
+        this.apply(features);
         this.sending.set(false);
         this.done.set(true);
         this.publicFeatures.load();

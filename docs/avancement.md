@@ -5,7 +5,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | Lot | Contenu | État |
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
-| 1 | Comptes : inscription, OTP, connexion, profil, rôles | En cours : 1.1 inscription, 1.2 connexion, 1.3 mot de passe oublié et 1.4 profil et 1.5 modules faits ; reste 1.6 clôture |
+| 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | En cours : 1.1 inscription, 1.2 connexion, 1.3 mot de passe oublié et 1.4 profil, 1.5 modules et 1.6 clôture faits ; en attente de validation du lot |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
@@ -39,10 +39,12 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 06/12/2026 · 1.4 Profil, photo, changement d’adresse e-mail (F-CLI-04, SEC-06) · `921b2e8`
 - 06/12/2026 · Alerte de sécurité à chaque changement d’e-mail ou de mot de passe (F-CLI-04, SEC-10) · `fd13217`
 - 06/12/2026 · 1.5 Modules : `GET`/`PUT /admin/features`, un mode de paiement au moins actif, modules fermés côté API, journal d’audit, écran `/admin/modules` (9.7, F-ADM-53, SEC-10)
+- 06/12/2026 · Modules sans code grisés et refusés à l’activation (`ImplementedFeatures`, 9.7)
+- 06/12/2026 · 1.6 Clôture : 100 requêtes par minute et par IP, IP du visiteur transmise par le rendu serveur (SEC-04) ; parcours Playwright (inscription, connexion, mot de passe imposé, modules) et job CI `e2e`
 
 ## Reporté aux lots suivants
 
-- Lots 2 à 8 : poser `@RequiresFeature` sur chaque contrôleur de module (abonnements, mises en avant,
+- Lots 3, 6, 7, 8 : retirer le module de `ImplementedFeatures` et poser `@RequiresFeature` sur chaque contrôleur de module (abonnements, mises en avant,
   appels d'offres, imports) ; consultation du journal d'audit par l'admin (F-ADM-53, lot 3).
 - Avec leurs lots : interfaces et mocks de paiement, SMS et stockage (seule la configuration existe),
   pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
@@ -55,4 +57,5 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Lot 3 : photos de profil servies par liens signés, visibles seulement par l'admin et les
   établissements où le client a une réservation (avec les pièces d'identité, F-CLI-05).
 - Lot 2 : photos en WebP et trois tailles (UX-21).
+- Mise en production : limites SEC-04 en mémoire (une seule instance de l'API) ; à déplacer vers Redis ou la base si l'API passe à plusieurs instances.
 - Mise en production : HTTPS, HSTS et CSP (SEC-08).

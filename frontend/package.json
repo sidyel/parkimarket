@@ -11,7 +11,8 @@
     "lint": "ng lint && prettier --check \"src/**/*.{ts,html,scss,json}\"",
     "format": "prettier --write \"src/**/*.{ts,html,scss,json}\"",
     "serve:ssr": "node dist/frontend/server/server.mjs",
-    "api:generate": "node scripts/generate-api.mjs"
+    "api:generate": "node scripts/generate-api.mjs",
+    "e2e": "playwright test"
   },
   "private": true,
   "packageManager": "npm@10.8.2",
@@ -40,6 +41,7 @@
     "@angular/compiler-cli": "^21.2.0",
     "@eslint/js": "^10.0.1",
     "@openapitools/openapi-generator-cli": "2.35.0",
+    "@playwright/test": "^1.65.2",
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
     "angular-eslint": "21.4.0",

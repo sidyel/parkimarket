@@ -16,6 +16,7 @@ configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/admin-features.ts
 model/change-password-request.ts
 model/email-change-request.ts
 model/email-change.ts
