@@ -33,6 +33,7 @@ public class EmailChangeService {
     private final OtpService otp;
     private final OtpNotifier notifier;
     private final LoginLimiter limiter;
+    private final SecurityAlerts alerts;
     private final PasswordEncoder passwordEncoder;
 
     /**
@@ -73,7 +74,9 @@ public class EmailChangeService {
             // Aucun code n'a été envoyé pour ce cas : le refus est celui d'un code faux.
             throw OtpService.invalid();
         }
+        String previous = user.isEmailVerified() ? user.getEmail() : null;
         users.changeVerifiedEmail(user, change.getNewEmail());
+        alerts.emailChanged(user, previous);
         changes.delete(change);
         return user;
     }

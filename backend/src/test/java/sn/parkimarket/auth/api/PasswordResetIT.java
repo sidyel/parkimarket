@@ -3,6 +3,7 @@ package sn.parkimarket.auth.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.doThrow;
@@ -124,6 +125,42 @@ class PasswordResetIT {
         // SEC-02 : les connexions ouvertes avant tombent.
         mvc.perform(post("/api/v1/auth/refresh").cookie(elsewhere)).andExpect(status().isUnauthorized());
         verify(email, never()).send(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void sec10_alertsTheProvenEmailOnceThePasswordIsReset() throws Exception {
+        account(PHONE, EMAIL, true, true);
+        forgot(PHONE);
+        reset(PHONE, smsCode(PHONE, 1), NEW).andExpect(status().isNoContent());
+
+        verify(email, timeout(WAIT))
+                .send(
+                        eq(EMAIL),
+                        eq("Alerte de sécurité ParkiMarket"),
+                        contains("mot de passe ParkiMarket vient d'être modifié"));
+        // Le SMS n'a servi qu'au code.
+        verify(sms, after(SILENCE).times(1)).send(eq(PHONE), anyString());
+    }
+
+    @Test
+    void sec10_alertsBySmsWithoutAProvenEmail() throws Exception {
+        account(PHONE, null, true, false);
+        forgot(PHONE);
+        reset(PHONE, smsCode(PHONE, 1), NEW).andExpect(status().isNoContent());
+
+        verify(sms, timeout(WAIT).times(2)).send(eq(PHONE), anyString());
+        verify(sms).send(eq(PHONE), contains("mot de passe ParkiMarket vient d'être modifié"));
+    }
+
+    @Test
+    void sec10_sendsNoAlertWhenTheCodeIsWrong() throws Exception {
+        account(PHONE, EMAIL, true, true);
+        forgot(PHONE);
+        smsCode(PHONE, 1);
+
+        reset(PHONE, "0000000", NEW).andExpect(status().isBadRequest());
+
+        verify(email, after(SILENCE).never()).send(eq(EMAIL), eq("Alerte de sécurité ParkiMarket"), anyString());
     }
 
     @Test

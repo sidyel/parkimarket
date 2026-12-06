@@ -1,0 +1,54 @@
+package sn.parkimarket.notification.application;
+
+import java.util.Locale;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
+
+/**
+ * Prévient le titulaire d'un compte qu'une information de connexion vient de changer. Un échec
+ * d'envoi n'annule jamais l'opération qu'il signale.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class SecurityAlertNotifier {
+
+    /** Ce qui vient de changer. */
+    public enum Change {
+        EMAIL("alert.email.changed"),
+        PASSWORD("alert.password.changed");
+
+        private final String messageKey;
+
+        Change(String messageKey) {
+            this.messageKey = messageKey;
+        }
+    }
+
+    private final SmsSender sms;
+    private final EmailSender email;
+    private final MessageSource messages;
+
+    public void sendByEmail(String address, Change change) {
+        attempt(() -> email.send(address, text("alert.subject"), text(change.messageKey)));
+    }
+
+    public void sendBySms(String phone, Change change) {
+        attempt(() -> sms.send(phone, text(change.messageKey)));
+    }
+
+    private String text(String key) {
+        return messages.getMessage(key, null, Locale.FRENCH);
+    }
+
+    private static void attempt(Runnable send) {
+        try {
+            send.run();
+        } catch (RuntimeException ex) {
+            log.error(
+                    "Échec d'envoi d'une alerte de sécurité ({})", ex.getClass().getSimpleName());
+        }
+    }
+}

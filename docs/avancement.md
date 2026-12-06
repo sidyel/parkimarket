@@ -36,7 +36,8 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 06/12/2026 · 1.2 Connexion, jetons, rôles, guards, premier administrateur (F-CLI-02, SEC-01 à 04) · `e9a24c5`
 - 06/12/2026 · 1.3 Mot de passe oublié, limites de connexion par téléphone et adresse IP (F-CLI-03, SEC-04, SEC-05) · `daa716e`
 - 06/12/2026 · Limites d’envoi de codes par destinataire et adresse IP (SEC-04, SEC-05) · `560615a`
-- 06/12/2026 · 1.4 Profil, photo, changement d’adresse e-mail (F-CLI-04, SEC-06)
+- 06/12/2026 · 1.4 Profil, photo, changement d’adresse e-mail (F-CLI-04, SEC-06) · `921b2e8`
+- 06/12/2026 · Alerte de sécurité à chaque changement d’e-mail ou de mot de passe (F-CLI-04, SEC-10)
 
 ## Reporté aux lots suivants
 
@@ -50,5 +51,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).
 - Mise en production : stockage S3 derrière `FileStorage` et fournisseur SMS (sans eux, l'API ne
   démarre pas hors `dev`).
+- Lot 3 : photos de profil servies par liens signés, visibles seulement par l'admin et les
+  établissements où le client a une réservation (avec les pièces d'identité, F-CLI-05).
 - Lot 2 : photos en WebP et trois tailles (UX-21).
 - Mise en production : HTTPS, HSTS et CSP (SEC-08).

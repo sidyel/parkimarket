@@ -11,10 +11,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.auth.domain.OtpChannel;
 import sn.parkimarket.auth.domain.OtpPurpose;
-import sn.parkimarket.auth.domain.PhoneNumber;
 import sn.parkimarket.user.domain.User;
 
 /**
@@ -32,7 +30,8 @@ public class PasswordResetService {
     private final PasswordRules passwords;
     private final SessionService sessions;
     private final LoginLimiter limiter;
-    private final SettingService settings;
+    private final ContactChannels contacts;
+    private final SecurityAlerts alerts;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher events;
 
@@ -43,7 +42,7 @@ public class PasswordResetService {
         // Au-delà de la limite pour le compte, tous identifiants confondus, plus rien ne part, sans
         // le dire : le refus explicite ne porte que sur l'identifiant saisi.
         Optional<User> recipient = account.filter(user -> mayStillReceive(user, address));
-        String phone = recipient.map(this::smsNumber).orElse(null);
+        String phone = recipient.flatMap(contacts::smsNumber).orElse(null);
         String email =
                 recipient.filter(User::isEmailVerified).map(User::getEmail).orElse(null);
         OtpChannel channel = found.identifier().contains("@") ? OtpChannel.EMAIL : OtpChannel.SMS;
@@ -75,6 +74,7 @@ public class PasswordResetService {
                 .filter(Objects::nonNull)
                 .forEach(other -> otp.revoke(subject(other), OtpPurpose.MOT_DE_PASSE));
         limiter.clear(user.getPhone());
+        alerts.passwordChanged(user);
     }
 
     private boolean mayStillReceive(User user, String address) {
@@ -86,15 +86,6 @@ public class PasswordResetService {
                 .sum();
         long total = contacts.stream().mapToLong(otp::recentSends).sum();
         return otp.sendLimits().allow(fromAddress, total);
-    }
-
-    /** Un SMS seulement vers un numéro prouvé d'un pays couvert. */
-    private String smsNumber(User user) {
-        boolean covered = PhoneNumber.parse(user.getPhone())
-                .map(number -> settings.getStringList(RegistrationService.SMS_COUNTRIES)
-                        .contains(number.region()))
-                .orElse(false);
-        return user.isPhoneVerified() && covered ? user.getPhone() : null;
     }
 
     /** Le code se rattache à l'identifiant saisi, qu'un compte existe ou non. */

@@ -23,6 +23,7 @@ public class PasswordChangeService {
     private final SessionService sessions;
     private final PasswordRules passwords;
     private final LoginLimiter limiter;
+    private final SecurityAlerts alerts;
     private final PasswordEncoder passwordEncoder;
 
     /** @return une nouvelle connexion : toutes les précédentes sont révoquées */
@@ -39,6 +40,7 @@ public class PasswordChangeService {
         }
         user.changePassword(passwordEncoder.encode(newPassword));
         sessions.closeAll(userId);
+        alerts.passwordChanged(user);
         return sessions.open(user);
     }
 

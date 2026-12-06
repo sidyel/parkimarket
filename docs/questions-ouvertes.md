@@ -45,8 +45,9 @@ valeur par défaut qu'il a appliquée en attendant.
 | Envoi du code de réinitialisation | SMS si le numéro est prouvé et d'un pays couvert, copie à l'adresse prouvée ; sinon e-mail prouvé seul ; sinon rien. Aucun envoi à un compte suspendu | |
 | Nouveau code : ce qu'il annule (SEC-05) | Le code précédent de la même demande (même identifiant saisi, même inscription), avec essais remis à zéro, soit au plus 50 essais par heure et par destinataire. Les codes demandés par téléphone et par e-mail ne s'annulent pas entre eux, ce qui révélerait qu'ils sont liés ; une réinitialisation réussie les annule tous. Une nouvelle inscription n'annule pas celle d'un autre | |
 | Changement d'e-mail : protection (F-CLI-04) | Mot de passe redemandé (compté comme un essai de connexion) : l'adresse prouvée permet de se connecter et de réinitialiser le mot de passe. Même réponse si l'adresse appartient à un autre compte | |
-| Prévenir l'ancienne adresse ou le téléphone d'un changement d'e-mail | Non envoyé pour l'instant ; recommandé, à ajouter avec les notifications | |
-| Langues proposées (F-CLI-04) | Français seulement (`profile.locales`), seule langue traduite | |
+| Alerte lors d'un changement d'e-mail ou de mot de passe (F-CLI-04, SEC-10) | Décidé le 06/12/2026 : message à l'ancienne adresse prouvée, sinon SMS ; jamais à une adresse non prouvée. Envoyé après validation, un échec d'envoi n'annule rien. Aussi après une réinitialisation « mot de passe oublié » | Validé (06/12/2026) |
+| Langues proposées (F-CLI-04) | Français seulement (`profile.locales`), seule langue traduite | Validé (06/12/2026) |
 | Date de naissance | Facultative, aucun âge minimum imposé par le profil (le contrôle viendra avec la location, F-CLI-05) | |
-| Photo de profil (SEC-06) | Publique sous un nom tiré au sort ; réencodée sans métadonnées, orientation appliquée, réduite à 800 px (`files.avatar.max_side`) | |
+| Photo de profil (SEC-06) | Publique sous un nom tiré au sort ; réencodée sans métadonnées, orientation appliquée, réduite à 800 px (`files.avatar.max_side`) | Validé (06/12/2026) |
 | Stockage de fichiers en production | Seul le stockage sur disque existe (`app.storage.provider=local`) ; l'implémentation S3 reste à écrire avant la mise en ligne | |
+| Photos de profil et pièces d'identité (lot 3, F-CLI-05) | À faire au lot 3 : quand les liens signés existeront pour les pièces d'identité, les photos de profil devront les utiliser aussi, visibles seulement par l'admin et les établissements où le client a une réservation | Décidé (06/12/2026) |

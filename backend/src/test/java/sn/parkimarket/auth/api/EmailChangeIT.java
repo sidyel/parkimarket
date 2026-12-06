@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -38,6 +40,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import sn.parkimarket.MutableClock;
 import sn.parkimarket.TestcontainersConfiguration;
 import sn.parkimarket.notification.application.EmailSender;
+import sn.parkimarket.notification.application.SmsSender;
 import sn.parkimarket.user.application.NewAccount;
 import sn.parkimarket.user.application.UserService;
 import tools.jackson.databind.json.JsonMapper;
@@ -86,6 +89,9 @@ class EmailChangeIT {
     @MockitoBean
     private EmailSender email;
 
+    @MockitoBean
+    private SmsSender sms;
+
     private String token;
 
     @BeforeEach
@@ -112,6 +118,40 @@ class EmailChangeIT {
 
         signIn(NEW).andExpect(status().isOk());
         verify(email, never()).send(eq(OLD), anyString(), anyString());
+    }
+
+    @Test
+    void sec10_warnsTheOldProvenAddressOfTheChange() throws Exception {
+        jdbc.sql("UPDATE users SET email_verified = true").update();
+
+        change(NEW, PASSWORD);
+        confirm(lastCode(NEW)).andExpect(status().isOk());
+
+        verify(email, timeout(5000))
+                .send(
+                        eq(OLD),
+                        eq("Alerte de sécurité ParkiMarket"),
+                        contains("adresse e-mail ParkiMarket vient d'être modifiée"));
+        verify(sms, after(500).never()).send(anyString(), anyString());
+    }
+
+    @Test
+    void sec10_warnsBySmsWhenTheOldAddressWasNeverProven() throws Exception {
+        change(NEW, PASSWORD);
+        confirm(lastCode(NEW)).andExpect(status().isOk());
+
+        verify(sms, timeout(5000)).send(eq(PHONE), contains("adresse e-mail ParkiMarket vient d'être modifiée"));
+        verify(email, after(500).never()).send(eq(OLD), anyString(), anyString());
+    }
+
+    @Test
+    void sec10_sendsNoAlertBeforeTheCodeIsConfirmed() throws Exception {
+        jdbc.sql("UPDATE users SET email_verified = true").update();
+
+        change(NEW, PASSWORD).andExpect(status().isAccepted());
+
+        verify(email, after(500).never()).send(eq(OLD), anyString(), anyString());
+        verify(sms, never()).send(anyString(), anyString());
     }
 
     @Test
