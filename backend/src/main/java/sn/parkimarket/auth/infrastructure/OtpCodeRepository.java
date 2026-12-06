@@ -16,6 +16,8 @@ public interface OtpCodeRepository extends JpaRepository<OtpCode, UUID> {
 
     long countByTargetAndCreatedAtAfter(String target, Instant after);
 
+    long countByTargetAndSenderIpAndCreatedAtAfter(String target, String senderIp, Instant after);
+
     List<OtpCode> findBySubjectIdAndPurposeAndConsumedAtIsNull(UUID subjectId, OtpPurpose purpose);
 
     /** Code en cours, verrouillé : des essais simultanés sont comptés un par un (SEC-05). */

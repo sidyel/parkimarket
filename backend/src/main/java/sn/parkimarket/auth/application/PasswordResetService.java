@@ -1,6 +1,7 @@
 package sn.parkimarket.auth.application;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,19 +36,25 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher events;
 
-    public void request(String identifier) {
+    /** @param address adresse IP de l'appelant (SEC-04) */
+    public void request(String identifier, String address) {
         AccountLookup.Result found = accounts.find(identifier);
         Optional<User> account = found.account().filter(User::canSignIn);
         // Au-delà de la limite pour le compte, tous identifiants confondus, plus rien ne part, sans
         // le dire : le refus explicite ne porte que sur l'identifiant saisi.
-        Optional<User> recipient = account.filter(this::mayStillReceive);
+        Optional<User> recipient = account.filter(user -> mayStillReceive(user, address));
         String phone = recipient.map(this::smsNumber).orElse(null);
         String email =
                 recipient.filter(User::isEmailVerified).map(User::getEmail).orElse(null);
         OtpChannel channel = found.identifier().contains("@") ? OtpChannel.EMAIL : OtpChannel.SMS;
 
         otp.issue(
-                subject(found.identifier()), found.identifier(), channel, OtpPurpose.MOT_DE_PASSE, (code, validity) -> {
+                subject(found.identifier()),
+                found.identifier(),
+                address,
+                channel,
+                OtpPurpose.MOT_DE_PASSE,
+                (code, validity) -> {
                     if (phone != null || email != null) {
                         events.publishEvent(new PasswordResetCodeIssued(phone, email, code, validity));
                     }
@@ -63,15 +70,22 @@ public class PasswordResetService {
         User user = found.account().filter(User::canSignIn).orElseThrow(OtpService::invalid);
         user.changePassword(passwordEncoder.encode(newPassword));
         sessions.closeAll(user.getId());
+        // Un code demandé par l'autre identifiant ne doit plus servir.
+        Stream.of(user.getPhone(), user.getEmail())
+                .filter(Objects::nonNull)
+                .forEach(other -> otp.revoke(subject(other), OtpPurpose.MOT_DE_PASSE));
         limiter.clear(user.getPhone());
     }
 
-    private boolean mayStillReceive(User user) {
-        long sent = Stream.of(user.getPhone(), user.getEmail())
+    private boolean mayStillReceive(User user, String address) {
+        List<String> contacts = Stream.of(user.getPhone(), user.getEmail())
                 .filter(Objects::nonNull)
-                .mapToLong(otp::recentSends)
+                .toList();
+        long fromAddress = contacts.stream()
+                .mapToLong(contact -> otp.recentSends(contact, address))
                 .sum();
-        return sent < otp.maxSendsPerHour();
+        long total = contacts.stream().mapToLong(otp::recentSends).sum();
+        return otp.sendLimits().allow(fromAddress, total);
     }
 
     /** Un SMS seulement vers un numéro prouvé d'un pays couvert. */

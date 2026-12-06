@@ -1,7 +1,9 @@
 package sn.parkimarket.auth.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,8 +26,9 @@ public class PasswordResetController {
     @PostMapping("/forgot-password")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(operationId = "forgotPassword", summary = "Demande un code ; même réponse dans tous les cas")
-    public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        resets.request(request.identifier());
+    public void forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request, @Parameter(hidden = true) HttpServletRequest http) {
+        resets.request(request.identifier(), http.getRemoteAddr());
     }
 
     @PostMapping("/reset-password")

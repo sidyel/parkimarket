@@ -27,6 +27,10 @@ public class OtpCode extends BaseEntity {
     @Column(nullable = false, updatable = false)
     private String target;
 
+    /** Adresse IP à l'origine de la demande, pour la limite d'envois (SEC-04). */
+    @Column(updatable = false)
+    private String senderIp;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false)
     private OtpChannel channel;
@@ -47,9 +51,16 @@ public class OtpCode extends BaseEntity {
     private Instant consumedAt;
 
     public OtpCode(
-            UUID subjectId, String target, OtpChannel channel, OtpPurpose purpose, String codeHash, Instant expiresAt) {
+            UUID subjectId,
+            String target,
+            String senderIp,
+            OtpChannel channel,
+            OtpPurpose purpose,
+            String codeHash,
+            Instant expiresAt) {
         this.subjectId = subjectId;
         this.target = target;
+        this.senderIp = senderIp;
         this.channel = channel;
         this.purpose = purpose;
         this.codeHash = codeHash;

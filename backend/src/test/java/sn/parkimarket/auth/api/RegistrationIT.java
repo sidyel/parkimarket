@@ -160,7 +160,7 @@ class RegistrationIT {
     }
 
     @Test
-    void sec04_allowsThreeCodesPerHour() throws Exception {
+    void sec04_allowsThreeCodesPerHourPerRecipientAndAddress() throws Exception {
         String id = registrationId(register(PHONE, null));
         resend(id).andExpect(status().isOk());
         resend(id).andExpect(status().isOk());
@@ -170,9 +170,59 @@ class RegistrationIT {
                 .andExpect(jsonPath("$.code").value("OTP_RATE_LIMITED"));
         // Se réinscrire ne remet pas le compteur à zéro.
         register(PHONE, null).andExpect(status().isTooManyRequests());
+        // Une autre adresse IP garde son propre quota pour le même numéro.
+        resend(id, "203.0.113.9").andExpect(status().isOk());
 
         clock.advance(Duration.ofHours(1).plusSeconds(1));
         register(PHONE, null).andExpect(status().isCreated());
+    }
+
+    @Test
+    void sec04_capsTheCodesOfARecipientAtTenPerHourAcrossAddresses() throws Exception {
+        String id = registrationId(register(PHONE, null));
+        for (int i = 1; i < 10; i++) {
+            resend(id, "198.51.100." + i).andExpect(status().isOk());
+        }
+
+        resend(id, "198.51.100.200")
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("OTP_RATE_LIMITED"));
+        // Les autres destinataires ne sont pas concernés.
+        register("+221781111111", null).andExpect(status().isCreated());
+    }
+
+    @Test
+    void sec04_followsTheSendLimitsFromTheSettings() throws Exception {
+        setting("security.otp.max_sends_per_hour", "1");
+        setting("security.otp.max_sends_per_target_hour", "2");
+        try {
+            String id = registrationId(register(PHONE, null));
+            resend(id).andExpect(status().isTooManyRequests());
+            resend(id, "203.0.113.9").andExpect(status().isOk());
+            resend(id, "203.0.113.10").andExpect(status().isTooManyRequests());
+        } finally {
+            setting("security.otp.max_sends_per_hour", "3");
+            setting("security.otp.max_sends_per_target_hour", "10");
+        }
+    }
+
+    @Test
+    void sec05_aNewRequestCancelsTheCodeAndRestoresTheAttempts() throws Exception {
+        String id = registrationId(register(PHONE, null));
+        String first = lastSmsCode(PHONE);
+        String wrong = first.equals("000000") ? "111111" : "000000";
+        for (int i = 0; i < 5; i++) {
+            verifyCode(id, wrong);
+        }
+        verifyCode(id, first).andExpect(jsonPath("$.code").value("OTP_TOO_MANY_ATTEMPTS"));
+
+        resend(id).andExpect(status().isOk());
+
+        assertThat(jdbc.sql("SELECT count(*) FROM otp_codes WHERE consumed_at IS NULL AND attempts = 0")
+                        .query(Long.class)
+                        .single())
+                .isEqualTo(1);
+        verifyCode(id, lastSmsCode(PHONE)).andExpect(status().isNoContent());
     }
 
     @Test
@@ -338,6 +388,23 @@ class RegistrationIT {
 
     private ResultActions resend(String registrationId) throws Exception {
         return send("/api/v1/auth/resend-otp", Map.of("registrationId", registrationId));
+    }
+
+    private ResultActions resend(String registrationId, String address) throws Exception {
+        return mvc.perform(post("/api/v1/auth/resend-otp")
+                .with(request -> {
+                    request.setRemoteAddr(address);
+                    return request;
+                })
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("registrationId", registrationId))));
+    }
+
+    private void setting(String key, String value) {
+        jdbc.sql("UPDATE settings SET value = :value WHERE key = :key")
+                .param("value", value)
+                .param("key", key)
+                .update();
     }
 
     private ResultActions send(String path, Object body) throws Exception {

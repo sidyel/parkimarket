@@ -15,6 +15,7 @@ class OtpCodeTest {
     private final OtpCode code = new OtpCode(
             UUID.randomUUID(),
             "+221771234567",
+            "192.0.2.10",
             OtpChannel.SMS,
             OtpPurpose.INSCRIPTION,
             "123456",

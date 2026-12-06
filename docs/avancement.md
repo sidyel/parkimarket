@@ -34,7 +34,8 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 05/12/2026 · 1.1 Inscription et validation par code (F-CLI-01, RG-03, SEC-01, SEC-04 envois, SEC-05)
 - 05/12/2026 · Inscription sans révélation des comptes existants (F-CLI-01) · `e2e1090`
 - 06/12/2026 · 1.2 Connexion, jetons, rôles, guards, premier administrateur (F-CLI-02, SEC-01 à 04) · `e9a24c5`
-- 06/12/2026 · 1.3 Mot de passe oublié, limites de connexion par téléphone et adresse IP (F-CLI-03, SEC-04, SEC-05)
+- 06/12/2026 · 1.3 Mot de passe oublié, limites de connexion par téléphone et adresse IP (F-CLI-03, SEC-04, SEC-05) · `daa716e`
+- 06/12/2026 · Limites d’envoi de codes par destinataire et adresse IP (SEC-04, SEC-05)
 
 ## Reporté aux lots suivants
 

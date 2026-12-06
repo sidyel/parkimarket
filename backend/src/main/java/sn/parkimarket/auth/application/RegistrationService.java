@@ -55,7 +55,8 @@ public class RegistrationService {
         return new RegistrationOptions(smsCountries(), passwords.minLength(), settings.getInt(OtpService.LENGTH));
     }
 
-    public RegistrationReceipt register(RegistrationCommand command) {
+    /** @param address adresse IP de l'appelant (SEC-04) */
+    public RegistrationReceipt register(RegistrationCommand command, String address) {
         PhoneNumber phone = PhoneNumber.parse(command.phone())
                 .orElseThrow(() -> badRequest(INVALID_PHONE, "Ce numéro de téléphone n'est pas valide."));
         String email = User.normalizeEmail(command.email());
@@ -72,10 +73,10 @@ public class RegistrationService {
                 email,
                 passwordEncoder.encode(command.password()),
                 channel));
-        return send(pending);
+        return send(pending, address);
     }
 
-    public RegistrationReceipt resend(UUID registrationId) {
+    public RegistrationReceipt resend(UUID registrationId, String address) {
         PendingRegistration pending = find(registrationId);
         String region = PhoneNumber.parse(pending.getPhone())
                 .map(PhoneNumber::region)
@@ -83,7 +84,7 @@ public class RegistrationService {
         OtpChannel channel = channelFor(region);
         requireEmail(channel, pending.getEmail());
         pending.useChannel(channel);
-        return send(pending);
+        return send(pending, address);
     }
 
     @Transactional(noRollbackFor = OtpException.class)
@@ -105,13 +106,14 @@ public class RegistrationService {
         registrations.deleteByPhone(pending.getPhone());
     }
 
-    private RegistrationReceipt send(PendingRegistration pending) {
+    private RegistrationReceipt send(PendingRegistration pending, String address) {
         String target = pending.target();
         boolean exists = accountExists(pending);
         OtpChannel channel = pending.getChannel();
         Instant expiresAt = otp.issue(
                 pending.getId(),
                 target,
+                address,
                 channel,
                 OtpPurpose.INSCRIPTION,
                 (code, validity) -> deliver(channel, target, exists, code, validity));

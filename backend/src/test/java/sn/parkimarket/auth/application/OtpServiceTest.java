@@ -37,6 +37,8 @@ class OtpServiceTest {
     private final SettingService settings = mock(SettingService.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final CodeDelivery delivery = mock(CodeDelivery.class);
+    private static final String ADDRESS = "192.0.2.10";
+
     private final OtpService service = new OtpService(codes, settings, encoder, Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
@@ -44,14 +46,15 @@ class OtpServiceTest {
         when(settings.getInt(OtpService.LENGTH)).thenReturn(6);
         when(settings.getInt(OtpService.VALIDITY_MINUTES)).thenReturn(10);
         when(settings.getInt(OtpService.MAX_ATTEMPTS)).thenReturn(5);
-        when(settings.getInt(OtpService.MAX_SENDS_PER_HOUR)).thenReturn(3);
+        when(settings.getInt(OtpService.MAX_SENDS_PER_ADDRESS)).thenReturn(3);
+        when(settings.getInt(OtpService.MAX_SENDS_PER_TARGET)).thenReturn(10);
         when(encoder.encode(anyString())).thenReturn("haché");
         when(codes.findBySubjectIdAndPurposeAndConsumedAtIsNull(any(), any())).thenReturn(List.of());
     }
 
     @Test
     void sec05_deliversSixDigitsAndStoresOnlyTheHash() {
-        Instant expiresAt = service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION, delivery);
+        Instant expiresAt = issue();
 
         ArgumentCaptor<String> sent = ArgumentCaptor.forClass(String.class);
         verify(delivery).deliver(sent.capture(), eq(Duration.ofMinutes(10)));
@@ -63,18 +66,32 @@ class OtpServiceTest {
     }
 
     @Test
-    void sec04_refusesAFourthCodeWithinTheHour() {
-        when(codes.countByTargetAndCreatedAtAfter(PHONE, NOW.minus(Duration.ofHours(1))))
+    void sec04_refusesAFourthCodeFromTheSameAddressWithinTheHour() {
+        when(codes.countByTargetAndSenderIpAndCreatedAtAfter(PHONE, ADDRESS, NOW.minus(Duration.ofHours(1))))
                 .thenReturn(3L);
 
-        assertThatThrownBy(
-                        () -> service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION, delivery))
-                .isInstanceOfSatisfying(ApiException.class, ex -> {
-                    assertThat(ex.getCode()).isEqualTo(OtpService.OTP_RATE_LIMITED);
-                    assertThat(ex.getStatus().value()).isEqualTo(429);
-                });
+        assertRateLimited();
+    }
+
+    @Test
+    void sec04_refusesAnEleventhCodeForTheSameRecipientWithinTheHour() {
+        when(codes.countByTargetAndCreatedAtAfter(PHONE, NOW.minus(Duration.ofHours(1))))
+                .thenReturn(10L);
+
+        assertRateLimited();
+    }
+
+    private void assertRateLimited() {
+        assertThatThrownBy(this::issue).isInstanceOfSatisfying(ApiException.class, ex -> {
+            assertThat(ex.getCode()).isEqualTo(OtpService.OTP_RATE_LIMITED);
+            assertThat(ex.getStatus().value()).isEqualTo(429);
+        });
         verify(codes, never()).save(any());
         verifyNoInteractions(delivery);
+    }
+
+    private Instant issue() {
+        return service.issue(UUID.randomUUID(), PHONE, ADDRESS, OtpChannel.SMS, OtpPurpose.INSCRIPTION, delivery);
     }
 
     @Test

@@ -62,6 +62,7 @@ class PasswordResetIT {
     private static final Pattern CODE = Pattern.compile("\\b([0-9]{6})\\b");
     private static final int WAIT = 5000;
     private static final int SILENCE = 500;
+    private static final String ATTACKER = "203.0.113.66";
 
     @TestConfiguration(proxyBeanMethods = false)
     static class TimeConfiguration {
@@ -200,6 +201,62 @@ class PasswordResetIT {
     }
 
     @Test
+    void sec04_aThirdPartyCannotUseUpTheOwnersCodes() throws Exception {
+        account(PHONE, null, true, false);
+        for (int i = 0; i < 3; i++) {
+            forgot(PHONE, ATTACKER).andExpect(status().isAccepted());
+        }
+        forgot(PHONE, ATTACKER).andExpect(status().isTooManyRequests());
+        smsCode(PHONE, 3);
+
+        forgot(PHONE).andExpect(status().isAccepted());
+
+        reset(PHONE, smsCode(PHONE, 4), NEW).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void sec04_capsAnAccountAtTenCodesPerHourAcrossAddressesAndIdentifiers() throws Exception {
+        account(PHONE, EMAIL, true, true);
+        for (int i = 1; i <= 10; i++) {
+            forgot(PHONE, "198.51.100." + i).andExpect(status().isAccepted());
+        }
+
+        forgot(PHONE, "198.51.100.200").andExpect(status().isTooManyRequests());
+        // Par l'autre identifiant : acceptée sans le dire, mais plus rien ne part.
+        forgot(EMAIL, "198.51.100.201").andExpect(status().isAccepted());
+
+        verify(sms, after(SILENCE).times(10)).send(eq(PHONE), anyString());
+    }
+
+    @Test
+    void sec05_aNewRequestCancelsThePreviousCodeAndRestoresTheAttempts() throws Exception {
+        account(PHONE, null, true, false);
+        forgot(PHONE);
+        String first = smsCode(PHONE, 1);
+        for (int i = 0; i < 5; i++) {
+            reset(PHONE, "0000000", NEW);
+        }
+        reset(PHONE, first, NEW).andExpect(jsonPath("$.code").value("OTP_TOO_MANY_ATTEMPTS"));
+
+        forgot(PHONE);
+
+        reset(PHONE, smsCode(PHONE, 2), NEW).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void fCli03_aResetCancelsTheCodeAskedWithTheOtherIdentifier() throws Exception {
+        account(PHONE, EMAIL, true, true);
+        forgot(PHONE);
+        String byPhone = smsCode(PHONE, 1);
+        forgot(EMAIL);
+        String byEmail = emailCode(EMAIL, 2);
+
+        reset(EMAIL, byEmail, NEW).andExpect(status().isNoContent());
+
+        reset(PHONE, byPhone, "Autre2028").andExpect(jsonPath("$.code").value("OTP_INVALID"));
+    }
+
+    @Test
     void fCli03_staysPossibleDuringALoginBlockAndLiftsIt() throws Exception {
         account(PHONE, null, true, false);
         for (int address = 1; address <= 4; address++) {
@@ -266,7 +323,11 @@ class PasswordResetIT {
     }
 
     private ResultActions forgot(String identifier) throws Exception {
-        return send("/api/v1/auth/forgot-password", Map.of("identifier", identifier), "192.0.2.10");
+        return forgot(identifier, "192.0.2.10");
+    }
+
+    private ResultActions forgot(String identifier, String address) throws Exception {
+        return send("/api/v1/auth/forgot-password", Map.of("identifier", identifier), address);
     }
 
     private ResultActions reset(String identifier, String code, String password) throws Exception {
