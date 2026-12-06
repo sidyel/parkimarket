@@ -27,6 +27,11 @@ spring:
     encoding: UTF-8
     fallback-to-system-locale: false
 
+server:
+  # Derrière Nginx ou le serveur de développement, l'adresse du visiteur vient de X-Forwarded-For.
+  # Tomcat ne la croit que si l'appel arrive d'un réseau privé (SEC-04).
+  forward-headers-strategy: native
+
 app:
   jwt:
     # SEC-02 : clés RS256 au format PEM. Sans elles, l'application ne démarre pas.

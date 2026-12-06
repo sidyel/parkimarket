@@ -9,6 +9,12 @@ export const routes: Routes = [
     loadComponent: () => import('./public/auth/login/login').then((m) => m.Login),
   },
   {
+    path: 'mot-de-passe-oublie',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./public/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
     path: 'changer-mot-de-passe',
     canActivate: [authGuard],
     loadComponent: () =>

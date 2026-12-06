@@ -7,6 +7,7 @@ api/api.ts
 api/auth.service.ts
 api/features.service.ts
 api/me.service.ts
+api/password-reset.service.ts
 api/registration.service.ts
 configuration.ts
 encoder.ts
@@ -14,6 +15,7 @@ git_push.sh
 index.ts
 model/change-password-request.ts
 model/features.ts
+model/forgot-password-request.ts
 model/login-request.ts
 model/me.ts
 model/models.ts
@@ -21,6 +23,7 @@ model/register-request.ts
 model/registration-options.ts
 model/registration.ts
 model/resend-otp-request.ts
+model/reset-password-request.ts
 model/session.ts
 model/verify-otp-request.ts
 param.ts

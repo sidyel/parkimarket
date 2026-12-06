@@ -17,7 +17,6 @@ import sn.parkimarket.auth.domain.OtpCode;
 import sn.parkimarket.auth.domain.OtpPurpose;
 import sn.parkimarket.auth.infrastructure.OtpCodeRepository;
 import sn.parkimarket.common.error.ApiException;
-import sn.parkimarket.notification.application.OtpNotifier;
 
 /** Émission et vérification des codes à usage unique (SEC-04, SEC-05). */
 @Service
@@ -35,20 +34,19 @@ public class OtpService {
     private final OtpCodeRepository codes;
     private final SettingService settings;
     private final PasswordEncoder passwordEncoder;
-    private final OtpNotifier notifier;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     /**
-     * @param accountNotice le destinataire a déjà un compte : un message le lui dit à la place du
-     *     code. Le reste est identique (essais, durée, limite), pour que rien ne le distingue.
+     * Crée un code et laisse l'appelant décider de ce qui part. Le reste (durée, essais, limite) est
+     * identique même quand rien n'est envoyé, pour que rien ne distingue un compte existant.
+     *
+     * @param target clé de la limite d'envois : numéro ou adresse visés
      */
-    public IssuedOtp issue(
-            UUID subjectId, String target, OtpChannel channel, OtpPurpose purpose, boolean accountNotice) {
+    public Instant issue(UUID subjectId, String target, OtpChannel channel, OtpPurpose purpose, CodeDelivery delivery) {
         Instant now = clock.instant();
         codes.lockTarget(target);
-        if (codes.countByTargetAndCreatedAtAfter(target, now.minus(SEND_WINDOW))
-                >= settings.getInt(MAX_SENDS_PER_HOUR)) {
+        if (recentSends(target) >= maxSendsPerHour()) {
             throw new ApiException(
                     HttpStatus.TOO_MANY_REQUESTS,
                     OTP_RATE_LIMITED,
@@ -61,23 +59,17 @@ public class OtpService {
         Duration validity = Duration.ofMinutes(settings.getInt(VALIDITY_MINUTES));
         Instant expiresAt = now.plus(validity);
         codes.save(new OtpCode(subjectId, target, channel, purpose, passwordEncoder.encode(code), expiresAt));
-        switch (channel) {
-            case SMS -> {
-                if (accountNotice) {
-                    notifier.sendAccountNoticeBySms(target);
-                } else {
-                    notifier.sendBySms(target, code, validity);
-                }
-            }
-            case EMAIL -> {
-                if (accountNotice) {
-                    notifier.sendAccountNoticeByEmail(target);
-                } else {
-                    notifier.sendByEmail(target, code, validity);
-                }
-            }
-        }
-        return new IssuedOtp(channel, target, expiresAt);
+        delivery.deliver(code, validity);
+        return expiresAt;
+    }
+
+    /** Codes créés pour cette clé dans l'heure écoulée (SEC-04). */
+    public long recentSends(String target) {
+        return codes.countByTargetAndCreatedAtAfter(target, clock.instant().minus(SEND_WINDOW));
+    }
+
+    public int maxSendsPerHour() {
+        return settings.getInt(MAX_SENDS_PER_HOUR);
     }
 
     /** @return le canal qui vient d'être prouvé */

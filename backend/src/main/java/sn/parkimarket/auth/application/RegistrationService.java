@@ -2,6 +2,7 @@ package sn.parkimarket.auth.application;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import sn.parkimarket.auth.domain.PendingRegistration;
 import sn.parkimarket.auth.domain.PhoneNumber;
 import sn.parkimarket.auth.infrastructure.PendingRegistrationRepository;
 import sn.parkimarket.common.error.ApiException;
+import sn.parkimarket.notification.application.OtpNotifier;
 import sn.parkimarket.user.application.NewAccount;
 import sn.parkimarket.user.application.UserService;
 import sn.parkimarket.user.domain.User;
@@ -42,6 +44,7 @@ public class RegistrationService {
     private final PendingRegistrationRepository registrations;
     private final UserService users;
     private final OtpService otp;
+    private final OtpNotifier notifier;
     private final PasswordRules passwords;
     private final SettingService settings;
     private final PasswordEncoder passwordEncoder;
@@ -104,10 +107,36 @@ public class RegistrationService {
 
     private RegistrationReceipt send(PendingRegistration pending) {
         String target = pending.target();
-        IssuedOtp issued = otp.issue(
-                pending.getId(), target, pending.getChannel(), OtpPurpose.INSCRIPTION, accountExists(pending));
+        boolean exists = accountExists(pending);
+        OtpChannel channel = pending.getChannel();
+        Instant expiresAt = otp.issue(
+                pending.getId(),
+                target,
+                channel,
+                OtpPurpose.INSCRIPTION,
+                (code, validity) -> deliver(channel, target, exists, code, validity));
         String masked = pending.getChannel() == OtpChannel.SMS ? Masking.phone(target) : Masking.email(target);
-        return new RegistrationReceipt(pending.getId(), pending.getChannel(), masked, issued.expiresAt());
+        return new RegistrationReceipt(pending.getId(), channel, masked, expiresAt);
+    }
+
+    /** Le titulaire d'un compte existant reçoit un message à la place du code (F-CLI-01). */
+    private void deliver(OtpChannel channel, String target, boolean accountExists, String code, Duration validity) {
+        switch (channel) {
+            case SMS -> {
+                if (accountExists) {
+                    notifier.sendAccountNoticeBySms(target);
+                } else {
+                    notifier.sendBySms(target, code, validity);
+                }
+            }
+            case EMAIL -> {
+                if (accountExists) {
+                    notifier.sendAccountNoticeByEmail(target);
+                } else {
+                    notifier.sendByEmail(target, code, validity);
+                }
+            }
+        }
     }
 
     /** Un compte tient déjà le numéro, ou l'adresse que cette inscription prétend prouver. */

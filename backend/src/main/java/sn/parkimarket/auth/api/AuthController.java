@@ -3,6 +3,7 @@ package sn.parkimarket.auth.api;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -33,8 +34,9 @@ public class AuthController {
 
     @PostMapping(path = "/auth/login", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "login", summary = "Connexion (F-CLI-02, SEC-04)")
-    public ResponseEntity<SessionResponse> login(@Valid @RequestBody LoginRequest request) {
-        return cookie.respond(logins.login(request.identifier(), request.password()));
+    public ResponseEntity<SessionResponse> login(
+            @Valid @RequestBody LoginRequest request, @Parameter(hidden = true) HttpServletRequest http) {
+        return cookie.respond(logins.login(request.identifier(), request.password(), http.getRemoteAddr()));
     }
 
     @PostMapping(path = "/auth/refresh", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -57,8 +59,12 @@ public class AuthController {
     @PostMapping(path = "/me/password", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("isAuthenticated()")
     @Operation(operationId = "changePassword", summary = "Nouveau mot de passe ; les autres connexions tombent")
-    public ResponseEntity<SessionResponse> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+    public ResponseEntity<SessionResponse> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request, @Parameter(hidden = true) HttpServletRequest http) {
         return cookie.respond(passwordChanges.change(
-                CurrentUser.id().orElseThrow(), request.currentPassword(), request.newPassword()));
+                CurrentUser.id().orElseThrow(),
+                request.currentPassword(),
+                request.newPassword(),
+                http.getRemoteAddr()));
     }
 }

@@ -3,6 +3,7 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 export const serverRoutes: ServerRoute[] = [
   // Formulaires de compte : rendus dans le navigateur, sans intérêt pour le référencement.
   { path: 'connexion', renderMode: RenderMode.Client },
+  { path: 'mot-de-passe-oublie', renderMode: RenderMode.Client },
   { path: 'changer-mot-de-passe', renderMode: RenderMode.Client },
   { path: 'inscription', renderMode: RenderMode.Client },
   { path: 'verification', renderMode: RenderMode.Client },

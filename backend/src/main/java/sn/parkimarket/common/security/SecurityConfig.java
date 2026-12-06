@@ -40,7 +40,9 @@ public class SecurityConfig {
         "/api/v1/auth/resend-otp",
         "/api/v1/auth/login",
         "/api/v1/auth/refresh",
-        "/api/v1/auth/logout"
+        "/api/v1/auth/logout",
+        "/api/v1/auth/forgot-password",
+        "/api/v1/auth/reset-password"
     };
 
     /** Ouverts seulement quand la documentation est activée, c'est-à-dire en développement. */

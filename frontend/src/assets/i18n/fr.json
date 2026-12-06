@@ -109,7 +109,7 @@
     "REGISTRATION_NOT_FOUND": "Cette inscription n’est plus en cours. Recommencez l’inscription.",
     "INVALID_CREDENTIALS": "Identifiant ou mot de passe incorrect.",
     "ACCOUNT_SUSPENDED": "Ce compte est suspendu. Contactez l’assistance.",
-    "LOGIN_RATE_LIMITED": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "LOGIN_RATE_LIMITED": "Trop de tentatives. Réessayez plus tard ou utilisez « Mot de passe oublié ».",
     "SESSION_EXPIRED": "Votre session a pris fin. Reconnectez-vous.",
     "CURRENT_PASSWORD_INVALID": "Le mot de passe actuel est incorrect.",
     "PASSWORD_UNCHANGED": "Choisissez un mot de passe différent de l’actuel.",
@@ -127,7 +127,8 @@
     "errors": {
       "identifier": "Saisissez votre téléphone ou votre adresse e-mail.",
       "password": "Saisissez votre mot de passe."
-    }
+    },
+    "forgot": "Mot de passe oublié ?"
   },
   "password": {
     "metaTitle": "Changer mon mot de passe – ParkiMarket",
@@ -144,5 +145,17 @@
       "current": "Saisissez votre mot de passe actuel.",
       "confirmation": "Les deux saisies sont différentes."
     }
+  },
+  "forgot": {
+    "metaTitle": "Mot de passe oublié – ParkiMarket",
+    "title": "Mot de passe oublié",
+    "intro": "Indiquez votre téléphone ou votre adresse e-mail : nous vous envoyons un code.",
+    "submit": "Recevoir un code",
+    "back": "Retour à la connexion",
+    "codeIntro": "Saisissez le code reçu, puis choisissez un nouveau mot de passe.",
+    "sent": "Si un compte correspond, un code vient d’être envoyé.",
+    "resent": "Si un compte correspond, un nouveau code vient d’être envoyé.",
+    "restart": "Changer d’identifiant",
+    "done": "Votre mot de passe est changé. Connectez-vous avec le nouveau."
   }
 }

@@ -7,6 +7,7 @@ import { RegistrationService } from '../../api';
 import { AuthSession } from '../../core/auth/auth-session';
 import { errorMessage } from '../../core/errors/error-message';
 import { problemCode } from '../../core/errors/problem';
+import { isPasswordAcceptable } from '../../core/validation/password';
 import { Button } from '../../shared/ui/button/button';
 import { Field } from '../../shared/ui/field/field';
 import { FieldControl } from '../../shared/ui/field/field-control';
@@ -53,7 +54,7 @@ export class ChangePassword {
     if (!current) {
       errors.current = this.translate.instant('password.errors.current');
     }
-    if (next.length < (this.minLength() ?? 1) || !/\p{L}/u.test(next) || !/\p{Nd}/u.test(next)) {
+    if (!isPasswordAcceptable(next, this.minLength())) {
       errors.next = errorMessage(this.translate, 'WEAK_PASSWORD');
     }
     if (next !== confirmation) {

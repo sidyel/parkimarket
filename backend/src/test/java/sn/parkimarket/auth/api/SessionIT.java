@@ -55,6 +55,8 @@ class SessionIT {
     private static final String PHONE = "+221771234567";
     private static final String PASSWORD = "Dakar2026";
     private static final String COOKIE = "pm_refresh";
+    private static final String OWNER = "192.0.2.10";
+    private static final String ATTACKER = "203.0.113.66";
 
     @TestConfiguration(proxyBeanMethods = false)
     static class TimeConfiguration {
@@ -266,31 +268,61 @@ class SessionIT {
     }
 
     @Test
-    void sec04_allowsFiveLoginAttemptsPerFifteenMinutesAndPerPhone() throws Exception {
+    void sec04_allowsFiveFailuresPerFifteenMinutesPerPhoneAndAddress() throws Exception {
         jdbc.sql("UPDATE users SET email_verified = true").update();
-        for (int i = 0; i < 5; i++) {
-            login(PHONE, "Mauvais2026").andExpect(status().isUnauthorized());
-        }
+        failures(5, ATTACKER);
 
         // Même le bon mot de passe, et même par l'adresse e-mail.
-        login(PHONE, PASSWORD)
+        login(PHONE, PASSWORD, ATTACKER)
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.code").value("LOGIN_RATE_LIMITED"));
-        login("awa@example.sn", PASSWORD).andExpect(status().isTooManyRequests());
-        login("+221781111111", "Mauvais2026").andExpect(status().isUnauthorized());
+        login("awa@example.sn", PASSWORD, ATTACKER).andExpect(status().isTooManyRequests());
+        // Le titulaire, depuis une autre adresse, n'est pas bloqué.
+        login(PHONE, PASSWORD, OWNER).andExpect(status().isOk());
+        login("+221781111111", "Mauvais2026", ATTACKER).andExpect(status().isUnauthorized());
 
         clock.advance(Duration.ofMinutes(15));
 
-        login(PHONE, PASSWORD).andExpect(status().isOk());
+        login(PHONE, PASSWORD, ATTACKER).andExpect(status().isOk());
     }
 
     @Test
-    void sec04_aSuccessfulLoginResetsTheCounter() throws Exception {
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 4; j++) {
-                login(PHONE, "Mauvais2026").andExpect(status().isUnauthorized());
-            }
-            login(PHONE, PASSWORD).andExpect(status().isOk());
+    void sec04_blocksTheAccountForEveryoneAfterTwentyFailuresInAnHour() throws Exception {
+        for (int address = 1; address <= 3; address++) {
+            failures(5, "198.51.100." + address);
+        }
+        // Les essais refusés par la limite d'une adresse ne comptent pas contre le compte.
+        for (int i = 0; i < 10; i++) {
+            login(PHONE, PASSWORD, "198.51.100.1").andExpect(status().isTooManyRequests());
+        }
+        failures(4, "198.51.100.4");
+        login(PHONE, PASSWORD, OWNER).andExpect(status().isOk());
+        failures(1, "198.51.100.5");
+
+        login(PHONE, PASSWORD, OWNER).andExpect(status().isTooManyRequests());
+
+        clock.advance(Duration.ofHours(1));
+
+        login(PHONE, PASSWORD, OWNER).andExpect(status().isOk());
+    }
+
+    @Test
+    void sec04_followsTheAccountThresholdFromTheSettings() throws Exception {
+        setting("security.login.account_max_failures", "2");
+        try {
+            failures(2, ATTACKER);
+
+            login(PHONE, PASSWORD, OWNER).andExpect(status().isTooManyRequests());
+        } finally {
+            setting("security.login.account_max_failures", "20");
+        }
+    }
+
+    @Test
+    void sec04_aSuccessfulLoginIsNotAFailure() throws Exception {
+        for (int i = 0; i < 4; i++) {
+            failures(4, OWNER);
+            login(PHONE, PASSWORD, OWNER).andExpect(status().isOk());
         }
     }
 
@@ -304,8 +336,29 @@ class SessionIT {
                 .contains(awa.getId().toString());
     }
 
+    private void failures(int count, String address) throws Exception {
+        for (int i = 0; i < count; i++) {
+            login(PHONE, "Mauvais2026", address).andExpect(status().isUnauthorized());
+        }
+    }
+
+    private void setting(String key, String value) {
+        jdbc.sql("UPDATE settings SET value = :value WHERE key = :key")
+                .param("value", value)
+                .param("key", key)
+                .update();
+    }
+
     private ResultActions login(String identifier, String password) throws Exception {
+        return login(identifier, password, OWNER);
+    }
+
+    private ResultActions login(String identifier, String password, String address) throws Exception {
         return mvc.perform(post("/api/v1/auth/login")
+                .with(request -> {
+                    request.setRemoteAddr(address);
+                    return request;
+                })
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("identifier", identifier, "password", password))));
     }

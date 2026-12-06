@@ -27,7 +27,6 @@ import sn.parkimarket.auth.domain.OtpCode;
 import sn.parkimarket.auth.domain.OtpPurpose;
 import sn.parkimarket.auth.infrastructure.OtpCodeRepository;
 import sn.parkimarket.common.error.ApiException;
-import sn.parkimarket.notification.application.OtpNotifier;
 
 class OtpServiceTest {
 
@@ -37,9 +36,8 @@ class OtpServiceTest {
     private final OtpCodeRepository codes = mock(OtpCodeRepository.class);
     private final SettingService settings = mock(SettingService.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
-    private final OtpNotifier notifier = mock(OtpNotifier.class);
-    private final OtpService service =
-            new OtpService(codes, settings, encoder, notifier, Clock.fixed(NOW, ZoneOffset.UTC));
+    private final CodeDelivery delivery = mock(CodeDelivery.class);
+    private final OtpService service = new OtpService(codes, settings, encoder, Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
     void defaults() {
@@ -52,16 +50,16 @@ class OtpServiceTest {
     }
 
     @Test
-    void sec05_sendsSixDigitsAndStoresOnlyTheHash() {
-        IssuedOtp issued = service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION, false);
+    void sec05_deliversSixDigitsAndStoresOnlyTheHash() {
+        Instant expiresAt = service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION, delivery);
 
         ArgumentCaptor<String> sent = ArgumentCaptor.forClass(String.class);
-        verify(notifier).sendBySms(eq(PHONE), sent.capture(), eq(Duration.ofMinutes(10)));
+        verify(delivery).deliver(sent.capture(), eq(Duration.ofMinutes(10)));
         assertThat(sent.getValue()).matches("[0-9]{6}");
         ArgumentCaptor<OtpCode> stored = ArgumentCaptor.forClass(OtpCode.class);
         verify(codes).save(stored.capture());
         assertThat(stored.getValue().getCodeHash()).isEqualTo("haché");
-        assertThat(issued.expiresAt()).isEqualTo(NOW.plus(Duration.ofMinutes(10)));
+        assertThat(expiresAt).isEqualTo(NOW.plus(Duration.ofMinutes(10)));
     }
 
     @Test
@@ -69,13 +67,14 @@ class OtpServiceTest {
         when(codes.countByTargetAndCreatedAtAfter(PHONE, NOW.minus(Duration.ofHours(1))))
                 .thenReturn(3L);
 
-        assertThatThrownBy(() -> service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION, false))
+        assertThatThrownBy(
+                        () -> service.issue(UUID.randomUUID(), PHONE, OtpChannel.SMS, OtpPurpose.INSCRIPTION, delivery))
                 .isInstanceOfSatisfying(ApiException.class, ex -> {
                     assertThat(ex.getCode()).isEqualTo(OtpService.OTP_RATE_LIMITED);
                     assertThat(ex.getStatus().value()).isEqualTo(429);
                 });
         verify(codes, never()).save(any());
-        verifyNoInteractions(notifier);
+        verifyNoInteractions(delivery);
     }
 
     @Test

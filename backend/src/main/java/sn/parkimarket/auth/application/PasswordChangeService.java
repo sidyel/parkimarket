@@ -26,13 +26,13 @@ public class PasswordChangeService {
     private final PasswordEncoder passwordEncoder;
 
     /** @return une nouvelle connexion : toutes les précédentes sont révoquées */
-    public Session change(UUID userId, String currentPassword, String newPassword) {
+    public Session change(UUID userId, String currentPassword, String newPassword, String address) {
         User user = users.findById(userId).filter(User::canSignIn).orElseThrow(SessionException::new);
-        limiter.attempt(user.getPhone());
+        limiter.attempt(user.getPhone(), address);
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw badRequest(CURRENT_PASSWORD_INVALID, "Le mot de passe actuel est incorrect.");
         }
-        limiter.succeeded(user.getPhone());
+        limiter.succeeded(user.getPhone(), address);
         passwords.check(newPassword);
         if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
             throw badRequest(PASSWORD_UNCHANGED, "Choisissez un mot de passe différent de l'actuel.");

@@ -23,6 +23,9 @@
         <button pmButton variant="primary" size="lg" block type="submit" [disabled]="sending()">
           {{ 'login.submit' | translate }}
         </button>
+        <a pmButton variant="ghost" block routerLink="/mot-de-passe-oublie">
+          {{ 'login.forgot' | translate }}
+        </a>
         <a pmButton variant="ghost" block routerLink="/inscription">
           {{ 'login.register' | translate }}
         </a>

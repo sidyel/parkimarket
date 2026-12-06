@@ -108,7 +108,7 @@ Chaque fonctionnalité porte un identifiant à citer dans les commits et les tes
 | --- | --- | --- | --- |
 | F-CLI-01 | Inscription | Nom, prénom, téléphone (obligatoire, numéro international au format E.164, +221 proposé par défaut), e-mail, mot de passe. Validation par code OTP envoyé par SMS si le pays du numéro figure dans le paramètre `sms.allowed_countries`, sinon par e-mail, alors obligatoire. L'inscription ne révèle pas si un compte existe : la réponse est la même, et le titulaire d'un compte existant reçoit à la place du code un message l'invitant à se connecter ou à réinitialiser son mot de passe. | 1 |
 | F-CLI-02 | Connexion | Par téléphone ou e-mail + mot de passe. Jeton JWT d'accès (15 min) et jeton de rafraîchissement (7 jours). | 1 |
-| F-CLI-03 | Mot de passe oublié | Réinitialisation par code OTP, valable 10 minutes. | 1 |
+| F-CLI-03 | Mot de passe oublié | Réinitialisation par code OTP, valable 10 minutes. SMS vers un numéro d’un pays couvert, copie à l’adresse e-mail prouvée. Même réponse que le compte existe ou non. Ferme les connexions ouvertes. | 1 |
 | F-CLI-04 | Profil | Photo, adresse, ville, date de naissance, langue préférée. | 1 |
 | F-CLI-05 | Vérification d'identité | Téléversement CNI ou passeport et permis de conduire. Obligatoire avant la première location sans chauffeur. Validation par l'admin ou le propriétaire. | 3 |
 | F-CLI-06 | Suppression du compte | Possible seulement sans réservation en cours ni solde dû. Données anonymisées, historique financier conservé. | 6 |
@@ -266,7 +266,7 @@ L'administrateur valide les parkings, modère le contenu, suit tout l'argent qui
 
 | ID | Fonctionnalité | Détail | Lot |
 | --- | --- | --- | --- |
-| F-ADM-10 | Gestion des utilisateurs | Recherche, fiche complète, historique, suspension, réactivation, réinitialisation du mot de passe. | 2 |
+| F-ADM-10 | Gestion des utilisateurs | Recherche, fiche complète, historique, suspension, réactivation, réinitialisation du mot de passe. Une suspension coupe l’accès immédiatement, sans attendre l’expiration du jeton d’accès. | 2 |
 | F-ADM-11 | Validation des parkings | Contrôle des documents (NINEA, RCCM, pièce d'identité), validation ou refus avec motif. Attribution du badge « vérifié ». | 2 |
 | F-ADM-12 | Vérification d'identité client | Validation ou refus des pièces d'identité et permis. | 3 |
 | F-ADM-13 | Suspension d'un parking | Annonces masquées, nouvelles réservations bloquées, réservations en cours maintenues. Motif obligatoire. | 2 |
@@ -964,7 +964,7 @@ Dans chaque module backend : `api/` (contrôleurs + DTO), `application/` (servic
 | SEC-01 | Mots de passe hachés en BCrypt (coût 12) ou Argon2. 8 caractères minimum, dont une lettre et un chiffre. |
 | SEC-02 | Access token JWT signé (RS256) de 15 min, refresh token opaque de 7 jours stocké haché et rotatif, révoqué à la déconnexion et au changement de mot de passe. |
 | SEC-03 | Contrôle d'accès côté serveur sur chaque endpoint (`@PreAuthorize`) et vérification d'appartenance : un propriétaire ou gestionnaire n'accède qu'aux données de ses parkings. Les guards Angular ne sont qu'un confort d'affichage. |
-| SEC-04 | Limitation de débit : 5 tentatives de connexion par 15 min et par téléphone, 3 envois d'OTP par heure, 100 requêtes par minute et par IP (Bucket4j). |
+| SEC-04 | Limitation de débit (Bucket4j) : 5 échecs de connexion par 15 min et par couple téléphone + adresse IP ; compte bloqué pour tous au-delà de 20 échecs par heure, toutes IP confondues ; « Mot de passe oublié » reste possible pendant un blocage et le lève ; 3 envois d'OTP par heure ; 100 requêtes par minute et par IP. Seuils réglables dans `settings`. |
 | SEC-05 | OTP de 6 chiffres, haché, valable 10 min, 5 essais maximum. |
 | SEC-06 | Fichiers : type MIME vérifié sur le contenu, taille maximum (5 Mo photo, 10 Mo document), renommage en UUID. Documents privés (identité, carte grise, NINEA) servis uniquement par URL signée de courte durée. |
 | SEC-07 | Webhooks de paiement : vérification de signature, contrôle du montant et de la référence auprès de l'agrégateur, idempotence. |
