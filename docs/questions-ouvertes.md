@@ -80,8 +80,10 @@ valeur par défaut qu'il a appliquée en attendant.
 | Catégorie d'un véhicule (F-ADM-23, F-PRO-10) | Celle du modèle n'est qu'une valeur par défaut : le formulaire véhicule (2.6) la préremplit, l'établissement peut la changer (`vehicles.category`) | Validé (14/12/2026) |
 | Modèle absent de la liste | À prévoir : l'établissement saisit le nom du modèle (2.6), l'admin l'ajoute au référentiel depuis « À traiter » (2.4) | Validé (14/12/2026) |
 | Photo de profil (F-CLI-04) | Privée (`authenticated`) : adresses signées, en trois tailles, remises par l'API à la personne et à l'admin. Une adresse signée Cloudinary n'expire pas : elle reste valable jusqu'au remplacement de la photo | Validé (14/12/2026) |
-| Pièces obligatoires et moment du dépôt (F-PRO-01) | La demande est créée puis les pièces sont déposées une à une ; NINEA, RCCM et CNI du gérant sont attendus, et un dossier sans eux est signalé « incomplet ». À la 2.4, l'admin ne valide qu'un dossier complet | À valider |
-| Coordonnées GPS (F-PRO-01) | Facultatives : bouton « Utiliser ma position » ; la carte vient au lot 4 | À valider |
-| Modification du dossier | Pièces modifiables en attente ou après refus, plus après validation ; une pièce remplacée est conservée (RG-05). Photos modifiables sauf établissement suspendu. Modification des informations après refus : 2.4 | À valider |
-| Limites des dossiers (SEC-04, SEC-06) | Paramètres : 5 demandes en attente par compte, 10 photos, 20 documents déposés par établissement ; lien signé des documents valable 60 s | À valider |
-| PDF déposés (SEC-06) | Reconnus à leur contenu et conservés tels quels : leurs métadonnées ne sont pas retirées | À valider |
+| Pièces obligatoires et moment du dépôt (F-PRO-01) | La demande est créée puis les pièces sont déposées une à une ; NINEA, RCCM et CNI du gérant sont attendus, et un dossier sans eux est signalé « incomplet ». À la 2.4, l'admin ne valide qu'un dossier complet | Validé (14/12/2026) |
+| Coordonnées GPS (F-PRO-01) | Facultatives : bouton « Utiliser ma position » ; la carte vient au lot 4 | Validé (14/12/2026) |
+| Modification du dossier | Pièces modifiables en attente ou après refus, plus après validation ; une pièce remplacée est conservée (RG-05). Photos modifiables sauf établissement suspendu. Modification des informations après refus : 2.4 | Validé (14/12/2026) |
+| Limites des dossiers (SEC-04, SEC-06) | Paramètres : 5 demandes en attente par compte, 10 photos, 20 documents déposés par établissement ; lien signé des documents valable 60 s | Validé (14/12/2026) |
+| PDF déposés (SEC-06) | Reconnus à leur contenu et conservés tels quels : leurs métadonnées ne sont pas retirées | Validé (14/12/2026) |
+| Validation d'un dossier incomplet (F-ADM-11) | Impossible tant que le NINEA, le RCCM ou la CNI du gérant manque | Validé (14/12/2026) |
+| GPS des établissements validés (F-PRO-01, F-CLI-13) | À demander au lot 4 (carte) à ceux qui ne l'ont pas renseigné | Validé (14/12/2026) |

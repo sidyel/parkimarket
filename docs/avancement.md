@@ -6,7 +6,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
-| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels, 2.2 utilisateurs et 2.3 demande d'établissement faites (vérification Cloudinary à la main en attente) |
+| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels, 2.2 utilisateurs et 2.3 demande d'établissement validées (Cloudinary vérifié à la main) ; 2.4 en cours |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
