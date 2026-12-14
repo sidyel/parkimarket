@@ -3,6 +3,7 @@ package sn.parkimarket.parking.api;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import sn.parkimarket.common.storage.ImageSet;
@@ -11,8 +12,10 @@ import sn.parkimarket.parking.application.EstablishmentService.Dossier;
 import sn.parkimarket.parking.domain.DocumentStatus;
 import sn.parkimarket.parking.domain.DocumentType;
 import sn.parkimarket.parking.domain.EstablishmentType;
+import sn.parkimarket.parking.domain.OpeningHours;
 import sn.parkimarket.parking.domain.Parking;
 import sn.parkimarket.parking.domain.ParkingStatus;
+import sn.parkimarket.parking.domain.ServiceType;
 
 /** Dossier vu par son propriétaire. Les documents n'ont pas d'adresse : ils passent par l'API. */
 @Schema(name = "Establishment")
@@ -28,8 +31,8 @@ public record EstablishmentResponse(
 
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean verified,
         String description,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String ninea,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String rccm,
+        String ninea,
+        String rccm,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String phone,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String address,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID cityId,
@@ -39,7 +42,12 @@ public record EstablishmentResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Document> documents,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Photo> photos,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<DocumentType> missingDocuments) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<DocumentType> missingDocuments,
+        ImageSet logo,
+        ImageSet banner,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean acceptsDirectPayment,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<OpeningDay> openingHours,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ServiceType> services) {
 
     @Schema(name = "EstablishmentDocument")
     public record Document(
@@ -97,6 +105,15 @@ public record EstablishmentResponse(
                 dossier.photos().stream()
                         .map(photo -> new Photo(photo.getId(), images.publicImage(photo.getPublicId())))
                         .toList(),
-                dossier.missing());
+                dossier.missing(),
+                parking.getLogoPublicId() == null ? null : images.publicImage(parking.getLogoPublicId()),
+                parking.getBannerPublicId() == null ? null : images.publicImage(parking.getBannerPublicId()),
+                parking.isAcceptsCash(),
+                parking.getOpeningHours().stream()
+                        .sorted(Comparator.comparingInt(OpeningHours::getDayOfWeek))
+                        .map(day ->
+                                new OpeningDay(day.getDayOfWeek(), day.getOpensAt(), day.getClosesAt(), day.isClosed()))
+                        .toList(),
+                parking.getServices().stream().sorted().toList());
     }
 }

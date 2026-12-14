@@ -150,12 +150,12 @@ class ParkingReviewIT {
                 .contains("Motif : NINEA illisible");
 
         // Une seule pièce est retirée puis redéposée ; les autres restent.
-        String ninea = documentId("NINEA");
-        mvc.perform(delete(MINE + id + "/documents/" + ninea).header(HttpHeaders.AUTHORIZATION, owner))
+        String manager = documentId("CNI_GERANT");
+        mvc.perform(delete(MINE + id + "/documents/" + manager).header(HttpHeaders.AUTHORIZATION, owner))
                 .andExpect(status().isNoContent());
         send(post(MINE + id + "/resubmit"), owner, Map.of())
                 .andExpect(jsonPath("$.code").value("DOSSIER_INCOMPLETE"));
-        document("NINEA").andExpect(jsonPath("$.documents.length()").value(3));
+        document("CNI_GERANT").andExpect(jsonPath("$.documents.length()").value(3));
         send(put(MINE + id), owner, information("Parc Fann Résidence"))
                 .andExpect(jsonPath("$.name").value("Parc Fann Résidence"))
                 .andExpect(jsonPath("$.slug").value("parc-fann"));
@@ -231,6 +231,108 @@ class ParkingReviewIT {
                             .single())
                     .isEqualTo(1);
         }
+    }
+
+    @Test
+    void fAdm11_theManagersIdIsEnoughToApprove() throws Exception {
+        jdbc.sql("UPDATE parkings SET ninea = NULL, rccm = NULL").update();
+        document("CNI_GERANT");
+
+        decide("approve", admin, version(), null)
+                .andExpect(jsonPath("$.establishment.status").value("VALIDE"))
+                .andExpect(jsonPath("$.badgeReady").value(false));
+        // Le badge demande le NINEA et le RCCM, avec leurs pièces.
+        decide("verify", admin, version(), null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("BADGE_CRITERIA_MISSING"));
+    }
+
+    @Test
+    void fAdm11_changingTheProofsRemovesTheBadgeAndAsksForANewCheck() throws Exception {
+        completeDossier();
+        decide("approve", admin, version(), null);
+        decide("verify", admin, version(), null)
+                .andExpect(jsonPath("$.establishment.verified").value(true));
+
+        document("CNI_GERANT").andExpect(jsonPath("$.code").value("ESTABLISHMENT_LOCKED"));
+        document("NINEA")
+                .andExpect(jsonPath("$.status").value("VALIDE"))
+                .andExpect(jsonPath("$.verified").value(false));
+
+        assertThat(audited("ESTABLISHMENT_BADGE_REMOVED_AUTOMATICALLY")).isEqualTo(1);
+        mvc.perform(get("/api/v1/admin/inbox").header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(jsonPath("$.recheckCount").value(1))
+                .andExpect(jsonPath("$.rechecks[0].name").value("Parc Fann"));
+        decide("dismiss-check", admin, version(), null).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/inbox").header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(jsonPath("$.recheckCount").value(0));
+    }
+
+    @Test
+    void fPro02_theOwnerUpdatesTheProfileFreely() throws Exception {
+        completeDossier();
+        String url = "/api/v1/owner/parkings/" + id;
+        // Pas encore propriétaire.
+        mvc.perform(get(url).header(HttpHeaders.AUTHORIZATION, owner)).andExpect(status().isForbidden());
+        decide("approve", admin, version(), null);
+        decide("verify", admin, version(), null);
+
+        send(put(url), owner, profile("Parc Fann Plage", "001", "08:00", "19:00"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Parc Fann Plage"))
+                .andExpect(jsonPath("$.slug").value("parc-fann"))
+                .andExpect(jsonPath("$.verified").value(true))
+                .andExpect(jsonPath("$.acceptsDirectPayment").value(true))
+                .andExpect(jsonPath("$.openingHours[0].opensAt").value("08:00"))
+                .andExpect(jsonPath("$.services[0]").value("LAVAGE"));
+        send(put(url), owner, profile("Parc", "001", "19:00", "08:00")).andExpect(status().isBadRequest());
+
+        // Le NINEA change : appliqué tout de suite, badge retiré, établissement toujours validé.
+        send(put(url), owner, profile("Parc Fann Plage", "999", "08:00", "19:00"))
+                .andExpect(jsonPath("$.ninea").value("999"))
+                .andExpect(jsonPath("$.status").value("VALIDE"))
+                .andExpect(jsonPath("$.verified").value(false));
+        mvc.perform(get("/api/v1/admin/inbox").header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(jsonPath("$.recheckCount").value(1));
+    }
+
+    @Test
+    void sec03_onlyTheOwnerOfTheEstablishmentManagesIt() throws Exception {
+        completeDossier();
+        decide("approve", admin, version(), null);
+        String url = "/api/v1/owner/parkings/" + id;
+        account("+221775555555", "OWNER");
+        String stranger = signIn("+221775555555");
+
+        mvc.perform(get(url).header(HttpHeaders.AUTHORIZATION, stranger)).andExpect(status().isNotFound());
+        send(put(url), stranger, profile("Vol", "001", "08:00", "19:00")).andExpect(status().isNotFound());
+
+        String logo = url + "/logo";
+        MockMultipartFile image = new MockMultipartFile(
+                "file", "logo.png", "image/png", sn.parkimarket.common.image.TestImages.png(8, 8));
+        mvc.perform(multipart(logo).file(image).header(HttpHeaders.AUTHORIZATION, stranger))
+                .andExpect(status().isNotFound());
+        mvc.perform(multipart(logo).file(image).header(HttpHeaders.AUTHORIZATION, owner))
+                .andExpect(jsonPath("$.logo.src").exists());
+        mvc.perform(delete(logo).header(HttpHeaders.AUTHORIZATION, owner)).andExpect(status().isNoContent());
+
+        decide("suspend", admin, version(), "Plaintes");
+        send(put(url), owner, profile("Parc", "001", "08:00", "19:00"))
+                .andExpect(jsonPath("$.code").value("ESTABLISHMENT_LOCKED"));
+    }
+
+    private Map<String, Object> profile(String name, String ninea, String opens, String closes) {
+        Map<String, Object> information = new java.util.HashMap<>(information(name));
+        information.put("ninea", ninea);
+        return Map.of(
+                "information",
+                information,
+                "acceptsDirectPayment",
+                true,
+                "services",
+                List.of("LAVAGE"),
+                "openingHours",
+                List.of(Map.of("day", 1, "opensAt", opens, "closesAt", closes, "closed", false)));
     }
 
     private void completeDossier() throws Exception {

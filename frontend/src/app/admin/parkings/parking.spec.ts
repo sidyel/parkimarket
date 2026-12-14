@@ -13,6 +13,7 @@ const fiche = (missingDocuments: string[]) => ({
   ownerName: 'Cheikh Sow',
   ownerPhone: '+221770000000',
   submittedAt: '2026-12-14T10:00:00Z',
+  badgeReady: false,
   establishment: {
     id: 'p1',
     name: 'Parc Fann',

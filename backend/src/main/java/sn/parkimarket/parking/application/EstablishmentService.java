@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -50,8 +51,9 @@ public class EstablishmentService {
     public static final String LOCKED = "ESTABLISHMENT_LOCKED";
     public static final String INCOMPLETE = "DOSSIER_INCOMPLETE";
 
-    private static final List<DocumentType> REQUIRED =
-            List.of(DocumentType.NINEA, DocumentType.RCCM, DocumentType.CNI_GERANT);
+    /** Seule la pièce du gérant est obligatoire ; NINEA et RCCM renforcent la confiance. */
+    private static final List<DocumentType> REQUIRED = List.of(DocumentType.CNI_GERANT);
+
     private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 
     private final ParkingRepository parkings;
@@ -138,23 +140,23 @@ public class EstablishmentService {
         return dossier(parkings.saveAndFlush(parking));
     }
 
-    public void removeDocument(UUID ownerId, UUID id, UUID documentId) {
+    public void removeDocument(UUID ownerId, UUID id, UUID documentId, String ip) {
         Parking parking = owned(ownerId, id);
-        if (!parking.acceptsDocuments()) {
-            throw locked();
-        }
-        documents.findByParkingIdAndDeletedAtIsNullOrderByCreatedAt(id).stream()
+        ParkingDocument removed = documents.findByParkingIdAndDeletedAtIsNullOrderByCreatedAt(id).stream()
                 .filter(document -> document.getId().equals(documentId))
                 .findFirst()
-                .orElseThrow(EstablishmentService::notFound)
-                .replace(clock.instant());
-        parking.dossierChanged(clock.instant());
+                .orElseThrow(EstablishmentService::notFound);
+        if (!parking.acceptsDocument(removed.getType())) {
+            throw locked();
+        }
+        removed.replace(clock.instant());
+        documentsChanged(parking, removed.getType(), ip);
     }
 
     /** Une pièce du même type remplace la précédente, sauf « autre ». */
-    public Dossier addDocument(UUID ownerId, UUID id, DocumentType type, byte[] content) {
+    public Dossier addDocument(UUID ownerId, UUID id, DocumentType type, byte[] content, String ip) {
         Parking parking = owned(ownerId, id);
-        if (!parking.acceptsDocuments()) {
+        if (!parking.acceptsDocument(type)) {
             throw locked();
         }
         if (documents.countByParkingId(id) >= settings.getInt("files.document.max_count")) {
@@ -171,7 +173,7 @@ public class EstablishmentService {
         }
         documents.saveAndFlush(
                 new ParkingDocument(id, type, publicId, checked.type().getContentType()));
-        parking.dossierChanged(clock.instant());
+        documentsChanged(parking, type, ip);
         return dossier(parking);
     }
 
@@ -263,6 +265,43 @@ public class EstablishmentService {
         }
     }
 
+    private static String optional(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+
+    private void documentsChanged(Parking parking, DocumentType type, String ip) {
+        parking.dossierChanged(clock.instant());
+        if (type.supportsBadge()) {
+            proofChanged(parking, ip);
+        }
+    }
+
+    /** Retrait automatique du badge, journalisé (F-ADM-11). */
+    void proofChanged(Parking parking, String ip) {
+        documents.flush();
+        if (parking.proofChanged(badgeReady(dossier(parking)), clock.instant())) {
+            audit.record(
+                    "ESTABLISHMENT_BADGE_REMOVED_AUTOMATICALLY",
+                    "PARKING",
+                    parking.getId(),
+                    null,
+                    Map.of("verified", false),
+                    ip);
+        }
+    }
+
+    /** Critères du badge : les deux numéros et les deux pièces. */
+    public static boolean badgeReady(Dossier dossier) {
+        return dossier.parking().getNinea() != null
+                && dossier.parking().getRccm() != null
+                && dossier.documents().stream()
+                                .map(ParkingDocument::getType)
+                                .filter(DocumentType::supportsBadge)
+                                .distinct()
+                                .count()
+                        == 2;
+    }
+
     private void requireRoomForPending(UUID ownerId) {
         long pending = parkings.countByOwnerIdAndStatusAndDeletedAtIsNull(ownerId, ParkingStatus.EN_ATTENTE_VALIDATION);
         if (pending >= settings.getInt("establishments.max_pending")) {
@@ -270,7 +309,7 @@ public class EstablishmentService {
         }
     }
 
-    private Parking.Details details(NewEstablishment data) {
+    Parking.Details details(NewEstablishment data) {
         String phone = PhoneNumber.parse(data.phone())
                 .orElseThrow(() -> invalid("phone"))
                 .e164();
@@ -280,8 +319,8 @@ public class EstablishmentService {
                 data.type(),
                 data.name().strip(),
                 description == null || description.isBlank() ? null : description.strip(),
-                data.ninea().strip(),
-                data.rccm().strip(),
+                optional(data.ninea()),
+                optional(data.rccm()),
                 phone,
                 data.address().strip(),
                 data.cityId(),
@@ -325,7 +364,7 @@ public class EstablishmentService {
                 List.copyOf(missing));
     }
 
-    private Parking owned(UUID ownerId, UUID id) {
+    Parking owned(UUID ownerId, UUID id) {
         return parkings.findByIdAndDeletedAtIsNull(id)
                 .filter(parking -> parking.getOwnerId().equals(ownerId))
                 .orElseThrow(EstablishmentService::notFound);

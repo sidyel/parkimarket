@@ -32,6 +32,11 @@ export const routes: Routes = [
       import('./client/establishments/establishment-request').then((m) => m.EstablishmentRequest),
   },
   {
+    path: 'espace',
+    canActivate: [authGuard],
+    loadComponent: () => import('./owner/owner-space').then((m) => m.OwnerSpace),
+  },
+  {
     path: 'mes-etablissements',
     canActivate: [authGuard],
     loadComponent: () =>

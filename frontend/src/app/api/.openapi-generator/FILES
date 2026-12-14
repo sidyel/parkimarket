@@ -14,6 +14,7 @@ api/email.service.ts
 api/features.service.ts
 api/me.service.ts
 api/my-establishments.service.ts
+api/owner-parkings.service.ts
 api/password-reset.service.ts
 api/profile.service.ts
 api/referentials.service.ts
@@ -44,8 +45,10 @@ model/image-set.ts
 model/login-request.ts
 model/me.ts
 model/models.ts
+model/opening-day.ts
 model/page-response-admin-parking-summary.ts
 model/page-response-admin-user-summary.ts
+model/profile-input.ts
 model/profile-options.ts
 model/reasoned-decision-request.ts
 model/referential-input.ts

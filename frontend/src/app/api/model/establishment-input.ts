@@ -13,8 +13,8 @@ export interface EstablishmentInput {
     type: EstablishmentInputTypeEnum;
     name: string;
     description?: string;
-    ninea: string;
-    rccm: string;
+    ninea?: string;
+    rccm?: string;
     phone: string;
     address: string;
     cityId: string;

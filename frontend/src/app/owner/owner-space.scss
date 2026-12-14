@@ -1,0 +1,75 @@
+.owner__link {
+  color: var(--ocean);
+  font-weight: 600;
+}
+
+.owner__pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+.owner__picture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.owner__picture h2 {
+  margin: 0;
+}
+
+.owner__logo {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+.owner__banner {
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.owner__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.owner__group legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.owner__day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.owner__day-name {
+  width: 90px;
+}
+
+.owner__day input[type='time'] {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: inherit;
+  font: inherit;
+}
+
+.owner__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+}

@@ -13,5 +13,7 @@ import { AdminParkingSummary } from './admin-parking-summary';
 export interface AdminInbox { 
     pendingParkingCount: number;
     pendingParkings: Array<AdminParkingSummary>;
+    recheckCount: number;
+    rechecks: Array<AdminParkingSummary>;
 }
 

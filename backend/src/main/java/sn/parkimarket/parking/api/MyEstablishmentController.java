@@ -80,8 +80,9 @@ public class MyEstablishmentController {
     @DeleteMapping("/{id}/documents/{documentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(operationId = "deleteEstablishmentDocument")
-    public void removeDocument(@PathVariable UUID id, @PathVariable UUID documentId) {
-        establishments.removeDocument(user(), id, documentId);
+    public void removeDocument(
+            @PathVariable UUID id, @PathVariable UUID documentId, @Parameter(hidden = true) HttpServletRequest http) {
+        establishments.removeDocument(user(), id, documentId, http.getRemoteAddr());
     }
 
     @PostMapping(
@@ -90,9 +91,13 @@ public class MyEstablishmentController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "uploadEstablishmentDocument", summary = "PDF, JPEG ou PNG (SEC-06)")
     public EstablishmentResponse addDocument(
-            @PathVariable UUID id, @RequestParam DocumentType type, @RequestPart("file") MultipartFile file)
+            @PathVariable UUID id,
+            @RequestParam DocumentType type,
+            @RequestPart("file") MultipartFile file,
+            @Parameter(hidden = true) HttpServletRequest http)
             throws IOException {
-        return EstablishmentResponse.of(establishments.addDocument(user(), id, type, file.getBytes()), images);
+        return EstablishmentResponse.of(
+                establishments.addDocument(user(), id, type, file.getBytes(), http.getRemoteAddr()), images);
     }
 
     @GetMapping("/{id}/documents/{documentId}/content")

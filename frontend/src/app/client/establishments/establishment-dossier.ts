@@ -36,10 +36,15 @@ export class EstablishmentDossier {
       documents: documents.filter((document) => document.type === type),
     }));
   });
-  protected readonly editable = computed(() => {
+  /** Après validation, seuls le NINEA et le RCCM se déposent encore (badge). */
+  protected editable(type: DocumentType): boolean {
     const status = this.item()?.status;
-    return status === 'EN_ATTENTE_VALIDATION' || status === 'REFUSE';
-  });
+    return (
+      status === 'EN_ATTENTE_VALIDATION' ||
+      status === 'REFUSE' ||
+      (status === 'VALIDE' && (type === 'NINEA' || type === 'RCCM'))
+    );
+  }
 
   constructor() {
     inject(Title).setTitle(this.translate.instant('establishments.dossier.metaTitle'));

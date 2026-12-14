@@ -15,7 +15,7 @@ import { Button } from '../../shared/ui/button/button';
 import { Field } from '../../shared/ui/field/field';
 import { FieldControl } from '../../shared/ui/field/field-control';
 
-const REQUIRED = ['name', 'ninea', 'rccm', 'phone', 'cityId', 'address'] as const;
+const REQUIRED = ['name', 'phone', 'cityId', 'address'] as const;
 type Required = (typeof REQUIRED)[number];
 
 /**
@@ -74,8 +74,8 @@ export class EstablishmentRequest {
       this.form.setValue({
         type: item.type,
         name: item.name,
-        ninea: item.ninea,
-        rccm: item.rccm,
+        ninea: item.ninea ?? '',
+        rccm: item.rccm ?? '',
         phone: item.phone,
         cityId: item.cityId,
         districtId: item.districtId ?? '',
@@ -132,6 +132,8 @@ export class EstablishmentRequest {
     const input = {
       ...value,
       type: value.type as EstablishmentInputTypeEnum,
+      ninea: value.ninea || undefined,
+      rccm: value.rccm || undefined,
       districtId: value.districtId || undefined,
       description: value.description || undefined,
       ...this.position(),

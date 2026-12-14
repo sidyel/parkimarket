@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -18,7 +18,9 @@ import { ProfileSection } from './profile-section';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Account {
-  protected readonly user = inject(AuthSession).user;
+  private readonly session = inject(AuthSession);
+  protected readonly user = this.session.user;
+  protected readonly isOwner = computed(() => this.session.hasRole('OWNER'));
   protected readonly options = signal<ProfileOptions | null>(null);
 
   constructor() {

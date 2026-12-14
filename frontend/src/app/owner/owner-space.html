@@ -1,0 +1,206 @@
+<section class="est pm-container" aria-labelledby="owner-title">
+  <h1 id="owner-title" class="est__title">{{ 'owner.title' | translate }}</h1>
+
+  @if (failure() && !items()) {
+    <p class="est__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (items(); as list) {
+    @if (list.length > 1) {
+      <pm-field [label]="'owner.selector' | translate">
+        <select
+          pmInput
+          data-selector
+          [value]="selectedId()"
+          (change)="select($any($event.target).value)"
+        >
+          @for (item of list; track item.id) {
+            <option [value]="item.id" [selected]="item.id === selectedId()">{{ item.name }}</option>
+          }
+        </select>
+      </pm-field>
+    }
+
+    @if (current(); as item) {
+      <p class="est__row">
+        <span class="est__badge">{{ 'establishments.status.' + item.status | translate }}</span>
+        @if (item.verified) {
+          <span class="est__badge">{{ 'establishments.verified' | translate }}</span>
+        }
+        <a class="owner__link" [routerLink]="['/mes-etablissements', item.id]">
+          {{ 'owner.dossier' | translate }}
+        </a>
+      </p>
+
+      @if (item.status !== 'VALIDE') {
+        <p class="est__alert">
+          {{ 'establishments.reason' | translate: { reason: item.statusReason } }}
+        </p>
+      } @else {
+        <div class="est__card owner__pictures">
+          @for (picture of pictures; track picture) {
+            <div class="owner__picture">
+              <h2 class="est__subtitle">{{ 'owner.' + picture | translate }}</h2>
+              @if (item[picture]; as image) {
+                <img
+                  [class]="'owner__' + picture"
+                  [src]="image.src"
+                  [srcset]="image.srcset"
+                  sizes="320px"
+                  [alt]="'owner.' + picture + 'Alt' | translate: { name: item.name }"
+                />
+              }
+              <input
+                #picker
+                type="file"
+                accept="image/jpeg,image/png"
+                hidden
+                [attr.data-type]="picture"
+                (change)="upload(picture, picker)"
+              />
+              <div class="est__row">
+                <button
+                  pmButton
+                  size="sm"
+                  variant="secondary"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="picker.click()"
+                >
+                  {{ 'owner.' + picture + 'Choose' | translate }}
+                </button>
+                @if (item[picture]) {
+                  <button
+                    pmButton
+                    size="sm"
+                    variant="ghost"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="remove(picture)"
+                  >
+                    {{ 'establishments.dossier.removePhoto' | translate }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <form class="est__card est__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <pm-field [label]="'establishments.fields.name' | translate" [error]="errors().name">
+            <input pmInput formControlName="name" maxlength="120" />
+          </pm-field>
+          <pm-field [label]="'establishments.fields.description' | translate">
+            <input pmInput formControlName="description" maxlength="2000" />
+          </pm-field>
+          <pm-field [label]="'establishments.fields.ninea' | translate">
+            <input pmInput formControlName="ninea" maxlength="30" />
+          </pm-field>
+          <pm-field [label]="'establishments.fields.rccm' | translate">
+            <input pmInput formControlName="rccm" maxlength="50" />
+          </pm-field>
+          @if (losesBadge()) {
+            <p class="est__warning" role="status">{{ 'owner.badgeWarning' | translate }}</p>
+          }
+          <pm-field
+            [label]="'establishments.fields.phone' | translate"
+            [hint]="'establishments.fields.phoneHint' | translate"
+            [error]="errors().phone"
+          >
+            <input pmInput formControlName="phone" type="tel" maxlength="24" />
+          </pm-field>
+          <pm-field [label]="'establishments.fields.city' | translate" [error]="errors().cityId">
+            <select
+              pmInput
+              formControlName="cityId"
+              (change)="chooseCity($any($event.target).value)"
+            >
+              @for (city of cities(); track city.id) {
+                <option [value]="city.id">{{ city.name }}</option>
+              }
+            </select>
+          </pm-field>
+          @if (districts().length) {
+            <pm-field [label]="'establishments.fields.district' | translate">
+              <select pmInput formControlName="districtId">
+                <option value="">{{ 'establishments.request.noDistrict' | translate }}</option>
+                @for (district of districts(); track district.id) {
+                  <option [value]="district.id">{{ district.name }}</option>
+                }
+              </select>
+            </pm-field>
+          }
+          <pm-field
+            [label]="'establishments.fields.address' | translate"
+            [error]="errors().address"
+          >
+            <input pmInput formControlName="address" maxlength="200" />
+          </pm-field>
+
+          <fieldset class="owner__group" formGroupName="hours">
+            <legend>{{ 'owner.hours' | translate }}</legend>
+            @for (day of days; track day) {
+              <div class="owner__day" [formGroupName]="day">
+                <span class="owner__day-name">{{ 'owner.days.' + day | translate }}</span>
+                <input
+                  type="time"
+                  formControlName="opensAt"
+                  [attr.aria-label]="
+                    'owner.opensAt' | translate: { day: 'owner.days.' + day | translate }
+                  "
+                />
+                <input
+                  type="time"
+                  formControlName="closesAt"
+                  [attr.aria-label]="
+                    'owner.closesAt' | translate: { day: 'owner.days.' + day | translate }
+                  "
+                />
+                <label class="owner__check">
+                  <input type="checkbox" formControlName="closed" />
+                  {{ 'owner.closed' | translate }}
+                </label>
+              </div>
+            }
+          </fieldset>
+
+          <fieldset class="owner__group" formGroupName="services">
+            <legend>{{ 'owner.services' | translate }}</legend>
+            @for (service of serviceTypes; track service) {
+              <label class="owner__check">
+                <input type="checkbox" [formControlName]="service" />
+                {{ 'owner.service.' + service | translate }}
+              </label>
+            }
+          </fieldset>
+
+          <label class="owner__check">
+            <input type="checkbox" formControlName="acceptsDirectPayment" />
+            {{ 'owner.directPayment' | translate }}
+          </label>
+
+          @if (notice()) {
+            <p class="est__warning" role="status">{{ notice() }}</p>
+          }
+          @if (failure()) {
+            <p class="est__alert" role="alert">{{ failure() }}</p>
+          }
+          <div class="est__row">
+            <button pmButton variant="primary" type="submit" [disabled]="busy()">
+              {{ 'owner.save' | translate }}
+            </button>
+          </div>
+        </form>
+      }
+    } @else {
+      <p class="est__card">{{ 'owner.empty' | translate }}</p>
+      <div class="est__row">
+        <a pmButton variant="secondary" routerLink="/mes-etablissements">
+          {{ 'account.establishments' | translate }}
+        </a>
+      </div>
+    }
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

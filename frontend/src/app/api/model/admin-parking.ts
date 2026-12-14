@@ -18,5 +18,13 @@ export interface AdminParking {
     ownerEmail?: string;
     submittedAt: string;
     reviewedAt?: string;
+    /**
+     * NINEA ou RCCM à contrôler de nouveau
+     */
+    recheckRequestedAt?: string;
+    /**
+     * Critères du badge réunis
+     */
+    badgeReady: boolean;
 }
 

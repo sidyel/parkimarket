@@ -15,10 +15,16 @@
     <pm-field [label]="'establishments.fields.name' | translate" [error]="errors().name">
       <input pmInput formControlName="name" maxlength="120" autocomplete="organization" />
     </pm-field>
-    <pm-field [label]="'establishments.fields.ninea' | translate" [error]="errors().ninea">
+    <pm-field
+      [label]="'establishments.fields.ninea' | translate"
+      [hint]="'establishments.fields.proofHint' | translate"
+    >
       <input pmInput formControlName="ninea" maxlength="30" />
     </pm-field>
-    <pm-field [label]="'establishments.fields.rccm' | translate" [error]="errors().rccm">
+    <pm-field
+      [label]="'establishments.fields.rccm' | translate"
+      [hint]="'establishments.fields.proofHint' | translate"
+    >
       <input pmInput formControlName="rccm" maxlength="50" />
     </pm-field>
     <pm-field

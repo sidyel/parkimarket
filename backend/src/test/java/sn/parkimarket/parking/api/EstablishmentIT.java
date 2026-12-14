@@ -96,7 +96,7 @@ class EstablishmentIT {
                 .andExpect(jsonPath("$.status").value("EN_ATTENTE_VALIDATION"))
                 .andExpect(jsonPath("$.slug").value("parking-liberte-6"))
                 .andExpect(jsonPath("$.phone").value("+221338000000"))
-                .andExpect(jsonPath("$.missingDocuments.length()").value(3));
+                .andExpect(jsonPath("$.missingDocuments.length()").value(1));
         // F-PRO-03 : plusieurs établissements, adresses distinctes même à nom égal.
         create(owner, request("Parking Liberté 6")).andExpect(jsonPath("$.slug").value("parking-liberte-6-2"));
         mvc.perform(get("/api/v1/me/establishments").header(HttpHeaders.AUTHORIZATION, owner))
@@ -116,7 +116,7 @@ class EstablishmentIT {
         body.put("type", "VENDEUR_INTERNATIONAL");
         create(owner, body).andExpect(status().isBadRequest());
         body = request("Essai");
-        body.remove("ninea");
+        body.remove("name");
         create(owner, body).andExpect(status().isBadRequest());
     }
 
@@ -182,7 +182,7 @@ class EstablishmentIT {
                 .isEqualTo(4);
 
         jdbc.sql("UPDATE parkings SET status = 'VALIDE'").update();
-        document(owner, id, "NINEA", PDF)
+        document(owner, id, "CNI_GERANT", PDF)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ESTABLISHMENT_LOCKED"));
     }

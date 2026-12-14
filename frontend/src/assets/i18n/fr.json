@@ -130,9 +130,10 @@
     "UNSUPPORTED_DOCUMENT": "Choisissez un document au format PDF, JPEG ou PNG.",
     "LIMIT_REACHED": "La limite est atteinte.",
     "ESTABLISHMENT_LOCKED": "Le statut de l’établissement ne permet pas cette modification.",
-    "DOSSIER_INCOMPLETE": "Le dossier est incomplet : NINEA, RCCM et pièce du gérant sont nécessaires.",
+    "DOSSIER_INCOMPLETE": "Le dossier est incomplet : la pièce d’identité du gérant est nécessaire.",
     "INVALID_STATUS_TRANSITION": "Cette action n’est pas possible dans ce statut.",
-    "CONCURRENT_MODIFICATION": "Cette fiche a changé entre-temps. Vérifiez-la, puis recommencez."
+    "CONCURRENT_MODIFICATION": "Cette fiche a changé entre-temps. Vérifiez-la, puis recommencez.",
+    "BADGE_CRITERIA_MISSING": "Le badge demande le NINEA et le RCCM, avec leurs pièces."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -362,7 +363,8 @@
       "metaTitle": "À traiter – ParkiMarket",
       "title": "À traiter",
       "parkings": "Établissements en attente ({{count}})",
-      "nothing": "Rien à traiter."
+      "nothing": "Rien à traiter.",
+      "rechecks": "Badges à contrôler ({{count}})"
     },
     "parkings": {
       "metaTitle": "Établissements – ParkiMarket",
@@ -396,8 +398,12 @@
         "suspend": "Établissement suspendu.",
         "reactivate": "Établissement réactivé.",
         "verify": "Badge attribué.",
-        "unverify": "Badge retiré."
-      }
+        "unverify": "Badge retiré.",
+        "dismiss": "Contrôle enregistré."
+      },
+      "recheck": "Le NINEA ou le RCCM a changé ou vient d’être complété : à contrôler.",
+      "dismiss": "Contrôle terminé, sans badge",
+      "badgeCriteria": "Badge : NINEA et RCCM avec leurs pièces nécessaires."
     }
   },
   "establishments": {
@@ -430,7 +436,8 @@
       "city": "Ville",
       "district": "Quartier",
       "address": "Adresse",
-      "description": "Description (facultatif)"
+      "description": "Description (facultatif)",
+      "proofHint": "Facultatif. Avec la pièce, il permet d’obtenir le badge « vérifié »."
     },
     "request": {
       "metaTitle": "Ouvrir un établissement – ParkiMarket",
@@ -455,10 +462,10 @@
     "dossier": {
       "metaTitle": "Dossier de l’établissement – ParkiMarket",
       "back": "Retour à mes établissements",
-      "incomplete": "Dossier incomplet : déposez le NINEA, le RCCM et la pièce d’identité du gérant.",
+      "incomplete": "Dossier incomplet : déposez la pièce d’identité du gérant.",
       "complete": "Dossier complet : il attend la validation.",
       "documents": "Pièces du dossier",
-      "documentsHint": "PDF, JPEG ou PNG, 10 Mo au plus. Ces pièces restent privées.",
+      "documentsHint": "PDF, JPEG ou PNG, 10 Mo au plus. Ces pièces restent privées. Seule la pièce du gérant est obligatoire.",
       "view": "Consulter",
       "none": "Non déposé",
       "add": "Déposer",
@@ -471,9 +478,48 @@
       "rejected": "Corrigez les informations ou les pièces, puis renvoyez la demande.",
       "resubmit": "Renvoyer la demande",
       "correct": "Corriger les informations",
-      "removeDocument": "Retirer : {{name}}"
+      "removeDocument": "Retirer : {{name}}",
+      "profile": "Modifier le profil"
     },
     "verified": "Vérifié",
     "reason": "Motif : {{reason}}"
+  },
+  "owner": {
+    "metaTitle": "Espace propriétaire – ParkiMarket",
+    "title": "Espace propriétaire",
+    "selector": "Établissement",
+    "dossier": "Pièces et photos",
+    "empty": "Aucun établissement validé pour le moment.",
+    "logo": "Logo",
+    "banner": "Bannière",
+    "logoAlt": "Logo de {{name}}",
+    "bannerAlt": "Bannière de {{name}}",
+    "logoChoose": "Choisir un logo",
+    "bannerChoose": "Choisir une bannière",
+    "hours": "Horaires d’ouverture",
+    "opensAt": "{{day}} : ouverture",
+    "closesAt": "{{day}} : fermeture",
+    "closed": "Fermé",
+    "days": {
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi",
+      "7": "Dimanche"
+    },
+    "services": "Services",
+    "service": {
+      "LAVAGE": "Lavage",
+      "GARDIENNAGE": "Gardiennage",
+      "LIVRAISON": "Livraison"
+    },
+    "directPayment": "J’accepte le paiement direct",
+    "save": "Enregistrer le profil",
+    "saved": "Profil enregistré.",
+    "pictureSaved": "Image enregistrée.",
+    "pictureRemoved": "Image retirée.",
+    "badgeWarning": "Modifier le NINEA ou le RCCM retirera le badge « vérifié » jusqu’au prochain contrôle."
   }
 }

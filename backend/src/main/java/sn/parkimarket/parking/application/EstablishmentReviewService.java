@@ -32,6 +32,7 @@ import sn.parkimarket.user.application.UserService;
 public class EstablishmentReviewService {
 
     public static final String INVALID_TRANSITION = "INVALID_STATUS_TRANSITION";
+    public static final String BADGE_CRITERIA = "BADGE_CRITERIA_MISSING";
     private static final String ENTITY = "PARKING";
 
     private final ParkingRepository parkings;
@@ -96,7 +97,12 @@ public class EstablishmentReviewService {
 
     public Dossier verify(Act act) {
         Parking parking = current(act);
+        if (!EstablishmentService.badgeReady(establishments.dossier(parking))) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT, BADGE_CRITERIA, "Le badge demande le NINEA et le RCCM, avec leurs pièces.");
+        }
         apply(parking::verify);
+        documents.findByParkingIdAndDeletedAtIsNullOrderByCreatedAt(act.id()).forEach(document -> document.accept());
         return decided(act, parking, "ESTABLISHMENT_VERIFIED", null, null);
     }
 
@@ -105,6 +111,20 @@ public class EstablishmentReviewService {
         Parking parking = current(act);
         apply(parking::unverify);
         return decided(act, parking, "ESTABLISHMENT_UNVERIFIED", reason, null);
+    }
+
+    /** Contrôle refait sans attribuer le badge. */
+    public Dossier dismissRecheck(Act act) {
+        Parking parking = current(act);
+        apply(parking::dismissRecheck);
+        return decided(act, parking, "ESTABLISHMENT_RECHECK_DISMISSED", null, null);
+    }
+
+    /** « À traiter » : les plus anciens d'abord. */
+    @Transactional(readOnly = true)
+    public Page<Parking> toRecheck(int size) {
+        return parkings.findByRecheckRequestedAtIsNotNullAndDeletedAtIsNull(
+                PageRequest.of(0, size, Sort.by("recheckRequestedAt", "id")));
     }
 
     private Dossier decided(Act act, Parking parking, String action, String reason, Decision decision) {

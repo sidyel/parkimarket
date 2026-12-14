@@ -80,17 +80,21 @@ valeur par défaut qu'il a appliquée en attendant.
 | Catégorie d'un véhicule (F-ADM-23, F-PRO-10) | Celle du modèle n'est qu'une valeur par défaut : le formulaire véhicule (2.6) la préremplit, l'établissement peut la changer (`vehicles.category`) | Validé (14/12/2026) |
 | Modèle absent de la liste | À prévoir : l'établissement saisit le nom du modèle (2.6), l'admin l'ajoute au référentiel depuis « À traiter » (2.4) | Validé (14/12/2026) |
 | Photo de profil (F-CLI-04) | Privée (`authenticated`) : adresses signées, en trois tailles, remises par l'API à la personne et à l'admin. Une adresse signée Cloudinary n'expire pas : elle reste valable jusqu'au remplacement de la photo | Validé (14/12/2026) |
-| Pièces obligatoires et moment du dépôt (F-PRO-01) | La demande est créée puis les pièces sont déposées une à une ; NINEA, RCCM et CNI du gérant sont attendus, et un dossier sans eux est signalé « incomplet ». À la 2.4, l'admin ne valide qu'un dossier complet | Validé (14/12/2026) |
+| Pièces obligatoires et moment du dépôt (F-PRO-01) | Seule la CNI du gérant est obligatoire ; numéros et pièces NINEA et RCCM sont facultatifs. Les pièces se déposent après la demande ; sans CNI, le dossier est « incomplet » | Validé (14/12/2026) |
 | Coordonnées GPS (F-PRO-01) | Facultatives : bouton « Utiliser ma position » ; la carte vient au lot 4 | Validé (14/12/2026) |
-| Modification du dossier | Pièces modifiables en attente ou après refus, plus après validation ; une pièce remplacée est conservée (RG-05). Photos modifiables sauf établissement suspendu. Modification des informations après refus : 2.4 | Validé (14/12/2026) |
+| Modification du dossier | En attente ou après refus, toutes les pièces ; après validation, seulement NINEA et RCCM (nécessaire pour obtenir le badge). Une pièce remplacée est conservée (RG-05). Photos modifiables sauf établissement suspendu | Validé (14/12/2026) |
 | Limites des dossiers (SEC-04, SEC-06) | Paramètres : 5 demandes en attente par compte, 10 photos, 20 documents déposés par établissement ; lien signé des documents valable 60 s | Validé (14/12/2026) |
 | PDF déposés (SEC-06) | Reconnus à leur contenu et conservés tels quels : leurs métadonnées ne sont pas retirées | Validé (14/12/2026) |
-| Validation d'un dossier incomplet (F-ADM-11) | Impossible tant que le NINEA, le RCCM ou la CNI du gérant manque | Validé (14/12/2026) |
+| Validation d'un dossier incomplet (F-ADM-11) | Impossible tant que la CNI du gérant manque ; un dossier sans NINEA ni RCCM est validable (remplace la règle de la 2.3) | Validé (14/12/2026) |
 | GPS des établissements validés (F-PRO-01, F-CLI-13) | À demander au lot 4 (carte) à ceux qui ne l'ont pas renseigné | Validé (14/12/2026) |
 | Badge « vérifié » (F-ADM-11) | Attribué par une action séparée aux établissements validés ; retrait possible avec un motif journalisé | Validé (14/12/2026) |
-| Critères d'attribution du badge « vérifié » (F-ADM-11) | Restent à définir ; en attendant, l'administrateur décide | À définir |
+| Critères d'attribution du badge « vérifié » (F-ADM-11) | NINEA et RCCM fournis (numéros et pièces) puis contrôlés par l'administrateur ; l'API refuse le badge sinon | Validé (14/12/2026) |
 | Rôle propriétaire et motifs (F-ADM-11, F-ADM-13) | Rôle OWNER à la première validation, conservé en cas de suspension ; motif obligatoire, visible du propriétaire, dans l'e-mail mais pas dans le SMS | Validé (14/12/2026) |
 | Notifications de décision (13.2) | Enregistrées dans l'application, plus SMS et e-mail vers les coordonnées prouvées ; centre de notifications au lot 3 (F-CLI-55) | Validé (14/12/2026) |
 | Décisions simultanées (F-ADM-11) | Chaque décision porte la version lue ; la seconde, ou une décision sur un dossier modifié entre-temps, reçoit 409 | Validé (14/12/2026) |
-| Modification d'un établissement validé (2.5, F-PRO-02) | Changer le NINEA, le RCCM ou la raison sociale le renvoie en vérification ; description, horaires et photos restent libres | Validé (14/12/2026) |
+| Modification d'un établissement validé (F-PRO-02) | Libre et immédiate, nom compris, sans approbation. NINEA ou RCCM modifié (numéro ou pièce) : badge retiré et journalisé, établissement dans « À traiter », toujours validé et en ligne | Validé (14/12/2026) |
 | Contact de l'assistance (F-ADM-10) | Sera donné plus tard par le porteur du projet : ne plus le redemander. Paramètres `support.email` et `support.phone` vides, aucun contact ajouté aux messages d'ici là | À fournir |
+| Profil de l'établissement (F-PRO-02) | Type non modifiable ; adresse de la page inchangée si le nom change ; services : lavage, gardiennage, livraison ; seulement « accepte le paiement direct », l'acompte sécurisé au lot 3 ; page publique à la 2.9 | Validé (14/12/2026) |
+| Horaires (F-PRO-02) | Par jour : fermé, ou une ouverture avant la fermeture dans la même journée ; un jour non saisi reste « non renseigné » | À valider |
+| Établissement suspendu (F-ADM-13) | Profil et photos en lecture seule | À valider |
+| Établissement validé qui complète NINEA et RCCM | Il apparaît aussi dans « À traiter » ; l'administrateur attribue le badge ou clôt le contrôle sans badge | À valider |

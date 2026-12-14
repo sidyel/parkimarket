@@ -153,5 +153,18 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await page.reload();
     await expect(page.getByText('Validé', { exact: true })).toBeVisible();
     await expect(page.getByText('Vérifié', { exact: true })).toBeVisible();
+
+    // F-PRO-02 : profil modifié librement ; changer le NINEA retire le badge tout de suite.
+    await page.getByRole('link', { name: 'Modifier le profil' }).click();
+    await expect(page.getByRole('heading', { name: 'Espace propriétaire' })).toBeVisible();
+    await page.locator('[formcontrolname=ninea]').fill('999999999');
+    await expect(page.getByText('retirera le badge')).toBeVisible();
+    await page.getByLabel('Lundi : ouverture').fill('08:00');
+    await page.getByLabel('Lundi : fermeture').fill('19:00');
+    await page.getByLabel('Lavage').check();
+    await page.getByRole('button', { name: 'Enregistrer le profil' }).click();
+    await expect(page.getByText('Profil enregistré.')).toBeVisible();
+    await expect(page.getByText('Vérifié', { exact: true })).toBeHidden();
+    await expect(page.getByLabel('Lundi : ouverture')).toHaveValue('08:00');
   });
 });

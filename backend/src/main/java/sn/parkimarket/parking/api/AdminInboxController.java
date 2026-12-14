@@ -36,13 +36,23 @@ public class AdminInboxController {
             long pendingParkingCount,
 
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-            List<AdminParkingSummary> pendingParkings) {}
+            List<AdminParkingSummary> pendingParkings,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long recheckCount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            List<AdminParkingSummary> rechecks) {}
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getInbox")
     public Inbox inbox() {
         Page<Parking> pending = reviews.search(null, ParkingStatus.EN_ATTENTE_VALIDATION, 0, SHOWN);
+        Page<Parking> rechecks = reviews.toRecheck(SHOWN);
         return new Inbox(
-                pending.getTotalElements(), pending.map(AdminParkingSummary::of).getContent());
+                pending.getTotalElements(),
+                pending.map(AdminParkingSummary::of).getContent(),
+                rechecks.getTotalElements(),
+                rechecks.map(AdminParkingSummary::of).getContent());
     }
 }

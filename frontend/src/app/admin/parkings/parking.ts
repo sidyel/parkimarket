@@ -67,6 +67,10 @@ export class AdminParkingFile {
     this.run((version) => this.api.verifyParking(this.id, { version }), 'verify');
   }
 
+  protected dismissCheck(): void {
+    this.run((version) => this.api.dismissParkingCheck(this.id, { version }), 'dismiss');
+  }
+
   protected confirm(): void {
     const decision = this.asking();
     const reason = this.form.controls.reason.value.trim();

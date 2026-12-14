@@ -118,6 +118,15 @@ public class AdminParkingController {
         return view(reviews.unverify(act(id, request.version(), http), request.reason()));
     }
 
+    @PostMapping(value = "/{id}/dismiss-check", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "dismissParkingCheck", summary = "Contrôle refait, sans badge")
+    public AdminParking dismissCheck(
+            @PathVariable UUID id,
+            @Valid @RequestBody DecisionRequest request,
+            @Parameter(hidden = true) HttpServletRequest http) {
+        return view(reviews.dismissRecheck(act(id, request.version(), http)));
+    }
+
     @GetMapping("/{id}/documents/{documentId}/content")
     @Operation(operationId = "downloadDocument")
     @ApiResponse(

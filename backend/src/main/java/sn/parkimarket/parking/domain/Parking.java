@@ -1,12 +1,18 @@
 package sn.parkimarket.parking.domain;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -39,10 +45,7 @@ public class Parking extends BaseEntity {
 
     private String description;
 
-    @Column(nullable = false)
     private String ninea;
-
-    @Column(nullable = false)
     private String rccm;
 
     @Column(nullable = false)
@@ -79,6 +82,26 @@ public class Parking extends BaseEntity {
     /** Dernier dépôt ou retrait d'une pièce : il périme la fiche qu'un administrateur a sous les yeux. */
     private Instant dossierChangedAt;
 
+    /** NINEA ou RCCM à contrôler de nouveau : l'établissement figure dans « À traiter ». */
+    private Instant recheckRequestedAt;
+
+    private String logoPublicId;
+    private String bannerPublicId;
+
+    /** Paiement direct accepté (section 8). */
+    @Column(nullable = false)
+    private boolean acceptsCash;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "parking_opening_hours", joinColumns = @JoinColumn(name = "parking_id"))
+    private Set<OpeningHours> openingHours = new HashSet<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "parking_services", joinColumns = @JoinColumn(name = "parking_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "service", nullable = false)
+    private Set<ServiceType> services = new HashSet<>();
+
     /** F-PRO-01 : toute demande attend la validation de l'administrateur. */
     @Builder
     private Parking(
@@ -113,9 +136,40 @@ public class Parking extends BaseEntity {
         this.status = ParkingStatus.EN_ATTENTE_VALIDATION;
     }
 
-    /** Le dossier déjà validé ne se modifie plus sans l'administrateur. */
-    public boolean acceptsDocuments() {
-        return status == ParkingStatus.EN_ATTENTE_VALIDATION || status == ParkingStatus.REFUSE;
+    /**
+     * Après validation, seuls le NINEA et le RCCM se déposent encore : ils servent au badge. La pièce du gérant ne
+     * change plus.
+     */
+    public boolean acceptsDocument(DocumentType type) {
+        return status == ParkingStatus.EN_ATTENTE_VALIDATION
+                || status == ParkingStatus.REFUSE
+                || status == ParkingStatus.VALIDE && type.supportsBadge();
+    }
+
+    /**
+     * F-ADM-11 : un changement de NINEA ou de RCCM retire le badge tout de suite, sans toucher à la validation.
+     *
+     * @param complete les deux numéros et les deux pièces sont fournis
+     * @return vrai si le badge vient d'être retiré
+     */
+    public boolean proofChanged(boolean complete, Instant when) {
+        if (status != ParkingStatus.VALIDE) {
+            return false;
+        }
+        boolean removed = verified;
+        this.verified = false;
+        if (removed || complete) {
+            this.recheckRequestedAt = when;
+        }
+        return removed;
+    }
+
+    /** L'administrateur a contrôlé sans attribuer le badge. */
+    public void dismissRecheck() {
+        if (recheckRequestedAt == null) {
+            throw new IllegalStateException("Aucun contrôle demandé");
+        }
+        this.recheckRequestedAt = null;
     }
 
     public boolean acceptsPhotos() {
@@ -173,6 +227,7 @@ public class Parking extends BaseEntity {
             throw new IllegalStateException("Badge déjà attribué");
         }
         this.verified = true;
+        this.recheckRequestedAt = null;
     }
 
     public void unverify() {
@@ -180,6 +235,44 @@ public class Parking extends BaseEntity {
             throw new IllegalStateException("Aucun badge à retirer");
         }
         this.verified = false;
+        this.recheckRequestedAt = null;
+    }
+
+    /**
+     * F-PRO-02 : un établissement validé se modifie librement, nom compris. Le type et l'adresse de la page (slug)
+     * restent.
+     */
+    public void updateProfile(Details details, boolean acceptsCash, Set<OpeningHours> hours, Set<ServiceType> offered) {
+        requireEditableProfile();
+        this.name = details.name();
+        this.description = details.description();
+        this.ninea = details.ninea();
+        this.rccm = details.rccm();
+        this.phone = details.phone();
+        this.address = details.address();
+        this.cityId = details.cityId();
+        this.districtId = details.districtId();
+        this.latitude = details.latitude();
+        this.longitude = details.longitude();
+        this.acceptsCash = acceptsCash;
+        this.openingHours.clear();
+        this.openingHours.addAll(hours);
+        this.services.clear();
+        this.services.addAll(offered);
+    }
+
+    public void changeLogo(String publicId) {
+        requireEditableProfile();
+        this.logoPublicId = publicId;
+    }
+
+    public void changeBanner(String publicId) {
+        requireEditableProfile();
+        this.bannerPublicId = publicId;
+    }
+
+    private void requireEditableProfile() {
+        require(ParkingStatus.VALIDE);
     }
 
     public record Details(

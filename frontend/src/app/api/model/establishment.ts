@@ -8,7 +8,9 @@
  * Do not edit the class manually.
  */
 import { EstablishmentPhoto } from './establishment-photo';
+import { ImageSet } from './image-set';
 import { EstablishmentDocument } from './establishment-document';
+import { OpeningDay } from './opening-day';
 
 
 export interface Establishment { 
@@ -23,8 +25,8 @@ export interface Establishment {
     statusReason?: string;
     verified: boolean;
     description?: string;
-    ninea: string;
-    rccm: string;
+    ninea?: string;
+    rccm?: string;
     phone: string;
     address: string;
     cityId: string;
@@ -35,6 +37,11 @@ export interface Establishment {
     documents: Array<EstablishmentDocument>;
     photos: Array<EstablishmentPhoto>;
     missingDocuments: Array<EstablishmentMissingDocumentsEnum>;
+    logo?: ImageSet;
+    banner?: ImageSet;
+    acceptsDirectPayment: boolean;
+    openingHours: Array<OpeningDay>;
+    services: Array<EstablishmentServicesEnum>;
 }
 export enum EstablishmentTypeEnum {
     Parking = 'PARKING',
@@ -53,6 +60,11 @@ export enum EstablishmentMissingDocumentsEnum {
     Rccm = 'RCCM',
     CniGerant = 'CNI_GERANT',
     Autre = 'AUTRE'
+};
+export enum EstablishmentServicesEnum {
+    Lavage = 'LAVAGE',
+    Gardiennage = 'GARDIENNAGE',
+    Livraison = 'LIVRAISON'
 };
 
 

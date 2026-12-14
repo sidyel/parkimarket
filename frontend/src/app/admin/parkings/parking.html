@@ -21,14 +21,18 @@
       </p>
     }
 
+    @if (fiche.recheckRequestedAt) {
+      <p class="users__alert">{{ 'admin.parkings.recheck' | translate }}</p>
+    }
+
     <dl class="users__panel users__facts">
       <div>
         <dt>{{ 'establishments.fields.ninea' | translate }}</dt>
-        <dd>{{ item.ninea }}</dd>
+        <dd>{{ item.ninea || ('admin.users.none' | translate) }}</dd>
       </div>
       <div>
         <dt>{{ 'establishments.fields.rccm' | translate }}</dt>
-        <dd>{{ item.rccm }}</dd>
+        <dd>{{ item.rccm || ('admin.users.none' | translate) }}</dd>
       </div>
       <div>
         <dt>{{ 'establishments.fields.phone' | translate }}</dt>
@@ -142,7 +146,7 @@
               pmButton
               variant="secondary"
               type="button"
-              [disabled]="busy()"
+              [disabled]="busy() || !fiche.badgeReady"
               (click)="verify()"
             >
               {{ 'admin.parkings.verify' | translate }}
@@ -162,6 +166,14 @@
           >
             {{ 'admin.parkings.reactivate' | translate }}
           </button>
+        }
+        @if (fiche.recheckRequestedAt) {
+          <button pmButton variant="ghost" type="button" (click)="dismissCheck()">
+            {{ 'admin.parkings.dismiss' | translate }}
+          </button>
+        }
+        @if (item.status === 'VALIDE' && !item.verified && !fiche.badgeReady) {
+          <span class="users__detail">{{ 'admin.parkings.badgeCriteria' | translate }}</span>
         }
         @if (item.verified) {
           <button pmButton variant="ghost" type="button" (click)="ask('unverify')">

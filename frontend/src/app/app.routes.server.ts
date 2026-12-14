@@ -8,6 +8,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'changer-mot-de-passe', renderMode: RenderMode.Client },
   { path: 'admin', renderMode: RenderMode.Client },
   { path: 'etablissements/demande', renderMode: RenderMode.Client },
+  { path: 'espace', renderMode: RenderMode.Client },
   { path: 'mes-etablissements', renderMode: RenderMode.Client },
   { path: 'mes-etablissements/:id', renderMode: RenderMode.Client },
   { path: 'mes-etablissements/:id/corriger', renderMode: RenderMode.Client },

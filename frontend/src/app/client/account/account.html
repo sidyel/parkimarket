@@ -9,6 +9,11 @@
       <a pmButton variant="secondary" block routerLink="/mes-etablissements">
         {{ 'account.establishments' | translate }}
       </a>
+      @if (isOwner()) {
+        <a pmButton variant="secondary" block routerLink="/espace">{{
+          'owner.title' | translate
+        }}</a>
+      }
     </div>
     <div class="auth__card account__section">
       <h2 class="account__subtitle">{{ 'account.security.title' | translate }}</h2>

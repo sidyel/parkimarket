@@ -1,0 +1,269 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Observable } from 'rxjs';
+import {
+  Establishment,
+  EstablishmentInputTypeEnum,
+  OpeningDay,
+  OwnerParkingsService,
+  ProfileInputServicesEnum,
+  ReferentialItem,
+  ReferentialsService,
+} from '../api';
+import { errorMessage } from '../core/errors/error-message';
+import { problemCode } from '../core/errors/problem';
+import { Button } from '../shared/ui/button/button';
+import { Field } from '../shared/ui/field/field';
+import { FieldControl } from '../shared/ui/field/field-control';
+
+const DAYS = [1, 2, 3, 4, 5, 6, 7];
+const SERVICES = ['LAVAGE', 'GARDIENNAGE', 'LIVRAISON'] as const;
+const REQUIRED = ['name', 'phone', 'cityId', 'address'] as const;
+type Required = (typeof REQUIRED)[number];
+type Picture = 'logo' | 'banner';
+
+/** Un jour sans horaire saisi reste « non renseigné » et n'est pas envoyé. */
+function dayForm() {
+  return new FormGroup({
+    closed: new FormControl(false, { nonNullable: true }),
+    opensAt: new FormControl('', { nonNullable: true }),
+    closesAt: new FormControl('', { nonNullable: true }),
+  });
+}
+
+/** F-PRO-02, F-PRO-03 : profil des établissements validés, avec un sélecteur. */
+@Component({
+  selector: 'pm-owner-space',
+  imports: [Button, Field, FieldControl, ReactiveFormsModule, RouterLink, TranslatePipe],
+  templateUrl: './owner-space.html',
+  styleUrls: ['../client/establishments/establishments.scss', './owner-space.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class OwnerSpace {
+  private readonly api = inject(OwnerParkingsService);
+  private readonly referentials = inject(ReferentialsService);
+  private readonly translate = inject(TranslateService);
+
+  protected readonly days = DAYS;
+  protected readonly serviceTypes = SERVICES;
+  protected readonly pictures: readonly Picture[] = ['logo', 'banner'];
+  protected readonly items = signal<readonly Establishment[] | null>(null);
+  protected readonly selectedId = signal<string | null>(null);
+  protected readonly current = computed(
+    () => this.items()?.find((item) => item.id === this.selectedId()) ?? null,
+  );
+  protected readonly cities = signal<readonly ReferentialItem[]>([]);
+  protected readonly districts = signal<readonly ReferentialItem[]>([]);
+  protected readonly errors = signal<Partial<Record<Required, string>>>({});
+  protected readonly failure = signal<string | null>(null);
+  protected readonly notice = signal<string | null>(null);
+  protected readonly busy = signal(false);
+
+  protected readonly form = new FormGroup({
+    name: new FormControl('', { nonNullable: true }),
+    description: new FormControl('', { nonNullable: true }),
+    ninea: new FormControl('', { nonNullable: true }),
+    rccm: new FormControl('', { nonNullable: true }),
+    phone: new FormControl('', { nonNullable: true }),
+    cityId: new FormControl('', { nonNullable: true }),
+    districtId: new FormControl('', { nonNullable: true }),
+    address: new FormControl('', { nonNullable: true }),
+    acceptsDirectPayment: new FormControl(false, { nonNullable: true }),
+    services: new FormGroup({
+      LAVAGE: new FormControl(false, { nonNullable: true }),
+      GARDIENNAGE: new FormControl(false, { nonNullable: true }),
+      LIVRAISON: new FormControl(false, { nonNullable: true }),
+    }),
+    hours: new FormGroup(Object.fromEntries(DAYS.map((day) => [day, dayForm()]))),
+  });
+
+  constructor() {
+    inject(Title).setTitle(this.translate.instant('owner.metaTitle'));
+    this.referentials.listReferential('cities').subscribe((list) => this.cities.set(list));
+    this.api.listOwnerParkings().subscribe({
+      next: (list) => {
+        this.items.set(list);
+        if (list.length) {
+          this.select(list[0].id);
+        }
+      },
+      // Sans rôle de propriétaire : aucun établissement validé.
+      error: (error: unknown) =>
+        problemCode(error) === 'FORBIDDEN' ? this.items.set([]) : this.fail(error),
+    });
+  }
+
+  protected select(id: string): void {
+    this.selectedId.set(id);
+    this.failure.set(null);
+    this.notice.set(null);
+    this.errors.set({});
+    const item = this.current();
+    if (item) {
+      this.fill(item);
+    }
+  }
+
+  protected chooseCity(cityId: string): void {
+    this.form.controls.districtId.setValue('');
+    this.loadDistricts(cityId);
+  }
+
+  /** Vrai si l'enregistrement retirera le badge (NINEA ou RCCM modifié). */
+  protected losesBadge(): boolean {
+    const item = this.current();
+    const { ninea, rccm } = this.form.getRawValue();
+    return (
+      !!item?.verified && (ninea.trim() !== (item.ninea ?? '') || rccm.trim() !== (item.rccm ?? ''))
+    );
+  }
+
+  protected save(): void {
+    const item = this.current();
+    const value = this.form.getRawValue();
+    const errors: Partial<Record<Required, string>> = {};
+    for (const name of REQUIRED) {
+      if (!value[name].trim()) {
+        errors[name] = this.translate.instant('establishments.request.required');
+      }
+    }
+    this.errors.set(errors);
+    if (!item || Object.keys(errors).length) {
+      return;
+    }
+    const openingHours: OpeningDay[] = DAYS.flatMap((day) => {
+      const { closed, opensAt, closesAt } = value.hours[day];
+      if (!closed && !opensAt && !closesAt) {
+        return [];
+      }
+      return [closed ? { day, closed } : { day, closed, opensAt, closesAt }];
+    });
+    this.run(
+      this.api.updateOwnerParking(item.id, {
+        information: {
+          type: item.type as string as EstablishmentInputTypeEnum,
+          name: value.name,
+          description: value.description || undefined,
+          ninea: value.ninea || undefined,
+          rccm: value.rccm || undefined,
+          phone: value.phone,
+          address: value.address,
+          cityId: value.cityId,
+          districtId: value.districtId || undefined,
+          latitude: item.latitude,
+          longitude: item.longitude,
+        },
+        acceptsDirectPayment: value.acceptsDirectPayment,
+        openingHours,
+        services: SERVICES.filter((s) => value.services[s]) as ProfileInputServicesEnum[],
+      }),
+      'owner.saved',
+    );
+  }
+
+  protected upload(picture: Picture, input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    input.value = '';
+    const id = this.selectedId();
+    if (!file || !id) {
+      return;
+    }
+    this.run(
+      picture === 'logo'
+        ? this.api.uploadParkingLogo(id, file)
+        : this.api.uploadParkingBanner(id, file),
+      'owner.pictureSaved',
+      false,
+    );
+  }
+
+  protected remove(picture: Picture): void {
+    const id = this.selectedId();
+    if (id) {
+      this.run(
+        picture === 'logo' ? this.api.deleteParkingLogo(id) : this.api.deleteParkingBanner(id),
+        'owner.pictureRemoved',
+        false,
+      );
+    }
+  }
+
+  /** @param refill faux pour les images, afin de garder une saisie pas encore enregistrée */
+  private run(call: Observable<unknown>, notice: string, refill = true): void {
+    const id = this.selectedId();
+    if (!id || this.busy()) {
+      return;
+    }
+    this.failure.set(null);
+    this.notice.set(null);
+    this.busy.set(true);
+    call.subscribe({
+      next: () => {
+        this.api.getOwnerParking(id).subscribe({
+          next: (updated) => {
+            this.busy.set(false);
+            this.items.update((list) => list!.map((item) => (item.id === id ? updated : item)));
+            if (refill) {
+              this.fill(updated);
+            }
+            this.notice.set(this.translate.instant(notice));
+          },
+          error: (error: unknown) => this.fail(error),
+        });
+      },
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  private fill(item: Establishment): void {
+    this.loadDistricts(item.cityId);
+    const hours = Object.fromEntries(
+      DAYS.map((day) => {
+        const saved = item.openingHours.find((entry) => entry.day === day);
+        return [
+          day,
+          {
+            closed: saved?.closed ?? false,
+            opensAt: saved?.opensAt ?? '',
+            closesAt: saved?.closesAt ?? '',
+          },
+        ];
+      }),
+    );
+    const offered: readonly string[] = item.services;
+    this.form.setValue({
+      name: item.name,
+      description: item.description ?? '',
+      ninea: item.ninea ?? '',
+      rccm: item.rccm ?? '',
+      phone: item.phone,
+      cityId: item.cityId,
+      districtId: item.districtId ?? '',
+      address: item.address,
+      acceptsDirectPayment: item.acceptsDirectPayment,
+      services: {
+        LAVAGE: offered.includes('LAVAGE'),
+        GARDIENNAGE: offered.includes('GARDIENNAGE'),
+        LIVRAISON: offered.includes('LIVRAISON'),
+      },
+      hours,
+    });
+  }
+
+  private loadDistricts(cityId: string): void {
+    this.districts.set([]);
+    if (cityId) {
+      this.referentials
+        .listReferential('districts', cityId)
+        .subscribe((list) => this.districts.set(list));
+    }
+  }
+
+  private fail(error: unknown): void {
+    this.busy.set(false);
+    this.failure.set(errorMessage(this.translate, problemCode(error)));
+  }
+}
