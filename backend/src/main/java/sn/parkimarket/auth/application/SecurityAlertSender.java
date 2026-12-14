@@ -17,9 +17,9 @@ class SecurityAlertSender {
     @TransactionalEventListener
     void send(SecurityAlertRaised alert) {
         if (alert.email() != null) {
-            notifier.sendByEmail(alert.email(), alert.change());
+            notifier.sendByEmail(alert.email(), alert.change(), alert.support());
         } else {
-            notifier.sendBySms(alert.phone(), alert.change());
+            notifier.sendBySms(alert.phone(), alert.change(), alert.support());
         }
     }
 }

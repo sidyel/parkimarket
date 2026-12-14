@@ -50,12 +50,13 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
   appels d'offres, imports) ; consultation du journal d'audit par l'admin (F-ADM-53, lot 3).
 - Services externes : existent déjà `SmsSender` (mock `MockSmsSender`), `FileStorage` (disque
   `LocalFileStorage`) et `EmailSender` (SMTP) ; reste l'interface `PaymentGateway` et son mock (lot 3).
-  Les implémentations de production (SMS, S3) sont listées plus bas.
+  Les implémentations de production (SMS, Cloudinary) sont listées plus bas.
 - Avec leurs lots : pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
 - Lot 2, avec les annonces (2.7, 2.8) : un compte suspendu (F-ADM-10) masque les annonces de tous ses
   établissements, comme RG-04.
 - Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).
-- Mise en production : stockage S3 derrière `FileStorage` et fournisseur SMS (sans eux, l'API ne
+- Mise en production : stockage Cloudinary derrière `FileStorage` (construit à l'étape 2.3, `CLOUDINARY_URL` ;
+  le stockage S3 n'est plus nécessaire) et fournisseur SMS (sans eux, l'API ne
   démarre pas hors `dev`).
 - Lot 3 : photos de profil servies par liens signés, visibles seulement par l'admin et les
   établissements où le client a une réservation (avec les pièces d'identité, F-CLI-05).

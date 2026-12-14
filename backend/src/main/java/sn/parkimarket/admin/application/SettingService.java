@@ -1,6 +1,7 @@
 package sn.parkimarket.admin.application;
 
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,11 @@ public class SettingService {
 
     public List<String> getStringList(String key) {
         return jsonMapper.readValue(value(key), new TypeReference<List<String>>() {});
+    }
+
+    /** @return vide si le paramètre n'est pas renseigné */
+    public Optional<String> getText(String key) {
+        return Optional.of(value(key).strip()).filter(text -> !text.isEmpty());
     }
 
     private String value(String key) {

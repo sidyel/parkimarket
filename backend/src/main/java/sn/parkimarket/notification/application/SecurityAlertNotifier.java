@@ -33,12 +33,20 @@ public class SecurityAlertNotifier {
     private final EmailSender email;
     private final MessageSource messages;
 
-    public void sendByEmail(String address, Change change) {
-        attempt(() -> email.send(address, text("alert.subject"), text(change.messageKey)));
+    /** @param support coordonnées de l'assistance à ajouter, ou {@code null} */
+    public void sendByEmail(String address, Change change, String support) {
+        attempt(() -> email.send(address, text("alert.subject"), body(change, support)));
     }
 
-    public void sendBySms(String phone, Change change) {
-        attempt(() -> sms.send(phone, text(change.messageKey)));
+    public void sendBySms(String phone, Change change, String support) {
+        attempt(() -> sms.send(phone, body(change, support)));
+    }
+
+    private String body(Change change, String support) {
+        String body = text(change.messageKey);
+        return support == null
+                ? body
+                : body + " " + messages.getMessage("alert.support", new Object[] {support}, Locale.FRENCH);
     }
 
     private String text(String key) {

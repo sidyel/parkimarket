@@ -65,11 +65,15 @@ valeur par défaut qu'il a appliquée en attendant.
 | Notifications de validation, refus, suspension | SMS et e-mail maintenant ; centre de notifications dans l'application plus tard | Validé (14/12/2026) |
 | Liens du pied de page sans page | Masqués jusqu'à leur lot | Validé (14/12/2026) |
 | Rôles et suspension (F-ADM-10) | Statut et rôles lus en base à chaque requête connectée, sans cache ; un compte suspendu masque les annonces de tous ses établissements | Validé (14/12/2026) |
-| Images (UX-21) | WebP en 400, 1 000 et 1 600 px, original conservé en privé ; bibliothèque testée dans l'image Docker dès 2.3. Images publiques : hors limite de requêtes (lecture seule), `Cache-Control` long et `immutable` | Validé (14/12/2026) |
+| Images (UX-21) | Remplacé par la décision Cloudinary ci-dessous : tailles 400, 1 000 et 1 600 px et format automatique d'après l'URL, pas de bibliothèque WebP native | Validé (14/12/2026) |
 | Test de performance (ENF-01) | 10 000 annonces, catégorie de tests à part : lancée en CI, pas par `./mvnw verify` | Validé (14/12/2026) |
 | Image Open Graph (MKT-13) | Polices Syne et Figtree incluses dans l'image Docker | Validé (14/12/2026) |
 | Référentiels (F-ADM-23) | Choix par défaut : adresse (slug) fixée à la création et conservée au renommage ; suppression logique refusée tant que des éléments en dépendent ; motifs de litige au lot 5 avec les litiges ; listes initiales de villes, quartiers, marques et modèles à relire | À valider |
-| Suspension d'un compte (F-ADM-10) | Motif obligatoire, conservé dans le journal et non envoyé ; la personne est prévenue par e-mail prouvé, sinon par SMS, à la suspension et à la réactivation | À valider |
-| Qui agit sur quel compte (F-ADM-10) | Personne sur son propre compte ; seul un super-administrateur agit sur un administrateur | À valider |
+| Suspension d'un compte (F-ADM-10) | Motif obligatoire, conservé dans le journal et non envoyé ; la personne est prévenue par e-mail prouvé, sinon par SMS, à la suspension et à la réactivation | Validé (14/12/2026) |
+| Qui agit sur quel compte (F-ADM-10) | Personne sur son propre compte ; seul un super-administrateur agit sur un administrateur | Validé (14/12/2026) |
 | Réinitialisation par l'admin (F-ADM-10) | Envoi d'un code au titulaire (saisi avec le numéro sur « Mot de passe oublié », « J'ai déjà un code ») ; l'admin ne voit ni ne choisit de mot de passe ; les connexions ne tombent qu'au changement. Les limites d'envoi de codes s'appliquent | À valider |
 | Historique d'un compte (F-ADM-10) | Actions d'administration sur le compte ; réservations, paiements et établissements s'ajouteront avec leurs lots | À valider |
+| Stockage des images et documents (F-CLI-04, F-PRO-01, F-PRO-12, SEC-06) | Cloudinary en production, par dossiers : `parkimarket/avatars/`, `etablissements/{parkingId}/`, `vehicules/{vehicleId}/`, `documents/etablissements/{parkingId}/`, `documents/vehicules/{vehicleId}/` (tous sous `parkimarket/`) | Validé (14/12/2026) |
+| Images publiques et documents privés | Images en mode `upload` ; documents en mode `authenticated`, jamais d'URL Cloudinary dans le navigateur : l'API contrôle les droits, récupère le fichier par lien signé, le transmet et journalise. La base garde le `public_id`, un service construit les URL | Validé (14/12/2026) |
+| Fichiers en développement et en test | Disque, même arborescence, redimensionnement JPEG en Java standard ; les tests n'appellent jamais Cloudinary. Clé `CLOUDINARY_URL` dans `.env` et `.env.example` | Validé (14/12/2026) |
+| Contact de l'assistance dans le message de suspension (F-ADM-10) | Paramètres `support.email` et `support.phone`, vides au départ (message sans coordonnées) ; adresse et numéro à fournir | À compléter |
