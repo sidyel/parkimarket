@@ -81,7 +81,7 @@ class ReferentialIT {
     void fAdm23_seedsTheSenegaleseReferentials() throws Exception {
         JsonNode categories = list("categories", null);
         assertThat(categories.valueStream().map(item -> item.get("name").asString()))
-                .containsExactly("Citadine", "SUV", "4x4", "Utilitaire", "Minibus", "Luxe");
+                .containsExactly("Citadine", "Berline", "SUV", "4x4", "Pick-up", "Utilitaire", "Minibus", "Luxe");
         assertThat(list("cities", null)
                         .valueStream()
                         .map(item -> item.get("slug").asString()))
@@ -102,6 +102,47 @@ class ReferentialIT {
                         .get("categoryId")
                         .asString())
                 .isEqualTo(find(categories, "4x4").get("id").asString());
+    }
+
+    @Test
+    void fAdm23_appliesTheCorrectionsOfTheProofreading() throws Exception {
+        JsonNode categories = list("categories", null);
+        String toyota = find(list("brands", null), "Toyota").get("id").asString();
+        JsonNode models = list("models", toyota);
+        assertThat(find(models, "Corolla").get("categoryId").asString())
+                .isEqualTo(find(categories, "Berline").get("id").asString());
+        for (String name : List.of("Hilux", "Land Cruiser Pick-up")) {
+            assertThat(find(models, name).get("categoryId").asString())
+                    .isEqualTo(find(categories, "Pick-up").get("id").asString());
+        }
+        String dacia = find(list("brands", null), "Dacia").get("id").asString();
+        assertThat(list("models", dacia)
+                        .valueStream()
+                        .map(item -> item.get("name").asString()))
+                .contains("Duster")
+                .doesNotContain("Duster Stepway");
+        assertThat(list("equipments", null)
+                        .valueStream()
+                        .map(item -> item.get("name").asString()))
+                .doesNotContain("Climatisation", "Siège enfant");
+
+        JsonNode cities = list("cities", null);
+        assertThat(cities.valueStream().map(item -> item.get("slug").asString()))
+                .contains("diass", "joal-fadiouth", "ourossogui");
+        assertThat(districtSlugs(cities, "Diass")).containsExactly("aeroport-aibd");
+        assertThat(districtSlugs(cities, "Keur Massar")).contains("yeumbeul", "malika");
+        assertThat(districtSlugs(cities, "Pikine")).contains("dalifort").doesNotContain("yeumbeul");
+        // Le slug d'un quartier n'est unique que dans sa ville.
+        for (String city : List.of("Thiès", "Mbour", "Ziguinchor")) {
+            assertThat(districtSlugs(cities, city)).contains("escale");
+        }
+    }
+
+    private List<String> districtSlugs(JsonNode cities, String city) throws Exception {
+        return list("districts", find(cities, city).get("id").asString())
+                .valueStream()
+                .map(item -> item.get("slug").asString())
+                .toList();
     }
 
     @Test
