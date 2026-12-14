@@ -1,0 +1,118 @@
+<section class="est pm-container" aria-labelledby="dossier-title">
+  <a class="est__back" routerLink="/mes-etablissements">
+    {{ 'establishments.dossier.back' | translate }}
+  </a>
+
+  @if (failure()) {
+    <p class="est__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (item(); as fiche) {
+    <h1 id="dossier-title" class="est__title">{{ fiche.name }}</h1>
+    <p class="est__row">
+      <span class="est__badge">{{ 'establishments.status.' + fiche.status | translate }}</span>
+      <span class="est__muted">{{ 'establishments.types.' + fiche.type | translate }}</span>
+    </p>
+    @if (fiche.missingDocuments.length) {
+      <p class="est__warning" role="status">
+        {{ 'establishments.dossier.incomplete' | translate }}
+      </p>
+    } @else if (fiche.status === 'EN_ATTENTE_VALIDATION') {
+      <p class="est__muted" role="status">{{ 'establishments.dossier.complete' | translate }}</p>
+    }
+
+    <h2 class="est__subtitle">{{ 'establishments.dossier.documents' | translate }}</h2>
+    <p class="est__muted">{{ 'establishments.dossier.documentsHint' | translate }}</p>
+    <ul class="est__card est__list">
+      @for (row of rows(); track row.type) {
+        <li class="est__item">
+          <span class="est__name">{{ 'establishments.documents.' + row.type | translate }}</span>
+          @for (document of row.documents; track document.id) {
+            <button pmButton size="sm" variant="ghost" type="button" (click)="open(document)">
+              {{ 'establishments.dossier.view' | translate }}
+            </button>
+          } @empty {
+            <span class="est__muted">{{ 'establishments.dossier.none' | translate }}</span>
+          }
+          @if (editable()) {
+            <input
+              #picker
+              type="file"
+              accept="application/pdf,image/jpeg,image/png"
+              hidden
+              [attr.data-type]="row.type"
+              (change)="addDocument(row.type, picker)"
+            />
+            <button
+              pmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="
+                'establishments.dossier.addDocument'
+                  | translate: { name: 'establishments.documents.' + row.type | translate }
+              "
+              (click)="picker.click()"
+            >
+              {{
+                (row.documents.length && row.type !== 'AUTRE'
+                  ? 'establishments.dossier.replace'
+                  : 'establishments.dossier.add'
+                ) | translate
+              }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+
+    <h2 class="est__subtitle">{{ 'establishments.dossier.photos' | translate }}</h2>
+    <ul class="est__photos">
+      @for (photo of fiche.photos; track photo.id; let index = $index) {
+        <li class="est__photo">
+          <img
+            [src]="photo.image.src"
+            [srcset]="photo.image.srcset"
+            sizes="240px"
+            width="240"
+            height="180"
+            loading="lazy"
+            [alt]="'establishments.dossier.photoAlt' | translate: { number: index + 1 }"
+          />
+          <button
+            pmButton
+            size="sm"
+            variant="ghost"
+            type="button"
+            [disabled]="busy()"
+            (click)="removePhoto(photo.id)"
+          >
+            {{ 'establishments.dossier.removePhoto' | translate }}
+          </button>
+        </li>
+      }
+    </ul>
+    <input
+      #photoPicker
+      type="file"
+      accept="image/jpeg,image/png"
+      hidden
+      data-type="photo"
+      (change)="addPhoto(photoPicker)"
+    />
+    <div class="est__row">
+      <button
+        pmButton
+        variant="secondary"
+        type="button"
+        [disabled]="busy()"
+        (click)="photoPicker.click()"
+      >
+        {{ 'establishments.dossier.addPhoto' | translate }}
+      </button>
+    </div>
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

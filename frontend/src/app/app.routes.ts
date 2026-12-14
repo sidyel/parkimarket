@@ -26,6 +26,24 @@ export const routes: Routes = [
       import('./client/change-password/change-password').then((m) => m.ChangePassword),
   },
   {
+    path: 'etablissements/demande',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/establishments/establishment-request').then((m) => m.EstablishmentRequest),
+  },
+  {
+    path: 'mes-etablissements',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/establishments/establishment-list').then((m) => m.EstablishmentList),
+  },
+  {
+    path: 'mes-etablissements/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/establishments/establishment-dossier').then((m) => m.EstablishmentDossier),
+  },
+  {
     path: 'admin',
     canActivate: [authGuard, roleGuard('ADMIN')],
     loadComponent: () => import('./admin/layout/admin-layout').then((m) => m.AdminLayout),

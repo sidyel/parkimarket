@@ -3,6 +3,7 @@
 README.md
 api.base.service.ts
 api.module.ts
+api/admin-establishments.service.ts
 api/admin-features.service.ts
 api/admin-referentials.service.ts
 api/admin-users.service.ts
@@ -11,6 +12,7 @@ api/auth.service.ts
 api/email.service.ts
 api/features.service.ts
 api/me.service.ts
+api/my-establishments.service.ts
 api/password-reset.service.ts
 api/profile.service.ts
 api/referentials.service.ts
@@ -26,6 +28,10 @@ model/change-password-request.ts
 model/email-change-request.ts
 model/email-change.ts
 model/email-confirmation-request.ts
+model/establishment-document.ts
+model/establishment-input.ts
+model/establishment-photo.ts
+model/establishment.ts
 model/features-update.ts
 model/features.ts
 model/forgot-password-request.ts

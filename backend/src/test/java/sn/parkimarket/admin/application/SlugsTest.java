@@ -3,7 +3,7 @@ package sn.parkimarket.admin.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-import sn.parkimarket.admin.domain.Slugs;
+import sn.parkimarket.common.text.Slugs;
 
 class SlugsTest {
 

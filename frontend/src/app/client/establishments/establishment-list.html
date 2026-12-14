@@ -1,0 +1,28 @@
+<section class="est pm-container" aria-labelledby="list-title">
+  <h1 id="list-title" class="est__title">{{ 'establishments.list.title' | translate }}</h1>
+
+  @if (failure()) {
+    <p class="est__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (items(); as list) {
+    <ul class="est__card est__list">
+      @for (item of list; track item.id) {
+        <li class="est__item">
+          <a class="est__name" [routerLink]="item.id">{{ item.name }}</a>
+          <span class="est__muted">{{ 'establishments.types.' + item.type | translate }}</span>
+          <span class="est__badge">{{ 'establishments.status.' + item.status | translate }}</span>
+        </li>
+      } @empty {
+        <li class="est__item">{{ 'establishments.list.empty' | translate }}</li>
+      }
+    </ul>
+    <div class="est__row">
+      <a pmButton variant="primary" routerLink="/etablissements/demande">
+        {{ 'establishments.list.add' | translate }}
+      </a>
+    </div>
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

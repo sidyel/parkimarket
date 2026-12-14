@@ -3,7 +3,7 @@ package sn.parkimarket.auth.application;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import sn.parkimarket.auth.domain.PhoneNumber;
+import sn.parkimarket.common.phone.PhoneNumber;
 import sn.parkimarket.user.application.UserService;
 import sn.parkimarket.user.domain.User;
 

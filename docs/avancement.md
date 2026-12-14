@@ -6,7 +6,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
-| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels et 2.2 utilisateurs faites |
+| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels, 2.2 utilisateurs et 2.3 demande d'établissement faites (vérification Cloudinary à la main en attente) |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
@@ -43,6 +43,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 06/12/2026 · 1.6 Clôture : 100 requêtes par minute et par IP, IP du visiteur transmise par le rendu serveur (SEC-04) ; parcours Playwright (inscription, connexion, mot de passe imposé, modules) et job CI `e2e` · `bd4fe1d`
 - 14/12/2026 · 2.1 Référentiels : marques, modèles, catégories, villes, quartiers, équipements, données initiales, espace admin (F-ADM-23) · `55baebf`
 - 14/12/2026 · 2.2 Utilisateurs : recherche, fiche et historique, suspension immédiate, réactivation, code de réinitialisation ; statut et rôles lus en base à chaque requête (F-ADM-10) · `44e1fbd`
+- 14/12/2026 · 2.3 Demande d'établissement : formulaire, pièces privées, photos, stockage Cloudinary ou disque (F-PRO-01, F-PRO-03, SEC-06)
 
 ## Reporté aux lots suivants
 

@@ -5,6 +5,12 @@
     <pm-profile-section class="auth__card account__section" [options]="options()" />
     <pm-email-section class="auth__card account__section" />
     <div class="auth__card account__section">
+      <h2 class="account__subtitle">{{ 'account.establishments' | translate }}</h2>
+      <a pmButton variant="secondary" block routerLink="/mes-etablissements">
+        {{ 'account.establishments' | translate }}
+      </a>
+    </div>
+    <div class="auth__card account__section">
       <h2 class="account__subtitle">{{ 'account.security.title' | translate }}</h2>
       <p class="account__fact">
         {{ 'account.security.phone' | translate: { phone: account.phone } }}

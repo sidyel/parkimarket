@@ -1,0 +1,121 @@
+.est {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 760px;
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.est__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 38px;
+}
+
+.est__subtitle {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.est__card {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.est__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.est__row,
+.est__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.est__list {
+  padding-block: 0;
+  list-style: none;
+}
+
+.est__item {
+  padding-block: var(--space-3);
+}
+
+.est__item + .est__item {
+  border-top: 1px solid var(--line);
+}
+
+.est__name {
+  flex: 1 1 180px;
+  color: var(--ocean);
+  font-weight: 600;
+}
+
+.est__back {
+  align-self: flex-start;
+  color: var(--ocean);
+  font-weight: 600;
+}
+
+.est__muted {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.est__badge {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--ocean-soft);
+  color: var(--ocean);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.est__alert,
+.est__warning {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.est__warning {
+  background: var(--ocean-soft);
+  color: var(--ocean);
+}
+
+.est__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.est__photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.est__photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}

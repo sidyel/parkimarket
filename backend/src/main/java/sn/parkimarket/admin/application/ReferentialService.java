@@ -19,7 +19,6 @@ import sn.parkimarket.admin.domain.District;
 import sn.parkimarket.admin.domain.Equipment;
 import sn.parkimarket.admin.domain.Referential;
 import sn.parkimarket.admin.domain.ReferentialType;
-import sn.parkimarket.admin.domain.Slugs;
 import sn.parkimarket.admin.domain.VehicleModel;
 import sn.parkimarket.admin.infrastructure.BrandRepository;
 import sn.parkimarket.admin.infrastructure.CategoryRepository;
@@ -30,6 +29,7 @@ import sn.parkimarket.admin.infrastructure.ReferentialRepository;
 import sn.parkimarket.admin.infrastructure.VehicleModelRepository;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
+import sn.parkimarket.common.text.Slugs;
 
 /** Marques, modèles, catégories, villes, quartiers et équipements (F-ADM-23). */
 @Service

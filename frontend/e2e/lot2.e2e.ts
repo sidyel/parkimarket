@@ -74,3 +74,61 @@ test.describe('Gestion des utilisateurs (F-ADM-10)', () => {
     await context.close();
   });
 });
+
+test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
+  test('un client dépose sa demande, ses pièces et une photo', async ({ page }) => {
+    const stamp = Date.now().toString().slice(-6);
+    const email = `etablissement.${stamp}@example.sn`;
+    const password = 'Parcours2026';
+
+    await page.goto('/inscription');
+    await page.locator('[formcontrolname=firstName]').fill('Cheikh');
+    await page.locator('[formcontrolname=lastName]').fill('Sow');
+    await page.locator('[formcontrolname=country]').selectOption('FR');
+    await page.locator('[formcontrolname=phone]').fill(`614${stamp}`);
+    await page.locator('[formcontrolname=email]').fill(email);
+    await page.locator('[formcontrolname=password]').fill(password);
+    await page.getByRole('button', { name: 'Créer mon compte' }).click();
+    await page.locator('[formcontrolname=code]').fill(await lastCodeSentTo(email));
+    await page.getByRole('button', { name: 'Valider mon compte' }).click();
+    await page.getByRole('link', { name: 'Me connecter' }).click();
+    await page.locator('[formcontrolname=identifier]').fill(`+33614${stamp}`);
+    await page.locator('[formcontrolname=password]').fill(password);
+    await page.getByRole('button', { name: 'Me connecter' }).click();
+
+    await page.getByRole('link', { name: 'Cheikh' }).click();
+    await page.getByRole('link', { name: 'Mes établissements' }).click();
+    await page.getByRole('link', { name: 'Ouvrir un établissement' }).click();
+    await page.locator('[formcontrolname=name]').fill(`Parc ${stamp}`);
+    await page.locator('[formcontrolname=ninea]').fill('001234567');
+    await page.locator('[formcontrolname=rccm]').fill('SN-DKR-2026-A-1');
+    await page.locator('[formcontrolname=phone]').fill('+221 33 800 00 00');
+    await page.locator('[formcontrolname=cityId]').selectOption({ label: 'Dakar' });
+    await page.locator('[formcontrolname=districtId]').selectOption({ label: 'Almadies' });
+    await page.locator('[formcontrolname=address]').fill('Route des Almadies');
+    await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+
+    await expect(page.getByRole('heading', { name: `Parc ${stamp}`, level: 1 })).toBeVisible();
+    await expect(page.getByText('Dossier incomplet')).toBeVisible();
+    const pdf = { name: 'piece.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7') };
+    for (const type of ['NINEA', 'RCCM', 'CNI_GERANT']) {
+      await page.locator(`input[data-type=${type}]`).setInputFiles(pdf);
+    }
+    await expect(page.getByText('Dossier complet')).toBeVisible();
+
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpRkwAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    await page
+      .locator('input[data-type=photo]')
+      .setInputFiles({ name: 'facade.png', mimeType: 'image/png', buffer: png });
+    const photo = page.getByRole('img', { name: 'Photo 1 de l’établissement' });
+    await expect(photo).toBeVisible();
+    expect((await page.request.get((await photo.getAttribute('src'))!)).ok()).toBe(true);
+
+    const tab = page.waitForEvent('popup');
+    await page.getByRole('button', { name: 'Consulter' }).first().click();
+    await (await tab).close();
+  });
+});

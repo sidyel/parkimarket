@@ -7,8 +7,8 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import sn.parkimarket.auth.domain.PhoneNumber;
 import sn.parkimarket.common.error.ApiException;
+import sn.parkimarket.common.phone.PhoneNumber;
 import sn.parkimarket.user.application.UserService;
 
 /**

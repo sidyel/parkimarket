@@ -4,7 +4,7 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sn.parkimarket.admin.application.SettingService;
-import sn.parkimarket.auth.domain.PhoneNumber;
+import sn.parkimarket.common.phone.PhoneNumber;
 import sn.parkimarket.user.domain.User;
 
 /** Coordonnées prouvées par lesquelles on peut joindre un compte. */

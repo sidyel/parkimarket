@@ -126,7 +126,10 @@
     "REFERENTIAL_DUPLICATE": "Un élément de ce nom existe déjà.",
     "REFERENTIAL_IN_USE": "Cet élément est encore utilisé : supprimez d’abord ceux qui en dépendent.",
     "SELF_ACTION": "Cette action ne s’applique pas à votre propre compte.",
-    "USER_STATUS_CONFLICT": "Le statut du compte ne permet pas cette action. Rechargez la page."
+    "USER_STATUS_CONFLICT": "Le statut du compte ne permet pas cette action. Rechargez la page.",
+    "UNSUPPORTED_DOCUMENT": "Choisissez un document au format PDF, JPEG ou PNG.",
+    "LIMIT_REACHED": "La limite est atteinte.",
+    "ESTABLISHMENT_LOCKED": "Le statut de l’établissement ne permet pas cette modification."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -213,7 +216,8 @@
     "security": {
       "title": "Sécurité",
       "phone": "Téléphone : {{phone}} (non modifiable pour le moment)."
-    }
+    },
+    "establishments": "Mes établissements"
   },
   "admin": {
     "modules": {
@@ -348,6 +352,74 @@
         "USER_REACTIVATED": "Compte réactivé",
         "USER_PASSWORD_RESET_SENT": "Code de réinitialisation envoyé"
       }
+    }
+  },
+  "establishments": {
+    "loading": "Chargement…",
+    "types": {
+      "PARKING": "Parking",
+      "CONCESSION": "Concession",
+      "AGENCE_LOCATION": "Agence de location",
+      "VENDEUR_INTERNATIONAL": "Vendeur international"
+    },
+    "status": {
+      "EN_ATTENTE_VALIDATION": "En attente de validation",
+      "VALIDE": "Validé",
+      "REFUSE": "Refusé",
+      "SUSPENDU": "Suspendu"
+    },
+    "documents": {
+      "NINEA": "NINEA",
+      "RCCM": "Registre de commerce (RCCM)",
+      "CNI_GERANT": "Pièce d’identité du gérant",
+      "AUTRE": "Autre document"
+    },
+    "fields": {
+      "type": "Type d’établissement",
+      "name": "Nom commercial",
+      "ninea": "Numéro NINEA",
+      "rccm": "Numéro RCCM",
+      "phone": "Téléphone",
+      "phoneHint": "Avec l’indicatif, par exemple +221 33 800 00 00",
+      "city": "Ville",
+      "district": "Quartier",
+      "address": "Adresse",
+      "description": "Description (facultatif)"
+    },
+    "request": {
+      "metaTitle": "Ouvrir un établissement – ParkiMarket",
+      "title": "Ouvrir un établissement",
+      "intro": "Renseignez votre établissement, puis déposez ses pièces. Il sera visible après validation.",
+      "choose": "Choisissez",
+      "noDistrict": "Non précisé",
+      "locate": "Utiliser ma position (GPS)",
+      "locateFailed": "Position indisponible : vous pourrez la préciser plus tard.",
+      "submit": "Envoyer la demande",
+      "cancel": "Annuler",
+      "required": "Ce champ est obligatoire."
+    },
+    "list": {
+      "metaTitle": "Mes établissements – ParkiMarket",
+      "title": "Mes établissements",
+      "empty": "Aucun établissement pour le moment.",
+      "add": "Ouvrir un établissement"
+    },
+    "dossier": {
+      "metaTitle": "Dossier de l’établissement – ParkiMarket",
+      "back": "Retour à mes établissements",
+      "incomplete": "Dossier incomplet : déposez le NINEA, le RCCM et la pièce d’identité du gérant.",
+      "complete": "Dossier complet : il attend la validation.",
+      "documents": "Pièces du dossier",
+      "documentsHint": "PDF, JPEG ou PNG, 10 Mo au plus. Ces pièces restent privées.",
+      "view": "Consulter",
+      "none": "Non déposé",
+      "add": "Déposer",
+      "replace": "Remplacer",
+      "addDocument": "Déposer : {{name}}",
+      "photos": "Photos",
+      "photoAlt": "Photo {{number}} de l’établissement",
+      "removePhoto": "Retirer",
+      "addPhoto": "Ajouter une photo"
     }
   }
 }

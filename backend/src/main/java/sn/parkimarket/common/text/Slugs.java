@@ -1,4 +1,4 @@
-package sn.parkimarket.admin.domain;
+package sn.parkimarket.common.text;
 
 import java.text.Normalizer;
 import java.util.Locale;
