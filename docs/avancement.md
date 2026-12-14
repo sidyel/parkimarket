@@ -41,7 +41,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 06/12/2026 · 1.5 Modules : `GET`/`PUT /admin/features`, un mode de paiement au moins actif, modules fermés côté API, journal d’audit, écran `/admin/modules` (9.7, F-ADM-53, SEC-10) · `2179331`
 - 06/12/2026 · Modules sans code grisés et refusés à l’activation (`ImplementedFeatures`, 9.7) · `bd4fe1d`
 - 06/12/2026 · 1.6 Clôture : 100 requêtes par minute et par IP, IP du visiteur transmise par le rendu serveur (SEC-04) ; parcours Playwright (inscription, connexion, mot de passe imposé, modules) et job CI `e2e` · `bd4fe1d`
-- 14/12/2026 · 2.1 Référentiels : marques, modèles, catégories, villes, quartiers, équipements, données initiales, espace admin (F-ADM-23)
+- 14/12/2026 · 2.1 Référentiels : marques, modèles, catégories, villes, quartiers, équipements, données initiales, espace admin (F-ADM-23) · `55baebf`
 
 ## Reporté aux lots suivants
 
