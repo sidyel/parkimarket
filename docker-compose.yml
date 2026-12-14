@@ -46,7 +46,8 @@ services:
       ADMIN_PHONE: ${ADMIN_PHONE:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      # Machine locale seulement (Swagger) : l'API ne doit pas être joignable depuis le réseau.
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     volumes:
       - uploads:/app/data/uploads
       - jwt-keys:/app/secrets

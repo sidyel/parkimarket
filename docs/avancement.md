@@ -5,7 +5,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | Lot | Contenu | État |
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
-| 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | En cours : 1.1 inscription, 1.2 connexion, 1.3 mot de passe oublié et 1.4 profil, 1.5 modules et 1.6 clôture faits ; en attente de validation du lot |
+| 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
@@ -62,4 +62,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Mise en production : limites SEC-04 en mémoire (une seule instance de l'API) ; à déplacer vers Redis ou la base si l'API passe à plusieurs instances.
 - Mise en production : relever le seuil de requêtes par IP (adresses partagées par les opérateurs mobiles
   et les campus) ; à terme, limite par utilisateur pour les requêtes connectées, par IP pour les visiteurs.
+- Mise en production : ne pas publier le port du backend, l'API n'est joignable que par Nginx.
+- Mise en production : ne faire confiance à `X-Forwarded-For` que depuis l'adresse de Nginx
+  (`server.tomcat.remoteip.internal-proxies`, configurable par `.env`), et non depuis toute adresse privée.
 - Mise en production : HTTPS, HSTS et CSP (SEC-08).
