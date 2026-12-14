@@ -72,6 +72,16 @@ Mets à jour cette section si tu ajoutes ou changes une commande.
 
 ## Règles qui ne se négocient pas
 
+- **Simplicité** : tout doit être le plus simple possible pour les clients et les établissements.
+  - Un champ n'est obligatoire que si une règle du cahier des charges ou la sécurité l'exige. Tout le reste
+    est facultatif et peut être complété plus tard.
+  - Les pièces et informations qui renforcent la confiance (NINEA, RCCM, documents du véhicule…) ne
+    bloquent jamais : elles donnent un badge ou une mise en valeur.
+  - Valeurs par défaut et préremplissage partout où c'est possible (catégorie et places d'après le modèle,
+    ville d'après l'établissement…).
+  - Formulaires courts, pensés pour un téléphone, en plusieurs petites étapes si besoin.
+  - Avant chaque étape, signale dans le plan tout champ ou toute étape obligatoire, avec la règle qui le
+    justifie. Sans justification, il devient facultatif.
 - **Aucun taux ni prix dans le code.** Commissions, prix des abonnements, frais, seuils, délais : tout
   vient de la base (`commission_rates`, `subscription_plans`, `settings`), modifiable par l'admin. Les
   valeurs du cahier des charges ne servent qu'aux données initiales (migration de seed) et aux tests.

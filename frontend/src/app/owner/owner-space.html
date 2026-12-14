@@ -90,25 +90,6 @@
           <pm-field [label]="'establishments.fields.name' | translate" [error]="errors().name">
             <input pmInput formControlName="name" maxlength="120" />
           </pm-field>
-          <pm-field [label]="'establishments.fields.description' | translate">
-            <input pmInput formControlName="description" maxlength="2000" />
-          </pm-field>
-          <pm-field [label]="'establishments.fields.ninea' | translate">
-            <input pmInput formControlName="ninea" maxlength="30" />
-          </pm-field>
-          <pm-field [label]="'establishments.fields.rccm' | translate">
-            <input pmInput formControlName="rccm" maxlength="50" />
-          </pm-field>
-          @if (losesBadge()) {
-            <p class="est__warning" role="status">{{ 'owner.badgeWarning' | translate }}</p>
-          }
-          <pm-field
-            [label]="'establishments.fields.phone' | translate"
-            [hint]="'establishments.fields.phoneHint' | translate"
-            [error]="errors().phone"
-          >
-            <input pmInput formControlName="phone" type="tel" maxlength="24" />
-          </pm-field>
           <pm-field [label]="'establishments.fields.city' | translate" [error]="errors().cityId">
             <select
               pmInput
@@ -120,64 +101,98 @@
               }
             </select>
           </pm-field>
-          @if (districts().length) {
-            <pm-field [label]="'establishments.fields.district' | translate">
-              <select pmInput formControlName="districtId">
-                <option value="">{{ 'establishments.request.noDistrict' | translate }}</option>
-                @for (district of districts(); track district.id) {
-                  <option [value]="district.id">{{ district.name }}</option>
-                }
-              </select>
-            </pm-field>
-          }
           <pm-field
-            [label]="'establishments.fields.address' | translate"
-            [error]="errors().address"
+            [label]="'establishments.fields.phone' | translate"
+            [hint]="'establishments.fields.phoneHint' | translate"
           >
-            <input pmInput formControlName="address" maxlength="200" />
+            <input pmInput formControlName="phone" type="tel" maxlength="24" />
           </pm-field>
+          <details class="est__more">
+            <summary>{{ 'owner.sections.details' | translate }}</summary>
+            <div class="est__form">
+              @if (districts().length) {
+                <pm-field [label]="'establishments.fields.district' | translate">
+                  <select pmInput formControlName="districtId">
+                    <option value="">{{ 'establishments.request.noDistrict' | translate }}</option>
+                    @for (district of districts(); track district.id) {
+                      <option [value]="district.id">{{ district.name }}</option>
+                    }
+                  </select>
+                </pm-field>
+              }
+              <pm-field [label]="'establishments.fields.address' | translate">
+                <input pmInput formControlName="address" maxlength="200" />
+              </pm-field>
 
-          <fieldset class="owner__group" formGroupName="hours">
-            <legend>{{ 'owner.hours' | translate }}</legend>
-            @for (day of days; track day) {
-              <div class="owner__day" [formGroupName]="day">
-                <span class="owner__day-name">{{ 'owner.days.' + day | translate }}</span>
-                <input
-                  type="time"
-                  formControlName="opensAt"
-                  [attr.aria-label]="
-                    'owner.opensAt' | translate: { day: 'owner.days.' + day | translate }
-                  "
-                />
-                <input
-                  type="time"
-                  formControlName="closesAt"
-                  [attr.aria-label]="
-                    'owner.closesAt' | translate: { day: 'owner.days.' + day | translate }
-                  "
-                />
-                <label class="owner__check">
-                  <input type="checkbox" formControlName="closed" />
-                  {{ 'owner.closed' | translate }}
-                </label>
-              </div>
-            }
-          </fieldset>
+              <pm-field [label]="'establishments.fields.description' | translate">
+                <input pmInput formControlName="description" maxlength="2000" />
+              </pm-field>
+              <pm-field [label]="'establishments.fields.ninea' | translate">
+                <input pmInput formControlName="ninea" maxlength="30" />
+              </pm-field>
+              <pm-field [label]="'establishments.fields.rccm' | translate">
+                <input pmInput formControlName="rccm" maxlength="50" />
+              </pm-field>
+              @if (losesBadge()) {
+                <p class="est__warning" role="status">{{ 'owner.badgeWarning' | translate }}</p>
+              }
+            </div>
+          </details>
 
-          <fieldset class="owner__group" formGroupName="services">
-            <legend>{{ 'owner.services' | translate }}</legend>
-            @for (service of serviceTypes; track service) {
+          <details class="est__more">
+            <summary>{{ 'owner.sections.hours' | translate }}</summary>
+            <div class="est__form">
+              <fieldset class="owner__group" formGroupName="hours">
+                <legend>{{ 'owner.hours' | translate }}</legend>
+                @for (day of days; track day) {
+                  <div class="owner__day" [formGroupName]="day">
+                    <span class="owner__day-name">{{ 'owner.days.' + day | translate }}</span>
+                    <input
+                      type="time"
+                      formControlName="opensAt"
+                      [attr.aria-label]="
+                        'owner.opensAt' | translate: { day: 'owner.days.' + day | translate }
+                      "
+                    />
+                    <input
+                      type="time"
+                      formControlName="closesAt"
+                      [attr.aria-label]="
+                        'owner.closesAt' | translate: { day: 'owner.days.' + day | translate }
+                      "
+                    />
+                    <label class="owner__check">
+                      <input type="checkbox" formControlName="closed" />
+                      {{ 'owner.closed' | translate }}
+                    </label>
+                  </div>
+                }
+                <button pmButton size="sm" variant="ghost" type="button" (click)="copyMonday()">
+                  {{ 'owner.copyMonday' | translate }}
+                </button>
+              </fieldset>
+            </div>
+          </details>
+
+          <details class="est__more">
+            <summary>{{ 'owner.sections.services' | translate }}</summary>
+            <div class="est__form">
+              <fieldset class="owner__group" formGroupName="services">
+                <legend>{{ 'owner.services' | translate }}</legend>
+                @for (service of serviceTypes; track service) {
+                  <label class="owner__check">
+                    <input type="checkbox" [formControlName]="service" />
+                    {{ 'owner.service.' + service | translate }}
+                  </label>
+                }
+              </fieldset>
+
               <label class="owner__check">
-                <input type="checkbox" [formControlName]="service" />
-                {{ 'owner.service.' + service | translate }}
+                <input type="checkbox" formControlName="acceptsDirectPayment" />
+                {{ 'owner.directPayment' | translate }}
               </label>
-            }
-          </fieldset>
-
-          <label class="owner__check">
-            <input type="checkbox" formControlName="acceptsDirectPayment" />
-            {{ 'owner.directPayment' | translate }}
-          </label>
+            </div>
+          </details>
 
           @if (notice()) {
             <p class="est__warning" role="status">{{ notice() }}</p>

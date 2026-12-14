@@ -15,25 +15,6 @@
     <pm-field [label]="'establishments.fields.name' | translate" [error]="errors().name">
       <input pmInput formControlName="name" maxlength="120" autocomplete="organization" />
     </pm-field>
-    <pm-field
-      [label]="'establishments.fields.ninea' | translate"
-      [hint]="'establishments.fields.proofHint' | translate"
-    >
-      <input pmInput formControlName="ninea" maxlength="30" />
-    </pm-field>
-    <pm-field
-      [label]="'establishments.fields.rccm' | translate"
-      [hint]="'establishments.fields.proofHint' | translate"
-    >
-      <input pmInput formControlName="rccm" maxlength="50" />
-    </pm-field>
-    <pm-field
-      [label]="'establishments.fields.phone' | translate"
-      [hint]="'establishments.fields.phoneHint' | translate"
-      [error]="errors().phone"
-    >
-      <input pmInput formControlName="phone" type="tel" maxlength="24" autocomplete="tel" />
-    </pm-field>
     <pm-field [label]="'establishments.fields.city' | translate" [error]="errors().cityId">
       <select pmInput formControlName="cityId" (change)="chooseCity($any($event.target).value)">
         <option value="">{{ 'establishments.request.choose' | translate }}</option>
@@ -42,36 +23,62 @@
         }
       </select>
     </pm-field>
-    @if (districts().length) {
-      <pm-field [label]="'establishments.fields.district' | translate">
-        <select pmInput formControlName="districtId">
-          <option value="">{{ 'establishments.request.noDistrict' | translate }}</option>
-          @for (district of districts(); track district.id) {
-            <option [value]="district.id">{{ district.name }}</option>
-          }
-        </select>
-      </pm-field>
-    }
-    <pm-field [label]="'establishments.fields.address' | translate" [error]="errors().address">
-      <input pmInput formControlName="address" maxlength="200" autocomplete="street-address" />
+    <pm-field
+      [label]="'establishments.fields.phone' | translate"
+      [hint]="'establishments.fields.phoneHint' | translate"
+    >
+      <input pmInput formControlName="phone" type="tel" maxlength="24" autocomplete="tel" />
     </pm-field>
-    <pm-field [label]="'establishments.fields.description' | translate">
-      <input pmInput formControlName="description" maxlength="2000" />
-    </pm-field>
+    <details class="est__more">
+      <summary>{{ 'establishments.request.more' | translate }}</summary>
+      <div class="est__form">
+        @if (districts().length) {
+          <pm-field [label]="'establishments.fields.district' | translate">
+            <select pmInput formControlName="districtId">
+              <option value="">{{ 'establishments.request.noDistrict' | translate }}</option>
+              @for (district of districts(); track district.id) {
+                <option [value]="district.id">{{ district.name }}</option>
+              }
+            </select>
+          </pm-field>
+        }
+        <pm-field [label]="'establishments.fields.address' | translate">
+          <input pmInput formControlName="address" maxlength="200" autocomplete="street-address" />
+        </pm-field>
+        <pm-field [label]="'establishments.fields.description' | translate">
+          <input pmInput formControlName="description" maxlength="2000" />
+        </pm-field>
 
-    <div class="est__row">
-      <button pmButton variant="secondary" type="button" (click)="locate()">
-        {{ 'establishments.request.locate' | translate }}
-      </button>
-      @if (position(); as point) {
-        <span class="est__muted" role="status">{{ point.latitude }}, {{ point.longitude }}</span>
-      }
-      @if (positionFailed()) {
-        <span class="est__muted" role="status">
-          {{ 'establishments.request.locateFailed' | translate }}
-        </span>
-      }
-    </div>
+        <div class="est__row">
+          <button pmButton variant="secondary" type="button" (click)="locate()">
+            {{ 'establishments.request.locate' | translate }}
+          </button>
+          @if (position(); as point) {
+            <span class="est__muted" role="status"
+              >{{ point.latitude }}, {{ point.longitude }}</span
+            >
+          }
+          @if (positionFailed()) {
+            <span class="est__muted" role="status">
+              {{ 'establishments.request.locateFailed' | translate }}
+            </span>
+          }
+        </div>
+
+        <pm-field
+          [label]="'establishments.fields.ninea' | translate"
+          [hint]="'establishments.fields.proofHint' | translate"
+        >
+          <input pmInput formControlName="ninea" maxlength="30" />
+        </pm-field>
+        <pm-field
+          [label]="'establishments.fields.rccm' | translate"
+          [hint]="'establishments.fields.proofHint' | translate"
+        >
+          <input pmInput formControlName="rccm" maxlength="50" />
+        </pm-field>
+      </div>
+    </details>
 
     @if (failure()) {
       <p class="est__alert" role="alert">{{ failure() }}</p>

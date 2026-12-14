@@ -21,7 +21,7 @@ import { FieldControl } from '../shared/ui/field/field-control';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
 const SERVICES = ['LAVAGE', 'GARDIENNAGE', 'LIVRAISON'] as const;
-const REQUIRED = ['name', 'phone', 'cityId', 'address'] as const;
+const REQUIRED = ['name', 'cityId'] as const;
 type Required = (typeof REQUIRED)[number];
 type Picture = 'logo' | 'banner';
 
@@ -149,8 +149,8 @@ export class OwnerSpace {
           description: value.description || undefined,
           ninea: value.ninea || undefined,
           rccm: value.rccm || undefined,
-          phone: value.phone,
-          address: value.address,
+          phone: value.phone || undefined,
+          address: value.address || undefined,
           cityId: value.cityId,
           districtId: value.districtId || undefined,
           latitude: item.latitude,
@@ -162,6 +162,14 @@ export class OwnerSpace {
       }),
       'owner.saved',
     );
+  }
+
+  /** Évite de ressaisir les mêmes horaires jour par jour. */
+  protected copyMonday(): void {
+    const monday = this.form.controls.hours.controls[1].getRawValue();
+    for (const day of DAYS.slice(1)) {
+      this.form.controls.hours.controls[day].setValue(monday);
+    }
   }
 
   protected upload(picture: Picture, input: HTMLInputElement): void {
@@ -242,7 +250,7 @@ export class OwnerSpace {
       phone: item.phone,
       cityId: item.cityId,
       districtId: item.districtId ?? '',
-      address: item.address,
+      address: item.address ?? '',
       acceptsDirectPayment: item.acceptsDirectPayment,
       services: {
         LAVAGE: offered.includes('LAVAGE'),

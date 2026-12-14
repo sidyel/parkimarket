@@ -9,13 +9,14 @@ import {
   ReferentialItem,
   ReferentialsService,
 } from '../../api';
+import { AuthSession } from '../../core/auth/auth-session';
 import { errorMessage } from '../../core/errors/error-message';
 import { problemCode } from '../../core/errors/problem';
 import { Button } from '../../shared/ui/button/button';
 import { Field } from '../../shared/ui/field/field';
 import { FieldControl } from '../../shared/ui/field/field-control';
 
-const REQUIRED = ['name', 'phone', 'cityId', 'address'] as const;
+const REQUIRED = ['name', 'cityId'] as const;
 type Required = (typeof REQUIRED)[number];
 
 /**
@@ -63,6 +64,7 @@ export class EstablishmentRequest {
   constructor() {
     inject(Title).setTitle(this.translate.instant('establishments.request.metaTitle'));
     this.referentials.listReferential('cities').subscribe((list) => this.cities.set(list));
+    this.form.controls.phone.setValue(inject(AuthSession).user()?.phone ?? '');
     if (this.id) {
       this.prefill(this.id);
     }
@@ -79,7 +81,7 @@ export class EstablishmentRequest {
         phone: item.phone,
         cityId: item.cityId,
         districtId: item.districtId ?? '',
-        address: item.address,
+        address: item.address ?? '',
         description: item.description ?? '',
       });
       if (item.latitude != null && item.longitude != null) {
@@ -132,6 +134,8 @@ export class EstablishmentRequest {
     const input = {
       ...value,
       type: value.type as EstablishmentInputTypeEnum,
+      phone: value.phone || undefined,
+      address: value.address || undefined,
       ninea: value.ninea || undefined,
       rccm: value.rccm || undefined,
       districtId: value.districtId || undefined,

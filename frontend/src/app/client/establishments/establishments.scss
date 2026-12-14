@@ -119,3 +119,16 @@
   border-radius: var(--radius-md);
   object-fit: cover;
 }
+
+/* Partie facultative d'un formulaire, repliée pour le garder court sur un téléphone. */
+.est__more > summary {
+  min-height: 44px;
+  padding-block: var(--space-3);
+  color: var(--ocean);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.est__more > .est__form {
+  padding-top: var(--space-3);
+}

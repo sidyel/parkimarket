@@ -64,7 +64,7 @@ public class OwnerProfileService {
 
     public Dossier update(UUID ownerId, UUID id, Profile profile, String ip) {
         Parking parking = editable(ownerId, id);
-        Parking.Details details = establishments.details(profile.information());
+        Parking.Details details = establishments.details(ownerId, profile.information());
         boolean proofs = !Objects.equals(parking.getNinea(), details.ninea())
                 || !Objects.equals(parking.getRccm(), details.rccm());
         parking.updateProfile(details, profile.acceptsDirectPayment(), profile.openingHours(), profile.services());

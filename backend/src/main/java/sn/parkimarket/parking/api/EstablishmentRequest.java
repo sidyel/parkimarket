@@ -19,8 +19,8 @@ public record EstablishmentRequest(
         @Size(max = 2000) String description,
         @Size(max = 30) String ninea,
         @Size(max = 50) String rccm,
-        @NotBlank @Size(max = 24) String phone,
-        @NotBlank @Size(max = 200) String address,
+        @Size(max = 24) String phone,
+        @Size(max = 200) String address,
         @NotNull UUID cityId,
         UUID districtId,
 

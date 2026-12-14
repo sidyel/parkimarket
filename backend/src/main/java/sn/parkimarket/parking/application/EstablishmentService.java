@@ -36,6 +36,7 @@ import sn.parkimarket.parking.domain.ParkingStatus;
 import sn.parkimarket.parking.infrastructure.ParkingDocumentRepository;
 import sn.parkimarket.parking.infrastructure.ParkingPhotoRepository;
 import sn.parkimarket.parking.infrastructure.ParkingRepository;
+import sn.parkimarket.user.application.UserService;
 
 /**
  * Demande d'établissement et pièces du dossier (F-PRO-01, F-PRO-03). Un propriétaire ne voit que ses
@@ -65,6 +66,7 @@ public class EstablishmentService {
     private final FileStorage storage;
     private final AuditService audit;
     private final Clock clock;
+    private final UserService users;
 
     /** @param missing pièces obligatoires pas encore déposées */
     public record Dossier(
@@ -92,7 +94,7 @@ public class EstablishmentService {
             throw invalid("type");
         }
         requireRoomForPending(ownerId);
-        Parking.Details details = details(data);
+        Parking.Details details = details(ownerId, data);
         Parking parking = Parking.builder()
                 .ownerId(ownerId)
                 .type(details.type())
@@ -122,7 +124,7 @@ public class EstablishmentService {
         if (parking.getStatus() != ParkingStatus.REFUSE) {
             throw locked();
         }
-        parking.correct(details(data));
+        parking.correct(details(ownerId, data));
         return dossier(parkings.saveAndFlush(parking));
     }
 
@@ -265,6 +267,12 @@ public class EstablishmentService {
         }
     }
 
+    /** À défaut de numéro propre à l'établissement, celui du compte. */
+    private String phoneOf(UUID ownerId, NewEstablishment data) {
+        String given = optional(data.phone());
+        return given != null ? given : users.findById(ownerId).orElseThrow().getPhone();
+    }
+
     private static String optional(String value) {
         return value == null || value.isBlank() ? null : value.strip();
     }
@@ -309,8 +317,8 @@ public class EstablishmentService {
         }
     }
 
-    Parking.Details details(NewEstablishment data) {
-        String phone = PhoneNumber.parse(data.phone())
+    Parking.Details details(UUID ownerId, NewEstablishment data) {
+        String phone = PhoneNumber.parse(phoneOf(ownerId, data))
                 .orElseThrow(() -> invalid("phone"))
                 .e164();
         requireLocation(data.cityId(), data.districtId());
@@ -322,7 +330,7 @@ public class EstablishmentService {
                 optional(data.ninea()),
                 optional(data.rccm()),
                 phone,
-                data.address().strip(),
+                optional(data.address()),
                 data.cityId(),
                 data.districtId(),
                 data.latitude(),

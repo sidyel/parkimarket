@@ -15,8 +15,8 @@ export interface EstablishmentInput {
     description?: string;
     ninea?: string;
     rccm?: string;
-    phone: string;
-    address: string;
+    phone?: string;
+    address?: string;
     cityId: string;
     districtId?: string;
     latitude?: number;

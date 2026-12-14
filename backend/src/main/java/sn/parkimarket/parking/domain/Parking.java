@@ -51,7 +51,6 @@ public class Parking extends BaseEntity {
     @Column(nullable = false)
     private String phone;
 
-    @Column(nullable = false)
     private String address;
 
     @Column(nullable = false)

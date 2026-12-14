@@ -57,6 +57,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Avec leurs lots : pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
 - Lot 2, avec les annonces (2.7, 2.8) : un compte suspendu (F-ADM-10) masque les annonces de tous ses
   établissements, comme RG-04.
+- Lot 3 : pièce d'identité du client contrôlable aussi par l'établissement au guichet (F-CLI-05).
 - Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).
 - Mise en production : stockage Cloudinary derrière `FileStorage` (construit à l'étape 2.3, `CLOUDINARY_URL` ;
   le stockage S3 n'est plus nécessaire) et fournisseur SMS (sans eux, l'API ne

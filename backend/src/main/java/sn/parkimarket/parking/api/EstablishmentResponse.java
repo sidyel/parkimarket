@@ -34,7 +34,7 @@ public record EstablishmentResponse(
         String ninea,
         String rccm,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String phone,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String address,
+        String address,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID cityId,
         UUID districtId,
         BigDecimal latitude,

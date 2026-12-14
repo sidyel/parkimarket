@@ -40,7 +40,7 @@
       </div>
       <div>
         <dt>{{ 'establishments.fields.address' | translate }}</dt>
-        <dd>{{ item.address }}</dd>
+        <dd>{{ item.address || ('admin.users.none' | translate) }}</dd>
       </div>
       <div>
         <dt>{{ 'admin.parkings.owner' | translate }}</dt>

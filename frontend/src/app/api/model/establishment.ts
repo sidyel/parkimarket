@@ -28,7 +28,7 @@ export interface Establishment {
     ninea?: string;
     rccm?: string;
     phone: string;
-    address: string;
+    address?: string;
     cityId: string;
     districtId?: string;
     latitude?: number;

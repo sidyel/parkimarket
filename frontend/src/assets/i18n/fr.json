@@ -432,7 +432,7 @@
       "ninea": "Numéro NINEA",
       "rccm": "Numéro RCCM",
       "phone": "Téléphone",
-      "phoneHint": "Avec l’indicatif, par exemple +221 33 800 00 00",
+      "phoneHint": "Avec l’indicatif. Par défaut, le numéro de votre compte.",
       "city": "Ville",
       "district": "Quartier",
       "address": "Adresse",
@@ -442,7 +442,7 @@
     "request": {
       "metaTitle": "Ouvrir un établissement – ParkiMarket",
       "title": "Ouvrir un établissement",
-      "intro": "Renseignez votre établissement, puis déposez ses pièces. Il sera visible après validation.",
+      "intro": "Trois informations suffisent. Il sera visible après validation de votre pièce d’identité.",
       "choose": "Choisissez",
       "noDistrict": "Non précisé",
       "locate": "Utiliser ma position (GPS)",
@@ -451,7 +451,8 @@
       "cancel": "Annuler",
       "required": "Ce champ est obligatoire.",
       "correctTitle": "Corriger la demande",
-      "save": "Enregistrer les corrections"
+      "save": "Enregistrer les corrections",
+      "more": "Informations facultatives (vous pourrez les ajouter plus tard)"
     },
     "list": {
       "metaTitle": "Mes établissements – ParkiMarket",
@@ -520,6 +521,12 @@
     "saved": "Profil enregistré.",
     "pictureSaved": "Image enregistrée.",
     "pictureRemoved": "Image retirée.",
-    "badgeWarning": "Modifier le NINEA ou le RCCM retirera le badge « vérifié » jusqu’au prochain contrôle."
+    "badgeWarning": "Modifier le NINEA ou le RCCM retirera le badge « vérifié » jusqu’au prochain contrôle.",
+    "sections": {
+      "details": "Adresse, description et NINEA / RCCM",
+      "hours": "Horaires d’ouverture",
+      "services": "Services et paiement"
+    },
+    "copyMonday": "Appliquer le lundi à toute la semaine"
   }
 }

@@ -103,6 +103,16 @@ class EstablishmentIT {
                 .andExpect(jsonPath("$.length()").value(2));
     }
 
+    /** Règle de simplicité : type, nom et ville suffisent ; le numéro du compte sert par défaut. */
+    @Test
+    void fPro01_typeNameAndCityAreEnough() throws Exception {
+        Map<String, Object> body = Map.of("type", "PARKING", "name", "Parc simple", "cityId", id("cities", "Dakar"));
+        create(owner, body)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.phone").value(OWNER))
+                .andExpect(jsonPath("$.address").doesNotExist());
+    }
+
     @Test
     void fPro01_refusesAWrongNumberPlaceOrType() throws Exception {
         Map<String, Object> body = request("Essai");

@@ -98,3 +98,7 @@ valeur par défaut qu'il a appliquée en attendant.
 | Horaires (F-PRO-02) | Par jour : fermé, ou une ouverture avant la fermeture dans la même journée ; un jour non saisi reste « non renseigné » | À valider |
 | Établissement suspendu (F-ADM-13) | Profil et photos en lecture seule | À valider |
 | Établissement validé qui complète NINEA et RCCM | Il apparaît aussi dans « À traiter » ; l'administrateur attribue le badge ou clôt le contrôle sans badge | À valider |
+| Simplicité des formulaires | Règle non négociable ajoutée à CLAUDE.md : n'est obligatoire que ce qu'exige une règle du cahier des charges ou la sécurité | Validé (14/12/2026) |
+| Champs obligatoires d’un établissement (F-PRO-01) | Type (conditionne l'offre, 10.1), nom (page et adresse uniques, 10.1), ville (recherche F-CLI-11), CNI du gérant pour valider. Adresse, téléphone (par défaut celui du compte), quartier, GPS, description, NINEA, RCCM, photos : facultatifs | À valider |
+| Véhicules (2.6) | VIN facultatif (obligatoire seulement pour les imports, lot 8) ; carte grise, assurance et visite technique facultatives, avec un badge « documents vérifiés » sur l'annonce ; 3 photos minimum | Validé (14/12/2026) |
+| Pièce d'identité du client au guichet (F-CLI-05, lot 3) | Contrôlable aussi par l'établissement | Validé (14/12/2026) |
