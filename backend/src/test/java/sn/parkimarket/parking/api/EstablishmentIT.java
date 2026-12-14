@@ -82,7 +82,9 @@ class EstablishmentIT {
     /** La base est partagée avec les autres tests, qui suppriment les comptes. */
     @AfterEach
     void clear() {
-        for (String table : new String[] {"parking_documents", "parking_photos", "parkings", "audit_logs", "users"}) {
+        for (String table :
+                new String[] {"notifications", "parking_documents", "parking_photos", "parkings", "audit_logs", "users"
+                }) {
             jdbc.sql("DELETE FROM " + table).update();
         }
     }
@@ -131,12 +133,12 @@ class EstablishmentIT {
                 .andExpect(content().bytes(PDF))
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"));
-        mvc.perform(get("/api/v1/admin/establishments" + path).header(HttpHeaders.AUTHORIZATION, admin))
+        mvc.perform(get("/api/v1/admin/parkings" + path).header(HttpHeaders.AUTHORIZATION, admin))
                 .andExpect(status().isOk());
         // SEC-03 : ni un autre compte, ni un visiteur.
         mvc.perform(get("/api/v1/me/establishments" + path).header(HttpHeaders.AUTHORIZATION, other))
                 .andExpect(status().isNotFound());
-        mvc.perform(get("/api/v1/admin/establishments" + path).header(HttpHeaders.AUTHORIZATION, other))
+        mvc.perform(get("/api/v1/admin/parkings" + path).header(HttpHeaders.AUTHORIZATION, other))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/me/establishments" + path)).andExpect(status().isUnauthorized());
 

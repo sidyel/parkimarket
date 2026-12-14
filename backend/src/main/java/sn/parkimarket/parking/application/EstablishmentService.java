@@ -48,6 +48,7 @@ public class EstablishmentService {
     public static final String UNSUPPORTED_DOCUMENT = "UNSUPPORTED_DOCUMENT";
     public static final String LIMIT_REACHED = "LIMIT_REACHED";
     public static final String LOCKED = "ESTABLISHMENT_LOCKED";
+    public static final String INCOMPLETE = "DOSSIER_INCOMPLETE";
 
     private static final List<DocumentType> REQUIRED =
             List.of(DocumentType.NINEA, DocumentType.RCCM, DocumentType.CNI_GERANT);
@@ -88,32 +89,66 @@ public class EstablishmentService {
         if (data.type() == EstablishmentType.VENDEUR_INTERNATIONAL) {
             throw invalid("type");
         }
-        long pending = parkings.countByOwnerIdAndStatusAndDeletedAtIsNull(ownerId, ParkingStatus.EN_ATTENTE_VALIDATION);
-        if (pending >= settings.getInt("establishments.max_pending")) {
-            throw limit("Vous avez déjà trop de demandes en attente.");
-        }
-        String phone = PhoneNumber.parse(data.phone())
-                .orElseThrow(() -> invalid("phone"))
-                .e164();
-        requireLocation(data.cityId(), data.districtId());
-        String name = data.name().strip();
-        String description = data.description();
+        requireRoomForPending(ownerId);
+        Parking.Details details = details(data);
         Parking parking = Parking.builder()
                 .ownerId(ownerId)
-                .type(data.type())
-                .name(name)
-                .slug(freeSlug(name))
-                .description(description == null || description.isBlank() ? null : description.strip())
-                .ninea(data.ninea().strip())
-                .rccm(data.rccm().strip())
-                .phone(phone)
-                .address(data.address().strip())
-                .cityId(data.cityId())
-                .districtId(data.districtId())
-                .latitude(data.latitude())
-                .longitude(data.longitude())
+                .type(details.type())
+                .name(details.name())
+                .slug(freeSlug(details.name()))
+                .description(details.description())
+                .ninea(details.ninea())
+                .rccm(details.rccm())
+                .phone(details.phone())
+                .address(details.address())
+                .cityId(details.cityId())
+                .districtId(details.districtId())
+                .latitude(details.latitude())
+                .longitude(details.longitude())
+                .submittedAt(clock.instant())
                 .build();
         return dossier(parkings.saveAndFlush(parking));
+    }
+
+    /** Correction d'un dossier refusé, avant de le renvoyer. */
+    public Dossier correct(UUID ownerId, UUID id, NewEstablishment data) {
+        Parking parking = owned(ownerId, id);
+        // Les vendeurs internationaux s'inscrivent au lot 8.
+        if (data.type() == EstablishmentType.VENDEUR_INTERNATIONAL) {
+            throw invalid("type");
+        }
+        if (parking.getStatus() != ParkingStatus.REFUSE) {
+            throw locked();
+        }
+        parking.correct(details(data));
+        return dossier(parkings.saveAndFlush(parking));
+    }
+
+    /** 9.6 : un dossier refusé repart en validation, complet. */
+    public Dossier resubmit(UUID ownerId, UUID id) {
+        Parking parking = owned(ownerId, id);
+        if (parking.getStatus() != ParkingStatus.REFUSE) {
+            throw locked();
+        }
+        requireRoomForPending(ownerId);
+        if (!dossier(parking).missing().isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, INCOMPLETE, "Le dossier est incomplet.");
+        }
+        parking.resubmit(clock.instant());
+        return dossier(parkings.saveAndFlush(parking));
+    }
+
+    public void removeDocument(UUID ownerId, UUID id, UUID documentId) {
+        Parking parking = owned(ownerId, id);
+        if (!parking.acceptsDocuments()) {
+            throw locked();
+        }
+        documents.findByParkingIdAndDeletedAtIsNullOrderByCreatedAt(id).stream()
+                .filter(document -> document.getId().equals(documentId))
+                .findFirst()
+                .orElseThrow(EstablishmentService::notFound)
+                .replace(clock.instant());
+        parking.dossierChanged(clock.instant());
     }
 
     /** Une pièce du même type remplace la précédente, sauf « autre ». */
@@ -136,6 +171,7 @@ public class EstablishmentService {
         }
         documents.saveAndFlush(
                 new ParkingDocument(id, type, publicId, checked.type().getContentType()));
+        parking.dossierChanged(clock.instant());
         return dossier(parking);
     }
 
@@ -227,6 +263,33 @@ public class EstablishmentService {
         }
     }
 
+    private void requireRoomForPending(UUID ownerId) {
+        long pending = parkings.countByOwnerIdAndStatusAndDeletedAtIsNull(ownerId, ParkingStatus.EN_ATTENTE_VALIDATION);
+        if (pending >= settings.getInt("establishments.max_pending")) {
+            throw limit("Vous avez déjà trop de demandes en attente.");
+        }
+    }
+
+    private Parking.Details details(NewEstablishment data) {
+        String phone = PhoneNumber.parse(data.phone())
+                .orElseThrow(() -> invalid("phone"))
+                .e164();
+        requireLocation(data.cityId(), data.districtId());
+        String description = data.description();
+        return new Parking.Details(
+                data.type(),
+                data.name().strip(),
+                description == null || description.isBlank() ? null : description.strip(),
+                data.ninea().strip(),
+                data.rccm().strip(),
+                phone,
+                data.address().strip(),
+                data.cityId(),
+                data.districtId(),
+                data.latitude(),
+                data.longitude());
+    }
+
     private void requireLocation(UUID cityId, UUID districtId) {
         if (referentials.list(ReferentialType.CITIES, null).stream()
                 .noneMatch(item -> item.getId().equals(cityId))) {
@@ -251,7 +314,7 @@ public class EstablishmentService {
         return slug;
     }
 
-    private Dossier dossier(Parking parking) {
+    Dossier dossier(Parking parking) {
         List<ParkingDocument> current = documents.findByParkingIdAndDeletedAtIsNullOrderByCreatedAt(parking.getId());
         List<DocumentType> missing = new ArrayList<>(REQUIRED);
         current.forEach(document -> missing.remove(document.getType()));

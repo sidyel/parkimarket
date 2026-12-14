@@ -17,6 +17,11 @@ export interface Establishment {
     name: string;
     slug: string;
     status: EstablishmentStatusEnum;
+    /**
+     * Motif du refus ou de la suspension
+     */
+    statusReason?: string;
+    verified: boolean;
     description?: string;
     ninea: string;
     rccm: string;

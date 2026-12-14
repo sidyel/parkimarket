@@ -1,7 +1,9 @@
-export * from './admin-establishments.service';
-import { AdminEstablishmentsService } from './admin-establishments.service';
 export * from './admin-features.service';
 import { AdminFeaturesService } from './admin-features.service';
+export * from './admin-inbox.service';
+import { AdminInboxService } from './admin-inbox.service';
+export * from './admin-parkings.service';
+import { AdminParkingsService } from './admin-parkings.service';
 export * from './admin-referentials.service';
 import { AdminReferentialsService } from './admin-referentials.service';
 export * from './admin-users.service';
@@ -24,4 +26,4 @@ export * from './referentials.service';
 import { ReferentialsService } from './referentials.service';
 export * from './registration.service';
 import { RegistrationService } from './registration.service';
-export const APIS = [AdminEstablishmentsService, AdminFeaturesService, AdminReferentialsService, AdminUsersService, AuthService, EmailService, FeaturesService, MeService, MyEstablishmentsService, PasswordResetService, ProfileService, ReferentialsService, RegistrationService];
+export const APIS = [AdminFeaturesService, AdminInboxService, AdminParkingsService, AdminReferentialsService, AdminUsersService, AuthService, EmailService, FeaturesService, MeService, MyEstablishmentsService, PasswordResetService, ProfileService, ReferentialsService, RegistrationService];

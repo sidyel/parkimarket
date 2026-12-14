@@ -38,6 +38,12 @@ export const routes: Routes = [
       import('./client/establishments/establishment-list').then((m) => m.EstablishmentList),
   },
   {
+    path: 'mes-etablissements/:id/corriger',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/establishments/establishment-request').then((m) => m.EstablishmentRequest),
+  },
+  {
     path: 'mes-etablissements/:id',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -48,7 +54,19 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard('ADMIN')],
     loadComponent: () => import('./admin/layout/admin-layout').then((m) => m.AdminLayout),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'referentiels' },
+      { path: '', pathMatch: 'full', redirectTo: 'a-traiter' },
+      {
+        path: 'a-traiter',
+        loadComponent: () => import('./admin/inbox/inbox').then((m) => m.Inbox),
+      },
+      {
+        path: 'etablissements',
+        loadComponent: () => import('./admin/parkings/parkings').then((m) => m.AdminParkings),
+      },
+      {
+        path: 'etablissements/:id',
+        loadComponent: () => import('./admin/parkings/parking').then((m) => m.AdminParkingFile),
+      },
       {
         path: 'referentiels',
         loadComponent: () =>

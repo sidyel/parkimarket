@@ -1,0 +1,178 @@
+<section class="users" aria-labelledby="parking-title">
+  <a class="users__back" routerLink="/admin/etablissements">
+    {{ 'admin.parkings.back' | translate }}
+  </a>
+
+  @if (detail(); as fiche) {
+    @let item = fiche.establishment;
+    <h1 id="parking-title" class="users__title">{{ item.name }}</h1>
+    <p class="users__actions">
+      <span class="users__badge" [class.users__badge--off]="item.status !== 'VALIDE'">
+        {{ 'establishments.status.' + item.status | translate }}
+      </span>
+      @if (item.verified) {
+        <span class="users__badge">{{ 'establishments.verified' | translate }}</span>
+      }
+      <span class="users__detail">{{ 'establishments.types.' + item.type | translate }}</span>
+    </p>
+    @if (item.statusReason) {
+      <p class="users__notice">
+        {{ 'establishments.reason' | translate: { reason: item.statusReason } }}
+      </p>
+    }
+
+    <dl class="users__panel users__facts">
+      <div>
+        <dt>{{ 'establishments.fields.ninea' | translate }}</dt>
+        <dd>{{ item.ninea }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'establishments.fields.rccm' | translate }}</dt>
+        <dd>{{ item.rccm }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'establishments.fields.phone' | translate }}</dt>
+        <dd>{{ item.phone }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'establishments.fields.address' | translate }}</dt>
+        <dd>{{ item.address }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.parkings.owner' | translate }}</dt>
+        <dd>{{ fiche.ownerName }} – {{ fiche.ownerPhone }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.parkings.submittedAt' | translate }}</dt>
+        <dd>{{ fiche.submittedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      @if (item.description) {
+        <div>
+          <dt>{{ 'establishments.fields.description' | translate }}</dt>
+          <dd>{{ item.description }}</dd>
+        </div>
+      }
+    </dl>
+
+    <h2 class="users__subtitle">{{ 'establishments.dossier.documents' | translate }}</h2>
+    @if (item.missingDocuments.length) {
+      <p class="users__alert">
+        {{ 'admin.parkings.missing' | translate }}
+        @for (type of item.missingDocuments; track type; let last = $last) {
+          {{ 'establishments.documents.' + type | translate }}{{ last ? '' : ', ' }}
+        }
+      </p>
+    }
+    <ul class="users__panel users__list">
+      @for (document of item.documents; track document.id) {
+        <li class="users__item">
+          <span class="users__name">
+            {{ 'establishments.documents.' + document.type | translate }}
+          </span>
+          <span class="users__detail">{{ document.uploadedAt | date: 'dd/MM/yyyy' }}</span>
+          <button pmButton size="sm" variant="ghost" type="button" (click)="open(document)">
+            {{ 'establishments.dossier.view' | translate }}
+          </button>
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'establishments.dossier.none' | translate }}</li>
+      }
+    </ul>
+
+    @if (item.photos.length) {
+      <h2 class="users__subtitle">{{ 'establishments.dossier.photos' | translate }}</h2>
+      <p class="users__actions">
+        @for (photo of item.photos; track photo.id; let index = $index) {
+          <img
+            class="users__photo"
+            [src]="photo.image.src"
+            [srcset]="photo.image.srcset"
+            sizes="160px"
+            width="160"
+            height="120"
+            loading="lazy"
+            [alt]="'establishments.dossier.photoAlt' | translate: { number: index + 1 }"
+          />
+        }
+      </p>
+    }
+
+    @if (notice()) {
+      <p class="users__notice" role="status">{{ notice() }}</p>
+    }
+    @if (failure()) {
+      <p class="users__alert" role="alert">{{ failure() }}</p>
+    }
+
+    @if (asking(); as decision) {
+      <form class="users__panel users__search" [formGroup]="form" (ngSubmit)="confirm()" novalidate>
+        <pm-field
+          [label]="'admin.users.reason' | translate"
+          [hint]="'admin.parkings.reasonHint.' + decision | translate"
+          [error]="reasonError()"
+        >
+          <input pmInput formControlName="reason" maxlength="500" />
+        </pm-field>
+        <button pmButton variant="primary" type="submit" [disabled]="busy()">
+          {{ 'admin.parkings.confirm.' + decision | translate }}
+        </button>
+        <button pmButton variant="ghost" type="button" (click)="cancel()">
+          {{ 'admin.users.cancel' | translate }}
+        </button>
+      </form>
+    } @else {
+      <div class="users__actions">
+        @if (item.status === 'EN_ATTENTE_VALIDATION') {
+          <button
+            pmButton
+            variant="primary"
+            type="button"
+            [disabled]="busy() || item.missingDocuments.length > 0"
+            (click)="approve()"
+          >
+            {{ 'admin.parkings.approve' | translate }}
+          </button>
+          <button pmButton variant="secondary" type="button" (click)="ask('reject')">
+            {{ 'admin.parkings.reject' | translate }}
+          </button>
+        }
+        @if (item.status === 'VALIDE') {
+          @if (!item.verified) {
+            <button
+              pmButton
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              (click)="verify()"
+            >
+              {{ 'admin.parkings.verify' | translate }}
+            </button>
+          }
+          <button pmButton variant="secondary" type="button" (click)="ask('suspend')">
+            {{ 'admin.parkings.suspend' | translate }}
+          </button>
+        }
+        @if (item.status === 'SUSPENDU') {
+          <button
+            pmButton
+            variant="primary"
+            type="button"
+            [disabled]="busy()"
+            (click)="reactivate()"
+          >
+            {{ 'admin.parkings.reactivate' | translate }}
+          </button>
+        }
+        @if (item.verified) {
+          <button pmButton variant="ghost" type="button" (click)="ask('unverify')">
+            {{ 'admin.parkings.unverify' | translate }}
+          </button>
+        }
+      </div>
+    }
+  } @else if (failure()) {
+    <p class="users__alert" role="alert">{{ failure() }}</p>
+  } @else {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

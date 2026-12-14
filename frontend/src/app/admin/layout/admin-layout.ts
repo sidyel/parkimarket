@@ -16,6 +16,8 @@ export class AdminLayout {
   private readonly router = inject(Router);
 
   protected readonly links = [
+    { path: '/admin/a-traiter', label: 'admin.nav.inbox' },
+    { path: '/admin/etablissements', label: 'admin.nav.parkings' },
     { path: '/admin/referentiels', label: 'admin.nav.referentials' },
     { path: '/admin/utilisateurs', label: 'admin.nav.users' },
     { path: '/admin/modules', label: 'admin.nav.modules' },

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -62,6 +63,25 @@ public class MyEstablishmentController {
     @Operation(operationId = "requestEstablishment", summary = "Demande d'ouverture (F-PRO-01)")
     public EstablishmentResponse create(@Valid @RequestBody EstablishmentRequest request) {
         return EstablishmentResponse.of(establishments.request(user(), request.toData()), images);
+    }
+
+    @PutMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "correctEstablishment", summary = "Correction d'un dossier refusé")
+    public EstablishmentResponse correct(@PathVariable UUID id, @Valid @RequestBody EstablishmentRequest request) {
+        return EstablishmentResponse.of(establishments.correct(user(), id, request.toData()), images);
+    }
+
+    @PostMapping(value = "/{id}/resubmit", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "resubmitEstablishment", summary = "Renvoi en validation (9.6)")
+    public EstablishmentResponse resubmit(@PathVariable UUID id) {
+        return EstablishmentResponse.of(establishments.resubmit(user(), id), images);
+    }
+
+    @DeleteMapping("/{id}/documents/{documentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(operationId = "deleteEstablishmentDocument")
+    public void removeDocument(@PathVariable UUID id, @PathVariable UUID documentId) {
+        establishments.removeDocument(user(), id, documentId);
     }
 
     @PostMapping(

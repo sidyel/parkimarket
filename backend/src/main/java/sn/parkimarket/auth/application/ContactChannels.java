@@ -10,12 +10,12 @@ import sn.parkimarket.user.domain.User;
 /** Coordonnées prouvées par lesquelles on peut joindre un compte. */
 @Component
 @RequiredArgsConstructor
-class ContactChannels {
+public class ContactChannels {
 
     private final SettingService settings;
 
     /** Un SMS seulement vers un numéro prouvé d'un pays couvert. */
-    Optional<String> smsNumber(User user) {
+    public Optional<String> smsNumber(User user) {
         boolean covered = PhoneNumber.parse(user.getPhone())
                 .map(number -> settings.getStringList(RegistrationService.SMS_COUNTRIES)
                         .contains(number.region()))
@@ -23,7 +23,7 @@ class ContactChannels {
         return user.isPhoneVerified() && covered ? Optional.of(user.getPhone()) : Optional.empty();
     }
 
-    Optional<String> verifiedEmail(User user) {
+    public Optional<String> verifiedEmail(User user) {
         return user.isEmailVerified() ? Optional.ofNullable(user.getEmail()) : Optional.empty();
     }
 }

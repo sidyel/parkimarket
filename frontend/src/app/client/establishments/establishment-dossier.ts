@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { Establishment, EstablishmentDocument, MyEstablishmentsService } from '../../api';
 import { errorMessage } from '../../core/errors/error-message';
 import { problemCode } from '../../core/errors/problem';
+import { openBlob } from '../../shared/files/open-blob';
 import { Button } from '../../shared/ui/button/button';
 
 const DOCUMENT_TYPES = ['NINEA', 'RCCM', 'CNI_GERANT', 'AUTRE'] as const;
@@ -63,26 +64,17 @@ export class EstablishmentDossier {
     this.run(this.api.deleteEstablishmentPhoto(this.id, photoId));
   }
 
-  /** Le document passe par l'API, avec le jeton : il n'a pas d'adresse à ouvrir directement. */
   protected open(document: EstablishmentDocument): void {
     this.failure.set(null);
-    // Ouverte pendant le clic, sinon le navigateur bloque la nouvelle fenêtre.
-    const tab = window.open('', '_blank');
-    this.api.downloadMyDocument(this.id, document.id).subscribe({
-      next: (content) => {
-        const url = URL.createObjectURL(content);
-        if (tab) {
-          tab.location.href = url;
-        } else {
-          window.location.assign(url);
-        }
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      },
-      error: (error: unknown) => {
-        tab?.close();
-        this.fail(error);
-      },
-    });
+    openBlob(this.api.downloadMyDocument(this.id, document.id), (error) => this.fail(error));
+  }
+
+  protected removeDocument(documentId: string): void {
+    this.run(this.api.deleteEstablishmentDocument(this.id, documentId));
+  }
+
+  protected resubmit(): void {
+    this.run(this.api.resubmitEstablishment(this.id));
   }
 
   private take(input: HTMLInputElement): File | undefined {

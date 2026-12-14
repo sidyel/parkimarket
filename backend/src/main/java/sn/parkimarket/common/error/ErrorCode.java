@@ -14,5 +14,7 @@ public final class ErrorCode {
 
     public static final String UNSUPPORTED_PHOTO = "UNSUPPORTED_PHOTO";
 
+    public static final String CONCURRENT_MODIFICATION = "CONCURRENT_MODIFICATION";
+
     private ErrorCode() {}
 }

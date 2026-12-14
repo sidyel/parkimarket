@@ -129,7 +129,10 @@
     "USER_STATUS_CONFLICT": "Le statut du compte ne permet pas cette action. Rechargez la page.",
     "UNSUPPORTED_DOCUMENT": "Choisissez un document au format PDF, JPEG ou PNG.",
     "LIMIT_REACHED": "La limite est atteinte.",
-    "ESTABLISHMENT_LOCKED": "Le statut de l’établissement ne permet pas cette modification."
+    "ESTABLISHMENT_LOCKED": "Le statut de l’établissement ne permet pas cette modification.",
+    "DOSSIER_INCOMPLETE": "Le dossier est incomplet : NINEA, RCCM et pièce du gérant sont nécessaires.",
+    "INVALID_STATUS_TRANSITION": "Cette action n’est pas possible dans ce statut.",
+    "CONCURRENT_MODIFICATION": "Cette fiche a changé entre-temps. Vérifiez-la, puis recommencez."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -263,7 +266,9 @@
       "referentials": "Référentiels",
       "modules": "Modules",
       "site": "Retour au site",
-      "users": "Utilisateurs"
+      "users": "Utilisateurs",
+      "inbox": "À traiter",
+      "parkings": "Établissements"
     },
     "referentials": {
       "metaTitle": "Référentiels – ParkiMarket",
@@ -352,6 +357,47 @@
         "USER_REACTIVATED": "Compte réactivé",
         "USER_PASSWORD_RESET_SENT": "Code de réinitialisation envoyé"
       }
+    },
+    "inbox": {
+      "metaTitle": "À traiter – ParkiMarket",
+      "title": "À traiter",
+      "parkings": "Établissements en attente ({{count}})",
+      "nothing": "Rien à traiter."
+    },
+    "parkings": {
+      "metaTitle": "Établissements – ParkiMarket",
+      "title": "Établissements",
+      "query": "Nom, NINEA ou RCCM",
+      "count": "{{count}} établissement(s)",
+      "empty": "Aucun établissement ne correspond.",
+      "back": "Retour aux établissements",
+      "owner": "Propriétaire",
+      "submittedAt": "Demande envoyée le",
+      "missing": "Dossier incomplet, validation impossible. Il manque :",
+      "approve": "Valider",
+      "reject": "Refuser",
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver",
+      "verify": "Attribuer le badge « vérifié »",
+      "unverify": "Retirer le badge",
+      "reasonHint": {
+        "reject": "La personne propriétaire verra ce motif.",
+        "suspend": "La personne propriétaire verra ce motif.",
+        "unverify": "Gardé dans le journal."
+      },
+      "confirm": {
+        "reject": "Confirmer le refus",
+        "suspend": "Confirmer la suspension",
+        "unverify": "Confirmer le retrait"
+      },
+      "done": {
+        "approve": "Établissement validé.",
+        "reject": "Demande refusée.",
+        "suspend": "Établissement suspendu.",
+        "reactivate": "Établissement réactivé.",
+        "verify": "Badge attribué.",
+        "unverify": "Badge retiré."
+      }
     }
   },
   "establishments": {
@@ -396,7 +442,9 @@
       "locateFailed": "Position indisponible : vous pourrez la préciser plus tard.",
       "submit": "Envoyer la demande",
       "cancel": "Annuler",
-      "required": "Ce champ est obligatoire."
+      "required": "Ce champ est obligatoire.",
+      "correctTitle": "Corriger la demande",
+      "save": "Enregistrer les corrections"
     },
     "list": {
       "metaTitle": "Mes établissements – ParkiMarket",
@@ -419,7 +467,13 @@
       "photos": "Photos",
       "photoAlt": "Photo {{number}} de l’établissement",
       "removePhoto": "Retirer",
-      "addPhoto": "Ajouter une photo"
-    }
+      "addPhoto": "Ajouter une photo",
+      "rejected": "Corrigez les informations ou les pièces, puis renvoyez la demande.",
+      "resubmit": "Renvoyer la demande",
+      "correct": "Corriger les informations",
+      "removeDocument": "Retirer : {{name}}"
+    },
+    "verified": "Vérifié",
+    "reason": "Motif : {{reason}}"
   }
 }

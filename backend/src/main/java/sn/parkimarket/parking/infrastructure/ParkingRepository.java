@@ -3,7 +3,11 @@ package sn.parkimarket.parking.infrastructure;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import sn.parkimarket.parking.domain.Parking;
 import sn.parkimarket.parking.domain.ParkingStatus;
 
@@ -16,4 +20,13 @@ public interface ParkingRepository extends JpaRepository<Parking, UUID> {
     long countByOwnerIdAndStatusAndDeletedAtIsNull(UUID ownerId, ParkingStatus status);
 
     boolean existsBySlug(String slug);
+
+    /** @param text motif {@code LIKE} en minuscules, caractère d'échappement {@code !} */
+    @Query("""
+            SELECT p FROM Parking p
+            WHERE p.deletedAt IS NULL AND (:status IS NULL OR p.status = :status)
+              AND (lower(p.name) LIKE :text ESCAPE '!' OR lower(p.ninea) LIKE :text ESCAPE '!'
+                   OR lower(p.rccm) LIKE :text ESCAPE '!')
+            """)
+    Page<Parking> search(@Param("text") String text, @Param("status") ParkingStatus status, Pageable page);
 }

@@ -28,6 +28,10 @@ describe('Établissements du compte (F-PRO-01)', () => {
   );
 
   it('signale les champs obligatoires puis envoie la demande', async () => {
+    // Sans identifiant dans l'adresse : une nouvelle demande, pas une correction.
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { paramMap: convertToParamMap({}) } },
+    });
     const http = TestBed.inject(HttpTestingController);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(EstablishmentRequest);

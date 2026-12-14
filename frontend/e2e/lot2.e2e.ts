@@ -11,6 +11,7 @@ test.describe('Référentiels (F-ADM-23)', () => {
     await page.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
     await page.getByRole('button', { name: 'Me connecter' }).click();
     await page.getByRole('link', { name: 'Administration' }).click();
+    await page.getByRole('link', { name: 'Référentiels' }).click();
     await expect(page.getByRole('heading', { name: 'Référentiels', level: 1 })).toBeVisible();
     await expect(page.getByText('Toyota', { exact: true })).toBeVisible();
 
@@ -76,7 +77,7 @@ test.describe('Gestion des utilisateurs (F-ADM-10)', () => {
 });
 
 test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
-  test('un client dépose sa demande, ses pièces et une photo', async ({ page }) => {
+  test('un client dépose sa demande, l’administrateur la valide', async ({ browser, page }) => {
     const stamp = Date.now().toString().slice(-6);
     const email = `etablissement.${stamp}@example.sn`;
     const password = 'Parcours2026';
@@ -111,8 +112,10 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(page.getByRole('heading', { name: `Parc ${stamp}`, level: 1 })).toBeVisible();
     await expect(page.getByText('Dossier incomplet')).toBeVisible();
     const pdf = { name: 'piece.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7') };
-    for (const type of ['NINEA', 'RCCM', 'CNI_GERANT']) {
+    for (const [index, type] of ['NINEA', 'RCCM', 'CNI_GERANT'].entries()) {
       await page.locator(`input[data-type=${type}]`).setInputFiles(pdf);
+      // Une pièce à la fois, comme à l'écran : les boutons sont grisés pendant l'envoi.
+      await expect(page.getByRole('button', { name: 'Consulter' })).toHaveCount(index + 1);
     }
     await expect(page.getByText('Dossier complet')).toBeVisible();
 
@@ -130,5 +133,25 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     const tab = page.waitForEvent('popup');
     await page.getByRole('button', { name: 'Consulter' }).first().click();
     await (await tab).close();
+
+    // F-ADM-02, F-ADM-11 : l'administrateur la traite dans un autre navigateur.
+    const adminContext = await browser.newContext();
+    const admin = await adminContext.newPage();
+    await admin.goto('/connexion');
+    await admin.locator('[formcontrolname=identifier]').fill(E2E.adminPhone);
+    await admin.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
+    await admin.getByRole('button', { name: 'Me connecter' }).click();
+    await admin.getByRole('link', { name: 'Administration' }).click();
+    await expect(admin.getByRole('heading', { name: 'À traiter', level: 1 })).toBeVisible();
+    await admin.getByRole('link', { name: `Parc ${stamp}` }).click();
+    await admin.getByRole('button', { name: 'Valider' }).click();
+    await expect(admin.getByText('Établissement validé.')).toBeVisible();
+    await admin.getByRole('button', { name: 'Attribuer le badge « vérifié »' }).click();
+    await expect(admin.getByText('Badge attribué.')).toBeVisible();
+    await adminContext.close();
+
+    await page.reload();
+    await expect(page.getByText('Validé', { exact: true })).toBeVisible();
+    await expect(page.getByText('Vérifié', { exact: true })).toBeVisible();
   });
 });

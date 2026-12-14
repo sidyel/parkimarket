@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   EstablishmentInputTypeEnum,
@@ -18,7 +18,10 @@ import { FieldControl } from '../../shared/ui/field/field-control';
 const REQUIRED = ['name', 'ninea', 'rccm', 'phone', 'cityId', 'address'] as const;
 type Required = (typeof REQUIRED)[number];
 
-/** F-PRO-01 : demande d'ouverture d'un établissement. Les pièces se déposent ensuite. */
+/**
+ * F-PRO-01 : demande d'ouverture d'un établissement, ou correction d'un dossier refusé. Les pièces se
+ * déposent sur la fiche.
+ */
 @Component({
   selector: 'pm-establishment-request',
   imports: [Button, Field, FieldControl, ReactiveFormsModule, RouterLink, TranslatePipe],
@@ -31,6 +34,9 @@ export class EstablishmentRequest {
   private readonly referentials = inject(ReferentialsService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
+
+  /** Établissement corrigé, ou {@code null} pour une nouvelle demande. */
+  protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
   // Les vendeurs internationaux s'inscrivent au lot 8.
   protected readonly types = ['PARKING', 'CONCESSION', 'AGENCE_LOCATION'];
@@ -57,6 +63,29 @@ export class EstablishmentRequest {
   constructor() {
     inject(Title).setTitle(this.translate.instant('establishments.request.metaTitle'));
     this.referentials.listReferential('cities').subscribe((list) => this.cities.set(list));
+    if (this.id) {
+      this.prefill(this.id);
+    }
+  }
+
+  private prefill(id: string): void {
+    this.api.getMyEstablishment(id).subscribe((item) => {
+      this.chooseCity(item.cityId);
+      this.form.setValue({
+        type: item.type,
+        name: item.name,
+        ninea: item.ninea,
+        rccm: item.rccm,
+        phone: item.phone,
+        cityId: item.cityId,
+        districtId: item.districtId ?? '',
+        address: item.address,
+        description: item.description ?? '',
+      });
+      if (item.latitude != null && item.longitude != null) {
+        this.position.set({ latitude: item.latitude, longitude: item.longitude });
+      }
+    });
   }
 
   protected chooseCity(cityId: string): void {
@@ -100,20 +129,22 @@ export class EstablishmentRequest {
       return;
     }
     this.busy.set(true);
-    this.api
-      .requestEstablishment({
-        ...value,
-        type: value.type as EstablishmentInputTypeEnum,
-        districtId: value.districtId || undefined,
-        description: value.description || undefined,
-        ...this.position(),
-      })
-      .subscribe({
-        next: (created) => void this.router.navigate(['/mes-etablissements', created.id]),
-        error: (error: unknown) => {
-          this.busy.set(false);
-          this.failure.set(errorMessage(this.translate, problemCode(error)));
-        },
-      });
+    const input = {
+      ...value,
+      type: value.type as EstablishmentInputTypeEnum,
+      districtId: value.districtId || undefined,
+      description: value.description || undefined,
+      ...this.position(),
+    };
+    const call = this.id
+      ? this.api.correctEstablishment(this.id, input)
+      : this.api.requestEstablishment(input);
+    call.subscribe({
+      next: (saved) => void this.router.navigate(['/mes-etablissements', saved.id]),
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.failure.set(errorMessage(this.translate, problemCode(error)));
+      },
+    });
   }
 }

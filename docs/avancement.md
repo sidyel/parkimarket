@@ -6,7 +6,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
-| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels, 2.2 utilisateurs et 2.3 demande d'établissement validées (Cloudinary vérifié à la main) ; 2.4 en cours |
+| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels, 2.2 utilisateurs et 2.3 demande d'établissement validées (Cloudinary vérifié à la main)  ; 2.4 validation des établissements faite, à vérifier |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
@@ -44,6 +44,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 14/12/2026 · 2.1 Référentiels : marques, modèles, catégories, villes, quartiers, équipements, données initiales, espace admin (F-ADM-23) · `55baebf`
 - 14/12/2026 · 2.2 Utilisateurs : recherche, fiche et historique, suspension immédiate, réactivation, code de réinitialisation ; statut et rôles lus en base à chaque requête (F-ADM-10) · `44e1fbd`
 - 14/12/2026 · 2.3 Demande d'établissement : formulaire, pièces privées, photos, stockage Cloudinary ou disque (F-PRO-01, F-PRO-03, SEC-06) · `6926f4b`
+- 14/12/2026 · 2.4 Validation des établissements : « À traiter », validation, refus, correction, suspension, badge, rôle propriétaire, notifications (F-ADM-02, F-ADM-11, F-ADM-13)
 
 ## Reporté aux lots suivants
 
@@ -55,6 +56,8 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Avec leurs lots : pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
 - Lot 2, avec les annonces (2.7, 2.8) : un compte suspendu (F-ADM-10) masque les annonces de tous ses
   établissements, comme RG-04.
+- Lot 2, étape 2.5 : modifier le NINEA, le RCCM ou la raison sociale d'un établissement validé le renvoie en
+  vérification ; description, horaires et photos restent libres.
 - Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).
 - Mise en production : stockage Cloudinary derrière `FileStorage` (construit à l'étape 2.3, `CLOUDINARY_URL` ;
   le stockage S3 n'est plus nécessaire) et fournisseur SMS (sans eux, l'API ne

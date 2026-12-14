@@ -45,6 +45,11 @@ public class ParkingDocument extends BaseEntity {
         this.contentType = contentType;
     }
 
+    /** La validation de l'établissement accepte ses pièces. */
+    public void accept() {
+        this.status = DocumentStatus.VALIDE;
+    }
+
     public void replace(Instant when) {
         this.deletedAt = when;
     }

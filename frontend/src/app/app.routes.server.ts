@@ -10,6 +10,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'etablissements/demande', renderMode: RenderMode.Client },
   { path: 'mes-etablissements', renderMode: RenderMode.Client },
   { path: 'mes-etablissements/:id', renderMode: RenderMode.Client },
+  { path: 'mes-etablissements/:id/corriger', renderMode: RenderMode.Client },
   { path: 'admin/**', renderMode: RenderMode.Client },
   { path: 'inscription', renderMode: RenderMode.Client },
   { path: 'verification', renderMode: RenderMode.Client },

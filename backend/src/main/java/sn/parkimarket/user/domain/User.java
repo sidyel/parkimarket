@@ -101,6 +101,11 @@ public class User extends BaseEntity {
     }
 
     /** Un compte suspendu ou supprimé n'ouvre plus de connexion. */
+    /** Attribué à la validation d'un premier établissement ; conservé ensuite. */
+    public void becomeOwner() {
+        roles.add(Role.OWNER);
+    }
+
     public boolean canSignIn() {
         return status == UserStatus.ACTIF && !isDeleted();
     }

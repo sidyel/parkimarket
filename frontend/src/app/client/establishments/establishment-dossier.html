@@ -11,8 +11,33 @@
     <h1 id="dossier-title" class="est__title">{{ fiche.name }}</h1>
     <p class="est__row">
       <span class="est__badge">{{ 'establishments.status.' + fiche.status | translate }}</span>
+      @if (fiche.verified) {
+        <span class="est__badge">{{ 'establishments.verified' | translate }}</span>
+      }
       <span class="est__muted">{{ 'establishments.types.' + fiche.type | translate }}</span>
     </p>
+    @if (fiche.statusReason) {
+      <p class="est__alert">
+        {{ 'establishments.reason' | translate: { reason: fiche.statusReason } }}
+      </p>
+    }
+    @if (fiche.status === 'REFUSE') {
+      <p class="est__muted">{{ 'establishments.dossier.rejected' | translate }}</p>
+      <div class="est__row">
+        <button
+          pmButton
+          variant="primary"
+          type="button"
+          [disabled]="busy() || fiche.missingDocuments.length > 0"
+          (click)="resubmit()"
+        >
+          {{ 'establishments.dossier.resubmit' | translate }}
+        </button>
+        <a pmButton variant="secondary" routerLink="corriger">
+          {{ 'establishments.dossier.correct' | translate }}
+        </a>
+      </div>
+    }
     @if (fiche.missingDocuments.length) {
       <p class="est__warning" role="status">
         {{ 'establishments.dossier.incomplete' | translate }}
@@ -31,6 +56,22 @@
             <button pmButton size="sm" variant="ghost" type="button" (click)="open(document)">
               {{ 'establishments.dossier.view' | translate }}
             </button>
+            @if (editable()) {
+              <button
+                pmButton
+                size="sm"
+                variant="ghost"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="
+                  'establishments.dossier.removeDocument'
+                    | translate: { name: 'establishments.documents.' + row.type | translate }
+                "
+                (click)="removeDocument(document.id)"
+              >
+                {{ 'establishments.dossier.removePhoto' | translate }}
+              </button>
+            }
           } @empty {
             <span class="est__muted">{{ 'establishments.dossier.none' | translate }}</span>
           }

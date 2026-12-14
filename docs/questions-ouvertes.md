@@ -87,3 +87,10 @@ valeur par défaut qu'il a appliquée en attendant.
 | PDF déposés (SEC-06) | Reconnus à leur contenu et conservés tels quels : leurs métadonnées ne sont pas retirées | Validé (14/12/2026) |
 | Validation d'un dossier incomplet (F-ADM-11) | Impossible tant que le NINEA, le RCCM ou la CNI du gérant manque | Validé (14/12/2026) |
 | GPS des établissements validés (F-PRO-01, F-CLI-13) | À demander au lot 4 (carte) à ceux qui ne l'ont pas renseigné | Validé (14/12/2026) |
+| Badge « vérifié » (F-ADM-11) | Attribué par une action séparée aux établissements validés ; retrait possible avec un motif journalisé | Validé (14/12/2026) |
+| Critères d'attribution du badge « vérifié » (F-ADM-11) | Restent à définir ; en attendant, l'administrateur décide | À définir |
+| Rôle propriétaire et motifs (F-ADM-11, F-ADM-13) | Rôle OWNER à la première validation, conservé en cas de suspension ; motif obligatoire, visible du propriétaire, dans l'e-mail mais pas dans le SMS | Validé (14/12/2026) |
+| Notifications de décision (13.2) | Enregistrées dans l'application, plus SMS et e-mail vers les coordonnées prouvées ; centre de notifications au lot 3 (F-CLI-55) | Validé (14/12/2026) |
+| Décisions simultanées (F-ADM-11) | Chaque décision porte la version lue ; la seconde, ou une décision sur un dossier modifié entre-temps, reçoit 409 | Validé (14/12/2026) |
+| Modification d'un établissement validé (2.5, F-PRO-02) | Changer le NINEA, le RCCM ou la raison sociale le renvoie en vérification ; description, horaires et photos restent libres | Validé (14/12/2026) |
+| Contact de l'assistance (F-ADM-10) | Sera donné plus tard par le porteur du projet : ne plus le redemander. Paramètres `support.email` et `support.phone` vides, aucun contact ajouté aux messages d'ici là | À fournir |

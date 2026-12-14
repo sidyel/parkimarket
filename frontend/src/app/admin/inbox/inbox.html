@@ -1,0 +1,28 @@
+<section class="users" aria-labelledby="inbox-title">
+  <h1 id="inbox-title" class="users__title">{{ 'admin.inbox.title' | translate }}</h1>
+
+  @if (failure()) {
+    <p class="users__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (inbox(); as current) {
+    <h2 class="users__subtitle">
+      {{ 'admin.inbox.parkings' | translate: { count: current.pendingParkingCount } }}
+    </h2>
+    <ul class="users__panel users__list">
+      @for (item of current.pendingParkings; track item.id) {
+        <li class="users__item">
+          <a class="users__name" [routerLink]="['/admin/etablissements', item.id]">
+            {{ item.name }}
+          </a>
+          <span class="users__detail">{{ 'establishments.types.' + item.type | translate }}</span>
+          <span class="users__detail">{{ item.submittedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'admin.inbox.nothing' | translate }}</li>
+      }
+    </ul>
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

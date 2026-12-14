@@ -65,6 +65,10 @@ public class UserService {
         return users.countByRole(Role.SUPER_ADMIN) > 0;
     }
 
+    public void grantOwner(UUID id) {
+        users.findById(id).orElseThrow().becomeOwner();
+    }
+
     /** @param email adresse que son titulaire vient de prouver */
     public void changeVerifiedEmail(User user, String email) {
         user.changeVerifiedEmail(email);

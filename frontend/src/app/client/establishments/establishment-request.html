@@ -1,5 +1,7 @@
 <section class="est pm-container" aria-labelledby="request-title">
-  <h1 id="request-title" class="est__title">{{ 'establishments.request.title' | translate }}</h1>
+  <h1 id="request-title" class="est__title">
+    {{ (id ? 'establishments.request.correctTitle' : 'establishments.request.title') | translate }}
+  </h1>
   <p class="est__muted">{{ 'establishments.request.intro' | translate }}</p>
 
   <form class="est__card est__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -71,7 +73,7 @@
 
     <div class="est__row">
       <button pmButton variant="primary" size="lg" type="submit" [disabled]="busy()">
-        {{ 'establishments.request.submit' | translate }}
+        {{ (id ? 'establishments.request.save' : 'establishments.request.submit') | translate }}
       </button>
       <a pmButton variant="ghost" routerLink="/mes-etablissements">
         {{ 'establishments.request.cancel' | translate }}

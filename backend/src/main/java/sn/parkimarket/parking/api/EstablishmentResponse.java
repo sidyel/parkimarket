@@ -22,6 +22,11 @@ public record EstablishmentResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String slug,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) ParkingStatus status,
+
+        @Schema(description = "Motif du refus ou de la suspension")
+        String statusReason,
+
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean verified,
         String description,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String ninea,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String rccm,
@@ -69,6 +74,8 @@ public record EstablishmentResponse(
                 parking.getName(),
                 parking.getSlug(),
                 parking.getStatus(),
+                parking.getStatusReason(),
+                parking.isVerified(),
                 parking.getDescription(),
                 parking.getNinea(),
                 parking.getRccm(),

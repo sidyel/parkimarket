@@ -2,6 +2,7 @@ package sn.parkimarket.common.error;
 
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -32,6 +33,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ProblemDetail> handleApiException(ApiException ex) {
         return problem(ex.getStatus(), ex.getCode(), ex.getMessage());
+    }
+
+    /** Deux écritures simultanées sur la même fiche : la seconde est refusée. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ResponseEntity<ProblemDetail> handleConcurrentWrite(OptimisticLockingFailureException ex) {
+        return problem(
+                HttpStatus.CONFLICT,
+                ErrorCode.CONCURRENT_MODIFICATION,
+                "Cette fiche a changé entre-temps. Rechargez-la.");
     }
 
     @ExceptionHandler(AuthenticationException.class)
