@@ -4,6 +4,7 @@ import jakarta.servlet.DispatcherType;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,6 +28,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
  * Seules les routes publiques sont ouvertes ; tout le reste exige un jeton d'accès valide (SEC-02,
  * SEC-03).
  */
+@Slf4j
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -62,8 +64,12 @@ public class SecurityConfig {
                 ? Stream.concat(Arrays.stream(PUBLIC_PATHS), Arrays.stream(API_DOCS_PATHS))
                         .toArray(String[]::new)
                 : PUBLIC_PATHS;
-        rateLimiter.ifAvailable(limiter -> http.addFilterBefore(
-                new RequestRateLimitFilter(limiter, resolver), BearerTokenAuthenticationFilter.class));
+        RequestRateLimiter limiter = rateLimiter.getIfAvailable();
+        if (limiter == null) {
+            log.warn("Limitation de débit désactivée (app.rate-limit.enabled) : réservé aux tests (SEC-04)");
+        } else {
+            http.addFilterBefore(new RequestRateLimitFilter(limiter, resolver), BearerTokenAuthenticationFilter.class);
+        }
         return http
                 // Sans session : les requêtes s'authentifient par l'en-tête Authorization. Le seul
                 // cookie, celui de renouvellement, est SameSite=Strict (11.1).

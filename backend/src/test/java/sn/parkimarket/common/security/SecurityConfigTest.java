@@ -1,5 +1,6 @@
 package sn.parkimarket.common.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
@@ -10,7 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -26,6 +30,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.admin.application.FeatureService;
 
+// Avant le contexte, pour capturer ce qu'il écrit au démarrage.
+@ExtendWith(OutputCaptureExtension.class)
 @WebMvcTest(controllers = SecurityConfigTest.ProbeController.class)
 @Import({SecurityConfig.class, SecurityConfigTest.ProbeController.class})
 @TestPropertySource(properties = "app.cors.allowed-origins=http://localhost:4200")
@@ -40,6 +46,12 @@ class SecurityConfigTest {
     // Requis par l'intercepteur qui ferme les modules désactivés (9.7).
     @MockitoBean
     private FeatureService features;
+
+    @Test
+    void sec04_warnsAtStartupWhenTheRateLimiterIsOff(CapturedOutput output) {
+        // Ce contexte réduit n'a pas de limiteur : même situation qu'avec app.rate-limit.enabled=false.
+        assertThat(output).contains("Limitation de débit désactivée");
+    }
 
     @Test
     void sec03_publicRoutesAreOpen() throws Exception {

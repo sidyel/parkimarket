@@ -31,23 +31,25 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 05/12/2026 · Dockerfiles, profil Compose `app`, CI · `4e14dea`
 - 05/12/2026 · Correctif du premier démarrage du serveur de développement · `61fab3b`
 - 05/12/2026 · Documentation de l’API fermée hors profil `dev` (SEC-03) ; dépôt privé et première CI verte
-- 05/12/2026 · 1.1 Inscription et validation par code (F-CLI-01, RG-03, SEC-01, SEC-04 envois, SEC-05)
+- 05/12/2026 · 1.1 Inscription et validation par code (F-CLI-01, RG-03, SEC-01, SEC-04 envois, SEC-05) · `15a2d99`
 - 05/12/2026 · Inscription sans révélation des comptes existants (F-CLI-01) · `e2e1090`
 - 06/12/2026 · 1.2 Connexion, jetons, rôles, guards, premier administrateur (F-CLI-02, SEC-01 à 04) · `e9a24c5`
 - 06/12/2026 · 1.3 Mot de passe oublié, limites de connexion par téléphone et adresse IP (F-CLI-03, SEC-04, SEC-05) · `daa716e`
 - 06/12/2026 · Limites d’envoi de codes par destinataire et adresse IP (SEC-04, SEC-05) · `560615a`
 - 06/12/2026 · 1.4 Profil, photo, changement d’adresse e-mail (F-CLI-04, SEC-06) · `921b2e8`
 - 06/12/2026 · Alerte de sécurité à chaque changement d’e-mail ou de mot de passe (F-CLI-04, SEC-10) · `fd13217`
-- 06/12/2026 · 1.5 Modules : `GET`/`PUT /admin/features`, un mode de paiement au moins actif, modules fermés côté API, journal d’audit, écran `/admin/modules` (9.7, F-ADM-53, SEC-10)
-- 06/12/2026 · Modules sans code grisés et refusés à l’activation (`ImplementedFeatures`, 9.7)
-- 06/12/2026 · 1.6 Clôture : 100 requêtes par minute et par IP, IP du visiteur transmise par le rendu serveur (SEC-04) ; parcours Playwright (inscription, connexion, mot de passe imposé, modules) et job CI `e2e`
+- 06/12/2026 · 1.5 Modules : `GET`/`PUT /admin/features`, un mode de paiement au moins actif, modules fermés côté API, journal d’audit, écran `/admin/modules` (9.7, F-ADM-53, SEC-10) · `2179331`
+- 06/12/2026 · Modules sans code grisés et refusés à l’activation (`ImplementedFeatures`, 9.7) · `bd4fe1d`
+- 06/12/2026 · 1.6 Clôture : 100 requêtes par minute et par IP, IP du visiteur transmise par le rendu serveur (SEC-04) ; parcours Playwright (inscription, connexion, mot de passe imposé, modules) et job CI `e2e` · `bd4fe1d`
 
 ## Reporté aux lots suivants
 
 - Lots 3, 6, 7, 8 : retirer le module de `ImplementedFeatures` et poser `@RequiresFeature` sur chaque contrôleur de module (abonnements, mises en avant,
   appels d'offres, imports) ; consultation du journal d'audit par l'admin (F-ADM-53, lot 3).
-- Avec leurs lots : interfaces et mocks de paiement, SMS et stockage (seule la configuration existe),
-  pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
+- Services externes : existent déjà `SmsSender` (mock `MockSmsSender`), `FileStorage` (disque
+  `LocalFileStorage`) et `EmailSender` (SMTP) ; reste l'interface `PaymentGateway` et son mock (lot 3).
+  Les implémentations de production (SMS, S3) sont listées plus bas.
+- Avec leurs lots : pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
 - Lot 2, avec F-ADM-10 (suspension des comptes) : couper l'accès immédiatement, sans attendre l'expiration
   du jeton d'accès (15 min) : contrôle du statut du compte à chaque requête ou liste de révocation, et
   fermeture des jetons de renouvellement.
@@ -58,4 +60,6 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
   établissements où le client a une réservation (avec les pièces d'identité, F-CLI-05).
 - Lot 2 : photos en WebP et trois tailles (UX-21).
 - Mise en production : limites SEC-04 en mémoire (une seule instance de l'API) ; à déplacer vers Redis ou la base si l'API passe à plusieurs instances.
+- Mise en production : relever le seuil de requêtes par IP (adresses partagées par les opérateurs mobiles
+  et les campus) ; à terme, limite par utilisateur pour les requêtes connectées, par IP pour les visiteurs.
 - Mise en production : HTTPS, HSTS et CSP (SEC-08).
