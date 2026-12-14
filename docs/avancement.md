@@ -45,7 +45,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 14/12/2026 · 2.2 Utilisateurs : recherche, fiche et historique, suspension immédiate, réactivation, code de réinitialisation ; statut et rôles lus en base à chaque requête (F-ADM-10) · `44e1fbd`
 - 14/12/2026 · 2.3 Demande d'établissement : formulaire, pièces privées, photos, stockage Cloudinary ou disque (F-PRO-01, F-PRO-03, SEC-06) · `6926f4b`
 - 14/12/2026 · 2.4 Validation des établissements : « À traiter », validation, refus, correction, suspension, badge, rôle propriétaire, notifications (F-ADM-02, F-ADM-11, F-ADM-13) · `46aaf06`
-- 14/12/2026 · 2.5 Profil de l'établissement : logo, bannière, horaires, services, paiement direct, espace propriétaire ; NINEA et RCCM facultatifs, badge recontrôlé à leur changement (F-PRO-02, F-PRO-03, F-ADM-11)
+- 14/12/2026 · 2.5 Profil de l'établissement : logo, bannière, horaires, services, paiement direct, espace propriétaire ; NINEA et RCCM facultatifs, badge recontrôlé à leur changement (F-PRO-02, F-PRO-03, F-ADM-11) · `afb02a3`
 
 ## Reporté aux lots suivants
 
