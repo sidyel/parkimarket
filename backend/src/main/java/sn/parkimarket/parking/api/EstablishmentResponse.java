@@ -111,8 +111,12 @@ public record EstablishmentResponse(
                 parking.isAcceptsCash(),
                 parking.getOpeningHours().stream()
                         .sorted(Comparator.comparingInt(OpeningHours::getDayOfWeek))
-                        .map(day ->
-                                new OpeningDay(day.getDayOfWeek(), day.getOpensAt(), day.getClosesAt(), day.isClosed()))
+                        .map(day -> new OpeningDay(
+                                day.getDayOfWeek(),
+                                day.getOpensAt(),
+                                day.getClosesAt(),
+                                day.isClosed(),
+                                day.isAllDay()))
                         .toList(),
                 parking.getServices().stream().sorted().toList());
     }

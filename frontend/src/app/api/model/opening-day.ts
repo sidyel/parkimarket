@@ -14,5 +14,6 @@ export interface OpeningDay {
     opensAt?: string;
     closesAt?: string;
     closed: boolean;
+    allDay: boolean;
 }
 

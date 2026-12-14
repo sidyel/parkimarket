@@ -148,7 +148,9 @@ public class EstablishmentService {
                 .filter(document -> document.getId().equals(documentId))
                 .findFirst()
                 .orElseThrow(EstablishmentService::notFound);
-        if (!parking.acceptsDocument(removed.getType())) {
+        // La pièce du gérant d'un établissement validé se remplace, elle ne se retire pas.
+        if (!parking.acceptsDocument(removed.getType())
+                || removed.getType() == DocumentType.CNI_GERANT && parking.getStatus() == ParkingStatus.VALIDE) {
             throw locked();
         }
         removed.replace(clock.instant());
@@ -281,6 +283,8 @@ public class EstablishmentService {
         parking.dossierChanged(clock.instant());
         if (type.supportsBadge()) {
             proofChanged(parking, ip);
+        } else if (type == DocumentType.CNI_GERANT) {
+            parking.managerIdChanged(clock.instant());
         }
     }
 

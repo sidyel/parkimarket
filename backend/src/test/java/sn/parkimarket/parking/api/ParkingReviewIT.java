@@ -254,7 +254,6 @@ class ParkingReviewIT {
         decide("verify", admin, version(), null)
                 .andExpect(jsonPath("$.establishment.verified").value(true));
 
-        document("CNI_GERANT").andExpect(jsonPath("$.code").value("ESTABLISHMENT_LOCKED"));
         document("NINEA")
                 .andExpect(jsonPath("$.status").value("VALIDE"))
                 .andExpect(jsonPath("$.verified").value(false));
@@ -332,7 +331,28 @@ class ParkingReviewIT {
                 "services",
                 List.of("LAVAGE"),
                 "openingHours",
-                List.of(Map.of("day", 1, "opensAt", opens, "closesAt", closes, "closed", false)));
+                List.of(Map.of("day", 1, "opensAt", opens, "closesAt", closes, "closed", false, "allDay", false)));
+    }
+
+    @Test
+    void fAdm11_theManagersIdIsReplaceableWhileTheEstablishmentStaysOnline() throws Exception {
+        completeDossier();
+        decide("approve", admin, version(), null);
+        decide("verify", admin, version(), null);
+
+        mvc.perform(delete(MINE + id + "/documents/" + documentId("CNI_GERANT"))
+                        .header(HttpHeaders.AUTHORIZATION, owner))
+                .andExpect(jsonPath("$.code").value("ESTABLISHMENT_LOCKED"));
+        document("CNI_GERANT")
+                .andExpect(jsonPath("$.status").value("VALIDE"))
+                .andExpect(jsonPath("$.verified").value(true));
+        mvc.perform(get("/api/v1/admin/inbox").header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(jsonPath("$.recheckCount").value(1));
+
+        decide("dismiss-check", admin, version(), null)
+                .andExpect(jsonPath("$.establishment.verified").value(true))
+                .andExpect(jsonPath("$.establishment.documents[?(@.status == 'EN_ATTENTE')]")
+                        .isEmpty());
     }
 
     private void completeDossier() throws Exception {

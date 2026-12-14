@@ -31,7 +31,8 @@ public record ProfileRequest(
                     information.toData(),
                     acceptsDirectPayment,
                     openingHours.stream()
-                            .map(day -> new OpeningHours(day.day(), day.opensAt(), day.closesAt(), day.closed()))
+                            .map(day -> new OpeningHours(
+                                    day.day(), day.opensAt(), day.closesAt(), day.closed(), day.allDay()))
                             .collect(Collectors.toSet()),
                     Set.copyOf(services));
         } catch (IllegalArgumentException ex) {

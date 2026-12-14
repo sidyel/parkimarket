@@ -136,13 +136,13 @@ public class Parking extends BaseEntity {
     }
 
     /**
-     * Après validation, seuls le NINEA et le RCCM se déposent encore : ils servent au badge. La pièce du gérant ne
-     * change plus.
+     * Après validation, le NINEA, le RCCM et la pièce du gérant se remplacent encore ; l'administrateur les contrôle
+     * ensuite.
      */
     public boolean acceptsDocument(DocumentType type) {
         return status == ParkingStatus.EN_ATTENTE_VALIDATION
                 || status == ParkingStatus.REFUSE
-                || status == ParkingStatus.VALIDE && type.supportsBadge();
+                || status == ParkingStatus.VALIDE && type != DocumentType.AUTRE;
     }
 
     /**
@@ -163,7 +163,14 @@ public class Parking extends BaseEntity {
         return removed;
     }
 
-    /** L'administrateur a contrôlé sans attribuer le badge. */
+    /** La pièce du gérant se remplace sans couper l'activité : l'administrateur la contrôle ensuite. */
+    public void managerIdChanged(Instant when) {
+        if (status == ParkingStatus.VALIDE) {
+            this.recheckRequestedAt = when;
+        }
+    }
+
+    /** Contrôle terminé, sans toucher au badge. */
     public void dismissRecheck() {
         if (recheckRequestedAt == null) {
             throw new IllegalStateException("Aucun contrôle demandé");

@@ -66,8 +66,29 @@ describe('Profil de l’établissement (F-PRO-02)', () => {
     const request = http.expectOne(`${URL}/p1`);
     expect(request.request.body.information).toMatchObject({ type: 'PARKING', ninea: '999' });
     expect(request.request.body.openingHours).toEqual([
-      { day: 1, closed: false, opensAt: '08:00', closesAt: '19:00' },
+      { day: 1, closed: false, allDay: false, opensAt: '08:00', closesAt: '19:00' },
     ]);
     expect(request.request.body.services).toEqual([]);
+  });
+
+  it('applique « 24 h/24 » à tous les jours', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(OwnerSpace);
+    http.expectOne(`${REFERENTIALS}/cities`).flush([{ id: 'c1', name: 'Dakar' }]);
+    http.expectOne(URL).flush([parking]);
+    http.expectOne(`${REFERENTIALS}/districts?parentId=c1`).flush([]);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    element.querySelector<HTMLInputElement>('[formcontrolname=allDay]')!.click();
+    [...element.querySelectorAll('button')]
+      .find((button) => button.textContent?.trim() === 'Appliquer à tous les jours')!
+      .click();
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+
+    const request = http.expectOne(`${URL}/p1`);
+    expect(request.request.body.openingHours).toEqual(
+      [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, closed: false, allDay: true })),
+    );
   });
 });

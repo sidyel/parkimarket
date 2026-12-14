@@ -36,14 +36,19 @@ export class EstablishmentDossier {
       documents: documents.filter((document) => document.type === type),
     }));
   });
-  /** Après validation, seuls le NINEA et le RCCM se déposent encore (badge). */
+  /** Après validation, le NINEA, le RCCM et la pièce du gérant se remplacent encore. */
   protected editable(type: DocumentType): boolean {
     const status = this.item()?.status;
     return (
       status === 'EN_ATTENTE_VALIDATION' ||
       status === 'REFUSE' ||
-      (status === 'VALIDE' && (type === 'NINEA' || type === 'RCCM'))
+      (status === 'VALIDE' && type !== 'AUTRE')
     );
+  }
+
+  /** La pièce du gérant d'un établissement validé ne se retire pas. */
+  protected removable(type: DocumentType): boolean {
+    return this.editable(type) && !(type === 'CNI_GERANT' && this.item()?.status === 'VALIDE');
   }
 
   constructor() {

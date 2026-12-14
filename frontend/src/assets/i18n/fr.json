@@ -364,7 +364,7 @@
       "title": "À traiter",
       "parkings": "Établissements en attente ({{count}})",
       "nothing": "Rien à traiter.",
-      "rechecks": "Badges à contrôler ({{count}})"
+      "rechecks": "À contrôler de nouveau ({{count}})"
     },
     "parkings": {
       "metaTitle": "Établissements – ParkiMarket",
@@ -401,8 +401,8 @@
         "unverify": "Badge retiré.",
         "dismiss": "Contrôle enregistré."
       },
-      "recheck": "Le NINEA ou le RCCM a changé ou vient d’être complété : à contrôler.",
-      "dismiss": "Contrôle terminé, sans badge",
+      "recheck": "Une pièce ou un numéro a changé : à contrôler.",
+      "dismiss": "Contrôle terminé",
       "badgeCriteria": "Badge : NINEA et RCCM avec leurs pièces nécessaires."
     }
   },
@@ -527,6 +527,7 @@
       "hours": "Horaires d’ouverture",
       "services": "Services et paiement"
     },
-    "copyMonday": "Appliquer le lundi à toute la semaine"
+    "applyToAll": "Appliquer à tous les jours",
+    "allDay": "24 h/24"
   }
 }

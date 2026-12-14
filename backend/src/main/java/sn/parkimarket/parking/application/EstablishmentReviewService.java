@@ -113,10 +113,11 @@ public class EstablishmentReviewService {
         return decided(act, parking, "ESTABLISHMENT_UNVERIFIED", reason, null);
     }
 
-    /** Contrôle refait sans attribuer le badge. */
+    /** Contrôle terminé : les pièces déposées sont acceptées, le badge ne change pas. */
     public Dossier dismissRecheck(Act act) {
         Parking parking = current(act);
         apply(parking::dismissRecheck);
+        documents.findByParkingIdAndDeletedAtIsNullOrderByCreatedAt(act.id()).forEach(document -> document.accept());
         return decided(act, parking, "ESTABLISHMENT_RECHECK_DISMISSED", null, null);
     }
 

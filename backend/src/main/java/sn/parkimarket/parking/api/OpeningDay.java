@@ -17,4 +17,5 @@ public record OpeningDay(
         @Schema(type = "string", example = "19:00") @JsonFormat(pattern = "HH:mm")
         LocalTime closesAt,
 
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean closed) {}
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean closed,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean allDay) {}

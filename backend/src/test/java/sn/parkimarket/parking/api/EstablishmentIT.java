@@ -192,7 +192,7 @@ class EstablishmentIT {
                 .isEqualTo(4);
 
         jdbc.sql("UPDATE parkings SET status = 'VALIDE'").update();
-        document(owner, id, "CNI_GERANT", PDF)
+        document(owner, id, "AUTRE", PDF)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ESTABLISHMENT_LOCKED"));
     }

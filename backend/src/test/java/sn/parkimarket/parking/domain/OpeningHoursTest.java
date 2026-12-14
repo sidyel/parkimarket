@@ -14,13 +14,19 @@ class OpeningHoursTest {
 
     @Test
     void fPro02_anOpenDayOpensBeforeItCloses() {
-        assertThatIllegalArgumentException().isThrownBy(() -> new OpeningHours(1, NOON, EIGHT, false));
-        assertThatIllegalArgumentException().isThrownBy(() -> new OpeningHours(1, EIGHT, null, false));
-        assertThatIllegalArgumentException().isThrownBy(() -> new OpeningHours(8, EIGHT, NOON, false));
+        assertThatIllegalArgumentException().isThrownBy(() -> new OpeningHours(1, NOON, EIGHT, false, false));
+        assertThatIllegalArgumentException().isThrownBy(() -> new OpeningHours(1, EIGHT, null, false, false));
+        assertThatIllegalArgumentException().isThrownBy(() -> new OpeningHours(8, EIGHT, NOON, false, false));
     }
 
     @Test
     void fPro02_aClosedDayKeepsNoTime() {
-        assertThat(new OpeningHours(7, EIGHT, NOON, true).getOpensAt()).isNull();
+        assertThat(new OpeningHours(7, EIGHT, NOON, true, false).getOpensAt()).isNull();
+    }
+
+    @Test
+    void fPro02_aDayCanBeOpenAroundTheClock() {
+        assertThat(new OpeningHours(6, EIGHT, NOON, false, true).getOpensAt()).isNull();
+        assertThatIllegalArgumentException().isThrownBy(() -> new OpeningHours(6, null, null, true, true));
     }
 }

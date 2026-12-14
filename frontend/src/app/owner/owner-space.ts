@@ -29,6 +29,7 @@ type Picture = 'logo' | 'banner';
 function dayForm() {
   return new FormGroup({
     closed: new FormControl(false, { nonNullable: true }),
+    allDay: new FormControl(false, { nonNullable: true }),
     opensAt: new FormControl('', { nonNullable: true }),
     closesAt: new FormControl('', { nonNullable: true }),
   });
@@ -135,11 +136,13 @@ export class OwnerSpace {
       return;
     }
     const openingHours: OpeningDay[] = DAYS.flatMap((day) => {
-      const { closed, opensAt, closesAt } = value.hours[day];
-      if (!closed && !opensAt && !closesAt) {
+      const { closed, allDay, opensAt, closesAt } = value.hours[day];
+      if (!closed && !allDay && !opensAt && !closesAt) {
         return [];
       }
-      return [closed ? { day, closed } : { day, closed, opensAt, closesAt }];
+      return [
+        closed || allDay ? { day, closed, allDay } : { day, closed, allDay, opensAt, closesAt },
+      ];
     });
     this.run(
       this.api.updateOwnerParking(item.id, {
@@ -164,8 +167,22 @@ export class OwnerSpace {
     );
   }
 
-  /** Évite de ressaisir les mêmes horaires jour par jour. */
-  protected copyMonday(): void {
+  /** « Fermé » et « 24 h/24 » s'excluent. */
+  protected exclude(day: number, checked: 'closed' | 'allDay'): void {
+    const controls = this.form.controls.hours.controls[day].controls;
+    if (controls[checked].value) {
+      controls[checked === 'closed' ? 'allDay' : 'closed'].setValue(false);
+    }
+  }
+
+  /** Vrai si ce jour n'a pas d'heures à saisir. */
+  protected untimed(day: number): boolean {
+    const { closed, allDay } = this.form.controls.hours.controls[day].getRawValue();
+    return closed || allDay;
+  }
+
+  /** Évite de ressaisir les mêmes horaires jour par jour : ceux du lundi partout. */
+  protected applyToAll(): void {
     const monday = this.form.controls.hours.controls[1].getRawValue();
     for (const day of DAYS.slice(1)) {
       this.form.controls.hours.controls[day].setValue(monday);
@@ -235,6 +252,7 @@ export class OwnerSpace {
           day,
           {
             closed: saved?.closed ?? false,
+            allDay: saved?.allDay ?? false,
             opensAt: saved?.opensAt ?? '',
             closesAt: saved?.closesAt ?? '',
           },

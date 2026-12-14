@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** Horaires d'un jour, 1 pour lundi (F-PRO-02) : fermé, ou une ouverture avant la fermeture. */
+/** Horaires d'un jour, 1 pour lundi (F-PRO-02) : fermé, ouvert 24 h/24, ou une ouverture avant la fermeture. */
 @Embeddable
 @Getter
 @EqualsAndHashCode
@@ -24,16 +24,24 @@ public class OpeningHours {
     @Column(nullable = false)
     private boolean closed;
 
-    public OpeningHours(int dayOfWeek, LocalTime opensAt, LocalTime closesAt, boolean closed) {
+    @Column(nullable = false)
+    private boolean allDay;
+
+    public OpeningHours(int dayOfWeek, LocalTime opensAt, LocalTime closesAt, boolean closed, boolean allDay) {
         if (dayOfWeek < 1 || dayOfWeek > 7) {
             throw new IllegalArgumentException("Jour inconnu");
         }
-        if (!closed && (opensAt == null || closesAt == null || !opensAt.isBefore(closesAt))) {
+        if (closed && allDay) {
+            throw new IllegalArgumentException("Un jour fermé n'est pas ouvert 24 h/24");
+        }
+        boolean timed = !closed && !allDay;
+        if (timed && (opensAt == null || closesAt == null || !opensAt.isBefore(closesAt))) {
             throw new IllegalArgumentException("L'ouverture doit précéder la fermeture");
         }
         this.dayOfWeek = (short) dayOfWeek;
-        this.opensAt = closed ? null : opensAt;
-        this.closesAt = closed ? null : closesAt;
+        this.opensAt = timed ? opensAt : null;
+        this.closesAt = timed ? closesAt : null;
         this.closed = closed;
+        this.allDay = allDay;
     }
 }

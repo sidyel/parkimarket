@@ -147,29 +147,45 @@
                 @for (day of days; track day) {
                   <div class="owner__day" [formGroupName]="day">
                     <span class="owner__day-name">{{ 'owner.days.' + day | translate }}</span>
-                    <input
-                      type="time"
-                      formControlName="opensAt"
-                      [attr.aria-label]="
-                        'owner.opensAt' | translate: { day: 'owner.days.' + day | translate }
-                      "
-                    />
-                    <input
-                      type="time"
-                      formControlName="closesAt"
-                      [attr.aria-label]="
-                        'owner.closesAt' | translate: { day: 'owner.days.' + day | translate }
-                      "
-                    />
+                    @if (!untimed(day)) {
+                      <input
+                        type="time"
+                        formControlName="opensAt"
+                        [attr.aria-label]="
+                          'owner.opensAt' | translate: { day: 'owner.days.' + day | translate }
+                        "
+                      />
+                      <input
+                        type="time"
+                        formControlName="closesAt"
+                        [attr.aria-label]="
+                          'owner.closesAt' | translate: { day: 'owner.days.' + day | translate }
+                        "
+                      />
+                    }
                     <label class="owner__check">
-                      <input type="checkbox" formControlName="closed" />
+                      <input
+                        type="checkbox"
+                        formControlName="allDay"
+                        (change)="exclude(day, 'allDay')"
+                      />
+                      {{ 'owner.allDay' | translate }}
+                    </label>
+                    <label class="owner__check">
+                      <input
+                        type="checkbox"
+                        formControlName="closed"
+                        (change)="exclude(day, 'closed')"
+                      />
                       {{ 'owner.closed' | translate }}
                     </label>
                   </div>
+                  @if (day === 1) {
+                    <button pmButton size="sm" variant="ghost" type="button" (click)="applyToAll()">
+                      {{ 'owner.applyToAll' | translate }}
+                    </button>
+                  }
                 }
-                <button pmButton size="sm" variant="ghost" type="button" (click)="copyMonday()">
-                  {{ 'owner.copyMonday' | translate }}
-                </button>
               </fieldset>
             </div>
           </details>
