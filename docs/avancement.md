@@ -6,7 +6,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
-| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels faite |
+| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels et 2.2 utilisateurs faites |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
@@ -42,6 +42,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 06/12/2026 · Modules sans code grisés et refusés à l’activation (`ImplementedFeatures`, 9.7) · `bd4fe1d`
 - 06/12/2026 · 1.6 Clôture : 100 requêtes par minute et par IP, IP du visiteur transmise par le rendu serveur (SEC-04) ; parcours Playwright (inscription, connexion, mot de passe imposé, modules) et job CI `e2e` · `bd4fe1d`
 - 14/12/2026 · 2.1 Référentiels : marques, modèles, catégories, villes, quartiers, équipements, données initiales, espace admin (F-ADM-23) · `55baebf`
+- 14/12/2026 · 2.2 Utilisateurs : recherche, fiche et historique, suspension immédiate, réactivation, code de réinitialisation ; statut et rôles lus en base à chaque requête (F-ADM-10)
 
 ## Reporté aux lots suivants
 
@@ -51,9 +52,8 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
   `LocalFileStorage`) et `EmailSender` (SMTP) ; reste l'interface `PaymentGateway` et son mock (lot 3).
   Les implémentations de production (SMS, S3) sont listées plus bas.
 - Avec leurs lots : pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
-- Lot 2, avec F-ADM-10 (suspension des comptes) : couper l'accès immédiatement, sans attendre l'expiration
-  du jeton d'accès (15 min) : contrôle du statut du compte à chaque requête ou liste de révocation, et
-  fermeture des jetons de renouvellement.
+- Lot 2, avec les annonces (2.7, 2.8) : un compte suspendu (F-ADM-10) masque les annonces de tous ses
+  établissements, comme RG-04.
 - Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).
 - Mise en production : stockage S3 derrière `FileStorage` et fournisseur SMS (sans eux, l'API ne
   démarre pas hors `dev`).

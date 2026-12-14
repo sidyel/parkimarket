@@ -5,6 +5,7 @@ api.base.service.ts
 api.module.ts
 api/admin-features.service.ts
 api/admin-referentials.service.ts
+api/admin-users.service.ts
 api/api.ts
 api/auth.service.ts
 api/email.service.ts
@@ -19,6 +20,8 @@ encoder.ts
 git_push.sh
 index.ts
 model/admin-features.ts
+model/admin-user-detail.ts
+model/admin-user-summary.ts
 model/change-password-request.ts
 model/email-change-request.ts
 model/email-change.ts
@@ -29,6 +32,7 @@ model/forgot-password-request.ts
 model/login-request.ts
 model/me.ts
 model/models.ts
+model/page-response-admin-user-summary.ts
 model/profile-options.ts
 model/referential-input.ts
 model/referential-item.ts
@@ -38,7 +42,9 @@ model/registration.ts
 model/resend-otp-request.ts
 model/reset-password-request.ts
 model/session.ts
+model/suspension-input.ts
 model/update-profile-request.ts
+model/user-history-entry.ts
 model/verify-otp-request.ts
 param.ts
 provide-api.ts

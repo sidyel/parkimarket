@@ -69,3 +69,7 @@ valeur par défaut qu'il a appliquée en attendant.
 | Test de performance (ENF-01) | 10 000 annonces, catégorie de tests à part : lancée en CI, pas par `./mvnw verify` | Validé (14/12/2026) |
 | Image Open Graph (MKT-13) | Polices Syne et Figtree incluses dans l'image Docker | Validé (14/12/2026) |
 | Référentiels (F-ADM-23) | Choix par défaut : adresse (slug) fixée à la création et conservée au renommage ; suppression logique refusée tant que des éléments en dépendent ; motifs de litige au lot 5 avec les litiges ; listes initiales de villes, quartiers, marques et modèles à relire | À valider |
+| Suspension d'un compte (F-ADM-10) | Motif obligatoire, conservé dans le journal et non envoyé ; la personne est prévenue par e-mail prouvé, sinon par SMS, à la suspension et à la réactivation | À valider |
+| Qui agit sur quel compte (F-ADM-10) | Personne sur son propre compte ; seul un super-administrateur agit sur un administrateur | À valider |
+| Réinitialisation par l'admin (F-ADM-10) | Envoi d'un code au titulaire (saisi avec le numéro sur « Mot de passe oublié », « J'ai déjà un code ») ; l'admin ne voit ni ne choisit de mot de passe ; les connexions ne tombent qu'au changement. Les limites d'envoi de codes s'appliquent | À valider |
+| Historique d'un compte (F-ADM-10) | Actions d'administration sur le compte ; réservations, paiements et établissements s'ajouteront avec leurs lots | À valider |

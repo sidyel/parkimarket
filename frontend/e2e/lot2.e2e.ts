@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { E2E } from '../playwright.config';
+import { lastCodeSentTo } from './support/mailbox';
 
 /** Parcours du lot 2. Il suit ceux du lot 1, qui ont changé le mot de passe de l'administrateur. */
 
@@ -26,5 +27,50 @@ test.describe('Référentiels (F-ADM-23)', () => {
 
     const brands = await page.request.get(`${E2E.site}/api/v1/public/referentials/brands`);
     expect(JSON.stringify(await brands.json())).toContain('Chery');
+  });
+});
+
+test.describe('Gestion des utilisateurs (F-ADM-10)', () => {
+  test('la suspension coupe aussitôt l’accès d’un client connecté', async ({ browser, page }) => {
+    const stamp = Date.now().toString().slice(-6);
+    const email = `suspension.${stamp}@example.sn`;
+    const password = 'Parcours2026';
+
+    await page.goto('/inscription');
+    await page.locator('[formcontrolname=firstName]').fill('Binta');
+    await page.locator('[formcontrolname=lastName]').fill('Fall');
+    await page.locator('[formcontrolname=country]').selectOption('FR');
+    await page.locator('[formcontrolname=phone]').fill(`613${stamp}`);
+    await page.locator('[formcontrolname=email]').fill(email);
+    await page.locator('[formcontrolname=password]').fill(password);
+    await page.getByRole('button', { name: 'Créer mon compte' }).click();
+    await page.locator('[formcontrolname=code]').fill(await lastCodeSentTo(email));
+    await page.getByRole('button', { name: 'Valider mon compte' }).click();
+    await page.getByRole('link', { name: 'Me connecter' }).click();
+    await page.locator('[formcontrolname=identifier]').fill(`+33613${stamp}`);
+    await page.locator('[formcontrolname=password]').fill(password);
+    await page.getByRole('button', { name: 'Me connecter' }).click();
+    await expect(page.getByRole('link', { name: 'Binta' })).toBeVisible();
+
+    const context = await browser.newContext();
+    const admin = await context.newPage();
+    await admin.goto('/connexion');
+    await admin.locator('[formcontrolname=identifier]').fill(E2E.adminPhone);
+    await admin.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
+    await admin.getByRole('button', { name: 'Me connecter' }).click();
+    await admin.getByRole('link', { name: 'Administration' }).click();
+    await admin.getByRole('link', { name: 'Utilisateurs' }).click();
+    await admin.locator('[formcontrolname=q]').fill(`613${stamp}`);
+    await admin.getByRole('button', { name: 'Rechercher' }).click();
+    await admin.getByRole('link', { name: 'Binta Fall' }).click();
+    await admin.getByRole('button', { name: 'Suspendre le compte' }).click();
+    await admin.locator('[formcontrolname=reason]').fill('Parcours de test');
+    await admin.getByRole('button', { name: 'Confirmer la suspension' }).click();
+    await expect(admin.getByRole('button', { name: 'Réactiver le compte' })).toBeVisible();
+
+    // La page du client appelle de nouveau l'API : refus, et retour à la connexion.
+    await page.goto('/mon-compte');
+    await expect(page).toHaveURL(/\/connexion/);
+    await context.close();
   });
 });

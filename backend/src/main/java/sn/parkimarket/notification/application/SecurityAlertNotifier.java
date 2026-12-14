@@ -7,7 +7,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
 /**
- * Prévient le titulaire d'un compte qu'une information de connexion vient de changer. Un échec
+ * Prévient le titulaire d'un compte que son accès ou une information de connexion vient de changer. Un échec
  * d'envoi n'annule jamais l'opération qu'il signale.
  */
 @Slf4j
@@ -18,7 +18,9 @@ public class SecurityAlertNotifier {
     /** Ce qui vient de changer. */
     public enum Change {
         EMAIL("alert.email.changed"),
-        PASSWORD("alert.password.changed");
+        PASSWORD("alert.password.changed"),
+        SUSPENDED("alert.account.suspended"),
+        REACTIVATED("alert.account.reactivated");
 
         private final String messageKey;
 

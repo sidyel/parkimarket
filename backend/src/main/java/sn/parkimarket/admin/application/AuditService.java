@@ -1,5 +1,6 @@
 package sn.parkimarket.admin.application;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,14 @@ import sn.parkimarket.common.security.CurrentUser;
 public class AuditService {
 
     private final AuditLogRepository logs;
+
+    /** Ce qui a été fait sur un élément, du plus récent au plus ancien. */
+    @Transactional(readOnly = true)
+    public List<AuditEntry> history(String entityType, UUID entityId) {
+        return logs.findByEntityTypeAndEntityIdOrderByCreatedAtDesc(entityType, entityId).stream()
+                .map(log -> new AuditEntry(log.getAction(), log.getActorId(), log.getCreatedAt(), log.getAfter()))
+                .toList();
+    }
 
     /**
      * @param before valeurs avant l'action, sans secret

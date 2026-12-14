@@ -37,6 +37,14 @@ export const routes: Routes = [
           import('./admin/referentials/referentials').then((m) => m.AdminReferentials),
       },
       {
+        path: 'utilisateurs',
+        loadComponent: () => import('./admin/users/users').then((m) => m.AdminUsers),
+      },
+      {
+        path: 'utilisateurs/:id',
+        loadComponent: () => import('./admin/users/user').then((m) => m.AdminUser),
+      },
+      {
         path: 'modules',
         loadComponent: () => import('./admin/modules/modules').then((m) => m.AdminModules),
       },

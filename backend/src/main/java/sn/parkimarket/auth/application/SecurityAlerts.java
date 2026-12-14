@@ -27,6 +27,15 @@ public class SecurityAlerts {
         alert(Change.EMAIL, previousVerifiedEmail, user);
     }
 
+    /** F-ADM-10 : le motif reste dans le journal, il n'est pas envoyé. */
+    public void accountSuspended(User user) {
+        alert(Change.SUSPENDED, contacts.verifiedEmail(user).orElse(null), user);
+    }
+
+    public void accountReactivated(User user) {
+        alert(Change.REACTIVATED, contacts.verifiedEmail(user).orElse(null), user);
+    }
+
     private void alert(Change change, String email, User user) {
         String phone = email == null ? contacts.smsNumber(user).orElse(null) : null;
         if (email != null || phone != null) {

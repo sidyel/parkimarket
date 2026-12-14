@@ -1,12 +1,17 @@
 package sn.parkimarket.user.application;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.user.domain.Role;
 import sn.parkimarket.user.domain.User;
+import sn.parkimarket.user.domain.UserStatus;
 import sn.parkimarket.user.infrastructure.UserRepository;
 
 @Service
@@ -27,6 +32,20 @@ public class UserService {
     public boolean verifiedEmailTaken(String email) {
         return email != null
                 && users.findByVerifiedEmail(User.normalizeEmail(email)).isPresent();
+    }
+
+    /** F-ADM-10 : par nom, e-mail ou numéro, les comptes les plus récents d'abord. */
+    @Transactional(readOnly = true)
+    public Page<User> search(String text, UserStatus status, int page, int size) {
+        String query = text == null ? "" : text.strip().toLowerCase(Locale.ROOT);
+        // Un numéro se saisit souvent avec des espaces.
+        String digits = query.replaceAll("[\\s.+-]", "");
+        String phone = query.isEmpty() ? "%" : digits.matches("\\d+") ? "%" + digits + "%" : "";
+        return users.search(
+                "%" + query.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%",
+                phone,
+                status,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id")));
     }
 
     public User create(NewAccount account) {

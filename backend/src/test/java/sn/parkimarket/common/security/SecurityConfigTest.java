@@ -10,6 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +32,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.admin.application.FeatureService;
+import sn.parkimarket.common.security.AccountStates.AccountState;
 
 // Avant le contexte, pour capturer ce qu'il écrit au démarrage.
 @ExtendWith(OutputCaptureExtension.class)
@@ -36,6 +40,9 @@ import sn.parkimarket.admin.application.FeatureService;
 @Import({SecurityConfig.class, SecurityConfigTest.ProbeController.class})
 @TestPropertySource(properties = "app.cors.allowed-origins=http://localhost:4200")
 class SecurityConfigTest {
+
+    private static final UUID CLIENT_ID = UUID.fromString("6f1c1f4e-1d2a-4c55-9d0a-2f4a1d2b3c4d");
+    private static final UUID SUPER_ID = UUID.fromString("7a2d2e5f-2e3b-4d66-8e1b-3a5b2e3c4d5e");
 
     @Autowired
     private MockMvc mvc;
@@ -46,6 +53,9 @@ class SecurityConfigTest {
     // Requis par l'intercepteur qui ferme les modules désactivés (9.7).
     @MockitoBean
     private FeatureService features;
+
+    @MockitoBean
+    private AccountStates accounts;
 
     @Test
     void sec04_warnsAtStartupWhenTheRateLimiterIsOff(CapturedOutput output) {
@@ -75,9 +85,12 @@ class SecurityConfigTest {
     }
 
     @Test
-    void sec03_rolesComeFromTheTokenAndASuperAdminIsAnAdmin() throws Exception {
-        when(jwtDecoder.decode("client")).thenReturn(token("CLIENT"));
-        when(jwtDecoder.decode("super")).thenReturn(token("SUPER_ADMIN"));
+    void sec03_rolesComeFromTheDatabaseNotTheTokenAndASuperAdminIsAnAdmin() throws Exception {
+        // Le jeton prétend le contraire de la base : c'est la base qui compte.
+        when(jwtDecoder.decode("client")).thenReturn(token("client", CLIENT_ID, "ADMIN"));
+        when(jwtDecoder.decode("super")).thenReturn(token("super", SUPER_ID, "CLIENT"));
+        when(accounts.find(CLIENT_ID)).thenReturn(Optional.of(new AccountState(true, Set.of("CLIENT"))));
+        when(accounts.find(SUPER_ID)).thenReturn(Optional.of(new AccountState(true, Set.of("SUPER_ADMIN"))));
 
         mvc.perform(get("/api/v1/admin/probe").header(HttpHeaders.AUTHORIZATION, "Bearer client"))
                 .andExpect(status().isForbidden());
@@ -85,10 +98,22 @@ class SecurityConfigTest {
                 .andExpect(status().isOk());
     }
 
-    private static Jwt token(String role) {
-        return Jwt.withTokenValue(role)
+    @Test
+    void fAdm10_aSuspendedOrUnknownAccountIsRejectedEvenWithAValidToken() throws Exception {
+        when(jwtDecoder.decode("suspended")).thenReturn(token("suspended", CLIENT_ID, "CLIENT"));
+        when(jwtDecoder.decode("unknown")).thenReturn(token("unknown", SUPER_ID, "CLIENT"));
+        when(accounts.find(CLIENT_ID)).thenReturn(Optional.of(new AccountState(false, Set.of("CLIENT"))));
+
+        for (String value : List.of("suspended", "unknown")) {
+            mvc.perform(get("/api/v1/me/probe").header(HttpHeaders.AUTHORIZATION, "Bearer " + value))
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
+    private static Jwt token(String value, UUID subject, String role) {
+        return Jwt.withTokenValue(value)
                 .header("alg", "RS256")
-                .subject("6f1c1f4e-1d2a-4c55-9d0a-2f4a1d2b3c4d")
+                .subject(subject.toString())
                 .claim(TokenClaims.ROLES, List.of(role))
                 .build();
     }

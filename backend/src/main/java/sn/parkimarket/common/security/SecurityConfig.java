@@ -58,6 +58,7 @@ public class SecurityConfig {
             HttpSecurity http,
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver,
             ObjectProvider<RequestRateLimiter> rateLimiter,
+            AccountStates accounts,
             @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsEnabled)
             throws Exception {
         String[] openPaths = apiDocsEnabled
@@ -88,7 +89,7 @@ public class SecurityConfig {
                         .anyRequest()
                         .authenticated())
                 .oauth2ResourceServer(
-                        server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(new TokenAuthorities()))
+                        server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(new TokenAuthorities(accounts)))
                                 .authenticationEntryPoint((request, response, ex) ->
                                         resolver.resolveException(request, response, null, ex)))
                 .addFilterAfter(new PasswordChangeRequiredFilter(resolver), BearerTokenAuthenticationFilter.class)

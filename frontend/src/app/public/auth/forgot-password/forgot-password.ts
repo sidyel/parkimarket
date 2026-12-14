@@ -57,12 +57,28 @@ export class ForgotPassword {
   }
 
   protected requestCode(): void {
+    const identifier = this.typedIdentifier();
+    if (identifier) {
+      this.send(identifier, 'forgot.sent');
+    }
+  }
+
+  /** Code déjà reçu, par exemple envoyé par l'administrateur : en demander un autre l'annulerait. */
+  protected useReceivedCode(): void {
+    const identifier = this.typedIdentifier();
+    if (identifier) {
+      this.clearMessages();
+      this.identifier.set(identifier);
+    }
+  }
+
+  private typedIdentifier(): string | null {
     const input = this.requestForm.controls.identifier.value;
     if (!input.trim()) {
       this.errors.set({ identifier: this.say('login.errors.identifier') });
-      return;
+      return null;
     }
-    this.send(loginIdentifier(input), 'forgot.sent');
+    return loginIdentifier(input);
   }
 
   protected resend(): void {

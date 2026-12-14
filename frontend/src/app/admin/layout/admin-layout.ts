@@ -17,6 +17,7 @@ export class AdminLayout {
 
   protected readonly links = [
     { path: '/admin/referentiels', label: 'admin.nav.referentials' },
+    { path: '/admin/utilisateurs', label: 'admin.nav.users' },
     { path: '/admin/modules', label: 'admin.nav.modules' },
   ];
 

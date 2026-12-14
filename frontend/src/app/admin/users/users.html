@@ -1,0 +1,77 @@
+<section class="users" aria-labelledby="users-title">
+  <h1 id="users-title" class="users__title">{{ 'admin.users.title' | translate }}</h1>
+
+  <form class="users__panel users__search" [formGroup]="form" (ngSubmit)="search()" novalidate>
+    <pm-field [label]="'admin.users.query' | translate">
+      <input pmInput formControlName="q" type="search" maxlength="254" />
+    </pm-field>
+    <pm-field [label]="'admin.users.statusLabel' | translate">
+      <select pmInput formControlName="status">
+        <option value="">{{ 'admin.users.allStatuses' | translate }}</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ 'admin.users.status.' + status | translate }}</option>
+        }
+      </select>
+    </pm-field>
+    <button pmButton variant="primary" type="submit">
+      {{ 'admin.users.search' | translate }}
+    </button>
+  </form>
+
+  @if (failure()) {
+    <p class="users__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (result(); as list) {
+    <p class="users__count" role="status">
+      {{ 'admin.users.count' | translate: { count: list.totalElements } }}
+    </p>
+    <ul class="users__panel users__list">
+      @for (user of list.content; track user.id) {
+        <li class="users__item">
+          <a class="users__name" [routerLink]="user.id">
+            {{ user.firstName }} {{ user.lastName }}
+          </a>
+          <span class="users__detail">{{ user.phone }}</span>
+          <span class="users__detail">{{ user.createdAt | date: 'dd/MM/yyyy' : '+0000' }}</span>
+          <span class="users__badge" [class.users__badge--off]="user.status !== 'ACTIF'">
+            {{ 'admin.users.status.' + user.status | translate }}
+          </span>
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'admin.users.empty' | translate }}</li>
+      }
+    </ul>
+    @if ((list.totalPages ?? 0) > 1) {
+      <nav class="users__pages" [attr.aria-label]="'admin.users.pages' | translate">
+        <button
+          pmButton
+          size="sm"
+          variant="secondary"
+          type="button"
+          [disabled]="list.page === 0"
+          (click)="show((list.page ?? 0) - 1)"
+        >
+          {{ 'admin.users.previous' | translate }}
+        </button>
+        <span>
+          {{
+            'admin.users.pageOf' | translate: { page: (list.page ?? 0) + 1, total: list.totalPages }
+          }}
+        </span>
+        <button
+          pmButton
+          size="sm"
+          variant="secondary"
+          type="button"
+          [disabled]="(list.page ?? 0) + 1 >= (list.totalPages ?? 0)"
+          (click)="show((list.page ?? 0) + 1)"
+        >
+          {{ 'admin.users.next' | translate }}
+        </button>
+      </nav>
+    }
+  } @else if (!failure()) {
+    <p role="status">{{ 'admin.users.loading' | translate }}</p>
+  }
+</section>

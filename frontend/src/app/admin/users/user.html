@@ -1,0 +1,147 @@
+<section class="users" aria-labelledby="user-title">
+  <a class="users__name" routerLink="/admin/utilisateurs">
+    {{ 'admin.users.back' | translate }}
+  </a>
+
+  @if (detail(); as fiche) {
+    <h1 id="user-title" class="users__title">
+      {{ fiche.account.firstName }} {{ fiche.account.lastName }}
+    </h1>
+
+    <dl class="users__panel users__facts">
+      <div>
+        <dt>{{ 'admin.users.statusLabel' | translate }}</dt>
+        <dd>{{ 'admin.users.status.' + fiche.account.status | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.users.roles' | translate }}</dt>
+        <dd>
+          @for (role of fiche.account.roles; track role; let last = $last) {
+            {{ 'admin.users.role.' + role | translate }}{{ last ? '' : ', ' }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.users.phone' | translate }}</dt>
+        <dd>
+          {{ fiche.account.phone }}
+          @if (fiche.phoneVerified) {
+            ({{ 'admin.users.verified' | translate }})
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.users.email' | translate }}</dt>
+        <dd>
+          {{ fiche.account.email || ('admin.users.none' | translate) }}
+          @if (fiche.emailVerified) {
+            ({{ 'admin.users.verified' | translate }})
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.users.address' | translate }}</dt>
+        <dd>
+          {{ fiche.address || ('admin.users.none' | translate) }}
+          @if (fiche.city) {
+            – {{ fiche.city }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.users.birthDate' | translate }}</dt>
+        <dd>
+          {{
+            fiche.birthDate
+              ? (fiche.birthDate | date: 'dd/MM/yyyy')
+              : ('admin.users.none' | translate)
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.users.createdAt' | translate }}</dt>
+        <dd>{{ fiche.account.createdAt | date: 'dd/MM/yyyy HH:mm' : '+0000' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'admin.users.noShows' | translate }}</dt>
+        <dd>{{ fiche.noShowCount }}</dd>
+      </div>
+    </dl>
+
+    @if (notice()) {
+      <p class="users__notice" role="status">{{ notice() }}</p>
+    }
+    @if (failure()) {
+      <p class="users__alert" role="alert">{{ failure() }}</p>
+    }
+
+    @if (suspending()) {
+      <form class="users__panel users__search" [formGroup]="form" (ngSubmit)="suspend()" novalidate>
+        <pm-field
+          [label]="'admin.users.reason' | translate"
+          [hint]="'admin.users.reasonHint' | translate"
+          [error]="reasonError()"
+        >
+          <input pmInput formControlName="reason" maxlength="500" />
+        </pm-field>
+        <button pmButton variant="primary" type="submit" [disabled]="busy()">
+          {{ 'admin.users.confirmSuspension' | translate }}
+        </button>
+        <button pmButton variant="ghost" type="button" (click)="cancel()">
+          {{ 'admin.users.cancel' | translate }}
+        </button>
+      </form>
+    } @else {
+      <div class="users__actions">
+        @if (fiche.account.status === 'ACTIF') {
+          <button pmButton variant="primary" type="button" (click)="askSuspension()">
+            {{ 'admin.users.suspend' | translate }}
+          </button>
+          <button
+            pmButton
+            variant="secondary"
+            type="button"
+            [disabled]="busy()"
+            (click)="sendReset()"
+          >
+            {{ 'admin.users.sendReset' | translate }}
+          </button>
+        } @else if (fiche.account.status === 'SUSPENDU') {
+          <button
+            pmButton
+            variant="primary"
+            type="button"
+            [disabled]="busy()"
+            (click)="reactivate()"
+          >
+            {{ 'admin.users.reactivate' | translate }}
+          </button>
+        }
+      </div>
+    }
+
+    <h2 class="users__subtitle">{{ 'admin.users.history' | translate }}</h2>
+    <ul class="users__panel users__list">
+      @for (entry of fiche.history; track $index) {
+        <li class="users__item">
+          <span class="users__name">{{ 'admin.users.actions.' + entry.action | translate }}</span>
+          @if (entry.reason) {
+            <span>{{ entry.reason }}</span>
+          }
+          <span class="users__detail">
+            {{ entry.at | date: 'dd/MM/yyyy HH:mm' : '+0000' }}
+            @if (entry.actorName) {
+              – {{ entry.actorName }}
+            }
+          </span>
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'admin.users.noHistory' | translate }}</li>
+      }
+    </ul>
+  } @else if (failure()) {
+    <p class="users__alert" role="alert">{{ failure() }}</p>
+  } @else {
+    <p role="status">{{ 'admin.users.loading' | translate }}</p>
+  }
+</section>

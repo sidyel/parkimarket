@@ -124,7 +124,9 @@
     "FEATURE_DISABLED": "Cette fonctionnalité n’est pas disponible.",
     "FEATURE_NOT_IMPLEMENTED": "Ce module n’est pas encore disponible.",
     "REFERENTIAL_DUPLICATE": "Un élément de ce nom existe déjà.",
-    "REFERENTIAL_IN_USE": "Cet élément est encore utilisé : supprimez d’abord ceux qui en dépendent."
+    "REFERENTIAL_IN_USE": "Cet élément est encore utilisé : supprimez d’abord ceux qui en dépendent.",
+    "SELF_ACTION": "Cette action ne s’applique pas à votre propre compte.",
+    "USER_STATUS_CONFLICT": "Le statut du compte ne permet pas cette action. Rechargez la page."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -167,7 +169,8 @@
     "sent": "Si un compte correspond, un code vient d’être envoyé.",
     "resent": "Si un compte correspond, un nouveau code vient d’être envoyé.",
     "restart": "Changer d’identifiant",
-    "done": "Votre mot de passe est changé. Connectez-vous avec le nouveau."
+    "done": "Votre mot de passe est changé. Connectez-vous avec le nouveau.",
+    "haveCode": "J’ai déjà un code"
   },
   "locales": {
     "fr": "Français"
@@ -255,7 +258,8 @@
       "label": "Menu d’administration",
       "referentials": "Référentiels",
       "modules": "Modules",
-      "site": "Retour au site"
+      "site": "Retour au site",
+      "users": "Utilisateurs"
     },
     "referentials": {
       "metaTitle": "Référentiels – ParkiMarket",
@@ -287,6 +291,63 @@
       "deleteItem": "Supprimer {{name}}",
       "empty": "Aucun élément.",
       "loading": "Chargement…"
+    },
+    "users": {
+      "metaTitle": "Utilisateurs – ParkiMarket",
+      "title": "Utilisateurs",
+      "query": "Nom, e-mail ou numéro",
+      "statusLabel": "Statut",
+      "allStatuses": "Tous",
+      "status": {
+        "ACTIF": "Actif",
+        "SUSPENDU": "Suspendu",
+        "SUPPRIME": "Supprimé"
+      },
+      "role": {
+        "CLIENT": "Client",
+        "OWNER": "Propriétaire",
+        "MANAGER": "Gestionnaire",
+        "ADMIN": "Administrateur",
+        "SUPER_ADMIN": "Super-administrateur"
+      },
+      "search": "Rechercher",
+      "count": "Comptes trouvés : {{count}}",
+      "empty": "Aucun compte ne correspond.",
+      "loading": "Chargement…",
+      "pages": "Pages",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "pageOf": "Page {{page}} sur {{total}}",
+      "back": "Retour aux utilisateurs",
+      "roles": "Rôles",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "verified": "vérifié",
+      "none": "Non renseigné",
+      "address": "Adresse",
+      "birthDate": "Date de naissance",
+      "createdAt": "Inscrit le",
+      "noShows": "Absences",
+      "suspend": "Suspendre le compte",
+      "reactivate": "Réactiver le compte",
+      "sendReset": "Envoyer un code de réinitialisation",
+      "reason": "Motif de la suspension",
+      "reasonHint": "Conservé dans l’historique, il n’est pas envoyé à la personne.",
+      "reasonMissing": "Indiquez le motif.",
+      "confirmSuspension": "Confirmer la suspension",
+      "cancel": "Annuler",
+      "done": {
+        "suspended": "Compte suspendu : son accès est coupé.",
+        "reactivated": "Compte réactivé.",
+        "reset": "Code envoyé. La personne le saisit sur « Mot de passe oublié », avec son numéro, puis « J’ai déjà un code »."
+      },
+      "history": "Historique",
+      "noHistory": "Aucune action sur ce compte.",
+      "actions": {
+        "USER_SUSPENDED": "Compte suspendu",
+        "USER_REACTIVATED": "Compte réactivé",
+        "USER_PASSWORD_RESET_SENT": "Code de réinitialisation envoyé"
+      }
     }
   }
 }

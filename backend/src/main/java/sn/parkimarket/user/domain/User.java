@@ -107,6 +107,27 @@ public class User extends BaseEntity {
         return deletedAt != null || status == UserStatus.SUPPRIME;
     }
 
+    /** F-ADM-10 : un compte actif seulement. */
+    public void suspend() {
+        transition(UserStatus.ACTIF, UserStatus.SUSPENDU);
+    }
+
+    /** F-ADM-10 : un compte suspendu seulement. */
+    public void reactivate() {
+        transition(UserStatus.SUSPENDU, UserStatus.ACTIF);
+    }
+
+    public boolean isAdministrator() {
+        return roles.contains(Role.ADMIN) || roles.contains(Role.SUPER_ADMIN);
+    }
+
+    private void transition(UserStatus from, UserStatus to) {
+        if (status != from || deletedAt != null) {
+            throw new IllegalStateException("Transition refusée : " + status + " vers " + to);
+        }
+        this.status = to;
+    }
+
     /** Premier super-administrateur : mot de passe provisoire, à changer à la première connexion. */
     public static User firstAdministrator(String phone, String passwordHash) {
         User user = register("Administrateur", "ParkiMarket", phone, null, passwordHash);

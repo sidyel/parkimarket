@@ -82,4 +82,20 @@ describe('ForgotPassword (F-CLI-03)', () => {
 
     expect(element.textContent).toContain('Code incorrect.');
   });
+
+  it('saisit un code déjà reçu sans en demander un autre (F-ADM-10)', async () => {
+    const { fixture, element, http } = await render();
+    const input = element.querySelector('input')!;
+    input.value = '77 123 45 67';
+    input.dispatchEvent(new Event('input'));
+
+    [...element.querySelectorAll('button')]
+      .find((button) => button.textContent!.includes('J’ai déjà un code'))!
+      .click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    http.expectNone('/api/v1/auth/forgot-password');
+    expect(element.querySelector('[formcontrolname=code]')).not.toBeNull();
+  });
 });
