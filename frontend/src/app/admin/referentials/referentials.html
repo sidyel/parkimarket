@@ -1,0 +1,116 @@
+<section class="ref" aria-labelledby="ref-title">
+  <h1 id="ref-title" class="ref__title">{{ 'admin.referentials.title' | translate }}</h1>
+
+  <div class="ref__tabs">
+    @for (name of types; track name) {
+      <button
+        pmButton
+        size="sm"
+        type="button"
+        [variant]="type() === name ? 'primary' : 'secondary'"
+        [attr.aria-pressed]="type() === name"
+        (click)="open(name)"
+      >
+        {{ 'admin.referentials.types.' + name | translate }}
+      </button>
+    }
+  </div>
+
+  @if (parentType(); as parent) {
+    <pm-field class="ref__parent" [label]="'admin.referentials.parent.' + parent | translate">
+      <select pmInput [value]="parentId()" (change)="choose($any($event.target).value)">
+        @for (item of parents(); track item.id) {
+          <option [value]="item.id" [selected]="item.id === parentId()">{{ item.name }}</option>
+        }
+      </select>
+    </pm-field>
+  }
+
+  <form class="ref__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <pm-field
+      [label]="
+        (edited() ? 'admin.referentials.editedName' : 'admin.referentials.newName') | translate
+      "
+    >
+      <input pmInput formControlName="name" maxlength="80" />
+    </pm-field>
+    @if (type() === 'models') {
+      <pm-field [label]="'admin.referentials.category' | translate">
+        <select pmInput formControlName="categoryId">
+          <option value="">{{ 'admin.referentials.chooseCategory' | translate }}</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </pm-field>
+    }
+    @if (type() === 'cities') {
+      <pm-field [label]="'admin.referentials.region' | translate">
+        <input pmInput formControlName="region" maxlength="80" />
+      </pm-field>
+    }
+    <button pmButton variant="primary" type="submit" [disabled]="sending()">
+      {{ (edited() ? 'admin.referentials.save' : 'admin.referentials.add') | translate }}
+    </button>
+    @if (edited()) {
+      <button pmButton variant="ghost" type="button" (click)="cancel()">
+        {{ 'admin.referentials.cancel' | translate }}
+      </button>
+    }
+  </form>
+
+  @if (failure()) {
+    <p class="ref__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (items(); as list) {
+    <ul class="ref__list">
+      @for (item of list; track item.id) {
+        <li class="ref__item">
+          <span class="ref__name">
+            {{ item.name }}
+            @if (item.categoryId) {
+              <span class="ref__detail">{{ categoryName(item.categoryId) }}</span>
+            }
+            @if (item.region) {
+              <span class="ref__detail">{{ item.region }}</span>
+            }
+          </span>
+          @if (toDelete() === item.id) {
+            <button pmButton size="sm" variant="primary" type="button" (click)="remove(item)">
+              {{ 'admin.referentials.confirmDelete' | translate }}
+            </button>
+            <button pmButton size="sm" variant="ghost" type="button" (click)="toDelete.set(null)">
+              {{ 'admin.referentials.cancel' | translate }}
+            </button>
+          } @else {
+            <button
+              pmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [attr.aria-label]="'admin.referentials.editItem' | translate: { name: item.name }"
+              (click)="edit(item)"
+            >
+              {{ 'admin.referentials.edit' | translate }}
+            </button>
+            <button
+              pmButton
+              size="sm"
+              variant="ghost"
+              type="button"
+              [attr.aria-label]="'admin.referentials.deleteItem' | translate: { name: item.name }"
+              (click)="toDelete.set(item.id)"
+            >
+              {{ 'admin.referentials.delete' | translate }}
+            </button>
+          }
+        </li>
+      } @empty {
+        <li class="ref__item">{{ 'admin.referentials.empty' | translate }}</li>
+      }
+    </ul>
+  } @else {
+    <p role="status">{{ 'admin.referentials.loading' | translate }}</p>
+  }
+</section>

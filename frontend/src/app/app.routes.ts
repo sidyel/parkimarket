@@ -26,9 +26,21 @@ export const routes: Routes = [
       import('./client/change-password/change-password').then((m) => m.ChangePassword),
   },
   {
-    path: 'admin/modules',
+    path: 'admin',
     canActivate: [authGuard, roleGuard('ADMIN')],
-    loadComponent: () => import('./admin/modules/modules').then((m) => m.AdminModules),
+    loadComponent: () => import('./admin/layout/admin-layout').then((m) => m.AdminLayout),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'referentiels' },
+      {
+        path: 'referentiels',
+        loadComponent: () =>
+          import('./admin/referentials/referentials').then((m) => m.AdminReferentials),
+      },
+      {
+        path: 'modules',
+        loadComponent: () => import('./admin/modules/modules').then((m) => m.AdminModules),
+      },
+    ],
   },
   {
     path: 'inscription',

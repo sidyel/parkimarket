@@ -6,7 +6,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
-| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | À faire |
+| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels faite |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
@@ -41,6 +41,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 06/12/2026 · 1.5 Modules : `GET`/`PUT /admin/features`, un mode de paiement au moins actif, modules fermés côté API, journal d’audit, écran `/admin/modules` (9.7, F-ADM-53, SEC-10) · `2179331`
 - 06/12/2026 · Modules sans code grisés et refusés à l’activation (`ImplementedFeatures`, 9.7) · `bd4fe1d`
 - 06/12/2026 · 1.6 Clôture : 100 requêtes par minute et par IP, IP du visiteur transmise par le rendu serveur (SEC-04) ; parcours Playwright (inscription, connexion, mot de passe imposé, modules) et job CI `e2e` · `bd4fe1d`
+- 14/12/2026 · 2.1 Référentiels : marques, modèles, catégories, villes, quartiers, équipements, données initiales, espace admin (F-ADM-23)
 
 ## Reporté aux lots suivants
 

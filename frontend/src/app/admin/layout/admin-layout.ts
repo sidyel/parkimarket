@@ -1,0 +1,26 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AuthSession } from '../../core/auth/auth-session';
+
+/** Cadre de l'espace admin : menu latéral sombre (docs/maquettes/Espace.dc.html). */
+@Component({
+  selector: 'pm-admin-layout',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe],
+  templateUrl: './admin-layout.html',
+  styleUrl: './admin-layout.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AdminLayout {
+  private readonly session = inject(AuthSession);
+  private readonly router = inject(Router);
+
+  protected readonly links = [
+    { path: '/admin/referentiels', label: 'admin.nav.referentials' },
+    { path: '/admin/modules', label: 'admin.nav.modules' },
+  ];
+
+  protected signOut(): void {
+    this.session.logout().subscribe(() => void this.router.navigateByUrl('/'));
+  }
+}

@@ -11,6 +11,8 @@ export const E2E = {
   mailpit: process.env['MAILPIT_URL'] || 'http://localhost:8025',
   adminPhone: '+221781234500',
   adminPassword: 'Initial2026',
+  /** Choisi par le premier parcours, à la connexion imposée. */
+  adminNewPassword: 'Choisi2026',
 } as const;
 
 export default defineConfig({

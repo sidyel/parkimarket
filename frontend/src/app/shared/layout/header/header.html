@@ -9,8 +9,8 @@
     <div class="header__actions">
       @if (user(); as account) {
         @if (isAdmin()) {
-          <a pmButton variant="ghost" class="header__action" routerLink="/admin/modules">
-            {{ 'header.modules' | translate }}
+          <a pmButton variant="ghost" class="header__action" routerLink="/admin">
+            {{ 'header.admin' | translate }}
           </a>
         }
         <a pmButton variant="ghost" class="header__action" routerLink="/mon-compte">

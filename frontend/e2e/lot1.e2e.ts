@@ -48,7 +48,7 @@ test.describe('Client (F-CLI-01, F-CLI-02, F-CLI-04, SEC-03)', () => {
     await page.locator('[formcontrolname=password]').fill(password);
     await page.getByRole('button', { name: 'Me connecter' }).click();
     await expect(page.getByRole('link', { name: 'Awa' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Modules' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Administration' })).toHaveCount(0);
 
     await page.goto('/admin/modules');
     await expect(page).toHaveURL(/\/$/);
@@ -70,7 +70,7 @@ test.describe('Client (F-CLI-01, F-CLI-02, F-CLI-04, SEC-03)', () => {
 });
 
 test.describe('Premier administrateur (SEC-01, 9.7, F-ADM-53)', () => {
-  const next = 'Choisi2026';
+  const next = E2E.adminNewPassword;
 
   test('change son mot de passe à la première connexion puis règle les modules', async ({
     page,
@@ -95,6 +95,7 @@ test.describe('Premier administrateur (SEC-01, 9.7, F-ADM-53)', () => {
     await expect(page.getByText('Votre mot de passe est changé.')).toBeVisible();
 
     // L'ancien mot de passe ne marche plus ; le nouveau, oui.
+    await page.getByRole('link', { name: 'Administration' }).click();
     await page.getByRole('link', { name: 'Modules' }).click();
     await expect(page).toHaveURL(/\/admin\/modules/);
     await expect(page.getByRole('heading', { name: 'Modules', level: 1 })).toBeVisible();
@@ -148,6 +149,6 @@ test.describe('Premier administrateur (SEC-01, 9.7, F-ADM-53)', () => {
     await page.locator('[formcontrolname=password]').fill(next);
     await page.getByRole('button', { name: 'Me connecter' }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('link', { name: 'Modules' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Administration' })).toBeVisible();
   });
 });

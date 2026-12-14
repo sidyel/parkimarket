@@ -1,5 +1,7 @@
 export * from './admin-features.service';
 import { AdminFeaturesService } from './admin-features.service';
+export * from './admin-referentials.service';
+import { AdminReferentialsService } from './admin-referentials.service';
 export * from './auth.service';
 import { AuthService } from './auth.service';
 export * from './email.service';
@@ -12,6 +14,8 @@ export * from './password-reset.service';
 import { PasswordResetService } from './password-reset.service';
 export * from './profile.service';
 import { ProfileService } from './profile.service';
+export * from './referentials.service';
+import { ReferentialsService } from './referentials.service';
 export * from './registration.service';
 import { RegistrationService } from './registration.service';
-export const APIS = [AdminFeaturesService, AuthService, EmailService, FeaturesService, MeService, PasswordResetService, ProfileService, RegistrationService];
+export const APIS = [AdminFeaturesService, AdminReferentialsService, AuthService, EmailService, FeaturesService, MeService, PasswordResetService, ProfileService, ReferentialsService, RegistrationService];

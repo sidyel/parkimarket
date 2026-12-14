@@ -1,5 +1,9 @@
-<pm-header />
+@if (publicFrame()) {
+  <pm-header />
+}
 <main>
   <router-outlet />
 </main>
-<pm-footer />
+@if (publicFrame()) {
+  <pm-footer />
+}

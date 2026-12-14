@@ -9,6 +9,8 @@ export * from './forgot-password-request';
 export * from './login-request';
 export * from './me';
 export * from './profile-options';
+export * from './referential-input';
+export * from './referential-item';
 export * from './register-request';
 export * from './registration';
 export * from './registration-options';

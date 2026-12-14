@@ -12,7 +12,7 @@
     "signIn": "Se connecter",
     "publish": "Publier mon véhicule",
     "signOut": "Se déconnecter",
-    "modules": "Modules"
+    "admin": "Administration"
   },
   "footer": {
     "tagline": "Véhicules et parkings de confiance au Sénégal.",
@@ -122,7 +122,9 @@
     "EMAIL_UNCHANGED": "Cette adresse est déjà celle de votre compte.",
     "PAYMENT_MODE_REQUIRED": "Au moins un mode de paiement doit rester actif.",
     "FEATURE_DISABLED": "Cette fonctionnalité n’est pas disponible.",
-    "FEATURE_NOT_IMPLEMENTED": "Ce module n’est pas encore disponible."
+    "FEATURE_NOT_IMPLEMENTED": "Ce module n’est pas encore disponible.",
+    "REFERENTIAL_DUPLICATE": "Un élément de ce nom existe déjà.",
+    "REFERENTIAL_IN_USE": "Cet élément est encore utilisé : supprimez d’abord ceux qui en dépendent."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -248,6 +250,43 @@
         }
       },
       "available": "Disponible au lot {{lot}}"
+    },
+    "nav": {
+      "label": "Menu d’administration",
+      "referentials": "Référentiels",
+      "modules": "Modules",
+      "site": "Retour au site"
+    },
+    "referentials": {
+      "metaTitle": "Référentiels – ParkiMarket",
+      "title": "Référentiels",
+      "types": {
+        "brands": "Marques",
+        "models": "Modèles",
+        "categories": "Catégories",
+        "cities": "Villes",
+        "districts": "Quartiers",
+        "equipments": "Équipements"
+      },
+      "parent": {
+        "brands": "Marque",
+        "cities": "Ville"
+      },
+      "newName": "Nom à ajouter",
+      "editedName": "Nouveau nom",
+      "category": "Catégorie",
+      "chooseCategory": "Choisissez une catégorie",
+      "region": "Région",
+      "add": "Ajouter",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "confirmDelete": "Confirmer la suppression",
+      "editItem": "Modifier {{name}}",
+      "deleteItem": "Supprimer {{name}}",
+      "empty": "Aucun élément.",
+      "loading": "Chargement…"
     }
   }
 }

@@ -1,0 +1,23 @@
+<div class="admin">
+  <nav class="admin__menu" [attr.aria-label]="'admin.nav.label' | translate">
+    <a class="admin__logo" routerLink="/">{{ 'app.name' | translate }}</a>
+    @for (link of links; track link.path) {
+      <a
+        class="admin__link"
+        routerLinkActive="admin__link--active"
+        ariaCurrentWhenActive="page"
+        [routerLink]="link.path"
+      >
+        {{ link.label | translate }}
+      </a>
+    }
+    <span class="admin__spacer"></span>
+    <a class="admin__link" routerLink="/">{{ 'admin.nav.site' | translate }}</a>
+    <button type="button" class="admin__link" (click)="signOut()">
+      {{ 'header.signOut' | translate }}
+    </button>
+  </nav>
+  <div class="admin__content">
+    <router-outlet />
+  </div>
+</div>

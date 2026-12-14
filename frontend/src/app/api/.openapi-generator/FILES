@@ -4,6 +4,7 @@ README.md
 api.base.service.ts
 api.module.ts
 api/admin-features.service.ts
+api/admin-referentials.service.ts
 api/api.ts
 api/auth.service.ts
 api/email.service.ts
@@ -11,6 +12,7 @@ api/features.service.ts
 api/me.service.ts
 api/password-reset.service.ts
 api/profile.service.ts
+api/referentials.service.ts
 api/registration.service.ts
 configuration.ts
 encoder.ts
@@ -28,6 +30,8 @@ model/login-request.ts
 model/me.ts
 model/models.ts
 model/profile-options.ts
+model/referential-input.ts
+model/referential-item.ts
 model/register-request.ts
 model/registration-options.ts
 model/registration.ts

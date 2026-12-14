@@ -60,12 +60,12 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
     ]);
   });
 
-  it('réserve le lien Modules aux administrateurs (9.7)', async () => {
+  it('réserve le lien Administration aux administrateurs (9.7)', async () => {
     user.set(CLIENT);
-    expect(await texts(Header, '.header__actions .header__action')).not.toContain('Modules');
+    expect(await texts(Header, '.header__actions .header__action')).not.toContain('Administration');
 
     user.set({ ...CLIENT, roles: [MeRolesEnum.Admin] });
-    expect(await texts(Header, '.header__actions .header__action')).toContain('Modules');
+    expect(await texts(Header, '.header__actions .header__action')).toContain('Administration');
   });
 
   it('reproduit la maquette quand les modules sont activés', async () => {
