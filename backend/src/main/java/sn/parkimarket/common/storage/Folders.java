@@ -1,0 +1,44 @@
+package sn.parkimarket.common.storage;
+
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+/** Arborescence des fichiers, identique chez Cloudinary et sur disque. */
+public final class Folders {
+
+    static final String ROOT = "parkimarket/";
+
+    private static final String UUID_PATTERN = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+    private static final Pattern ID = Pattern.compile(ROOT
+            + "(?:avatars|etablissements/" + UUID_PATTERN
+            + "|vehicules/" + UUID_PATTERN
+            + "|documents/etablissements/" + UUID_PATTERN
+            + "|documents/vehicules/" + UUID_PATTERN + ")/" + UUID_PATTERN);
+
+    public static final String AVATARS = "avatars";
+
+    private Folders() {}
+
+    public static String establishment(UUID parkingId) {
+        return "etablissements/" + parkingId;
+    }
+
+    public static String establishmentDocuments(UUID parkingId) {
+        return "documents/etablissements/" + parkingId;
+    }
+
+    static String newId(String folder) {
+        return requireValid(ROOT + folder + "/" + UUID.randomUUID());
+    }
+
+    static boolean isValid(String id) {
+        return id != null && ID.matcher(id).matches();
+    }
+
+    static String requireValid(String id) {
+        if (!isValid(id)) {
+            throw new IllegalArgumentException("Identifiant de fichier refusé");
+        }
+        return id;
+    }
+}

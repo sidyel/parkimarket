@@ -1,4 +1,4 @@
-package sn.parkimarket.user.application;
+package sn.parkimarket.common.image;
 
 import java.awt.Color;
 import java.awt.Graphics2D;

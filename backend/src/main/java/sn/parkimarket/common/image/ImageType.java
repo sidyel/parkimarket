@@ -1,4 +1,4 @@
-package sn.parkimarket.user.domain;
+package sn.parkimarket.common.image;
 
 import java.util.Arrays;
 import java.util.Optional;

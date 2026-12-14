@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import sn.parkimarket.common.storage.ImageSet;
 import sn.parkimarket.user.domain.Role;
 import sn.parkimarket.user.domain.User;
 
@@ -21,13 +22,13 @@ public record MeResponse(
         List<Role> roles,
 
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean mustChangePassword,
-        String avatarUrl,
+        ImageSet avatar,
         String address,
         String city,
         LocalDate birthDate,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String locale) {
 
-    public static MeResponse of(User user) {
+    static MeResponse of(User user, ImageSet avatar) {
         return new MeResponse(
                 user.getId(),
                 user.getFirstName(),
@@ -37,7 +38,7 @@ public record MeResponse(
                 user.isEmailVerified(),
                 user.getRoles().stream().sorted().toList(),
                 user.isMustChangePassword(),
-                user.getAvatarUrl(),
+                avatar,
                 user.getAddress(),
                 user.getCity(),
                 user.getBirthDate(),

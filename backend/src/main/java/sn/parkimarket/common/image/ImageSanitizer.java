@@ -1,4 +1,4 @@
-package sn.parkimarket.user.application;
+package sn.parkimarket.common.image;
 
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -11,42 +11,34 @@ import java.io.UncheckedIOException;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
-import sn.parkimarket.user.domain.ExifOrientation;
-import sn.parkimarket.user.domain.ImageType;
 
 /**
- * SEC-06 : vérifie une photo sur son contenu puis la réencode. Le fichier conservé ne garde aucune
+ * SEC-06 : vérifie une image sur son contenu puis la réencode. Le fichier conservé ne garde aucune
  * métadonnée (position GPS comprise) ni rien de ce qui aurait été ajouté après l'image.
  */
 @Component
-@RequiredArgsConstructor
-class PhotoProcessor {
+public class ImageSanitizer {
 
-    static final String MAX_BYTES = "files.photo.max_bytes";
-    static final String MAX_PIXELS = "files.photo.max_pixels";
-    static final String MAX_SIDE = "files.avatar.max_side";
+    public record Photo(ImageType type, byte[] content) {}
 
-    private final SettingService settings;
+    /** Limites lues dans les réglages par l'appelant. */
+    public record Limits(int maxBytes, int maxPixels, int maxSide) {}
 
-    record Photo(ImageType type, byte[] content) {}
-
-    Photo process(byte[] original) {
-        if (original.length > settings.getInt(MAX_BYTES)) {
+    public Photo process(byte[] original, Limits limits) {
+        if (original.length > limits.maxBytes()) {
             throw tooLarge("Cette photo est trop lourde.");
         }
-        ImageType type = ImageType.detect(original).orElseThrow(PhotoProcessor::unsupported);
-        BufferedImage image = decode(original, type);
+        ImageType type = ImageType.detect(original).orElseThrow(ImageSanitizer::unsupported);
+        BufferedImage image = decode(original, type, limits.maxPixels());
         int orientation = type == ImageType.JPEG ? ExifOrientation.of(original) : ExifOrientation.NORMAL;
-        return new Photo(type, encode(redraw(image, orientation, settings.getInt(MAX_SIDE), type), type));
+        return new Photo(type, encode(redraw(image, orientation, limits.maxSide(), type), type));
     }
 
-    private BufferedImage decode(byte[] content, ImageType type) {
+    private static BufferedImage decode(byte[] content, ImageType type, int maxPixels) {
         try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(content))) {
             ImageReader reader =
                     ImageIO.getImageReadersByFormatName(type.formatName()).next();
@@ -54,7 +46,7 @@ class PhotoProcessor {
                 reader.setInput(input);
                 // Dimensions lues avant le décodage : une petite image piégée peut en annoncer
                 // d'énormes et épuiser la mémoire.
-                if ((long) reader.getWidth(0) * reader.getHeight(0) > settings.getInt(MAX_PIXELS)) {
+                if ((long) reader.getWidth(0) * reader.getHeight(0) > maxPixels) {
                     throw tooLarge("Les dimensions de cette photo sont trop grandes.");
                 }
                 return reader.read(0);
@@ -122,7 +114,7 @@ class PhotoProcessor {
     private static ApiException unsupported() {
         return new ApiException(
                 HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                ProfileService.UNSUPPORTED_PHOTO,
+                ErrorCode.UNSUPPORTED_PHOTO,
                 "Choisissez une photo au format JPEG ou PNG.");
     }
 }

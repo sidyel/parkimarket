@@ -28,7 +28,9 @@ class RequestRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        return !path.startsWith("/api/");
+        // Les images, en lecture seule et mises en cache, ne comptent pas : une page en affiche des dizaines.
+        boolean media = path.equals("/api/v1/public/media") && "GET".equals(request.getMethod());
+        return media || !path.startsWith("/api/");
     }
 
     @Override

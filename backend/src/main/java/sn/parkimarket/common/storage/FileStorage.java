@@ -1,19 +1,29 @@
 package sn.parkimarket.common.storage;
 
-import java.util.Optional;
+import java.time.Duration;
 
 /**
- * Stockage des fichiers (cahier des charges 12). Les clés sont de la forme
- * {@code dossier/uuid.extension}, jamais un nom choisi par l'utilisateur (SEC-06).
+ * Stockage des images et des documents (cahier des charges 12) : Cloudinary en production, disque en
+ * développement et en test. La base ne garde que l'identifiant rendu par {@link #upload}, jamais une
+ * adresse. Les noms sont tirés au sort, jamais choisis par l'utilisateur (SEC-06).
  */
 public interface FileStorage {
 
-    void store(String key, byte[] content);
+    /**
+     * @param folder dossier sous la racine, voir {@link Folders}
+     * @param content fichier déjà contrôlé
+     * @return identifiant du fichier
+     */
+    String upload(String folder, byte[] content, FileType type, Visibility visibility);
 
-    Optional<byte[]> read(String key);
+    /** Contenu d'un fichier privé. L'appelant a contrôlé les droits. */
+    byte[] download(String id, FileType type, Duration linkValidity);
 
-    void delete(String key);
+    void delete(String id, FileType type, Visibility visibility);
 
-    /** Adresse d'un fichier public. Les documents privés auront des adresses signées (SEC-06). */
-    String publicUrl(String key);
+    /**
+     * Adresse d'une image à la largeur voulue. Pour une image privée, elle est signée : elle n'est
+     * remise qu'aux personnes autorisées.
+     */
+    String imageUrl(String id, int width, Visibility visibility);
 }

@@ -32,7 +32,7 @@ dont le taux est **toujours fixé par l'administrateur**.
 | Frontend | Angular 21 avec SSR, composants standalone, signals, PrimeNG 21 (MIT), SCSS, `@ngx-translate/core`, `@lucide/angular`. Ne pas passer à Angular 22 ni à PrimeNG 22 sans accord. Compatible Node 20.19 en local ; Node 24 dans Docker et la CI |
 | API | REST `/api/v1`, OpenAPI via springdoc ; client Angular généré (`npm run api:generate`) |
 | Tests | JUnit 5, Mockito, Testcontainers ; tests unitaires Angular ; Playwright pour les parcours |
-| Local | `docker-compose.yml` : PostgreSQL + Mailpit. En dev, les fichiers sont stockés sur disque (`./data/uploads`) derrière l'interface `FileStorage` (au lieu de MinIO, prévu en 12.1) ; S3 en production |
+| Local | `docker-compose.yml` : PostgreSQL + Mailpit. En dev, les fichiers sont stockés sur disque (`./data/uploads`) derrière l'interface `FileStorage` (au lieu de MinIO, prévu en 12.1) ; Cloudinary en production |
 
 Package racine Java : `sn.parkimarket`. Un package par module métier (voir cahier des charges 12.2), et
 dans chaque module : `api/`, `application/`, `domain/`, `infrastructure/`. Un module n'appelle jamais le

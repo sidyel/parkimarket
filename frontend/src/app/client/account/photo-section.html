@@ -1,9 +1,11 @@
 <h2 class="account__subtitle">{{ 'account.photo.title' | translate }}</h2>
 <div class="account__photo">
-  @if (user()?.avatarUrl; as url) {
+  @if (user()?.avatar; as photo) {
     <img
       class="account__avatar"
-      [src]="url"
+      [src]="photo.src"
+      [srcset]="photo.srcset"
+      sizes="96px"
       [alt]="'account.photo.alt' | translate"
       width="96"
       height="96"
@@ -37,7 +39,7 @@
   >
     {{ 'account.photo.choose' | translate }}
   </button>
-  @if (user()?.avatarUrl) {
+  @if (user()?.avatar) {
     <button pmButton variant="ghost" block type="button" [disabled]="busy()" (click)="remove()">
       {{ 'account.photo.remove' | translate }}
     </button>

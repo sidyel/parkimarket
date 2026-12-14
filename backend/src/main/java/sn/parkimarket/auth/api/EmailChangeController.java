@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.auth.application.EmailChangeService;
 import sn.parkimarket.common.security.CurrentUser;
 import sn.parkimarket.user.api.MeResponse;
+import sn.parkimarket.user.api.MeViews;
 
 /** F-CLI-04 : changement d'adresse e-mail, confirmé par un code envoyé à la nouvelle adresse. */
 @RestController
@@ -26,6 +27,7 @@ import sn.parkimarket.user.api.MeResponse;
 @Tag(name = "Email")
 public class EmailChangeController {
 
+    private final MeViews views;
     private final EmailChangeService changes;
 
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -40,6 +42,6 @@ public class EmailChangeController {
     @PostMapping(path = "/confirm", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "confirmEmailChange", summary = "Applique la nouvelle adresse (SEC-05)")
     public MeResponse confirmEmailChange(@Valid @RequestBody EmailConfirmationRequest request) {
-        return MeResponse.of(changes.confirm(CurrentUser.id().orElseThrow(), request.code()));
+        return views.of(changes.confirm(CurrentUser.id().orElseThrow(), request.code()));
     }
 }

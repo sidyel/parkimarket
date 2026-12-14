@@ -8,6 +8,18 @@
       {{ fiche.account.firstName }} {{ fiche.account.lastName }}
     </h1>
 
+    @if (fiche.avatar; as photo) {
+      <img
+        class="users__photo"
+        [src]="photo.src"
+        [srcset]="photo.srcset"
+        sizes="96px"
+        [alt]="'account.photo.alt' | translate"
+        width="96"
+        height="96"
+      />
+    }
+
     <dl class="users__panel users__facts">
       <div>
         <dt>{{ 'admin.users.statusLabel' | translate }}</dt>

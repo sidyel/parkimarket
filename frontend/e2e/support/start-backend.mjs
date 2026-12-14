@@ -32,6 +32,8 @@ const child = spawn(
     env: {
       ...process.env,
       SERVER_PORT: '8081',
+      // Jamais Cloudinary, même si le fichier .env le demande.
+      STORAGE_PROVIDER: 'local',
       DB_URL: `jdbc:postgresql://localhost:5432/${database}`,
       DB_USER: 'parkimarket',
       DB_PASSWORD: 'parkimarket',

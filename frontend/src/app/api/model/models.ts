@@ -8,6 +8,7 @@ export * from './email-confirmation-request';
 export * from './features';
 export * from './features-update';
 export * from './forgot-password-request';
+export * from './image-set';
 export * from './login-request';
 export * from './me';
 export * from './page-response-admin-user-summary';

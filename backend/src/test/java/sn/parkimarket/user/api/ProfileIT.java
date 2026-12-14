@@ -11,10 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +30,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import sn.parkimarket.TestcontainersConfiguration;
+import sn.parkimarket.common.image.TestImages;
 import sn.parkimarket.user.application.NewAccount;
-import sn.parkimarket.user.application.TestImages;
 import sn.parkimarket.user.application.UserService;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -45,7 +45,6 @@ class ProfileIT {
     private static final String PHONE = "+221771234567";
     private static final String OTHER = "+221781111111";
     private static final String PASSWORD = "Dakar2026";
-    private static final Path UPLOADS = Path.of("target/test-uploads");
 
     @Autowired
     private MockMvc mvc;
@@ -130,17 +129,27 @@ class ProfileIT {
     }
 
     @Test
-    void sec06_storesThePhotoUnderARandomNameAndServesIt() throws Exception {
+    void sec06_storesThePhotoPrivatelyAndServesItOnlyThroughSignedAddresses() throws Exception {
         String url =
                 avatarUrl(upload(TestImages.jpegWithExif(60, 30, 1, "secret")).andExpect(status().isOk()));
 
-        assertThat(url).matches("/api/v1/public/avatars/[0-9a-f-]{36}\\.jpg");
-        mvc.perform(get(url))
+        assertThat(url)
+                .startsWith("/api/v1/public/media?id=parkimarket%2Favatars%2F")
+                .contains("&w=400&sig=");
+        mvc.perform(get(URI.create(url)))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_JPEG))
-                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "max-age=31536000, public, immutable"))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "max-age=31536000, private, immutable"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"));
-        me().andExpect(jsonPath("$.avatarUrl").value(url));
+        // Sans signature, ou avec une fausse, la photo ne sort pas.
+        mvc.perform(get(URI.create(url.substring(0, url.indexOf("&sig="))))).andExpect(status().isNotFound());
+        mvc.perform(get(URI.create(url.replace("&w=400", "&w=1000")))).andExpect(status().isNotFound());
+        me().andExpect(jsonPath("$.avatar.src").value(url))
+                .andExpect(jsonPath("$.avatar.srcset").value(Matchers.containsString("1600w")));
+        assertThat(jdbc.sql("SELECT avatar_public_id FROM users WHERE avatar_public_id IS NOT NULL")
+                        .query(String.class)
+                        .single())
+                .matches("parkimarket/avatars/[0-9a-f-]{36}");
     }
 
     @Test
@@ -148,13 +157,12 @@ class ProfileIT {
         String first = avatarUrl(upload(TestImages.png(10, 10)));
         String second = avatarUrl(upload(TestImages.png(12, 12)));
 
-        assertThat(stored(first)).doesNotExist();
-        assertThat(stored(second)).exists();
+        mvc.perform(get(URI.create(first))).andExpect(status().isNotFound());
+        mvc.perform(get(URI.create(second))).andExpect(status().isOk());
 
         mvc.perform(delete("/api/v1/me/photo").header(HttpHeaders.AUTHORIZATION, token))
-                .andExpect(jsonPath("$.avatarUrl").doesNotExist());
-        assertThat(stored(second)).doesNotExist();
-        mvc.perform(get(second)).andExpect(status().isNotFound());
+                .andExpect(jsonPath("$.avatar").doesNotExist());
+        mvc.perform(get(URI.create(second))).andExpect(status().isNotFound());
     }
 
     @Test
@@ -162,7 +170,7 @@ class ProfileIT {
         upload("<svg onload=alert(1)>".getBytes())
                 .andExpect(status().isUnsupportedMediaType())
                 .andExpect(jsonPath("$.code").value("UNSUPPORTED_PHOTO"));
-        me().andExpect(jsonPath("$.avatarUrl").doesNotExist());
+        me().andExpect(jsonPath("$.avatar").doesNotExist());
     }
 
     @Test
@@ -175,15 +183,6 @@ class ProfileIT {
         } finally {
             setting("files.photo.max_bytes", "5242880");
         }
-    }
-
-    @Test
-    void sec06_servesNothingOutsideTheAvatars() throws Exception {
-        // Refusé par le pare-feu HTTP avant même d'atteindre le contrôleur.
-        mvc.perform(get("/api/v1/public/avatars/{name}", "..%2F..%2Fpom.xml")).andExpect(status().isBadRequest());
-        mvc.perform(get("/api/v1/public/avatars/{name}", "pom.xml")).andExpect(status().isNotFound());
-        mvc.perform(get("/api/v1/public/avatars/{name}", "00000000-0000-0000-0000-000000000000.jpg"))
-                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -239,14 +238,9 @@ class ProfileIT {
 
     private String avatarUrl(ResultActions result) throws Exception {
         return json.readTree(result.andReturn().getResponse().getContentAsString())
-                .get("avatarUrl")
+                .get("avatar")
+                .get("src")
                 .asString();
-    }
-
-    private static Path stored(String url) {
-        Path file = UPLOADS.resolve("avatars").resolve(url.substring(url.lastIndexOf('/') + 1));
-        assertThat(Files.isDirectory(UPLOADS)).isTrue();
-        return file;
     }
 
     private void setting(String key, String value) {

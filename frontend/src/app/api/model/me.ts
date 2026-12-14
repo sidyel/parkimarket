@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ImageSet } from './image-set';
 
 
 /**
@@ -21,7 +22,7 @@ export interface Me {
     emailVerified: boolean;
     roles: Array<MeRolesEnum>;
     mustChangePassword: boolean;
-    avatarUrl?: string;
+    avatar?: ImageSet;
     address?: string;
     city?: string;
     birthDate?: string;

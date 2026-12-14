@@ -1,4 +1,4 @@
-package sn.parkimarket.user.domain;
+package sn.parkimarket.common.image;
 
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;

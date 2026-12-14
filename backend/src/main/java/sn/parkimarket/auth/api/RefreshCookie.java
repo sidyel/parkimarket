@@ -8,6 +8,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import sn.parkimarket.auth.application.Session;
+import sn.parkimarket.user.api.MeViews;
 
 /**
  * Cookie du jeton de renouvellement : illisible par JavaScript, envoyé seulement en HTTPS (ou sur
@@ -21,12 +22,13 @@ class RefreshCookie {
     private static final String PATH = "/api/v1/auth";
 
     private final Clock clock;
+    private final MeViews views;
 
     ResponseEntity<SessionResponse> respond(Session session) {
         Duration maxAge = Duration.between(clock.instant(), session.refreshExpiresAt());
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie(session.refreshToken(), maxAge))
-                .body(SessionResponse.of(session));
+                .body(SessionResponse.of(session, views.of(session.user())));
     }
 
     String expired() {

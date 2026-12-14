@@ -58,9 +58,10 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Mise en production : stockage Cloudinary derrière `FileStorage` (construit à l'étape 2.3, `CLOUDINARY_URL` ;
   le stockage S3 n'est plus nécessaire) et fournisseur SMS (sans eux, l'API ne
   démarre pas hors `dev`).
-- Lot 3 : photos de profil servies par liens signés, visibles seulement par l'admin et les
-  établissements où le client a une réservation (avec les pièces d'identité, F-CLI-05).
-- Lot 2 : photos en WebP et trois tailles (UX-21).
+- Lot 3 : ouvrir la photo de profil (privée, adresses signées) aux établissements où le client a une
+  réservation, avec les pièces d'identité (F-CLI-05).
+- Lot 2, étape 2.6 : réduire les photos à environ 2 000 px dans le navigateur avant l'envoi (ENF-03) ; le
+  contrôle du serveur reste obligatoire.
 - Mise en production : limites SEC-04 en mémoire (une seule instance de l'API) ; à déplacer vers Redis ou la base si l'API passe à plusieurs instances.
 - Mise en production : relever le seuil de requêtes par IP (adresses partagées par les opérateurs mobiles
   et les campus) ; à terme, limite par utilisateur pour les requêtes connectées, par IP pour les visiteurs.

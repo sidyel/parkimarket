@@ -29,17 +29,18 @@ import sn.parkimarket.user.application.ProfileService;
 public class MeController {
 
     private final ProfileService profiles;
+    private final MeViews views;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getMe")
     public MeResponse getMe() {
-        return MeResponse.of(profiles.get(userId()));
+        return views.of(profiles.get(userId()));
     }
 
     @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "updateMe", summary = "Modifie le profil (F-CLI-04)")
     public MeResponse updateMe(@Valid @RequestBody UpdateProfileRequest request) {
-        return MeResponse.of(profiles.update(userId(), request.toUpdate()));
+        return views.of(profiles.update(userId(), request.toUpdate()));
     }
 
     @PostMapping(
@@ -48,13 +49,13 @@ public class MeController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "uploadPhoto", summary = "Photo de profil JPEG ou PNG (F-CLI-04, SEC-06)")
     public MeResponse uploadPhoto(@RequestPart("file") MultipartFile file) throws IOException {
-        return MeResponse.of(profiles.changePhoto(userId(), file.getBytes()));
+        return views.of(profiles.changePhoto(userId(), file.getBytes()));
     }
 
     @DeleteMapping(path = "/photo", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "deletePhoto")
     public MeResponse deletePhoto() {
-        return MeResponse.of(profiles.removePhoto(userId()));
+        return views.of(profiles.removePhoto(userId()));
     }
 
     private static UUID userId() {

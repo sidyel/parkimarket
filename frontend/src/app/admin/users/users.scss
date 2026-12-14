@@ -21,6 +21,11 @@
   font-size: 20px;
 }
 
+.users__photo {
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
 .users__panel {
   margin: 0;
   padding: var(--space-4);

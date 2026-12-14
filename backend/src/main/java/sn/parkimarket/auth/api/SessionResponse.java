@@ -12,8 +12,8 @@ public record SessionResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant expiresAt,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) MeResponse user) {
 
-    static SessionResponse of(Session session) {
-        return new SessionResponse(session.accessToken(), session.accessExpiresAt(), MeResponse.of(session.user()));
+    static SessionResponse of(Session session, MeResponse user) {
+        return new SessionResponse(session.accessToken(), session.accessExpiresAt(), user);
     }
 
     @Override

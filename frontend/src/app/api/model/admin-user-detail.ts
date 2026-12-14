@@ -8,11 +8,13 @@
  * Do not edit the class manually.
  */
 import { UserHistoryEntry } from './user-history-entry';
+import { ImageSet } from './image-set';
 import { AdminUserSummary } from './admin-user-summary';
 
 
 export interface AdminUserDetail { 
     account: AdminUserSummary;
+    avatar?: ImageSet;
     address?: string;
     city?: string;
     birthDate?: string;

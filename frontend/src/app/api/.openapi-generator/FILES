@@ -29,6 +29,7 @@ model/email-confirmation-request.ts
 model/features-update.ts
 model/features.ts
 model/forgot-password-request.ts
+model/image-set.ts
 model/login-request.ts
 model/me.ts
 model/models.ts

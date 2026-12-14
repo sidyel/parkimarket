@@ -79,3 +79,4 @@ valeur par défaut qu'il a appliquée en attendant.
 | Contact de l'assistance dans le message de suspension (F-ADM-10) | Paramètres `support.email` et `support.phone`, vides au départ (message sans coordonnées) ; adresse et numéro à fournir | À compléter |
 | Catégorie d'un véhicule (F-ADM-23, F-PRO-10) | Celle du modèle n'est qu'une valeur par défaut : le formulaire véhicule (2.6) la préremplit, l'établissement peut la changer (`vehicles.category`) | Validé (14/12/2026) |
 | Modèle absent de la liste | À prévoir : l'établissement saisit le nom du modèle (2.6), l'admin l'ajoute au référentiel depuis « À traiter » (2.4) | Validé (14/12/2026) |
+| Photo de profil (F-CLI-04) | Privée (`authenticated`) : adresses signées, en trois tailles, remises par l'API à la personne et à l'admin. Une adresse signée Cloudinary n'expire pas : elle reste valable jusqu'au remplacement de la photo | Validé (14/12/2026) |

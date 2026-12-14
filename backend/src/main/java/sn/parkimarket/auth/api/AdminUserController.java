@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.auth.application.UserAdminService;
 import sn.parkimarket.common.security.CurrentUser;
+import sn.parkimarket.common.storage.ImageUrls;
 import sn.parkimarket.common.web.PageResponse;
 import sn.parkimarket.user.domain.UserStatus;
 
@@ -32,6 +33,7 @@ import sn.parkimarket.user.domain.UserStatus;
 public class AdminUserController {
 
     private final UserAdminService accounts;
+    private final ImageUrls images;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "searchUsers", summary = "Comptes, 20 par page, les plus récents d'abord")
@@ -45,7 +47,8 @@ public class AdminUserController {
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getUser", summary = "Fiche complète et historique")
     public AdminUserDetail get(@PathVariable UUID id) {
-        return AdminUserDetail.of(accounts.detail(id));
+        var detail = accounts.detail(id);
+        return AdminUserDetail.of(detail, images.privateImage(detail.user().getAvatarPublicId()));
     }
 
     @PostMapping("/{id}/suspend")

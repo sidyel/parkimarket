@@ -5,11 +5,13 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import sn.parkimarket.auth.application.UserAdminService;
+import sn.parkimarket.common.storage.ImageSet;
 import sn.parkimarket.user.domain.User;
 
 @Schema(name = "AdminUserDetail")
 public record AdminUserDetail(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) AdminUserSummary account,
+        ImageSet avatar,
         String address,
         String city,
         LocalDate birthDate,
@@ -30,10 +32,11 @@ public record AdminUserDetail(
             String actorName,
             String reason) {}
 
-    static AdminUserDetail of(UserAdminService.Detail detail) {
+    static AdminUserDetail of(UserAdminService.Detail detail, ImageSet avatar) {
         User user = detail.user();
         return new AdminUserDetail(
                 AdminUserSummary.of(user),
+                avatar,
                 user.getAddress(),
                 user.getCity(),
                 user.getBirthDate(),

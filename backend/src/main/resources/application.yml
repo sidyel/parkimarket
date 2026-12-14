@@ -39,8 +39,9 @@ server:
 
 app:
   storage:
-    # « local » en dev ; l'implémentation S3 de production reste à écrire.
+    # « cloudinary » en production, « local » (disque) en développement et en test.
     provider: ${STORAGE_PROVIDER}
+    cloudinary-url: ${CLOUDINARY_URL:}
   jwt:
     # SEC-02 : clés RS256 au format PEM. Sans elles, l'application ne démarre pas.
     private-key-path: ${JWT_PRIVATE_KEY_PATH}

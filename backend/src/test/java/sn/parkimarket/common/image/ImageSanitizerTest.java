@@ -1,38 +1,31 @@
-package sn.parkimarket.user.application;
+package sn.parkimarket.common.image;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.common.error.ApiException;
-import sn.parkimarket.user.domain.ImageType;
 
-class PhotoProcessorTest {
+class ImageSanitizerTest {
 
-    private final SettingService settings = mock(SettingService.class);
-    private final PhotoProcessor processor = new PhotoProcessor(settings);
+    private static final ImageSanitizer.Limits LIMITS = new ImageSanitizer.Limits(1_000_000, 1_000_000, 100);
 
-    @BeforeEach
-    void limits() {
-        when(settings.getInt(PhotoProcessor.MAX_BYTES)).thenReturn(1_000_000);
-        when(settings.getInt(PhotoProcessor.MAX_PIXELS)).thenReturn(1_000_000);
-        when(settings.getInt(PhotoProcessor.MAX_SIDE)).thenReturn(100);
+    private final ImageSanitizer sanitizer = new ImageSanitizer();
+
+    private ImageSanitizer.Photo process(byte[] content) {
+        return sanitizer.process(content, LIMITS);
     }
 
     @Test
     void sec06_removesMetadataAndAppliesTheCameraOrientation() {
         byte[] original = TestImages.jpegWithExif(80, 40, 6, "GPS-14.69,-17.44");
 
-        PhotoProcessor.Photo photo = processor.process(original);
+        ImageSanitizer.Photo photo = process(original);
 
         assertThat(new String(photo.content(), StandardCharsets.ISO_8859_1)).doesNotContain("GPS-", "Exif");
         BufferedImage image = TestImages.read(photo.content());
@@ -56,9 +49,8 @@ class PhotoProcessorTest {
         "8, 40, 80, 20, 70"
     })
     void sec06_straightensEveryOrientation(int orientation, int width, int height, int redX, int redY) {
-        BufferedImage image = TestImages.read(processor
-                .process(TestImages.jpegWithExif(80, 40, orientation, ""))
-                .content());
+        BufferedImage image = TestImages.read(
+                process(TestImages.jpegWithExif(80, 40, orientation, "")).content());
 
         assertThat(image.getWidth()).isEqualTo(width);
         assertThat(image.getHeight()).isEqualTo(height);
@@ -68,7 +60,7 @@ class PhotoProcessorTest {
 
     @Test
     void fCli04_shrinksALargePhoto() {
-        PhotoProcessor.Photo photo = processor.process(TestImages.png(400, 200));
+        ImageSanitizer.Photo photo = process(TestImages.png(400, 200));
 
         assertThat(photo.type()).isEqualTo(ImageType.PNG);
         assertThat(TestImages.read(photo.content()).getWidth()).isEqualTo(100);
@@ -82,7 +74,7 @@ class PhotoProcessorTest {
         byte[] polyglot = Arrays.copyOf(image, image.length + script.length);
         System.arraycopy(script, 0, polyglot, image.length, script.length);
 
-        assertThat(new String(processor.process(polyglot).content(), StandardCharsets.ISO_8859_1))
+        assertThat(new String(process(polyglot).content(), StandardCharsets.ISO_8859_1))
                 .doesNotContain("<script>");
     }
 
@@ -96,15 +88,16 @@ class PhotoProcessorTest {
 
     @Test
     void sec06_refusesAPhotoTooHeavyOrTooLarge() {
-        when(settings.getInt(PhotoProcessor.MAX_PIXELS)).thenReturn(399);
-        assertRefused(TestImages.png(20, 20), "FILE_TOO_LARGE");
-
-        when(settings.getInt(PhotoProcessor.MAX_BYTES)).thenReturn(10);
-        assertRefused(TestImages.png(2, 2), "FILE_TOO_LARGE");
+        assertThatThrownBy(() -> sanitizer.process(TestImages.png(20, 20), new ImageSanitizer.Limits(1000, 399, 100)))
+                .isInstanceOfSatisfying(
+                        ApiException.class, ex -> assertThat(ex.getCode()).isEqualTo("FILE_TOO_LARGE"));
+        assertThatThrownBy(() -> sanitizer.process(TestImages.png(2, 2), new ImageSanitizer.Limits(10, 399, 100)))
+                .isInstanceOfSatisfying(
+                        ApiException.class, ex -> assertThat(ex.getCode()).isEqualTo("FILE_TOO_LARGE"));
     }
 
     private void assertRefused(byte[] content, String code) {
-        assertThatThrownBy(() -> processor.process(content))
+        assertThatThrownBy(() -> process(content))
                 .isInstanceOfSatisfying(
                         ApiException.class, ex -> assertThat(ex.getCode()).isEqualTo(code));
     }

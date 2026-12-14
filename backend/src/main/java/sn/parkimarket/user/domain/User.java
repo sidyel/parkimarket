@@ -43,7 +43,9 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private String passwordHash;
 
-    private String avatarUrl;
+    /** Identifiant de la photo dans le stockage, jamais une adresse. */
+    private String avatarPublicId;
+
     private String address;
     private String city;
     private LocalDate birthDate;
@@ -153,9 +155,9 @@ public class User extends BaseEntity {
         this.locale = locale;
     }
 
-    /** @param url adresse de la photo, ou {@code null} pour la retirer */
-    public void changeAvatar(String url) {
-        this.avatarUrl = url;
+    /** @param publicId identifiant de la photo, ou {@code null} pour la retirer */
+    public void changeAvatar(String publicId) {
+        this.avatarPublicId = publicId;
     }
 
     /** Adresse prouvée par un code : elle remplace la précédente. */

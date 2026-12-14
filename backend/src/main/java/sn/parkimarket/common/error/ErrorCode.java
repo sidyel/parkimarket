@@ -12,5 +12,7 @@ public final class ErrorCode {
     public static final String FEATURE_DISABLED = "FEATURE_DISABLED";
     public static final String FILE_TOO_LARGE = "FILE_TOO_LARGE";
 
+    public static final String UNSUPPORTED_PHOTO = "UNSUPPORTED_PHOTO";
+
     private ErrorCode() {}
 }
