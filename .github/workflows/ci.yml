@@ -22,7 +22,8 @@ jobs:
           java-version: '21'
           cache: maven
       # Compilation, tests unitaires et d'intégration (Testcontainers), format et couverture.
-      - run: ./mvnw -B verify
+      # « none » : inclut les tests de performance (ENF-01), exclus en local.
+      - run: ./mvnw -B verify -Dexcluded.groups=none
 
   frontend:
     runs-on: ubuntu-latest
@@ -62,8 +63,13 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - run: npm run e2e
+      # Mémoire bornée et suivie : sans cela l'exécuteur arrête le job (code 143) au début des parcours.
+      - run: |
+          (while true; do free -m | awk 'NR==2{print "[mémoire] utilisée="$3" disponible="$7" Mo"}'; sleep 10; done) &
+          npm run e2e
         working-directory: frontend
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx768m
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
