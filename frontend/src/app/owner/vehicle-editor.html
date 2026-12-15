@@ -31,7 +31,10 @@
     <p class="est__alert" role="alert">{{ failure() }}</p>
   }
 
-  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  @if (loading() && !failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+  <form [formGroup]="form" (ngSubmit)="save()" [hidden]="loading()" novalidate>
     @if (step() === 'vehicle') {
       <div class="est__card est__form">
         @if (!form.controls.notListed.value) {

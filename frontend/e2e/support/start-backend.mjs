@@ -34,6 +34,9 @@ const child = spawn(
       SERVER_PORT: '8081',
       // Jamais Cloudinary, même si le fichier .env le demande.
       STORAGE_PROVIDER: 'local',
+      // Toutes les fenêtres des parcours partagent une adresse : sans ceci, les plus longs
+      // atteindraient la limite de requêtes (SEC-04, testée par RequestRateLimitIT).
+      APP_RATELIMIT_ENABLED: 'false',
       DB_URL: `jdbc:postgresql://localhost:5432/${database}`,
       DB_USER: 'parkimarket',
       DB_PASSWORD: 'parkimarket',

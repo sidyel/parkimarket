@@ -14,6 +14,13 @@ description et photos attendent la décision. Marque, modèle, année, plaque et
 API `/owner/listings`, `/admin/listings`, `/public/listings/{id}`, conditions de location par
 établissement. Écrans : formulaires courts, « Annonces » dans l'espace, modération dans « À traiter ».
 
+### 2.8 Recherche (F-CLI-11, F-CLI-12, ENF-01)
+
+Migration V22 : vue `listing_search` (une ligne par annonce visible), index, réglage `search.page_size`.
+`GET /api/v1/public/listings` : filtres facultatifs, tri, 20 par page. Écran d'après la maquette, adresses
+`/location-voiture`, `/location-4x4`, `/voiture-a-vendre`, suivies de la ville et du quartier ; filtres dans
+l'adresse. Test à 10 000 annonces exécuté par la CI.
+
 ## Résultats
 
 ### 2.7 Annonces et modération — faite
@@ -33,3 +40,28 @@ API `/owner/listings`, `/admin/listings`, `/public/listings/{id}`, conditions de
 - À tester sur téléphone : « Véhicules » → un véhicule → « Mettre en location » ; publier avec une fiche
   incomplète puis compléter ; saisie d'une option (trois champs côte à côte) ; modération puis
   modification d'une annonce en ligne côté administrateur.
+
+### 2.8 Recherche — faite
+
+- Fait : recherche publique avec tous les filtres de F-CLI-11 sauf les dates, tri par date et par prix,
+  pagination, squelettes, état vide, rendu côté serveur.
+- Tests ajoutés : `SearchIT` (type d'offre, chaque filtre, tri, pages, RG-04), `SearchPerformanceIT`
+  (10 000 annonces, 95e centile sous 1 s), `search-url.spec`, étape « un visiteur trouve l'annonce » dans
+  le parcours.
+- Choix faits sans vous : champ « Mot-clé » sur le titre ; « 7 places et plus » en raccourci ; la recherche
+  porte sur la ville de l'établissement.
+- Écarts avec la maquette : pas de dates ni de prix total (lot 3) ; pas de note, d'avis, d'annulation, de
+  distance ni de paiement (lots 3 et 4) ; pas de « Publier mon besoin » (lot 6) ; pas de « Livraison à
+  domicile » ; tri « Plus récents » au lieu de « Recommandés ».
+- À tester sur téléphone : ouvrir « Filtres », combiner plusieurs filtres, le bouton retour du navigateur,
+  les raccourcis, l'adresse partagée à quelqu'un d'autre.
+
+### Corrections faites en route
+
+- CI : le job des parcours était arrêté (code 143) depuis la 2.7, faute de mémoire sur l'exécuteur.
+  Mémoire des JVM bornée et suivie dans `ci.yml`.
+- Fiche véhicule : une saisie faite avant la fin du chargement était écrasée ; le formulaire attend.
+- Parcours : la limite de requêtes (SEC-04) est désactivée dans leur environnement seulement. À noter :
+  100 requêtes par minute et par adresse, c'est peu pour un établissement qui travaille vite, surtout
+  derrière une adresse partagée d'opérateur mobile. Réglage `security.requests.max_per_minute`, à revoir.
+- Routes de l'espace et de l'administration chargées à la demande (budget du paquet initial).

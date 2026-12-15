@@ -28,6 +28,7 @@
         <jacoco.version>0.8.16</jacoco.version>
         <!-- Couverture minimale des services métier (cahier des charges 12.1) -->
         <jacoco.service-coverage.minimum>0.70</jacoco.service-coverage.minimum>
+        <excluded.groups>perf</excluded.groups>
     </properties>
 
     <dependencies>
@@ -197,6 +198,10 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <!-- Tests de performance (ENF-01) : exclus du verify local, lancés par la CI. -->
+                    <excludedGroups>${excluded.groups}</excludedGroups>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>

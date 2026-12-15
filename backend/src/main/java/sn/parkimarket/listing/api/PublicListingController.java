@@ -2,17 +2,27 @@ package sn.parkimarket.listing.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.common.storage.ImageUrls;
 import sn.parkimarket.listing.application.PublicListingService;
+import sn.parkimarket.listing.application.SearchCriteria;
+import sn.parkimarket.listing.application.SearchService;
+import sn.parkimarket.listing.domain.ListingType;
+import sn.parkimarket.vehicle.domain.Fuel;
+import sn.parkimarket.vehicle.domain.Gearbox;
 
-/** F-CLI-14 : ce qu'un visiteur voit d'une annonce. */
+/** F-CLI-11, F-CLI-12, F-CLI-14 : ce qu'un visiteur voit des annonces. */
 @RestController
 @RequestMapping("/api/v1/public/listings")
 @RequiredArgsConstructor
@@ -20,7 +30,54 @@ import sn.parkimarket.listing.application.PublicListingService;
 public class PublicListingController {
 
     private final PublicListingService listings;
+    private final SearchService search;
     private final ImageUrls images;
+
+    private static final int MAX_PAGE = 10_000;
+
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "searchListings")
+    public SearchResponse search(
+            @RequestParam(defaultValue = "LOCATION") ListingType type,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String district,
+            @RequestParam(required = false) UUID brand,
+            @RequestParam(required = false) UUID model,
+            @RequestParam(required = false) List<String> category,
+            @RequestParam(required = false) Integer yearMin,
+            @RequestParam(required = false) Integer yearMax,
+            @RequestParam(required = false) Long priceMin,
+            @RequestParam(required = false) Long priceMax,
+            @RequestParam(required = false) Fuel fuel,
+            @RequestParam(required = false) Gearbox gearbox,
+            @RequestParam(required = false) Integer seats,
+            @RequestParam(defaultValue = "false") boolean chauffeur,
+            @RequestParam(defaultValue = "false") boolean airConditioning,
+            @RequestParam(required = false) @Size(max = 80) String q,
+            @RequestParam(defaultValue = "RECENT") SearchCriteria.Sort sort,
+            @RequestParam(defaultValue = "1") @Min(1) @Max(MAX_PAGE) int page) {
+        return SearchResponse.of(
+                search.search(new SearchCriteria(
+                        type,
+                        city,
+                        district,
+                        brand,
+                        model,
+                        category,
+                        yearMin,
+                        yearMax,
+                        priceMin,
+                        priceMax,
+                        fuel == null ? null : fuel.name(),
+                        gearbox == null ? null : gearbox.name(),
+                        seats,
+                        chauffeur,
+                        airConditioning,
+                        q,
+                        sort,
+                        page)),
+                images);
+    }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getPublicListing")

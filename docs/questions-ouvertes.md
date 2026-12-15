@@ -114,3 +114,5 @@ valeur par défaut qu'il a appliquée en attendant.
 | Annonce en ligne sans badge : champs figés (F-PRO-24) | Marque, modèle, année, immatriculation (VIN si non immatriculé), noms des options et historique d'entretien ; les prix restent immédiats | À valider |
 | Retrait d'une annonce (9.6) | Le propriétaire peut retirer (archiver) une annonce quel que soit son statut | À valider |
 | Véhicule « inactif » (F-PRO-10) | Ses annonces sont masquées, comme pour un véhicule vendu | À valider |
+| Recherche par mot-clé (F-CLI-11) | Champ facultatif sur le titre de l'annonce, en plus des filtres du cahier des charges | À valider |
+| Limite de requêtes (SEC-04) | Valeur conservée (100 par minute et par adresse) ; risque de refus pour des utilisateurs derrière une même adresse d'opérateur mobile | À valider |

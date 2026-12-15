@@ -749,5 +749,70 @@
     "extraKm": "Prix du kilomètre supplémentaire",
     "save": "Enregistrer les conditions",
     "saved": "Conditions enregistrées."
+  },
+  "card": {
+    "verified": "Établissement vérifié",
+    "chauffeur": "Avec chauffeur",
+    "seats": "{{count}} places",
+    "airConditioning": "Climatisation",
+    "perDay": "/ jour",
+    "alt": {
+      "LOCATION": "{{title}} à louer à {{city}}",
+      "VENTE": "{{title}} à vendre à {{city}}"
+    }
+  },
+  "search": {
+    "heading": {
+      "LOCATION": "Location de voitures",
+      "4x4": "Location de 4x4",
+      "VENTE": "Voitures à vendre"
+    },
+    "headingAt": "{{heading}} à {{where}}",
+    "count": {
+      "one": "{{count}} véhicule disponible",
+      "many": "{{count}} véhicules disponibles"
+    },
+    "offer": "Type d’offre",
+    "types": {
+      "LOCATION": "Louer",
+      "VENTE": "Acheter"
+    },
+    "sortBy": "Trier par",
+    "sort": {
+      "recents": "Plus récents",
+      "prix-croissant": "Prix croissant",
+      "prix-decroissant": "Prix décroissant"
+    },
+    "sevenSeats": "7 places et plus",
+    "filters": "Filtres",
+    "city": "Ville",
+    "allCities": "Tout le Sénégal",
+    "district": "Quartier",
+    "any": "Indifférent",
+    "price": {
+      "LOCATION": "Prix par jour (FCFA)",
+      "VENTE": "Prix (FCFA)"
+    },
+    "priceMin": "Prix minimum",
+    "priceMax": "Prix maximum",
+    "min": "Min",
+    "max": "Max",
+    "category": "Catégorie",
+    "brand": "Marque",
+    "model": "Modèle",
+    "year": "Année",
+    "yearMin": "Année minimum",
+    "yearMax": "Année maximum",
+    "gearbox": "Boîte",
+    "fuel": "Carburant",
+    "seats": "Places au minimum",
+    "keyword": "Mot-clé",
+    "apply": "Voir les résultats",
+    "clear": "Effacer les filtres",
+    "empty": "Aucun véhicule ne correspond à votre recherche.",
+    "pages": "Pages de résultats",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "pageOf": "Page {{page}} sur {{pages}}"
   }
 }

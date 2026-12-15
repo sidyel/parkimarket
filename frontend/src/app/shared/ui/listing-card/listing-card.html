@@ -1,0 +1,54 @@
+@let item = card();
+<a class="card" [routerLink]="item.path">
+  <span class="card__media">
+    @if (item.photo; as photo) {
+      <img
+        class="card__photo"
+        width="400"
+        height="300"
+        [src]="photo.src"
+        [srcset]="photo.srcset"
+        sizes="(max-width: 600px) 100vw, 280px"
+        [attr.loading]="priority() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="priority() ? 'high' : null"
+        [alt]="'card.alt.' + item.type | translate: { title: item.title, city: item.cityName }"
+      />
+    }
+  </span>
+  <span class="card__body">
+    @if (item.verified || item.withChauffeur) {
+      <span class="card__badges">
+        @if (item.verified) {
+          <pm-badge variant="verified">{{ 'card.verified' | translate }}</pm-badge>
+        }
+        @if (item.withChauffeur) {
+          <pm-badge variant="neutral">{{ 'card.chauffeur' | translate }}</pm-badge>
+        }
+      </span>
+    }
+    <strong class="card__title">{{ item.title }}</strong>
+    <span class="card__specs">
+      @if (item.seats) {
+        <span>{{ 'card.seats' | translate: { count: item.seats } }}</span>
+      }
+      @if (item.gearbox) {
+        <span>{{ 'vehicles.gearbox.' + item.gearbox | translate }}</span>
+      }
+      @if (item.fuel) {
+        <span>{{ 'vehicles.fuel.' + item.fuel | translate }}</span>
+      }
+      @if (item.airConditioning) {
+        <span>{{ 'card.airConditioning' | translate }}</span>
+      }
+    </span>
+    <span class="card__place">
+      {{ item.parkingName }}, {{ item.districtName || item.cityName }}
+    </span>
+    <span class="card__price">
+      <strong>{{ item.price | fcfa }}</strong>
+      @if (item.type === 'LOCATION') {
+        <span>{{ 'card.perDay' | translate }}</span>
+      }
+    </span>
+  </span>
+</a>

@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.card:hover {
+  color: var(--ink);
+  border-color: var(--ocean);
+}
+
+.card__media {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--surface-sand);
+}
+
+.card__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.card__title {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.card__specs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  color: var(--ink-muted);
+}
+
+.card__specs > span + span::before {
+  content: '·';
+  margin-right: var(--space-2);
+}
+
+.card__place {
+  color: var(--ink-muted);
+}
+
+.card__price {
+  margin-top: auto;
+  color: var(--ink-muted);
+}
+
+.card__price strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+/* Carte en ligne dès qu'il y a la place (maquette Recherche). */
+@container (min-width: 560px) {
+  .card {
+    flex-direction: row;
+  }
+
+  .card__media {
+    flex: 0 0 240px;
+    align-self: stretch;
+  }
+}

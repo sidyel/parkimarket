@@ -1,0 +1,112 @@
+package sn.parkimarket.listing.infrastructure;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+import sn.parkimarket.listing.application.SearchCriteria;
+
+/** Lit la vue {@code listing_search}. Les fragments SQL sont constants, les valeurs toujours liées. */
+@Repository
+@RequiredArgsConstructor
+public class ListingSearchRepository {
+
+    private final JdbcClient jdbc;
+
+    public record Row(
+            UUID id,
+            String type,
+            String title,
+            String shortCode,
+            long price,
+            boolean withChauffeur,
+            String cityName,
+            String districtName,
+            String parkingName,
+            String parkingSlug,
+            boolean verified,
+            Integer seats,
+            String fuel,
+            String gearbox,
+            Boolean airConditioning,
+            UUID photoId) {}
+
+    public long count(SearchCriteria criteria) {
+        Where where = where(criteria);
+        return jdbc.sql("SELECT count(*) FROM listing_search s" + where.sql)
+                .params(where.values)
+                .query(Long.class)
+                .single();
+    }
+
+    public List<Row> page(SearchCriteria criteria, int size) {
+        Where where = where(criteria);
+        String order = switch (criteria.sort()) {
+            case RECENT -> "s.published_at DESC NULLS LAST, s.id";
+            case PRICE_ASC -> "s.price, s.published_at DESC NULLS LAST, s.id";
+            case PRICE_DESC -> "s.price DESC, s.published_at DESC NULLS LAST, s.id";
+        };
+        where.values.put("size", size);
+        where.values.put("offset", (long) (criteria.page() - 1) * size);
+        return jdbc.sql("""
+                        SELECT s.id, s.type, s.title, s.short_code, s.price, s.with_chauffeur, s.city_name,
+                               s.district_name, s.parking_name, s.parking_slug, s.verified, s.seats, s.fuel,
+                               s.gearbox, s.air_conditioning,
+                               (SELECT lp.photo_id FROM listing_photos lp
+                                 WHERE lp.listing_id = s.id ORDER BY lp.position LIMIT 1) AS photo_id
+                        FROM listing_search s""" + where.sql + " ORDER BY " + order + " LIMIT :size OFFSET :offset")
+                .params(where.values)
+                .query(Row.class)
+                .list();
+    }
+
+    private record Where(String sql, Map<String, Object> values) {}
+
+    private static Where where(SearchCriteria criteria) {
+        List<String> clauses = new ArrayList<>();
+        Map<String, Object> values = new HashMap<>();
+        clauses.add("s.type = :type");
+        values.put("type", criteria.type().name());
+        add(clauses, values, "s.city_slug = :city", "city", criteria.citySlug());
+        add(clauses, values, "s.district_slug = :district", "district", criteria.districtSlug());
+        add(clauses, values, "s.brand_id = :brand", "brand", criteria.brandId());
+        add(clauses, values, "s.model_id = :model", "model", criteria.modelId());
+        add(clauses, values, "s.year >= :yearMin", "yearMin", criteria.yearMin());
+        add(clauses, values, "s.year <= :yearMax", "yearMax", criteria.yearMax());
+        add(clauses, values, "s.price >= :priceMin", "priceMin", criteria.priceMin());
+        add(clauses, values, "s.price <= :priceMax", "priceMax", criteria.priceMax());
+        add(clauses, values, "s.fuel = :fuel", "fuel", criteria.fuel());
+        add(clauses, values, "s.gearbox = :gearbox", "gearbox", criteria.gearbox());
+        add(clauses, values, "s.seats >= :seats", "seats", criteria.seatsMin());
+        if (criteria.categorySlugs() != null && !criteria.categorySlugs().isEmpty()) {
+            add(clauses, values, "s.category_slug IN (:categories)", "categories", criteria.categorySlugs());
+        }
+        if (criteria.withChauffeur()) {
+            clauses.add("s.with_chauffeur");
+        }
+        if (criteria.airConditioning()) {
+            clauses.add("s.air_conditioning");
+        }
+        if (criteria.keyword() != null && !criteria.keyword().isBlank()) {
+            String escaped = criteria.keyword()
+                    .strip()
+                    .replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+            add(clauses, values, "s.title ILIKE :keyword", "keyword", "%" + escaped + "%");
+        }
+        return new Where(" WHERE " + String.join(" AND ", clauses), values);
+    }
+
+    private static void add(
+            List<String> clauses, Map<String, Object> values, String clause, String name, Object value) {
+        if (value != null) {
+            clauses.add(clause);
+            values.put(name, value);
+        }
+    }
+}

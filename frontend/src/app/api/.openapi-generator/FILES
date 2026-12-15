@@ -48,6 +48,7 @@ model/features-update.ts
 model/features.ts
 model/forgot-password-request.ts
 model/image-set.ts
+model/listing-card.ts
 model/listing-decision.ts
 model/listing-inbox.ts
 model/listing-input.ts
@@ -81,6 +82,7 @@ model/resend-otp-request.ts
 model/reset-password-request.ts
 model/sale-input.ts
 model/sale.ts
+model/search-result.ts
 model/session.ts
 model/status-request.ts
 model/suspension-input.ts

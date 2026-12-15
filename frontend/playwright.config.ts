@@ -23,6 +23,8 @@ export default defineConfig({
   fullyParallel: false,
   retries: process.env['CI'] ? 1 : 0,
   timeout: 60_000,
+  // Le serveur de développement est lent sur les exécuteurs de la CI.
+  expect: { timeout: 15_000 },
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: E2E.site,

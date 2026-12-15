@@ -1,6 +1,15 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, roleGuard } from './core/auth/guards';
 
+/** Adresses de recherche lisibles (SEO-02) : type d'offre, puis ville et quartier. */
+function searchRoutes(base: string, type: 'LOCATION' | 'VENTE', category?: string): Routes {
+  return ['', '/:ville', '/:ville/:quartier'].map((place) => ({
+    path: base + place,
+    loadComponent: () => import('./public/search/search').then((m) => m.Search),
+    data: { type, base, category },
+  }));
+}
+
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./public/home/home').then((m) => m.Home) },
   {
@@ -35,36 +44,7 @@ export const routes: Routes = [
     path: 'espace',
     canActivate: [authGuard],
     loadComponent: () => import('./owner/owner-layout').then((m) => m.OwnerLayout),
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./owner/vehicles').then((m) => m.OwnerVehicles),
-      },
-      {
-        path: 'profil',
-        loadComponent: () => import('./owner/owner-space').then((m) => m.OwnerSpace),
-      },
-      {
-        path: 'annonces',
-        loadComponent: () => import('./owner/listings').then((m) => m.OwnerListings),
-      },
-      {
-        path: 'annonces/nouvelle',
-        loadComponent: () => import('./owner/listing-editor').then((m) => m.ListingEditor),
-      },
-      {
-        path: 'annonces/:id',
-        loadComponent: () => import('./owner/listing-editor').then((m) => m.ListingEditor),
-      },
-      {
-        path: 'vehicules/nouveau',
-        loadComponent: () => import('./owner/vehicle-editor').then((m) => m.VehicleEditor),
-      },
-      {
-        path: 'vehicules/:id',
-        loadComponent: () => import('./owner/vehicle-editor').then((m) => m.VehicleEditor),
-      },
-    ],
+    loadChildren: () => import('./owner/owner.routes').then((m) => m.ownerRoutes),
   },
   {
     path: 'mes-etablissements',
@@ -88,46 +68,7 @@ export const routes: Routes = [
     path: 'admin',
     canActivate: [authGuard, roleGuard('ADMIN')],
     loadComponent: () => import('./admin/layout/admin-layout').then((m) => m.AdminLayout),
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'a-traiter' },
-      {
-        path: 'a-traiter',
-        loadComponent: () => import('./admin/inbox/inbox').then((m) => m.Inbox),
-      },
-      {
-        path: 'etablissements',
-        loadComponent: () => import('./admin/parkings/parkings').then((m) => m.AdminParkings),
-      },
-      {
-        path: 'etablissements/:id',
-        loadComponent: () => import('./admin/parkings/parking').then((m) => m.AdminParkingFile),
-      },
-      {
-        path: 'vehicules/:id',
-        loadComponent: () => import('./admin/vehicles/vehicle').then((m) => m.AdminVehicle),
-      },
-      {
-        path: 'annonces/:id',
-        loadComponent: () => import('./admin/listings/listing').then((m) => m.AdminListing),
-      },
-      {
-        path: 'referentiels',
-        loadComponent: () =>
-          import('./admin/referentials/referentials').then((m) => m.AdminReferentials),
-      },
-      {
-        path: 'utilisateurs',
-        loadComponent: () => import('./admin/users/users').then((m) => m.AdminUsers),
-      },
-      {
-        path: 'utilisateurs/:id',
-        loadComponent: () => import('./admin/users/user').then((m) => m.AdminUser),
-      },
-      {
-        path: 'modules',
-        loadComponent: () => import('./admin/modules/modules').then((m) => m.AdminModules),
-      },
-    ],
+    loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes),
   },
   {
     path: 'inscription',
@@ -137,5 +78,8 @@ export const routes: Routes = [
     path: 'verification',
     loadComponent: () => import('./public/auth/verify/verify').then((m) => m.Verify),
   },
+  ...searchRoutes('location-voiture', 'LOCATION'),
+  ...searchRoutes('location-4x4', 'LOCATION', '4x4'),
+  ...searchRoutes('voiture-a-vendre', 'VENTE'),
   { path: '**', redirectTo: '' },
 ];

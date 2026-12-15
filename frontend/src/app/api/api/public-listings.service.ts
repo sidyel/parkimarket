@@ -18,6 +18,8 @@ import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
 import { PublicListing } from '../model/public-listing';
+// @ts-ignore
+import { SearchResult } from '../model/search-result';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -80,6 +82,240 @@ export class PublicListingsService extends BaseService {
         return this.httpClient.request<PublicListing>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * @endpoint get /api/v1/public/listings
+     * @param type 
+     * @param city 
+     * @param district 
+     * @param brand 
+     * @param model 
+     * @param category 
+     * @param yearMin 
+     * @param yearMax 
+     * @param priceMin 
+     * @param priceMax 
+     * @param fuel 
+     * @param gearbox 
+     * @param seats 
+     * @param chauffeur 
+     * @param airConditioning 
+     * @param q 
+     * @param sort 
+     * @param page 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<SearchResult>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<SearchResult>>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<SearchResult>>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'type',
+            <any>type,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'city',
+            <any>city,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'district',
+            <any>district,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'brand',
+            <any>brand,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'model',
+            <any>model,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'category',
+            <any>category,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'yearMin',
+            <any>yearMin,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'yearMax',
+            <any>yearMax,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'priceMin',
+            <any>priceMin,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'priceMax',
+            <any>priceMax,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'fuel',
+            <any>fuel,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'gearbox',
+            <any>gearbox,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'seats',
+            <any>seats,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'chauffeur',
+            <any>chauffeur,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'airConditioning',
+            <any>airConditioning,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'q',
+            <any>q,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'sort',
+            <any>sort,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'page',
+            <any>page,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/public/listings`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<SearchResult>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

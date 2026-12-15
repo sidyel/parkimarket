@@ -241,5 +241,16 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
 
     await page.reload();
     await expect(page.locator('[data-status]')).toHaveText('Publiée');
+
+    // F-CLI-11 : un visiteur sans compte le trouve par la recherche.
+    const visitorContext = await browser.newContext();
+    const visitor = await visitorContext.newPage();
+    await visitor.goto(`/location-voiture/dakar?q=Marque+${stamp}`);
+    await expect(visitor.getByRole('heading', { name: 'Location de voitures à Dakar' })).toBeVisible();
+    await expect(visitor.getByText('1 véhicule disponible')).toBeVisible();
+    await expect(
+      visitor.getByRole('link', { name: new RegExp(`Marque ${stamp} Essai 2020 à Dakar`) }),
+    ).toBeVisible();
+    await visitorContext.close();
   });
 });

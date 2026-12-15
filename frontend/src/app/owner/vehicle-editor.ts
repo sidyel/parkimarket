@@ -50,6 +50,7 @@ export class VehicleEditor {
   private readonly context = inject(OwnerContext);
   private readonly route = inject(ActivatedRoute);
 
+  private readonly editing = inject(ActivatedRoute).snapshot.paramMap.has('id');
   protected readonly steps: readonly Step[] = ['vehicle', 'photos', 'details'];
   protected readonly documentTypes = DOCUMENTS;
   protected readonly fuels = Object.values(VehicleInputFuelEnum);
@@ -68,6 +69,8 @@ export class VehicleEditor {
   protected readonly notice = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly isNew = computed(() => !this.vehicle());
+  /** Tant que le véhicule n'est pas arrivé, pas de formulaire : la saisie serait écrasée. */
+  protected readonly loading = computed(() => this.editing && !this.vehicle());
 
   protected readonly form = new FormGroup({
     brandId: text(),

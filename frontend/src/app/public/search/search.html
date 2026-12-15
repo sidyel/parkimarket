@@ -1,0 +1,263 @@
+<div class="search pm-container">
+  <div class="search__head">
+    <h1 class="heading-1">{{ heading() }}</h1>
+    <p class="search__count" role="status">
+      @if (result(); as found) {
+        {{
+          'search.count.' + (found.total === 1 ? 'one' : 'many') | translate: { count: found.total }
+        }}
+      }
+    </p>
+    <div class="search__bar">
+      <div class="search__types" role="group" [attr.aria-label]="'search.offer' | translate">
+        @for (type of ['LOCATION', 'VENTE']; track type) {
+          <button
+            type="button"
+            class="search__chip"
+            [attr.aria-pressed]="place().type === type"
+            (click)="switchType($any(type))"
+          >
+            {{ 'search.types.' + type | translate }}
+          </button>
+        }
+      </div>
+      <label class="search__sort">
+        {{ 'search.sortBy' | translate }}
+        <select #sort (change)="sortBy(sort.value)">
+          @for (key of sortKeys; track key) {
+            <option [value]="key" [selected]="pageQuery(1)['tri'] === key">
+              {{ 'search.sort.' + key | translate }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="search__chips">
+      <button
+        type="button"
+        class="search__chip"
+        [attr.aria-pressed]="place().filters.gearbox === 'AUTOMATIQUE'"
+        (click)="
+          toggle({ gearbox: place().filters.gearbox === 'AUTOMATIQUE' ? '' : 'AUTOMATIQUE' })
+        "
+      >
+        {{ 'vehicles.gearbox.AUTOMATIQUE' | translate }}
+      </button>
+      @if (place().type === 'LOCATION') {
+        <button
+          type="button"
+          class="search__chip"
+          [attr.aria-pressed]="place().filters.chauffeur"
+          (click)="toggle({ chauffeur: !place().filters.chauffeur })"
+        >
+          {{ 'card.chauffeur' | translate }}
+        </button>
+      }
+      <button
+        type="button"
+        class="search__chip"
+        [attr.aria-pressed]="place().filters.seats === 7"
+        (click)="toggle({ seats: place().filters.seats === 7 ? undefined : 7 })"
+      >
+        {{ 'search.sevenSeats' | translate }}
+      </button>
+      <button
+        type="button"
+        class="search__chip search__open"
+        [attr.aria-expanded]="filtersOpen()"
+        aria-controls="search-filters"
+        (click)="filtersOpen.set(!filtersOpen())"
+      >
+        {{ 'search.filters' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="search__columns">
+    <aside
+      id="search-filters"
+      class="search__filters"
+      [class.search__filters--open]="filtersOpen()"
+    >
+      <form class="search__form" [formGroup]="form" (ngSubmit)="apply()">
+        <pm-field [label]="'search.city' | translate">
+          <select pmInput formControlName="city">
+            <option value="">{{ 'search.allCities' | translate }}</option>
+            @for (city of cities(); track city.id) {
+              <option [value]="city.slug">{{ city.name }}</option>
+            }
+          </select>
+        </pm-field>
+        @if (districts().length) {
+          <pm-field [label]="'search.district' | translate">
+            <select pmInput formControlName="district">
+              <option value="">{{ 'search.any' | translate }}</option>
+              @for (district of districts(); track district.id) {
+                <option [value]="district.slug">{{ district.name }}</option>
+              }
+            </select>
+          </pm-field>
+        }
+        <fieldset class="search__group">
+          <legend>
+            {{ 'search.price.' + place().type | translate }}
+          </legend>
+          <input
+            type="number"
+            min="0"
+            inputmode="numeric"
+            formControlName="priceMin"
+            [attr.aria-label]="'search.priceMin' | translate"
+            [placeholder]="'search.min' | translate"
+          />
+          <input
+            type="number"
+            min="0"
+            inputmode="numeric"
+            formControlName="priceMax"
+            [attr.aria-label]="'search.priceMax' | translate"
+            [placeholder]="'search.max' | translate"
+          />
+        </fieldset>
+        <fieldset class="search__group search__group--column">
+          <legend>{{ 'search.category' | translate }}</legend>
+          @for (category of categories(); track category.id) {
+            <label class="search__check">
+              <input
+                type="checkbox"
+                [checked]="selected().has(category.slug!)"
+                (change)="toggleCategory(category.slug!)"
+              />
+              {{ category.name }}
+            </label>
+          }
+        </fieldset>
+        <pm-field [label]="'search.brand' | translate">
+          <select
+            pmInput
+            #brand
+            formControlName="brand"
+            (change)="form.controls.model.setValue(''); loadModels(brand.value)"
+          >
+            <option value="">{{ 'search.any' | translate }}</option>
+            @for (item of brands(); track item.id) {
+              <option [value]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </pm-field>
+        @if (models().length) {
+          <pm-field [label]="'search.model' | translate">
+            <select pmInput formControlName="model">
+              <option value="">{{ 'search.any' | translate }}</option>
+              @for (item of models(); track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </pm-field>
+        }
+        <fieldset class="search__group">
+          <legend>{{ 'search.year' | translate }}</legend>
+          <input
+            type="number"
+            min="1950"
+            max="2100"
+            formControlName="yearMin"
+            [attr.aria-label]="'search.yearMin' | translate"
+            [placeholder]="'search.min' | translate"
+          />
+          <input
+            type="number"
+            min="1950"
+            max="2100"
+            formControlName="yearMax"
+            [attr.aria-label]="'search.yearMax' | translate"
+            [placeholder]="'search.max' | translate"
+          />
+        </fieldset>
+        <pm-field [label]="'search.gearbox' | translate">
+          <select pmInput formControlName="gearbox">
+            <option value="">{{ 'search.any' | translate }}</option>
+            @for (value of ['AUTOMATIQUE', 'MANUELLE']; track value) {
+              <option [value]="value">{{ 'vehicles.gearbox.' + value | translate }}</option>
+            }
+          </select>
+        </pm-field>
+        <pm-field [label]="'search.fuel' | translate">
+          <select pmInput formControlName="fuel">
+            <option value="">{{ 'search.any' | translate }}</option>
+            @for (value of ['ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE']; track value) {
+              <option [value]="value">{{ 'vehicles.fuel.' + value | translate }}</option>
+            }
+          </select>
+        </pm-field>
+        <pm-field [label]="'search.seats' | translate">
+          <input pmInput type="number" min="1" max="100" formControlName="seats" />
+        </pm-field>
+        <pm-field [label]="'search.keyword' | translate">
+          <input pmInput type="search" maxlength="80" formControlName="keyword" />
+        </pm-field>
+        <label class="search__check">
+          <input type="checkbox" formControlName="airConditioning" />
+          {{ 'card.airConditioning' | translate }}
+        </label>
+        @if (place().type === 'LOCATION') {
+          <label class="search__check">
+            <input type="checkbox" formControlName="chauffeur" />
+            {{ 'card.chauffeur' | translate }}
+          </label>
+        }
+        <button pmButton variant="primary" type="submit">{{ 'search.apply' | translate }}</button>
+        <button pmButton variant="ghost" type="button" (click)="clear()">
+          {{ 'search.clear' | translate }}
+        </button>
+      </form>
+    </aside>
+
+    <div class="search__results">
+      @if (failed()) {
+        <p class="search__error" role="alert">{{ 'errors.generic' | translate }}</p>
+      } @else if (result(); as found) {
+        @for (item of found.items; track item.id) {
+          <pm-listing-card [card]="item" [priority]="$first" />
+        } @empty {
+          <div class="search__empty">
+            <p>{{ 'search.empty' | translate }}</p>
+            <button pmButton variant="secondary" type="button" (click)="clear()">
+              {{ 'search.clear' | translate }}
+            </button>
+          </div>
+        }
+        @if (pages() > 1) {
+          <nav class="search__pages" [attr.aria-label]="'search.pages' | translate">
+            @if (found.page > 1) {
+              <a
+                [routerLink]="path(place().city, place().district)"
+                [queryParams]="pageQuery(found.page - 1)"
+                rel="prev"
+              >
+                {{ 'search.previous' | translate }}
+              </a>
+            }
+            <span>{{ 'search.pageOf' | translate: { page: found.page, pages: pages() } }}</span>
+            @if (found.page < pages()) {
+              <a
+                [routerLink]="path(place().city, place().district)"
+                [queryParams]="pageQuery(found.page + 1)"
+                rel="next"
+              >
+                {{ 'search.next' | translate }}
+              </a>
+            }
+          </nav>
+        }
+      } @else {
+        <!-- UX-22 : squelettes aux couleurs de la charte. -->
+        <div role="status" [attr.aria-label]="'establishments.loading' | translate">
+          @for (item of skeletons; track item) {
+            <span class="search__skeleton"></span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>
