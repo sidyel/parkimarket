@@ -14,6 +14,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.time.BusinessTime;
 import sn.parkimarket.finance.application.CommissionRateService;
@@ -50,6 +51,7 @@ public class ReservationService {
 
     public static final String OVERLAP = "RESERVATION_OVERLAP";
     public static final String INVALID_OPTION = "INVALID_OPTION";
+    public static final String TOO_MANY_PENDING_PAYMENTS = "TOO_MANY_PENDING_PAYMENTS";
     public static final String DRIVER_INFO_REQUIRED = "DRIVER_INFO_REQUIRED";
     public static final String DRIVER_TOO_YOUNG = "DRIVER_TOO_YOUNG";
     public static final String LICENSE_TOO_RECENT = "LICENSE_TOO_RECENT";
@@ -88,6 +90,7 @@ public class ReservationService {
     private final ReservationRepository reservations;
     private final MaintenanceRepository maintenance;
     private final IdentityService identity;
+    private final SettingService settings;
     private final Clock clock;
 
     public Reservation create(NewReservation request) {
@@ -138,6 +141,11 @@ public class ReservationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, ex.getReason().name(), message(ex.getReason()), ex);
         }
 
+        ReservationStatus initial = initialStatus(request.paymentMode(), policy.autoConfirm());
+        Instant paymentExpiresAt = null;
+        if (initial == ReservationStatus.EN_ATTENTE_PAIEMENT) {
+            paymentExpiresAt = checkPendingLimit(request.clientId());
+        }
         int margin = policy.preparationMarginMinutes();
         Instant blockedUntil = end.plusSeconds(margin * 60L);
         // RG-10 : verrou du véhicule, puis l'autre table, puis écriture. La contrainte reste le dernier rempart.
@@ -168,7 +176,7 @@ public class ReservationService {
                 margin,
                 quote.days(),
                 request.withChauffeur(),
-                initialStatus(request.paymentMode(), policy.autoConfirm()),
+                initial,
                 request.paymentMode(),
                 quote.rentalAmount() - quote.discountAmount(),
                 quote.chauffeurAmount(),
@@ -179,6 +187,7 @@ public class ReservationService {
                 quote.deposit(),
                 rate.id(),
                 rate.rateBp(),
+                paymentExpiresAt,
                 options,
                 false));
         try {
@@ -186,6 +195,30 @@ public class ReservationService {
         } catch (DataIntegrityViolationException ex) {
             throw overlap();
         }
+    }
+
+    /** Au plus N réservations en attente de paiement par client, contre le blocage abusif des calendriers. */
+    private Instant checkPendingLimit(UUID clientId) {
+        reservations.lockKey("pending-payments:" + clientId);
+        Instant now = clock.instant();
+        if (reservations.countAwaitingPayment(clientId, now) >= settings.getInt("payment.max_pending_per_client")) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    TOO_MANY_PENDING_PAYMENTS,
+                    "Vous avez trop de réservations en attente de paiement. Payez-en une ou attendez son expiration.");
+        }
+        return now.plus(java.time.Duration.ofMinutes(settings.getInt("payment.expiry_minutes")));
+    }
+
+    @Transactional(readOnly = true)
+    public Reservation own(UUID clientId, UUID id) {
+        Reservation reservation = reservations
+                .findById(id)
+                .filter(found -> found.getClientId().equals(clientId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Introuvable."));
+        // Les options sont lues ici, dans la transaction : la réponse les montre une fois la session fermée.
+        reservation.getOptions().size();
+        return reservation;
     }
 
     /**

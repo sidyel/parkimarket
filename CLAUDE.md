@@ -49,7 +49,7 @@ cd frontend && npm ci                                  # première installation
 cd frontend && npm start                               # http://localhost:4200 (proxy vers :8080)
 cd frontend && npm test && npm run lint && npm run build
 cd frontend && npm run format                          # formate le code (Prettier)
-cd frontend && npm run e2e                             # parcours Playwright (docker compose up -d requis ; PW_CHANNEL=msedge pour Edge)
+cd frontend && npm run e2e                             # parcours Playwright (docker compose up -d requis ; PW_CHANNEL=msedge pour Edge ; DB_PORT=5433 si le port 5432 est pris par un autre projet)
 cd frontend && npm run api:generate                    # après tout changement d'API (backend lancé)
 docker compose --profile app up -d --build             # application complète (:4200 et :8080)
 docker compose --profile app down                      # arrête tout (les volumes sont conservés)

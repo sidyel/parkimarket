@@ -1,0 +1,98 @@
+package sn.parkimarket.rental.application;
+
+import java.time.Instant;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import sn.parkimarket.common.error.ApiException;
+import sn.parkimarket.common.error.ErrorCode;
+import sn.parkimarket.listing.application.RentalPolicyService;
+import sn.parkimarket.payment.application.PaymentTransactions;
+import sn.parkimarket.payment.domain.TransactionType;
+import sn.parkimarket.rental.domain.PaymentMode;
+import sn.parkimarket.rental.domain.Reservation;
+import sn.parkimarket.rental.domain.ReservationStatus;
+import sn.parkimarket.rental.infrastructure.MaintenanceRepository;
+import sn.parkimarket.rental.infrastructure.ReservationRepository;
+import sn.parkimarket.vehicle.application.VehicleCalendarLock;
+
+/** Ce que le paiement en ligne fait d'une réservation de location (9.6). */
+@Component
+@RequiredArgsConstructor
+@Transactional
+public class ReservationPayments implements PaymentTransactions {
+
+    public static final String NOT_PAYABLE = "RESERVATION_NOT_PAYABLE";
+
+    private final ReservationRepository reservations;
+    private final MaintenanceRepository maintenance;
+    private final VehicleCalendarLock calendar;
+    private final RentalPolicyService policies;
+
+    @Override
+    public TransactionType type() {
+        return TransactionType.LOCATION;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Payable payable(UUID transactionId, UUID payerId, Instant now) {
+        Reservation reservation = reservations
+                .findById(transactionId)
+                .filter(found -> found.getClientId().equals(payerId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
+        if (reservation.getPaymentMode() != PaymentMode.EN_LIGNE
+                || reservation.getStatus() != ReservationStatus.EN_ATTENTE_PAIEMENT
+                || reservation.getPaymentExpiresAt() == null
+                || !reservation.getPaymentExpiresAt().isAfter(now)) {
+            throw new ApiException(HttpStatus.CONFLICT, NOT_PAYABLE, "Cette réservation n'attend plus de paiement.");
+        }
+        return new Payable(
+                reservation.getParkingId(),
+                reservation.getTotalAmount(),
+                "Réservation " + reservation.getReference(),
+                reservation.getPaymentExpiresAt());
+    }
+
+    /**
+     * Payé à temps : la réservation est confirmée ou attend l'établissement. Payé après l'expiration : rétablie si le
+     * véhicule est encore libre (verrou du véhicule, puis calendrier), sinon à rembourser.
+     */
+    @Override
+    public PaidOutcome onPaid(UUID transactionId) {
+        Reservation reservation = reservations.lockById(transactionId).orElseThrow();
+        boolean autoConfirm = policies.of(reservation.getParkingId()).autoConfirm();
+        if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_PAIEMENT) {
+            reservation.markPaid(autoConfirm);
+            return PaidOutcome.PAID;
+        }
+        if (reservation.getStatus() == ReservationStatus.EXPIREE && reservation.getPaymentExpiresAt() != null) {
+            calendar.lock(reservation.getVehicleId());
+            Instant until = reservation.blockedUntil();
+            boolean free = !maintenance.overlaps(reservation.getVehicleId(), reservation.getStartAt(), until)
+                    && reservations
+                            .blockingReferences(
+                                    reservation.getVehicleId(),
+                                    reservation.getStartAt(),
+                                    until,
+                                    ReservationStatus.blockingNames())
+                            .isEmpty();
+            if (free) {
+                reservation.reinstate(autoConfirm);
+                reservations.flush();
+                return PaidOutcome.REINSTATED;
+            }
+        }
+        return PaidOutcome.REFUND_REQUIRED;
+    }
+
+    @Override
+    public void onFailed(UUID transactionId) {
+        Reservation reservation = reservations.lockById(transactionId).orElseThrow();
+        if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_PAIEMENT) {
+            reservation.expire();
+        }
+    }
+}

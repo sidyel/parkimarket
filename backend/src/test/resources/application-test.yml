@@ -18,6 +18,9 @@ app:
     generate-if-missing: true
   payment:
     provider: mock
+  # Les tâches planifiées ne tournent pas pendant les tests : ils appellent les services directement.
+  jobs:
+    enabled: false
   sms:
     provider: mock
   storage:

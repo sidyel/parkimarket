@@ -244,7 +244,7 @@ class IdentityIT {
         mvc.perform(get(ADMIN_URL + "/pending").header(HttpHeaders.AUTHORIZATION, adminToken))
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].userId").value(client.toString()));
-        assertThatThrownBy(() -> identity.requireVerified(client))
+        assertThatThrownBy(() -> identity.requireVerified(client, parkingId()))
                 .isInstanceOfSatisfying(
                         ApiException.class, e -> assertThat(e.getCode()).isEqualTo("IDENTITY_NOT_VERIFIED"));
 
@@ -267,7 +267,8 @@ class IdentityIT {
         decide(adminToken, license, "approve")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.verified").value(true));
-        identity.requireVerified(client);
+        identity.requireVerified(client, parkingId());
+        assertThat(identity.isVerified(client)).isTrue();
         assertThat(jdbc.sql("SELECT identity_verified FROM users WHERE phone = :p")
                         .param("p", CLIENT)
                         .query(Boolean.class)
@@ -375,6 +376,7 @@ class IdentityIT {
     void f_cli05_anEstablishmentValidatesAtTheCounterOnPresentationOfTheOriginals() throws Exception {
         String token = token(CLIENT);
         upload(token, "CNI", null, null).andExpect(status().isCreated());
+        upload(token, "PERMIS", null, LocalDate.now().plusYears(2)).andExpect(status().isCreated());
         jdbc.sql("UPDATE users SET birth_date = '1990-01-01', license_date = '2015-01-01' WHERE phone = :p")
                 .param("p", CLIENT)
                 .update();
@@ -387,9 +389,10 @@ class IdentityIT {
         mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, token(OTHER))).andExpect(status().isNotFound());
         mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, token(OWNER)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.identity.documents[0].status").value("VALIDE"));
+                .andExpect(jsonPath("$.identity.documents[0].status").value("VALIDE"))
+                .andExpect(jsonPath("$.verifiedHere").value(false));
 
-        assertThat(jdbc.sql("SELECT reviewed_at_parking_id IS NOT NULL FROM identity_documents")
+        assertThat(jdbc.sql("SELECT reviewed_at_parking_id IS NOT NULL FROM identity_documents WHERE type = 'CNI'")
                         .query(Boolean.class)
                         .single())
                 .isTrue();
@@ -398,6 +401,34 @@ class IdentityIT {
                         .single())
                 .isEqualTo(1);
         mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, token(OWNER))).andExpect(status().isConflict());
+
+        // Une pièce d'identité et un permis validés à son guichet : vérifié chez lui seulement.
+        mvc.perform(post("/api/v1/owner/reservations/" + reservation + "/client/documents/" + documentId("PERMIS")
+                                + "/approve")
+                        .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
+                .andExpect(jsonPath("$.verifiedHere").value(true))
+                .andExpect(jsonPath("$.identity.verified").value(false));
+        identity.requireVerified(client, parkingId());
+        assertThat(identity.isVerified(client)).isFalse();
+        assertThat(identity.isVerified(client, UUID.randomUUID())).isFalse();
+        assertThatThrownBy(() -> identity.requireVerified(client, UUID.randomUUID()))
+                .isInstanceOfSatisfying(
+                        ApiException.class, e -> assertThat(e.getCode()).isEqualTo("IDENTITY_NOT_VERIFIED"));
+        assertThat(jdbc.sql("SELECT identity_verified FROM users WHERE phone = :p")
+                        .param("p", CLIENT)
+                        .query(Boolean.class)
+                        .single())
+                .isFalse();
+        // Seule la validation de l'administrateur vaut pour toute la plateforme.
+        jdbc.sql(
+                        "UPDATE identity_documents SET status = 'EN_ATTENTE', reviewed_at_parking_id = NULL, reviewed_by = NULL, reviewed_at = NULL")
+                .update();
+        decide(token(ADMIN), documentId("CNI"), "approve").andExpect(status().isOk());
+        decide(token(ADMIN), documentId("PERMIS"), "approve")
+                .andExpect(jsonPath("$.verified").value(true));
+        assertThat(identity.isVerified(client)).isTrue();
+        assertThat(identity.isVerified(client, UUID.randomUUID())).isTrue();
+
         // Le guichet ne voit pas le fichier lui-même : seul l'administrateur le consulte.
         mvc.perform(get(ADMIN_URL + "/" + client + "/documents/" + document + "/content")
                         .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
@@ -437,6 +468,12 @@ class IdentityIT {
     private UUID documentId(String type) {
         return jdbc.sql("SELECT id FROM identity_documents WHERE type = :t AND deleted_at IS NULL")
                 .param("t", type)
+                .query(UUID.class)
+                .single();
+    }
+
+    private UUID parkingId() {
+        return jdbc.sql("SELECT id FROM parkings WHERE slug = 'parc-identite'")
                 .query(UUID.class)
                 .single();
     }

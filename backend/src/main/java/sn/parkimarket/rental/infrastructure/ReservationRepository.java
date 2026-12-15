@@ -11,6 +11,32 @@ import sn.parkimarket.rental.domain.Reservation;
 
 public interface ReservationRepository extends JpaRepository<Reservation, UUID> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from Reservation r where r.id = :id")
+    java.util.Optional<Reservation> lockById(@Param("id") UUID id);
+
+    /** Réservations dont le délai de paiement est dépassé. */
+    @Query("""
+            select r from Reservation r
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_ATTENTE_PAIEMENT
+              and r.paymentExpiresAt <= :now
+            order by r.paymentExpiresAt
+            """)
+    List<Reservation> dueForPaymentExpiry(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
+
+    /** Réservations en attente de paiement dont le délai court encore. */
+    @Query("""
+            select count(r) from Reservation r
+            where r.clientId = :client
+              and r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_ATTENTE_PAIEMENT
+              and r.paymentExpiresAt > :now
+            """)
+    long countAwaitingPayment(@Param("client") UUID client, @Param("now") Instant now);
+
+    /** Verrou jusqu'à la fin de la transaction : deux réservations simultanées d'un client se comptent à la file. */
+    @Query(value = "select cast(pg_advisory_xact_lock(hashtextextended(:key, 0)) as text)", nativeQuery = true)
+    String lockKey(@Param("key") String key);
+
     @Query(value = "select nextval('reservation_number_seq')", nativeQuery = true)
     long nextNumber();
 

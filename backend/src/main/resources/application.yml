@@ -38,6 +38,11 @@ server:
   forward-headers-strategy: native
 
 app:
+  payment:
+    # « mock » en développement et en test, puis le fournisseur réel (8.6).
+    provider: ${PAYMENT_PROVIDER:}
+    # SEC-07 : secret de signature des webhooks, jamais dans le code.
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
   storage:
     # « cloudinary » en production, « local » (disque) en développement et en test.
     provider: ${STORAGE_PROVIDER}

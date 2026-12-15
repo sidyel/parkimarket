@@ -1,0 +1,90 @@
+package sn.parkimarket.rental.api;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import sn.parkimarket.admin.application.RequiresFeature;
+import sn.parkimarket.admin.domain.Feature;
+import sn.parkimarket.common.security.CurrentUser;
+import sn.parkimarket.rental.application.ReservationService;
+import sn.parkimarket.rental.application.ReservationService.NewReservation;
+import sn.parkimarket.rental.domain.PaymentMode;
+
+/**
+ * Réservation d'une location avec paiement en ligne (F-CLI-20 à 26). Le paiement direct arrive avec l'étape suivante :
+ * en attendant, seul le mode en ligne est accepté. Les heures sont celles de Dakar (RG-02).
+ */
+@RestController
+@RequestMapping("/api/v1/me/reservations")
+@PreAuthorize("isAuthenticated()")
+@RequiresFeature(Feature.PAYMENT_SECURE)
+@RequiredArgsConstructor
+@Tag(name = "MeReservations")
+public class MeReservationController {
+
+    private final ReservationService reservations;
+
+    @Schema(name = "CreateReservationRequest")
+    public record CreateRequest(
+            @NotNull UUID listingId,
+
+            @NotNull @Schema(description = "Heure de Dakar, sans fuseau")
+            LocalDateTime start,
+
+            @NotNull @Schema(description = "Heure de Dakar, sans fuseau")
+            LocalDateTime end,
+
+            boolean withChauffeur,
+
+            @Schema(description = "Rangs des options de l'annonce choisies")
+            List<Integer> optionPositions,
+
+            @Schema(description = "Demandé sans chauffeur, une seule fois (RG-14)")
+            LocalDate driverBirthDate,
+
+            @Schema(description = "Demandé sans chauffeur, une seule fois (RG-14)")
+            LocalDate licenseDate) {}
+
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(operationId = "createReservation", summary = "Réserve et attend le paiement en ligne")
+    public ReservationResponse create(@Valid @RequestBody CreateRequest request) {
+        return ReservationResponse.of(reservations.create(new NewReservation(
+                user(),
+                request.listingId(),
+                request.start(),
+                request.end(),
+                request.withChauffeur(),
+                request.optionPositions(),
+                PaymentMode.EN_LIGNE,
+                request.driverBirthDate(),
+                request.licenseDate())));
+    }
+
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getMyReservation")
+    public ReservationResponse get(@PathVariable UUID id) {
+        return ReservationResponse.of(reservations.own(user(), id));
+    }
+
+    private static UUID user() {
+        return CurrentUser.id().orElseThrow();
+    }
+}

@@ -51,6 +51,7 @@ public class Reservation extends BaseEntity {
             long depositAmount,
             UUID commissionRateId,
             int commissionRateBp,
+            Instant paymentExpiresAt,
             List<ReservationOption> options,
             boolean createdByCounter) {}
 
@@ -132,6 +133,9 @@ public class Reservation extends BaseEntity {
     @OrderColumn(name = "position")
     private List<ReservationOption> options = new ArrayList<>();
 
+    /** Heure limite de paiement en ligne (8.6) ; vide pour une réservation sans paiement en attente ou déjà payée. */
+    private Instant paymentExpiresAt;
+
     private Instant cancelledAt;
 
     private String cancelReason;
@@ -161,8 +165,41 @@ public class Reservation extends BaseEntity {
         this.depositAmount = draft.depositAmount();
         this.commissionRateId = draft.commissionRateId();
         this.commissionRateBp = draft.commissionRateBp();
+        this.paymentExpiresAt = draft.paymentExpiresAt();
         this.options = new ArrayList<>(draft.options());
         this.createdByCounter = draft.createdByCounter();
+    }
+
+    /** 9.6 : paiement confirmé ; la confirmation est automatique ou attend l'établissement. */
+    public void markPaid(boolean autoConfirm) {
+        require(ReservationStatus.EN_ATTENTE_PAIEMENT, "payée");
+        this.status = autoConfirm ? ReservationStatus.CONFIRMEE : ReservationStatus.EN_ATTENTE_CONFIRMATION;
+        this.paymentExpiresAt = null;
+    }
+
+    /** 9.6 : délai de paiement dépassé, ou paiement échoué. */
+    public void expire() {
+        require(ReservationStatus.EN_ATTENTE_PAIEMENT, "expirée");
+        this.status = ReservationStatus.EXPIREE;
+    }
+
+    /**
+     * Paiement arrivé après l'expiration et véhicule encore libre : la réservation reprend là où elle en était.
+     * Réservé à une réservation expirée faute de paiement (heure limite conservée).
+     */
+    public void reinstate(boolean autoConfirm) {
+        require(ReservationStatus.EXPIREE, "rétablie");
+        if (paymentExpiresAt == null) {
+            throw new IllegalStateException("Transition refusée : cette réservation n'a pas expiré faute de paiement");
+        }
+        this.status = autoConfirm ? ReservationStatus.CONFIRMEE : ReservationStatus.EN_ATTENTE_CONFIRMATION;
+        this.paymentExpiresAt = null;
+    }
+
+    private void require(ReservationStatus expected, String action) {
+        if (status != expected) {
+            throw new IllegalStateException("Transition refusée : " + status + " n'est pas " + action);
+        }
     }
 
     /** Fin de la période bloquée : la fin prévue plus la marge de préparation. */

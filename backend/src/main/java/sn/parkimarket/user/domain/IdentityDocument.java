@@ -88,8 +88,16 @@ public class IdentityDocument extends BaseEntity {
         this.deletedAt = when;
     }
 
-    /** Utilisable pour louer : validée et non périmée à cette date. */
-    public boolean isValidOn(LocalDate date) {
-        return deletedAt == null && status == IdentityStatus.VALIDE && (expiresOn == null || !expiresOn.isBefore(date));
+    /**
+     * Utilisable pour louer : validée, non périmée à cette date, et validée par l'administrateur (valable partout) ou
+     * au guichet de cet établissement (valable chez lui seulement).
+     *
+     * @param parkingId établissement concerné, {@code null} pour la plateforme entière
+     */
+    public boolean isValidFor(LocalDate date, UUID parkingId) {
+        return deletedAt == null
+                && status == IdentityStatus.VALIDE
+                && (expiresOn == null || !expiresOn.isBefore(date))
+                && (reviewedAtParkingId == null || reviewedAtParkingId.equals(parkingId));
     }
 }

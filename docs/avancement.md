@@ -7,7 +7,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Étapes 2.1 à 2.3 validées ; 2.4 à 2.12 faites (15/12/2026), CI verte, à vérifier par vous : le lot n'est pas marqué validé. Voir `docs/bilan-lot2.md` |
-| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : découpage 3.1 à 3.14 validé (15/12/2026) ; 3.1 à 3.3 validées ; 3.4 identité du client faite, à vérifier |
+| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : découpage 3.1 à 3.14 validé (15/12/2026) ; 3.1 à 3.4 validées ; 3.5 paiement en ligne fait, à vérifier |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
@@ -57,6 +57,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 15/12/2026 · 3.2 Taux de commission avec historique sans chevauchement et taux figés, paramètres généraux, journal d'audit consultable (F-ADM-31, F-ADM-50, F-ADM-53, section 8.2)
 - 15/12/2026 · 3.3 Réservations, marge de préparation figée, maintenance, calendrier public, exclusion sans double réservation sous concurrence (RG-02, RG-10, RG-11, F-PRO-05, F-PRO-15, F-CLI-20)
 - 15/12/2026 · 3.4 Identité du client : pièces, validation par l'admin ou au guichet, dates du conducteur, numéros masqués, photo visible selon la réservation (F-CLI-05, F-ADM-12, RG-14, SEC-10)
+- 15/12/2026 · 3.5 Paiement en ligne : passerelle et faux service, webhook signé et idempotent, clé d'idempotence, expiration à 15 min (ShedLock), paiement tardif rétabli ou remboursé, plafond de 3 réservations en attente (8.6, SEC-07, F-CLI-26)
 
 ## Reporté aux lots suivants
 
@@ -69,7 +70,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Avec leurs lots : pipe des montants FCFA, adresses des liens de l'en-tête et du pied de page.
 - Lot 2, avec les annonces (2.7, 2.8) : un compte suspendu (F-ADM-10) masque les annonces de tous ses
   établissements, comme RG-04.
-- Lot 3 : pièce d'identité du client contrôlable aussi par l'établissement au guichet (F-CLI-05).
+- Mise en production : le numéro de pièce d'identité est stocké tel quel (3.4) ; le chiffrer, ou ne plus le demander (SEC-10).
 - Lot 6 : image de partage générée (Syne et Figtree dans Docker), pages ville × catégorie (SEO-20), guides (SEO-21).
 - Mise en production : stockage Cloudinary derrière `FileStorage` (construit à l'étape 2.3, `CLOUDINARY_URL` ;
   le stockage S3 n'est plus nécessaire) et fournisseur SMS (sans eux, l'API ne

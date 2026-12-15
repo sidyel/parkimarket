@@ -36,8 +36,11 @@ public class ClientIdentityService {
     private static final Set<ReservationStatus> RECENT =
             EnumSet.of(ReservationStatus.TERMINEE, ReservationStatus.NON_PRESENTE, ReservationStatus.EN_LITIGE);
 
-    /** @param avatarId identifiant de la photo dans le stockage, {@code null} sans photo ou sans droit */
-    public record ClientView(IdentityService.Overview identity, String avatarId) {}
+    /**
+     * @param avatarId identifiant de la photo dans le stockage, {@code null} sans photo
+     * @param verifiedHere identité vérifiée pour cet établissement : par l'administrateur, ou à son propre guichet
+     */
+    public record ClientView(IdentityService.Overview identity, String avatarId, boolean verifiedHere) {}
 
     private final ReservationRepository reservations;
     private final ParkingAccess parkings;
@@ -52,7 +55,8 @@ public class ClientIdentityService {
         Reservation reservation = visible(ownerId, reservationId, false);
         return new ClientView(
                 identity.overview(reservation.getClientId()),
-                users.findById(reservation.getClientId()).orElseThrow().getAvatarPublicId());
+                users.findById(reservation.getClientId()).orElseThrow().getAvatarPublicId(),
+                identity.isVerified(reservation.getClientId(), reservation.getParkingId()));
     }
 
     /** F-CLI-05 : validation au guichet, sur présentation des originaux. Un doute se règle avec l'administrateur. */

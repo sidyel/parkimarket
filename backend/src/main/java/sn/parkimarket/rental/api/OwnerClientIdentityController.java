@@ -36,12 +36,18 @@ public class OwnerClientIdentityController {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
             IdentityResponse identity,
 
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "Vérifiée par l'administrateur, ou à votre guichet : valable chez vous seulement")
+            boolean verifiedHere,
+
             @Schema(description = "Photo de profil, adresse signée à durée limitée")
             ImageSet photo) {
 
         static Response of(ClientIdentityService.ClientView view, ImageUrls images) {
             return new Response(
                     IdentityResponse.of(view.identity()),
+                    view.verifiedHere(),
                     view.avatarId() == null ? null : images.privateImage(view.avatarId()));
         }
     }

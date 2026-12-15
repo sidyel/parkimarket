@@ -153,16 +153,25 @@ public class IdentityService {
         audit.record("IDENTITY_DOCUMENT_REMOVED", "IDENTITY_DOCUMENT", documentId, null, null, ip);
     }
 
-    /** Identité vérifiée aujourd'hui : une pièce d'identité et un permis, validés et non périmés. */
+    /** Identité vérifiée par l'administrateur, donc valable sur toute la plateforme. */
     @Transactional(readOnly = true)
     public boolean isVerified(UUID userId) {
-        return verified(documents.findByUserIdAndDeletedAtIsNullOrderByCreatedAt(userId), today());
+        return isVerified(userId, null);
     }
 
-    /** Appelé avant « Véhicule remis » (3.8) : la remise reste refusée tant que l'identité n'est pas validée. */
+    /**
+     * Identité vérifiée pour cet établissement : validée par l'administrateur, ou au guichet de cet établissement
+     * seulement. Une pièce d'identité et un permis, non périmés aujourd'hui.
+     */
     @Transactional(readOnly = true)
-    public void requireVerified(UUID userId) {
-        if (!isVerified(userId)) {
+    public boolean isVerified(UUID userId, UUID parkingId) {
+        return verified(documents.findByUserIdAndDeletedAtIsNullOrderByCreatedAt(userId), today(), parkingId);
+    }
+
+    /** Appelé avant « Véhicule remis » (3.8) : la remise reste refusée tant que l'identité n'est pas validée ici. */
+    @Transactional(readOnly = true)
+    public void requireVerified(UUID userId, UUID parkingId) {
+        if (!isVerified(userId, parkingId)) {
             throw new ApiException(
                     HttpStatus.CONFLICT, IDENTITY_NOT_VERIFIED, "L'identité du client n'est pas encore validée.");
         }
@@ -177,10 +186,10 @@ public class IdentityService {
                         && document.getExpiresOn().isBefore(date));
     }
 
-    /** À appeler après toute décision sur une pièce. */
+    /** À appeler après toute décision sur une pièce : l'indicateur du compte ne compte que l'administrateur. */
     void syncVerified(User user) {
         user.changeIdentityVerified(
-                verified(documents.findByUserIdAndDeletedAtIsNullOrderByCreatedAt(user.getId()), today()));
+                verified(documents.findByUserIdAndDeletedAtIsNullOrderByCreatedAt(user.getId()), today(), null));
     }
 
     Overview overviewOf(User user, List<IdentityDocument> current) {
@@ -190,15 +199,15 @@ public class IdentityService {
                 user.getLastName(),
                 user.getBirthDate(),
                 user.getLicenseDate(),
-                verified(current, today()),
+                verified(current, today(), null),
                 current.stream().map(IdentityService::view).toList());
     }
 
-    static boolean verified(List<IdentityDocument> current, LocalDate on) {
-        boolean identity =
-                current.stream().anyMatch(document -> !document.getType().isLicense() && document.isValidOn(on));
-        boolean license =
-                current.stream().anyMatch(document -> document.getType().isLicense() && document.isValidOn(on));
+    static boolean verified(List<IdentityDocument> current, LocalDate on, UUID parkingId) {
+        boolean identity = current.stream()
+                .anyMatch(document -> !document.getType().isLicense() && document.isValidFor(on, parkingId));
+        boolean license = current.stream()
+                .anyMatch(document -> document.getType().isLicense() && document.isValidFor(on, parkingId));
         return identity && license;
     }
 
