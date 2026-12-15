@@ -21,6 +21,13 @@ Migration V22 : vue `listing_search` (une ligne par annonce visible), index, ré
 `/location-voiture`, `/location-4x4`, `/voiture-a-vendre`, suivies de la ville et du quartier ; filtres dans
 l'adresse. Test à 10 000 annonces exécuté par la CI.
 
+### 2.9 Fiches (F-CLI-14, F-CLI-15)
+
+`GET /public/listings/code/{code}` et `GET /public/parkings/{slug}` ; écrans `/vehicule/...` et
+`/etablissement/...`. Aucune donnée privée, 404 si non visible, 301 si l'adresse a changé. Pas de migration :
+l'adresse d'un établissement ne change jamais et le code court identifie l'annonce, l'historique d'adresses
+prévu est donc inutile.
+
 ## Résultats
 
 ### 2.7 Annonces et modération — faite
@@ -65,3 +72,22 @@ l'adresse. Test à 10 000 annonces exécuté par la CI.
   100 requêtes par minute et par adresse, c'est peu pour un établissement qui travaille vite, surtout
   derrière une adresse partagée d'opérateur mobile. Réglage `security.requests.max_per_minute`, à revoir.
 - Routes de l'espace et de l'administration chargées à la demande (budget du paquet initial).
+
+### 2.9 Fiches — faite
+
+- Fait : fiche annonce (galerie, repères, caractéristiques, équipements, conditions, prix détaillés,
+  établissement), barre de prix collée en bas sur téléphone, page établissement (bannière, logo, horaires,
+  services, photos, annonces à louer et à vendre), 404 et 301.
+- Tests ajoutés : `PublicPagesIT` (contenu, absence de plaque, téléphone et NINEA, RG-04) ; parcours
+  prolongé (fiche, établissement, 301, 404).
+- Choix faits sans vous : badge « Documents vérifiés » affiché sur la fiche ; adresse de l'établissement
+  affichée quand elle est renseignée ; les annonces d'un établissement sont chargées 20 par 20.
+- Écarts avec la maquette : pas de réservation, de paiement, de dates ni de bouton « Contacter » (lots 3
+  et 4) ; pas de note ni d'avis ; pas de calendrier ni de carte ; « Répond en moins d'une heure » absent ;
+  galerie à faire défiler au lieu de la mosaïque ; la barre du bas n'a pas de bouton « Réserver ».
+- À tester sur téléphone : faire défiler les photos au doigt, la barre de prix en bas, les liens vers
+  l'établissement, les horaires.
+
+- Budget du paquet initial : seuil d'avertissement relevé de 550 à 600 Ko (brut). Le poids transféré est
+  de 136 Ko, sous les 250 Ko de UX-23 ; à surveiller à la clôture (2.12).
+- CI de la 2.8 : verte sur les quatre jobs (parcours compris).

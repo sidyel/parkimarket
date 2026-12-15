@@ -71,6 +71,7 @@ public class ListingSearchRepository {
         Map<String, Object> values = new HashMap<>();
         clauses.add("s.type = :type");
         values.put("type", criteria.type().name());
+        add(clauses, values, "s.parking_slug = :parking", "parking", criteria.parkingSlug());
         add(clauses, values, "s.city_slug = :city", "city", criteria.citySlug());
         add(clauses, values, "s.district_slug = :district", "district", criteria.districtSlug());
         add(clauses, values, "s.brand_id = :brand", "brand", criteria.brandId());

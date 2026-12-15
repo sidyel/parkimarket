@@ -23,7 +23,8 @@ public record SearchCriteria(
         boolean airConditioning,
         String keyword,
         Sort sort,
-        int page) {
+        int page,
+        String parkingSlug) {
 
     /** F-CLI-12 ; la note arrive avec les avis, la distance avec la carte (lot 4). */
     public enum Sort {

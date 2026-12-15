@@ -1,0 +1,122 @@
+<div class="park pm-container">
+  @if (parking(); as item) {
+    @if (item.banner; as banner) {
+      <img
+        class="park__banner"
+        width="1600"
+        height="500"
+        [src]="banner.src"
+        [srcset]="banner.srcset"
+        sizes="100vw"
+        alt=""
+      />
+    }
+    <div class="park__head">
+      @if (item.logo; as logo) {
+        <img class="park__logo" width="72" height="72" [src]="logo.src" alt="" />
+      }
+      <div>
+        <h1 class="heading-1">{{ item.name }}</h1>
+        <p class="park__muted">
+          {{ 'establishments.types.' + item.type | translate }} ·
+          {{ item.districtName ? item.districtName + ', ' : '' }}{{ item.cityName }} ·
+          {{ 'listing.memberSince' | translate: { year: item.memberSince } }}
+        </p>
+        @if (item.verified) {
+          <pm-badge variant="verified">{{ 'card.verified' | translate }}</pm-badge>
+        }
+      </div>
+    </div>
+
+    @if (item.description) {
+      <p class="park__description">{{ item.description }}</p>
+    }
+
+    <div class="park__info">
+      <section class="park__card">
+        <h2 class="heading-3">{{ 'parkingPage.practical' | translate }}</h2>
+        @if (item.address) {
+          <p>{{ item.address }}</p>
+        }
+        @if (item.services.length) {
+          <p>
+            @for (service of item.services; track service) {
+              <span class="park__tag">{{ 'parkingPage.service.' + service | translate }}</span>
+            }
+          </p>
+        }
+        @if (item.acceptsCash) {
+          <p>{{ 'parkingPage.cash' | translate }}</p>
+        }
+      </section>
+      @if (item.openingHours.length) {
+        <section class="park__card">
+          <h2 class="heading-3">{{ 'parkingPage.hours' | translate }}</h2>
+          <dl class="park__hours">
+            @for (number of days; track number) {
+              @if (day(number); as entry) {
+                <div>
+                  <dt>{{ 'parkingPage.day.' + number | translate }}</dt>
+                  <dd>
+                    @if (entry.closed) {
+                      {{ 'parkingPage.closed' | translate }}
+                    } @else if (entry.allDay) {
+                      {{ 'parkingPage.allDay' | translate }}
+                    } @else {
+                      {{ entry.opensAt }} – {{ entry.closesAt }}
+                    }
+                  </dd>
+                </div>
+              }
+            }
+          </dl>
+        </section>
+      }
+    </div>
+
+    @if (item.photos.length) {
+      <ul class="park__photos">
+        @for (photo of item.photos; track photo.src) {
+          <li>
+            <img
+              width="400"
+              height="300"
+              loading="lazy"
+              [src]="photo.src"
+              [srcset]="photo.srcset"
+              sizes="240px"
+              [alt]="'parkingPage.photo' | translate: { name: item.name, index: $index + 1 }"
+            />
+          </li>
+        }
+      </ul>
+    }
+
+    @for (section of sections(); track section.type) {
+      @if (section.total) {
+        <section>
+          <h2 class="heading-2">
+            {{ 'parkingPage.' + section.type | translate: { count: section.total } }}
+          </h2>
+          <div class="park__listings">
+            @for (card of section.items; track card.id) {
+              <pm-listing-card [card]="card" />
+            }
+          </div>
+          @if (section.items.length < section.total) {
+            <button pmButton variant="secondary" type="button" (click)="more(section)">
+              {{ 'parkingPage.more' | translate }}
+            </button>
+          }
+        </section>
+      }
+    }
+  } @else if (missing()) {
+    <div class="park__gone">
+      <h1 class="heading-1">{{ 'parkingPage.goneTitle' | translate }}</h1>
+      <a routerLink="/location-voiture">{{ 'listing.seeOthers' | translate }}</a>
+    </div>
+  } @else {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</div>

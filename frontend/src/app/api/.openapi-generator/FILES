@@ -22,6 +22,7 @@ api/owner-vehicles.service.ts
 api/password-reset.service.ts
 api/profile.service.ts
 api/public-listings.service.ts
+api/public-parkings.service.ts
 api/referentials.service.ts
 api/registration.service.ts
 configuration.ts
@@ -68,6 +69,8 @@ model/photo-order-request.ts
 model/profile-input.ts
 model/profile-options.ts
 model/public-listing.ts
+model/public-parking.ts
+model/public-vehicle.ts
 model/reasoned-decision-request.ts
 model/referential-input.ts
 model/referential-item.ts

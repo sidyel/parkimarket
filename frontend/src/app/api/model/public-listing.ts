@@ -9,7 +9,10 @@
  */
 import { Sale } from './sale';
 import { Rental } from './rental';
+import { Terms } from './terms';
 import { ImageSet } from './image-set';
+import { PublicParking } from './public-parking';
+import { PublicVehicle } from './public-vehicle';
 
 
 export interface PublicListing { 
@@ -20,7 +23,14 @@ export interface PublicListing {
     path: string;
     rental?: Rental;
     sale?: Sale;
+    /**
+     * Conditions de location
+     */
+    conditions?: Terms;
     photos: Array<ImageSet>;
+    vehicle: PublicVehicle;
+    parking: PublicParking;
+    publishedAt?: string;
 }
 export enum PublicListingTypeEnum {
     Location = 'LOCATION',

@@ -78,6 +78,14 @@ export const routes: Routes = [
     path: 'verification',
     loadComponent: () => import('./public/auth/verify/verify').then((m) => m.Verify),
   },
+  {
+    path: 'vehicule/:slug',
+    loadComponent: () => import('./public/listing/listing-page').then((m) => m.ListingPage),
+  },
+  {
+    path: 'etablissement/:slug',
+    loadComponent: () => import('./public/parking/parking-page').then((m) => m.ParkingPage),
+  },
   ...searchRoutes('location-voiture', 'LOCATION'),
   ...searchRoutes('location-4x4', 'LOCATION', '4x4'),
   ...searchRoutes('voiture-a-vendre', 'VENTE'),

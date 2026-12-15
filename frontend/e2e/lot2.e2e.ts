@@ -251,6 +251,26 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(
       visitor.getByRole('link', { name: new RegExp(`Marque ${stamp} Essai 2020 à Dakar`) }),
     ).toBeVisible();
+
+    // F-CLI-14, F-CLI-15 : la fiche puis l'établissement, sans donnée privée.
+    await visitor.getByRole('link', { name: new RegExp(`Marque ${stamp} Essai 2020 à Dakar`) }).click();
+    await expect(
+      visitor.getByRole('heading', { name: `Marque ${stamp} Essai 2020 à Dakar`, level: 1 }),
+    ).toBeVisible();
+    await expect(visitor.getByText(`DK${stamp}`)).toHaveCount(0);
+    const address = visitor.url();
+    await visitor.getByRole('link', { name: `Parc ${stamp}` }).first().click();
+    await expect(visitor.getByRole('heading', { name: `Parc ${stamp}`, level: 1 })).toBeVisible();
+    await expect(visitor.getByRole('heading', { name: 'À louer (1)' })).toBeVisible();
+
+    // SEO-02 : une ancienne adresse redirige, une annonce inconnue répond 404.
+    const code = address.slice(address.lastIndexOf('-') + 1);
+    const old = await visitor.request.get(`${E2E.site}/vehicule/ancien-titre-${code}`, {
+      maxRedirects: 0,
+    });
+    expect(old.status()).toBe(301);
+    expect(old.headers()['location']).toContain(new URL(address).pathname);
+    expect((await visitor.request.get(`${E2E.site}/vehicule/inconnu-zzzzzz`)).status()).toBe(404);
     await visitorContext.close();
   });
 });

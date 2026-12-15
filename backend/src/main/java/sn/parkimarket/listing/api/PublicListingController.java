@@ -55,7 +55,8 @@ public class PublicListingController {
             @RequestParam(defaultValue = "false") boolean airConditioning,
             @RequestParam(required = false) @Size(max = 80) String q,
             @RequestParam(defaultValue = "RECENT") SearchCriteria.Sort sort,
-            @RequestParam(defaultValue = "1") @Min(1) @Max(MAX_PAGE) int page) {
+            @RequestParam(defaultValue = "1") @Min(1) @Max(MAX_PAGE) int page,
+            @RequestParam(required = false) String parking) {
         return SearchResponse.of(
                 search.search(new SearchCriteria(
                         type,
@@ -75,13 +76,20 @@ public class PublicListingController {
                         airConditioning,
                         q,
                         sort,
-                        page)),
+                        page,
+                        parking)),
                 images);
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getPublicListing")
     public PublicListingResponse get(@PathVariable UUID id) {
-        return PublicListingResponse.of(listings.visible(id), images);
+        return PublicListingResponse.of(listings.byId(id), images);
+    }
+
+    @GetMapping(value = "/code/{code}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getPublicListingByCode")
+    public PublicListingResponse byCode(@PathVariable String code) {
+        return PublicListingResponse.of(listings.byCode(code), images);
     }
 }

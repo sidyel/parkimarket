@@ -814,5 +814,56 @@
     "previous": "Page précédente",
     "next": "Page suivante",
     "pageOf": "Page {{page}} sur {{pages}}"
+  },
+  "listing": {
+    "back": "Voir les véhicules à {{city}}",
+    "photos": "Photos du véhicule",
+    "documentsVerified": "Documents vérifiés",
+    "seats": "Places",
+    "kmIncluded": "Kilométrage inclus par jour",
+    "about": "À propos de ce véhicule",
+    "details": "Caractéristiques",
+    "trim": "Finition",
+    "color": "Couleur",
+    "doors": "Portes",
+    "mileage": "Kilométrage",
+    "yes": "Oui",
+    "conditions": "Conditions",
+    "driver": "Sans chauffeur : conducteur de {{age}} ans minimum, permis depuis {{years}} ans.",
+    "depositRule": "Caution de {{amount}} versée au retrait, rendue au retour.",
+    "extraKm": "Kilomètre supplémentaire : {{amount}}.",
+    "establishment": "L’établissement",
+    "memberSince": "sur ParkiMarket depuis {{year}}",
+    "price": "Prix",
+    "soon": "La réservation en ligne arrive bientôt.",
+    "goneTitle": "Cette annonce n’est plus disponible",
+    "goneText": "Elle a été retirée ou n’existe pas.",
+    "seeOthers": "Voir d’autres véhicules"
+  },
+  "parkingPage": {
+    "practical": "Informations pratiques",
+    "cash": "Paiement en espèces accepté",
+    "hours": "Horaires",
+    "closed": "Fermé",
+    "allDay": "Ouvert 24 h/24",
+    "photo": "Photo {{index}} de {{name}}",
+    "LOCATION": "À louer ({{count}})",
+    "VENTE": "À vendre ({{count}})",
+    "more": "Voir plus",
+    "goneTitle": "Cet établissement n’est pas disponible",
+    "service": {
+      "LAVAGE": "Lavage",
+      "GARDIENNAGE": "Gardiennage",
+      "LIVRAISON": "Livraison"
+    },
+    "day": {
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi",
+      "7": "Dimanche"
+    }
   }
 }

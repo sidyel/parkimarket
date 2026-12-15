@@ -1,0 +1,216 @@
+<div class="fiche pm-container">
+  @if (listing(); as item) {
+    @let rental = item.rental;
+    @let sale = item.sale;
+    <a
+      class="fiche__back"
+      [routerLink]="[
+        '/',
+        item.type === 'VENTE' ? 'voiture-a-vendre' : 'location-voiture',
+        item.parking.citySlug,
+      ]"
+    >
+      {{ 'listing.back' | translate: { city: item.parking.cityName } }}
+    </a>
+    <pm-gallery
+      [photos]="item.photos"
+      [alt]="
+        'card.alt.' + item.type | translate: { title: item.title, city: item.parking.cityName }
+      "
+    />
+
+    <div class="fiche__columns">
+      <div class="fiche__main">
+        <div class="fiche__badges">
+          @if (item.parking.verified) {
+            <pm-badge variant="verified">{{ 'card.verified' | translate }}</pm-badge>
+          }
+          @if (item.vehicle.documentsVerified) {
+            <pm-badge variant="verified">{{ 'listing.documentsVerified' | translate }}</pm-badge>
+          }
+          @if (rental?.chauffeurPricePerDay !== undefined) {
+            <pm-badge variant="neutral">{{ 'card.chauffeur' | translate }}</pm-badge>
+          }
+        </div>
+        <h1 class="heading-1">{{ item.title }}</h1>
+        <p class="fiche__muted">
+          <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>,
+          {{ item.parking.districtName || item.parking.cityName }}
+        </p>
+
+        @if (facts().length) {
+          <dl class="fiche__facts">
+            @for (fact of facts(); track fact.label) {
+              <div>
+                <dt>{{ fact.label | translate }}</dt>
+                <dd>{{ fact.key ? (fact.key | translate) : fact.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+
+        @if (item.description) {
+          <h2 class="heading-2">{{ 'listing.about' | translate }}</h2>
+          <p class="fiche__description">{{ item.description }}</p>
+        }
+
+        <h2 class="heading-2">{{ 'listing.details' | translate }}</h2>
+        <dl class="fiche__rows">
+          @for (row of details(); track row.label) {
+            <div>
+              <dt>{{ row.label | translate }}</dt>
+              <dd>{{ row.value }}</dd>
+            </div>
+          }
+          @if (item.vehicle.airConditioning) {
+            <div>
+              <dt>{{ 'card.airConditioning' | translate }}</dt>
+              <dd>{{ 'listing.yes' | translate }}</dd>
+            </div>
+          }
+        </dl>
+        @if (item.vehicle.equipments.length) {
+          <ul class="fiche__tags">
+            @for (equipment of item.vehicle.equipments; track equipment) {
+              <li>{{ equipment }}</li>
+            }
+          </ul>
+        }
+
+        @if (item.conditions; as conditions) {
+          <h2 class="heading-2">{{ 'listing.conditions' | translate }}</h2>
+          <ul>
+            <li>
+              {{
+                'listing.driver'
+                  | translate: { age: conditions.minDriverAge, years: conditions.minLicenseYears }
+              }}
+            </li>
+            @if (deposit(); as amount) {
+              <li>{{ 'listing.depositRule' | translate: { amount: amount | fcfa } }}</li>
+            }
+            @if (conditions.extraKmPrice) {
+              <li>
+                {{ 'listing.extraKm' | translate: { amount: conditions.extraKmPrice | fcfa } }}
+              </li>
+            }
+          </ul>
+        }
+
+        @if (sale?.maintenanceHistory) {
+          <h2 class="heading-2">{{ 'listings.fields.history' | translate }}</h2>
+          <p class="fiche__description">{{ sale!.maintenanceHistory }}</p>
+        }
+
+        <h2 class="heading-2">{{ 'listing.establishment' | translate }}</h2>
+        <a class="fiche__parking" [routerLink]="['/etablissement', item.parking.slug]">
+          @if (item.parking.logo; as logo) {
+            <img width="56" height="56" loading="lazy" [src]="logo.src" alt="" />
+          }
+          <span>
+            <strong>{{ item.parking.name }}</strong>
+            <span class="fiche__muted">
+              {{ 'listing.memberSince' | translate: { year: item.parking.memberSince } }}
+            </span>
+          </span>
+        </a>
+      </div>
+
+      <aside class="fiche__price" [attr.aria-label]="'listing.price' | translate">
+        @if (rental) {
+          <p class="fiche__amount">
+            <strong>{{ rental.pricePerDay | fcfa }}</strong> {{ 'card.perDay' | translate }}
+          </p>
+          <dl class="fiche__rows">
+            @if (rental.pricePerWeek) {
+              <div>
+                <dt>{{ 'listings.fields.pricePerWeek' | translate }}</dt>
+                <dd>{{ rental.pricePerWeek | fcfa }}</dd>
+              </div>
+            }
+            @if (rental.pricePerMonth) {
+              <div>
+                <dt>{{ 'listings.fields.pricePerMonth' | translate }}</dt>
+                <dd>{{ rental.pricePerMonth | fcfa }}</dd>
+              </div>
+            }
+            @if (rental.chauffeurPricePerDay !== undefined) {
+              <div>
+                <dt>{{ 'listings.fields.chauffeurPrice' | translate }}</dt>
+                <dd>{{ rental.chauffeurPricePerDay | fcfa }}</dd>
+              </div>
+            }
+            @for (option of rental.options; track option.name) {
+              <div>
+                <dt>{{ option.name }} ({{ 'listings.unit.' + option.pricingUnit | translate }})</dt>
+                <dd>{{ option.price | fcfa }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'listings.fields.minDays' | translate }}</dt>
+              <dd>{{ rental.minDays }}</dd>
+            </div>
+          </dl>
+        }
+        @if (sale) {
+          <p class="fiche__amount">
+            <strong>{{ sale.price | fcfa }}</strong>
+          </p>
+          <dl class="fiche__rows">
+            @if (sale.negotiable) {
+              <div>
+                <dt>{{ 'listings.fields.negotiable' | translate }}</dt>
+                <dd>{{ 'listing.yes' | translate }}</dd>
+              </div>
+            }
+            @if (sale.condition) {
+              <div>
+                <dt>{{ 'listings.fields.condition' | translate }}</dt>
+                <dd>{{ 'listings.condition.' + sale.condition | translate }}</dd>
+              </div>
+            }
+            @if (sale.warrantyMonths) {
+              <div>
+                <dt>{{ 'listings.fields.warranty' | translate }}</dt>
+                <dd>{{ sale.warrantyMonths }}</dd>
+              </div>
+            }
+            @if (sale.depositAmount) {
+              <div>
+                <dt>{{ 'listings.fields.depositAmount' | translate }}</dt>
+                <dd>{{ sale.depositAmount | fcfa }}</dd>
+              </div>
+            }
+          </dl>
+        }
+        <p class="fiche__muted">{{ 'listing.soon' | translate }}</p>
+      </aside>
+    </div>
+
+    <!-- UX-06 : le prix reste sous le pouce sur téléphone. -->
+    <div class="fiche__bar">
+      @if (rental) {
+        <span
+          ><strong>{{ rental.pricePerDay | fcfa }}</strong> {{ 'card.perDay' | translate }}</span
+        >
+      }
+      @if (sale) {
+        <span
+          ><strong>{{ sale.price | fcfa }}</strong></span
+        >
+      }
+      <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>
+    </div>
+  } @else if (missing()) {
+    <div class="fiche__gone">
+      <h1 class="heading-1">{{ 'listing.goneTitle' | translate }}</h1>
+      <p>{{ 'listing.goneText' | translate }}</p>
+      <a routerLink="/location-voiture">{{ 'listing.seeOthers' | translate }}</a>
+    </div>
+  } @else {
+    <div role="status" [attr.aria-label]="'establishments.loading' | translate">
+      <span class="fiche__skeleton fiche__skeleton--photo"></span>
+      <span class="fiche__skeleton"></span>
+    </div>
+  }
+</div>

@@ -31,4 +31,6 @@ public interface ListingRepository extends JpaRepository<Listing, UUID> {
     /** RG-04 : la vue {@code visible_listings} est la seule définition de la visibilité. */
     @Query(value = "SELECT count(*) > 0 FROM visible_listings WHERE id = :id", nativeQuery = true)
     boolean isVisible(@Param("id") UUID id);
+
+    Optional<Listing> findByShortCodeAndDeletedAtIsNull(String shortCode);
 }

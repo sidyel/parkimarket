@@ -1,0 +1,96 @@
+.park {
+  padding-block: var(--space-6) var(--space-12);
+}
+
+.park__banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+.park__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+
+.park__head h1 {
+  margin: 0;
+}
+
+.park__logo {
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.park__muted {
+  color: var(--ink-muted);
+}
+
+.park__description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.park__info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.park__card {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.park__tag {
+  display: inline-block;
+  margin-right: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sand);
+}
+
+.park__hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-1);
+}
+
+.park__hours dd {
+  margin: 0;
+}
+
+.park__photos {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.park__photos img {
+  width: 240px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.park__listings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.park__gone {
+  padding-block: var(--space-12);
+  text-align: center;
+}

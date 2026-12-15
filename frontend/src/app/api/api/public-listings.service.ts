@@ -93,6 +93,61 @@ export class PublicListingsService extends BaseService {
     }
 
     /**
+     * @endpoint get /api/v1/public/listings/code/{code}
+     * @param code 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getPublicListingByCode(code: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PublicListing>;
+    public getPublicListingByCode(code: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PublicListing>>;
+    public getPublicListingByCode(code: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PublicListing>>;
+    public getPublicListingByCode(code: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (code === null || code === undefined) {
+            throw new Error('Required parameter code was null or undefined when calling getPublicListingByCode.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/public/listings/code/${this.configuration.encodeParam({name: "code", value: code, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<PublicListing>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * @endpoint get /api/v1/public/listings
      * @param type 
      * @param city 
@@ -112,14 +167,15 @@ export class PublicListingsService extends BaseService {
      * @param q 
      * @param sort 
      * @param page 
+     * @param parking 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<SearchResult>;
-    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<SearchResult>>;
-    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<SearchResult>>;
-    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, parking?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<SearchResult>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, parking?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<SearchResult>>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, parking?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<SearchResult>>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, parking?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -280,6 +336,15 @@ export class PublicListingsService extends BaseService {
             localVarQueryParameters,
             'page',
             <any>page,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'parking',
+            <any>parking,
             QueryParamStyle.Form,
             true,
         );

@@ -37,6 +37,8 @@ export * from './photo-order-request';
 export * from './profile-input';
 export * from './profile-options';
 export * from './public-listing';
+export * from './public-parking';
+export * from './public-vehicle';
 export * from './reasoned-decision-request';
 export * from './referential-input';
 export * from './referential-item';

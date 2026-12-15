@@ -21,6 +21,8 @@ public interface ParkingRepository extends JpaRepository<Parking, UUID> {
 
     boolean existsBySlug(String slug);
 
+    Optional<Parking> findBySlugAndDeletedAtIsNull(String slug);
+
     Page<Parking> findByRecheckRequestedAtIsNotNullAndDeletedAtIsNull(Pageable page);
 
     /** @param text motif {@code LIKE} en minuscules, caractère d'échappement {@code !} */
