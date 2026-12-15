@@ -120,3 +120,14 @@ valeur par défaut qu'il a appliquée en attendant.
 | Annonces « à la une » de l'accueil (F-CLI-10) | Les plus récentes tant que les mises en avant sont désactivées | Validé (15/12/2026) |
 | Établissements populaires (F-CLI-10) | Ceux qui ont le plus d'annonces, faute d'avis | Validé (15/12/2026) |
 | Adresse d'un établissement (SEO-02) | Elle ne change pas quand le nom change : plus simple, et aucun lien cassé (écart assumé avec SEO-02) | Validé (15/12/2026) |
+| Base de commission d'une location (8.2, 3.1) | Location + chauffeur + options − remise de durée. Exclus : caution et frais de service | Validé (15/12/2026) |
+| Taux en points de base (3.1) | 1 000 = 10 %, 250 = 2,5 % ; calcul en entiers, arrondi à l'unité inférieure (RG-01) | À valider |
+| Paiement direct, commission (8.4, 3.1) | Taux figé à la création de la réservation ; commission créée à l'encaissement, sur le montant réellement reçu | Validé (15/12/2026) |
+| Mode mixte, petit acompte (8.1, 3.1) | Si l'acompte est inférieur à la commission, tout l'acompte est retenu et l'établissement doit le reste (test : acompte de 5 % sur l'exemple 8.3) | Validé (15/12/2026) |
+| Absence du client (8.4, 3.6) | `NON_PRESENTE` 2 h après le début (réglable), sans commission ; après 2 absences, plus de paiement direct sans acompte (`no_show_count`) | Validé (15/12/2026) |
+| Client qui répond « non » à la confirmation d'encaissement (8.4, 3.6) | Alerte dans « À traiter » et commission bloquée, en attendant les litiges du lot 5 | Validé (15/12/2026) |
+| Libération des fonds (8.7, lot 3) | Actions de l'établissement « Véhicule remis » (`CONFIRMEE` → `EN_COURS`) et « Véhicule rendu » (`EN_COURS` → `TERMINEE`), sans photos ; fonds libérés au retour, ou automatiquement après un délai réglable (48 h après la fin prévue). Aucun statut n'est déduit d'une date | Validé (15/12/2026) |
+| Exports CSV (F-ADM-30, F-PRO-61) | Séparateur « ; », UTF-8 avec BOM, pour Excel en français ; pas de fichier Excel | Validé (15/12/2026) |
+| Prorata hebdomadaire et mensuel (RG-13, 3.1) | Prix du forfait × jours ÷ 7 (ou 30), arrondi à l'unité inférieure ; un forfait plus cher que le prix par jour est ignoré | À valider |
+| Chauffeur (RG-13, 3.1) | Facturé au prix de l'annonce par jour, sans remise de durée | À valider |
+| Frais de service (8.2, 3.1) | Pris sur la base de commission, ajoutés au total ; pour un paiement direct, l'application passe 0 (la plateforme ne peut pas les encaisser) | À valider |

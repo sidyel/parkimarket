@@ -7,7 +7,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Étapes 2.1 à 2.3 validées ; 2.4 à 2.12 faites (15/12/2026), CI verte, à vérifier par vous : le lot n'est pas marqué validé. Voir `docs/bilan-lot2.md` |
-| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
+| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : découpage 3.1 à 3.14 validé (15/12/2026) ; 3.1 `PricingService` et `CommissionCalculator` faits, à vérifier |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
@@ -53,6 +53,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 15/12/2026 · 2.10 Accueil et liens réels de l'en-tête et du pied de page (F-CLI-10, SEO-22) · `f389fc6`
 - 15/12/2026 · 2.11 Référencement technique : modèles réglables, canonique, noindex, JSON-LD, plan du site, robots (SEO-01 à 05, 07 à 09) · `2d8af6f`
 - 15/12/2026 · 2.12 Clôture : mesure Lighthouse, parcours complet, bilan du lot · voir le commit suivant
+- 15/12/2026 · 3.1 PricingService et CommissionCalculator purs, couverture de 100 % exigée par le build ; les 3 cas de 8.3 (RG-01, RG-12, RG-13, F-CLI-22)
 
 ## Reporté aux lots suivants
 
