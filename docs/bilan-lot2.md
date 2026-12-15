@@ -139,3 +139,31 @@ réels ; un lien sans page reste caché, même si son module est activé.
   enrichis de Google une fois en ligne.
 - CI : les parcours servent désormais le site compilé (`e2e/support/serve-ssr.mjs`) au lieu de `ng serve`,
   qui dépassait la mémoire de l'exécuteur ; ils sont aussi deux fois plus rapides.
+
+### 2.12 Clôture du lot 2
+
+- Critère « Terminé quand » : **« Un parking validé publie un véhicule, visible et trouvable par un visiteur »**.
+  Rempli : le parcours `lot2.e2e.ts` (vert en local et en CI) fait demander un établissement par un client, le
+  fait valider par l'administrateur, publier un véhicule avec ses photos et son annonce, la fait modérer, puis un
+  visiteur sans compte la trouve sur l'accueil, par la recherche (ville, filtres), sur sa fiche et sur la page de
+  l'établissement ; l'adresse ancienne répond 301, l'inconnue 404, et un robot lit le HTML complet.
+- Mesure Lighthouse (téléphone, 4G simulée, site compilé avec compression comme Nginx, données des parcours) :
+
+  | Page | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Accueil | 80 | 100 | 100 | 100 | 2,8 s | 0 |
+  | Recherche | 73 | 100 | 100 | 100 | 2,4 s | 0 |
+  | Fiche | 81 | 100 | 100 | 100 | 2,3 s | 0 |
+
+  UX-20 : la recherche et la fiche tiennent le LCP de 2,5 s, **l'accueil non (2,8 s)** ; CLS à 0 partout.
+  UX-23 : 136,8 Ko de JavaScript initial compressés pour 250 Ko permis. Rien d'évident à gagner sans
+  autoriser un chargement différé de l'accueil ; à reprendre au lot 6 (polices hébergées par nous,
+  styles critiques). L'INP n'est pas mesuré ici (données réelles à suivre).
+- Accessibilité (ENF-06) : score Lighthouse 100 sur les trois pages ; le contrôle au clavier et sur un lecteur
+  d'écran reste à faire à la main.
+- Corrections de la clôture : feuille de polices Google chargée sans bloquer l'affichage ; parcours servis sur
+  le site compilé (mémoire de la CI) ; `ng serve` n'est plus utilisé par les parcours.
+- À tester à la main sur téléphone : accueil, recherche avec filtres (panneau), fiche (galerie au doigt),
+  page établissement, partage d'une fiche sur WhatsApp ; réglage de l'écran « Référencement » de l'administrateur ;
+  ouvrir `/sitemap.xml` et `/robots.txt`.
+- Le lot n'est pas marqué comme validé : c'est à vous de le faire après vos vérifications.

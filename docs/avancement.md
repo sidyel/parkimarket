@@ -6,7 +6,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
-| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels, 2.2 utilisateurs et 2.3 demande d'établissement validées (Cloudinary vérifié à la main)  ; 2.4 validation, 2.5 profil des établissements et 2.6 véhicules faites, à vérifier |
+| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Étapes 2.1 à 2.3 validées ; 2.4 à 2.12 faites (15/12/2026), CI verte, à vérifier par vous : le lot n'est pas marqué validé. Voir `docs/bilan-lot2.md` |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
@@ -47,6 +47,12 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 14/12/2026 · 2.4 Validation des établissements : « À traiter », validation, refus, correction, suspension, badge, rôle propriétaire, notifications (F-ADM-02, F-ADM-11, F-ADM-13) · `46aaf06`
 - 14/12/2026 · 2.5 Profil de l'établissement : logo, bannière, horaires, services, paiement direct, espace propriétaire ; NINEA et RCCM facultatifs, badge recontrôlé à leur changement (F-PRO-02, F-PRO-03, F-ADM-11) · `afb02a3`
 - 15/12/2026 · 2.6 Véhicules : saisie en trois étapes, photos, documents et badge « documents vérifiés », statuts manuels, modèles absents traités par l'administrateur, menu de l'espace propriétaire (F-PRO-10, F-PRO-11, F-PRO-12, F-PRO-14, F-ADM-02, RG-03)
+- 15/12/2026 · 2.7 Annonces et modération : annonces de location et de vente, conditions de location, vue publique visible (RG-04) (F-PRO-20, F-PRO-21, F-PRO-24, F-ADM-20) · `257c172`
+- 15/12/2026 · 2.8 Recherche publique : filtres, tris, pages lisibles, performance sur 10 000 annonces (F-CLI-11, F-CLI-12, ENF-01) · `3ea92f3`
+- 15/12/2026 · 2.9 Fiche annonce et page établissement : redirections 301 et 404 (F-CLI-14, F-CLI-15, SEO-02) · `ac1dd0e`
+- 15/12/2026 · 2.10 Accueil et liens réels de l'en-tête et du pied de page (F-CLI-10, SEO-22) · `f389fc6`
+- 15/12/2026 · 2.11 Référencement technique : modèles réglables, canonique, noindex, JSON-LD, plan du site, robots (SEO-01 à 05, 07 à 09) · `2d8af6f`
+- 15/12/2026 · 2.12 Clôture : mesure Lighthouse, parcours complet, bilan du lot · voir le commit suivant
 
 ## Reporté aux lots suivants
 
@@ -59,7 +65,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Lot 2, avec les annonces (2.7, 2.8) : un compte suspendu (F-ADM-10) masque les annonces de tous ses
   établissements, comme RG-04.
 - Lot 3 : pièce d'identité du client contrôlable aussi par l'établissement au guichet (F-CLI-05).
-- Lot 2 : `canonical`, Open Graph et JSON-LD (section 15).
+- Lot 6 : image de partage générée (Syne et Figtree dans Docker), pages ville × catégorie (SEO-20), guides (SEO-21).
 - Mise en production : stockage Cloudinary derrière `FileStorage` (construit à l'étape 2.3, `CLOUDINARY_URL` ;
   le stockage S3 n'est plus nécessaire) et fournisseur SMS (sans eux, l'API ne
   démarre pas hors `dev`).
