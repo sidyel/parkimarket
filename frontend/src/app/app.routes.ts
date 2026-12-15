@@ -34,7 +34,25 @@ export const routes: Routes = [
   {
     path: 'espace',
     canActivate: [authGuard],
-    loadComponent: () => import('./owner/owner-space').then((m) => m.OwnerSpace),
+    loadComponent: () => import('./owner/owner-layout').then((m) => m.OwnerLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./owner/vehicles').then((m) => m.OwnerVehicles),
+      },
+      {
+        path: 'profil',
+        loadComponent: () => import('./owner/owner-space').then((m) => m.OwnerSpace),
+      },
+      {
+        path: 'vehicules/nouveau',
+        loadComponent: () => import('./owner/vehicle-editor').then((m) => m.VehicleEditor),
+      },
+      {
+        path: 'vehicules/:id',
+        loadComponent: () => import('./owner/vehicle-editor').then((m) => m.VehicleEditor),
+      },
+    ],
   },
   {
     path: 'mes-etablissements',
@@ -71,6 +89,10 @@ export const routes: Routes = [
       {
         path: 'etablissements/:id',
         loadComponent: () => import('./admin/parkings/parking').then((m) => m.AdminParkingFile),
+      },
+      {
+        path: 'vehicules/:id',
+        loadComponent: () => import('./admin/vehicles/vehicle').then((m) => m.AdminVehicle),
       },
       {
         path: 'referentiels',

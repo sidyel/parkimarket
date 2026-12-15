@@ -1,0 +1,55 @@
+<div class="space pm-container">
+  @if (context.failure()) {
+    <p class="est__alert" role="alert">{{ context.failure() }}</p>
+  }
+
+  @if (context.items(); as list) {
+    @if (context.current(); as item) {
+      <aside class="space__side">
+        <pm-field [label]="'owner.selector' | translate">
+          <select
+            pmInput
+            data-selector
+            [value]="item.id"
+            (change)="context.selectedId.set($any($event.target).value)"
+          >
+            @for (option of list; track option.id) {
+              <option [value]="option.id" [selected]="option.id === item.id">
+                {{ option.name }}
+              </option>
+            }
+          </select>
+        </pm-field>
+        <nav class="space__nav" [attr.aria-label]="'owner.title' | translate">
+          <a
+            routerLink="/espace"
+            routerLinkActive="space__link--on"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="space__link"
+          >
+            {{ 'owner.menu.vehicles' | translate }}
+          </a>
+          <a routerLink="/espace/profil" routerLinkActive="space__link--on" class="space__link">
+            {{ 'owner.menu.profile' | translate }}
+          </a>
+          <a [routerLink]="['/mes-etablissements', item.id]" class="space__link">
+            {{ 'owner.dossier' | translate }}
+          </a>
+        </nav>
+      </aside>
+      <div class="space__main"><router-outlet /></div>
+    } @else {
+      <div class="space__main">
+        <h1 class="est__title">{{ 'owner.title' | translate }}</h1>
+        <p class="est__card">{{ 'owner.empty' | translate }}</p>
+        <div class="est__row">
+          <a pmButton variant="secondary" routerLink="/mes-etablissements">
+            {{ 'account.establishments' | translate }}
+          </a>
+        </div>
+      </div>
+    }
+  } @else if (!context.failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</div>

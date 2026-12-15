@@ -1,0 +1,54 @@
+.space {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.space__side {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 100%;
+}
+
+.space__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.space__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--ocean);
+  font-weight: 600;
+}
+
+.space__link--on {
+  background: var(--ocean-soft);
+}
+
+.space__main {
+  display: flex;
+  flex: 999 1 480px;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Sur un écran large, le menu s'empile à gauche. */
+@media (min-width: 900px) {
+  .space__side {
+    flex-grow: 0;
+  }
+
+  .space__nav {
+    flex-direction: column;
+  }
+}

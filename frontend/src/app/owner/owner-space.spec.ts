@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideApi } from '../api';
 import { provideI18n } from '../core/i18n/provide-i18n';
+import { OwnerContext } from './owner-context';
 import { OwnerSpace } from './owner-space';
 
 const URL = '/api/v1/owner/parkings';
@@ -39,9 +40,11 @@ describe('Profil de l’établissement (F-PRO-02)', () => {
 
   it('prévient du retrait du badge et n’envoie que les jours renseignés', async () => {
     const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(OwnerContext).load();
     const fixture = TestBed.createComponent(OwnerSpace);
     http.expectOne(`${REFERENTIALS}/cities`).flush([{ id: 'c1', name: 'Dakar' }]);
     http.expectOne(URL).flush([parking]);
+    fixture.detectChanges();
     http.expectOne(`${REFERENTIALS}/districts?parentId=c1`).flush([]);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
@@ -73,9 +76,11 @@ describe('Profil de l’établissement (F-PRO-02)', () => {
 
   it('applique « 24 h/24 » à tous les jours', async () => {
     const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(OwnerContext).load();
     const fixture = TestBed.createComponent(OwnerSpace);
     http.expectOne(`${REFERENTIALS}/cities`).flush([{ id: 'c1', name: 'Dakar' }]);
     http.expectOne(URL).flush([parking]);
+    fixture.detectChanges();
     http.expectOne(`${REFERENTIALS}/districts?parentId=c1`).flush([]);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;

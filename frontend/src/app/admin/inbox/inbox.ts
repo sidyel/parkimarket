@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { AdminInbox, AdminInboxService } from '../../api';
+import { AdminInbox, AdminInboxService, AdminVehiclesService, VehicleInbox } from '../../api';
 import { errorMessage } from '../../core/errors/error-message';
 import { problemCode } from '../../core/errors/problem';
 
@@ -17,16 +17,21 @@ import { problemCode } from '../../core/errors/problem';
 })
 export class Inbox {
   protected readonly inbox = signal<AdminInbox | null>(null);
+  protected readonly vehicles = signal<VehicleInbox | null>(null);
   protected readonly failure = signal<string | null>(null);
 
   constructor() {
     const translate = inject(TranslateService);
     inject(Title).setTitle(translate.instant('admin.inbox.metaTitle'));
+    const fail = (error: unknown) => this.failure.set(errorMessage(translate, problemCode(error)));
+    inject(AdminVehiclesService)
+      .getVehicleInbox()
+      .subscribe({ next: (inbox) => this.vehicles.set(inbox), error: fail });
     inject(AdminInboxService)
       .getInbox()
       .subscribe({
         next: (inbox) => this.inbox.set(inbox),
-        error: (error: unknown) => this.failure.set(errorMessage(translate, problemCode(error))),
+        error: fail,
       });
   }
 }

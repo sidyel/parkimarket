@@ -1,7 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+  untracked,
+  computed,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import {
@@ -18,6 +25,7 @@ import { problemCode } from '../core/errors/problem';
 import { Button } from '../shared/ui/button/button';
 import { Field } from '../shared/ui/field/field';
 import { FieldControl } from '../shared/ui/field/field-control';
+import { OwnerContext } from './owner-context';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
 const SERVICES = ['LAVAGE', 'GARDIENNAGE', 'LIVRAISON'] as const;
@@ -35,10 +43,10 @@ function dayForm() {
   });
 }
 
-/** F-PRO-02, F-PRO-03 : profil des établissements validés, avec un sélecteur. */
+/** F-PRO-02, F-PRO-03 : profil de l'établissement choisi. */
 @Component({
   selector: 'pm-owner-space',
-  imports: [Button, Field, FieldControl, ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [Button, Field, FieldControl, ReactiveFormsModule, TranslatePipe],
   templateUrl: './owner-space.html',
   styleUrls: ['../client/establishments/establishments.scss', './owner-space.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,11 +59,8 @@ export class OwnerSpace {
   protected readonly days = DAYS;
   protected readonly serviceTypes = SERVICES;
   protected readonly pictures: readonly Picture[] = ['logo', 'banner'];
-  protected readonly items = signal<readonly Establishment[] | null>(null);
-  protected readonly selectedId = signal<string | null>(null);
-  protected readonly current = computed(
-    () => this.items()?.find((item) => item.id === this.selectedId()) ?? null,
-  );
+  private readonly context = inject(OwnerContext);
+  protected readonly current = this.context.current;
   protected readonly cities = signal<readonly ReferentialItem[]>([]);
   protected readonly districts = signal<readonly ReferentialItem[]>([]);
   protected readonly errors = signal<Partial<Record<Required, string>>>({});
@@ -84,28 +89,20 @@ export class OwnerSpace {
   constructor() {
     inject(Title).setTitle(this.translate.instant('owner.metaTitle'));
     this.referentials.listReferential('cities').subscribe((list) => this.cities.set(list));
-    this.api.listOwnerParkings().subscribe({
-      next: (list) => {
-        this.items.set(list);
-        if (list.length) {
-          this.select(list[0].id);
-        }
-      },
-      // Sans rôle de propriétaire : aucun établissement validé.
-      error: (error: unknown) =>
-        problemCode(error) === 'FORBIDDEN' ? this.items.set([]) : this.fail(error),
+    // Le formulaire n'est rempli que quand on change d'établissement : une saisie en cours reste.
+    const shown = computed(() => this.current()?.id);
+    effect(() => {
+      if (shown()) {
+        untracked(() => this.show());
+      }
     });
   }
 
-  protected select(id: string): void {
-    this.selectedId.set(id);
+  private show(): void {
     this.failure.set(null);
     this.notice.set(null);
     this.errors.set({});
-    const item = this.current();
-    if (item) {
-      this.fill(item);
-    }
+    this.fill(this.current()!);
   }
 
   protected chooseCity(cityId: string): void {
@@ -192,7 +189,7 @@ export class OwnerSpace {
   protected upload(picture: Picture, input: HTMLInputElement): void {
     const file = input.files?.[0];
     input.value = '';
-    const id = this.selectedId();
+    const id = this.context.selectedId();
     if (!file || !id) {
       return;
     }
@@ -206,7 +203,7 @@ export class OwnerSpace {
   }
 
   protected remove(picture: Picture): void {
-    const id = this.selectedId();
+    const id = this.context.selectedId();
     if (id) {
       this.run(
         picture === 'logo' ? this.api.deleteParkingLogo(id) : this.api.deleteParkingBanner(id),
@@ -218,7 +215,7 @@ export class OwnerSpace {
 
   /** @param refill faux pour les images, afin de garder une saisie pas encore enregistrée */
   private run(call: Observable<unknown>, notice: string, refill = true): void {
-    const id = this.selectedId();
+    const id = this.context.selectedId();
     if (!id || this.busy()) {
       return;
     }
@@ -230,7 +227,7 @@ export class OwnerSpace {
         this.api.getOwnerParking(id).subscribe({
           next: (updated) => {
             this.busy.set(false);
-            this.items.update((list) => list!.map((item) => (item.id === id ? updated : item)));
+            this.context.update(updated);
             if (refill) {
               this.fill(updated);
             }

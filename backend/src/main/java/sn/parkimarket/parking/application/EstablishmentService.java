@@ -1,10 +1,8 @@
 package sn.parkimarket.parking.application;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -19,6 +17,7 @@ import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.admin.domain.ReferentialType;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
+import sn.parkimarket.common.image.DocumentSanitizer;
 import sn.parkimarket.common.image.ImageSanitizer;
 import sn.parkimarket.common.phone.PhoneNumber;
 import sn.parkimarket.common.storage.FileStorage;
@@ -47,7 +46,6 @@ import sn.parkimarket.user.application.UserService;
 @Transactional
 public class EstablishmentService {
 
-    public static final String UNSUPPORTED_DOCUMENT = "UNSUPPORTED_DOCUMENT";
     public static final String LIMIT_REACHED = "LIMIT_REACHED";
     public static final String LOCKED = "ESTABLISHMENT_LOCKED";
     public static final String INCOMPLETE = "DOSSIER_INCOMPLETE";
@@ -55,14 +53,13 @@ public class EstablishmentService {
     /** Seule la pièce du gérant est obligatoire ; NINEA et RCCM renforcent la confiance. */
     private static final List<DocumentType> REQUIRED = List.of(DocumentType.CNI_GERANT);
 
-    private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes(StandardCharsets.US_ASCII);
-
     private final ParkingRepository parkings;
     private final ParkingDocumentRepository documents;
     private final ParkingPhotoRepository photos;
     private final ReferentialService referentials;
     private final SettingService settings;
     private final ImageSanitizer sanitizer;
+    private final DocumentSanitizer documentSanitizer;
     private final FileStorage storage;
     private final AuditService audit;
     private final Clock clock;
@@ -73,8 +70,6 @@ public class EstablishmentService {
             Parking parking, List<ParkingDocument> documents, List<ParkingPhoto> photos, List<DocumentType> missing) {}
 
     public record DocumentFile(String name, String contentType, byte[] content) {}
-
-    private record Checked(FileType type, byte[] content) {}
 
     @Transactional(readOnly = true)
     public List<Dossier> mine(UUID ownerId) {
@@ -166,7 +161,12 @@ public class EstablishmentService {
         if (documents.countByParkingId(id) >= settings.getInt("files.document.max_count")) {
             throw limit("Trop de documents déposés. Contactez l'assistance.");
         }
-        Checked checked = check(content);
+        DocumentSanitizer.Checked checked = documentSanitizer.check(
+                content,
+                new ImageSanitizer.Limits(
+                        settings.getInt("files.document.max_bytes"),
+                        settings.getInt("files.photo.max_pixels"),
+                        settings.getInt("files.document.max_side")));
         String publicId = storage.upload(
                 Folders.establishmentDocuments(id), checked.content(), checked.type(), Visibility.PRIVATE);
         Uploads.afterRollback(() -> storage.delete(publicId, checked.type(), Visibility.PRIVATE));
@@ -237,36 +237,6 @@ public class EstablishmentService {
         audit.record("DOCUMENT_VIEWED", "PARKING_DOCUMENT", documentId, null, null, ip);
         String name = document.getType().name().toLowerCase(Locale.ROOT) + "." + type.getExtension();
         return new DocumentFile(name, type.getContentType(), content);
-    }
-
-    /** SEC-06 : le type vient du contenu ; les images sont réencodées sans métadonnées. */
-    private Checked check(byte[] content) {
-        int maxBytes = settings.getInt("files.document.max_bytes");
-        if (content.length > maxBytes) {
-            throw new ApiException(
-                    HttpStatus.CONTENT_TOO_LARGE, ErrorCode.FILE_TOO_LARGE, "Ce document est trop lourd.");
-        }
-        if (content.length > PDF_SIGNATURE.length
-                && Arrays.equals(content, 0, PDF_SIGNATURE.length, PDF_SIGNATURE, 0, PDF_SIGNATURE.length)) {
-            return new Checked(FileType.PDF, content);
-        }
-        try {
-            ImageSanitizer.Photo photo = sanitizer.process(
-                    content,
-                    new ImageSanitizer.Limits(
-                            maxBytes,
-                            settings.getInt("files.photo.max_pixels"),
-                            settings.getInt("files.document.max_side")));
-            return new Checked(FileType.valueOf(photo.type().name()), photo.content());
-        } catch (ApiException ex) {
-            if (ErrorCode.UNSUPPORTED_PHOTO.equals(ex.getCode())) {
-                throw new ApiException(
-                        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                        UNSUPPORTED_DOCUMENT,
-                        "Choisissez un document au format PDF, JPEG ou PNG.");
-            }
-            throw ex;
-        }
     }
 
     /** À défaut de numéro propre à l'établissement, celui du compte. */

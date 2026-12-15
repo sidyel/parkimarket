@@ -8,6 +8,7 @@ api/admin-inbox.service.ts
 api/admin-parkings.service.ts
 api/admin-referentials.service.ts
 api/admin-users.service.ts
+api/admin-vehicles.service.ts
 api/api.ts
 api/auth.service.ts
 api/email.service.ts
@@ -15,6 +16,7 @@ api/features.service.ts
 api/me.service.ts
 api/my-establishments.service.ts
 api/owner-parkings.service.ts
+api/owner-vehicles.service.ts
 api/password-reset.service.ts
 api/profile.service.ts
 api/referentials.service.ts
@@ -29,6 +31,7 @@ model/admin-parking-summary.ts
 model/admin-parking.ts
 model/admin-user-detail.ts
 model/admin-user-summary.ts
+model/attach-model-request.ts
 model/change-password-request.ts
 model/decision-request.ts
 model/email-change-request.ts
@@ -45,9 +48,11 @@ model/image-set.ts
 model/login-request.ts
 model/me.ts
 model/models.ts
+model/new-model-request.ts
 model/opening-day.ts
 model/page-response-admin-parking-summary.ts
 model/page-response-admin-user-summary.ts
+model/photo-order-request.ts
 model/profile-input.ts
 model/profile-options.ts
 model/reasoned-decision-request.ts
@@ -56,12 +61,19 @@ model/referential-item.ts
 model/register-request.ts
 model/registration-options.ts
 model/registration.ts
+model/rejection-request.ts
 model/resend-otp-request.ts
 model/reset-password-request.ts
 model/session.ts
+model/status-request.ts
 model/suspension-input.ts
 model/update-profile-request.ts
 model/user-history-entry.ts
+model/vehicle-document.ts
+model/vehicle-inbox.ts
+model/vehicle-input.ts
+model/vehicle-photo.ts
+model/vehicle.ts
 model/verify-otp-request.ts
 param.ts
 provide-api.ts

@@ -133,7 +133,9 @@
     "DOSSIER_INCOMPLETE": "Le dossier est incomplet : la pièce d’identité du gérant est nécessaire.",
     "INVALID_STATUS_TRANSITION": "Cette action n’est pas possible dans ce statut.",
     "CONCURRENT_MODIFICATION": "Cette fiche a changé entre-temps. Vérifiez-la, puis recommencez.",
-    "BADGE_CRITERIA_MISSING": "Le badge demande le NINEA et le RCCM, avec leurs pièces."
+    "BADGE_CRITERIA_MISSING": "Le badge demande le NINEA et le RCCM, avec leurs pièces.",
+    "PLATE_TAKEN": "Cette immatriculation est déjà enregistrée.",
+    "VIN_TAKEN": "Ce numéro de châssis est déjà enregistré."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -300,7 +302,8 @@
       "editItem": "Modifier {{name}}",
       "deleteItem": "Supprimer {{name}}",
       "empty": "Aucun élément.",
-      "loading": "Chargement…"
+      "loading": "Chargement…",
+      "seats": "Places (préremplit la fiche véhicule)"
     },
     "users": {
       "metaTitle": "Utilisateurs – ParkiMarket",
@@ -364,7 +367,9 @@
       "title": "À traiter",
       "parkings": "Établissements en attente ({{count}})",
       "nothing": "Rien à traiter.",
-      "rechecks": "À contrôler de nouveau ({{count}})"
+      "rechecks": "À contrôler de nouveau ({{count}})",
+      "documents": "Documents de véhicules à vérifier ({{count}})",
+      "models": "Modèles absents du référentiel ({{count}})"
     },
     "parkings": {
       "metaTitle": "Établissements – ParkiMarket",
@@ -404,6 +409,18 @@
       "recheck": "Une pièce ou un numéro a changé : à contrôler.",
       "dismiss": "Contrôle terminé",
       "badgeCriteria": "Badge : NINEA et RCCM avec leurs pièces nécessaires."
+    },
+    "vehicle": {
+      "metaTitle": "Véhicule – Administration ParkiMarket",
+      "back": "Retour à « À traiter »",
+      "attachTitle": "Rattacher à un modèle existant",
+      "attach": "Rattacher",
+      "addTitle": "Ou ajouter ce modèle au référentiel",
+      "add": "Ajouter au référentiel",
+      "approve": "Valider",
+      "reject": "Refuser",
+      "reason": "Motif en cas de refus",
+      "reasonMissing": "Indiquez le motif du refus."
     }
   },
   "establishments": {
@@ -528,6 +545,94 @@
       "services": "Services et paiement"
     },
     "applyToAll": "Appliquer à tous les jours",
-    "allDay": "24 h/24"
+    "allDay": "24 h/24",
+    "menu": {
+      "vehicles": "Véhicules",
+      "profile": "Profil"
+    }
+  },
+  "vehicles": {
+    "metaTitle": "Véhicule – ParkiMarket",
+    "add": "Ajouter un véhicule",
+    "back": "Retour aux véhicules",
+    "empty": "Aucun véhicule pour le moment.",
+    "choose": "Choisir",
+    "continue": "Continuer",
+    "save": "Enregistrer",
+    "saved": "Véhicule enregistré.",
+    "next": "Étape suivante",
+    "delete": "Supprimer",
+    "confirmDelete": "Confirmer la suppression",
+    "cancel": "Annuler",
+    "statusLabel": "Statut",
+    "status": {
+      "DISPONIBLE": "Disponible",
+      "INACTIF": "Inactif",
+      "VENDU": "Vendu"
+    },
+    "verified": "Documents vérifiés",
+    "unregisteredShort": "Pas encore immatriculé",
+    "photoCount": "{{count}} photo(s) sur {{min}} pour publier",
+    "photoAlt": "Photo de {{name}}",
+    "photosHint": "Il faudra au moins {{min}} photos pour publier une annonce.",
+    "addPhotos": "Ajouter des photos",
+    "photosSaved": "Photos enregistrées.",
+    "photoRemoved": "Photo retirée.",
+    "mainPhoto": "Photo principale",
+    "makeMain": "Mettre en principale",
+    "searchHint": "L’année, le carburant et la boîte servent aux recherches des clients. Ils seront demandés pour publier une annonce.",
+    "steps": {
+      "vehicle": "Véhicule",
+      "photos": "Photos",
+      "details": "Détails et documents"
+    },
+    "fields": {
+      "brand": "Marque",
+      "model": "Modèle",
+      "notListed": "Mon modèle n’est pas dans la liste",
+      "plate": "Immatriculation",
+      "unregistered": "Pas encore immatriculé",
+      "vin": "Numéro de châssis (VIN)",
+      "vinHint": "Obligatoire sans immatriculation.",
+      "year": "Année",
+      "fuel": "Carburant",
+      "gearbox": "Boîte de vitesses",
+      "category": "Catégorie",
+      "seats": "Places",
+      "doors": "Portes",
+      "mileage": "Kilométrage",
+      "color": "Couleur",
+      "trim": "Version",
+      "airConditioning": "Climatisation",
+      "equipment": "Équipements"
+    },
+    "fuel": {
+      "ESSENCE": "Essence",
+      "DIESEL": "Diesel",
+      "HYBRIDE": "Hybride",
+      "ELECTRIQUE": "Électrique"
+    },
+    "gearbox": {
+      "MANUELLE": "Manuelle",
+      "AUTOMATIQUE": "Automatique"
+    },
+    "documents": {
+      "title": "Documents (facultatifs)",
+      "hint": "Privés. Les trois, vérifiés et à jour, donnent le badge « Documents vérifiés ».",
+      "CARTE_GRISE": "Carte grise",
+      "ASSURANCE": "Assurance",
+      "VISITE_TECHNIQUE": "Visite technique",
+      "status": {
+        "EN_ATTENTE": "En vérification",
+        "VALIDE": "Vérifié",
+        "REFUSE": "Refusé"
+      },
+      "expiresAt": "Expire le",
+      "expiryMissing": "Indiquez d’abord la date d’expiration.",
+      "choose": "Envoyer le fichier",
+      "open": "Voir"
+    },
+    "documentSaved": "Document envoyé.",
+    "documentRemoved": "Document retiré."
   }
 }

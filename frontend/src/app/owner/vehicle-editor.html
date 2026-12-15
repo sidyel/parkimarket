@@ -1,0 +1,313 @@
+<section class="est" aria-labelledby="vehicle-title">
+  <a class="est__back" routerLink="/espace">{{ 'vehicles.back' | translate }}</a>
+  <h1 id="vehicle-title" class="est__title">
+    @if (vehicle(); as current) {
+      {{ current.brandName }} {{ current.modelName }}
+    } @else {
+      {{ 'vehicles.add' | translate }}
+    }
+  </h1>
+
+  <div class="editor__steps">
+    @for (entry of steps; track entry; let index = $index) {
+      <button
+        type="button"
+        class="editor__step"
+        [attr.data-step]="entry"
+        [class.editor__step--on]="step() === entry"
+        [attr.aria-current]="step() === entry ? 'step' : null"
+        [disabled]="isNew() && entry !== 'vehicle'"
+        (click)="step.set(entry)"
+      >
+        {{ index + 1 }}. {{ 'vehicles.steps.' + entry | translate }}
+      </button>
+    }
+  </div>
+
+  @if (notice()) {
+    <p class="est__warning" role="status">{{ notice() }}</p>
+  }
+  @if (failure()) {
+    <p class="est__alert" role="alert">{{ failure() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (step() === 'vehicle') {
+      <div class="est__card est__form">
+        @if (!form.controls.notListed.value) {
+          <pm-field [label]="'vehicles.fields.brand' | translate">
+            <select
+              pmInput
+              formControlName="brandId"
+              (change)="chooseBrand($any($event.target).value)"
+            >
+              <option value="">{{ 'vehicles.choose' | translate }}</option>
+              @for (brand of brands(); track brand.id) {
+                <option [value]="brand.id">{{ brand.name }}</option>
+              }
+            </select>
+          </pm-field>
+          <pm-field [label]="'vehicles.fields.model' | translate" [error]="errors().modelId">
+            <select
+              pmInput
+              formControlName="modelId"
+              (change)="chooseModel($any($event.target).value)"
+            >
+              <option value="">{{ 'vehicles.choose' | translate }}</option>
+              @for (model of models(); track model.id) {
+                <option [value]="model.id">{{ model.name }}</option>
+              }
+            </select>
+          </pm-field>
+        }
+        <label class="editor__check">
+          <input type="checkbox" formControlName="notListed" />
+          {{ 'vehicles.fields.notListed' | translate }}
+        </label>
+        @if (form.controls.notListed.value) {
+          <pm-field [label]="'vehicles.fields.brand' | translate" [error]="errors().brandName">
+            <input pmInput formControlName="brandName" maxlength="80" />
+          </pm-field>
+          <pm-field [label]="'vehicles.fields.model' | translate" [error]="errors().modelName">
+            <input pmInput formControlName="modelName" maxlength="80" />
+          </pm-field>
+        }
+
+        @if (!form.controls.unregistered.value) {
+          <pm-field [label]="'vehicles.fields.plate' | translate" [error]="errors().plateNumber">
+            <input pmInput formControlName="plateNumber" maxlength="20" />
+          </pm-field>
+        }
+        <label class="editor__check">
+          <input type="checkbox" formControlName="unregistered" />
+          {{ 'vehicles.fields.unregistered' | translate }}
+        </label>
+        @if (form.controls.unregistered.value) {
+          <pm-field
+            [label]="'vehicles.fields.vin' | translate"
+            [hint]="'vehicles.fields.vinHint' | translate"
+            [error]="errors().vin"
+          >
+            <input pmInput formControlName="vin" maxlength="30" />
+          </pm-field>
+        }
+
+        <p class="est__muted">{{ 'vehicles.searchHint' | translate }}</p>
+        <pm-field [label]="'vehicles.fields.year' | translate">
+          <input pmInput formControlName="year" type="number" min="1950" max="2100" />
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.fuel' | translate">
+          <select pmInput formControlName="fuel">
+            <option value="">{{ 'vehicles.choose' | translate }}</option>
+            @for (fuel of fuels; track fuel) {
+              <option [value]="fuel">{{ 'vehicles.fuel.' + fuel | translate }}</option>
+            }
+          </select>
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.gearbox' | translate">
+          <select pmInput formControlName="gearbox">
+            <option value="">{{ 'vehicles.choose' | translate }}</option>
+            @for (gearbox of gearboxes; track gearbox) {
+              <option [value]="gearbox">{{ 'vehicles.gearbox.' + gearbox | translate }}</option>
+            }
+          </select>
+        </pm-field>
+
+        <div class="est__row">
+          <button pmButton variant="primary" type="submit" [disabled]="busy()">
+            {{ (isNew() ? 'vehicles.continue' : 'vehicles.save') | translate }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (step() === 'details') {
+      <div class="est__card est__form">
+        <pm-field [label]="'vehicles.fields.category' | translate">
+          <select pmInput formControlName="categoryId">
+            <option value="">{{ 'vehicles.choose' | translate }}</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.seats' | translate">
+          <input pmInput formControlName="seats" type="number" min="1" max="100" />
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.doors' | translate">
+          <input pmInput formControlName="doors" type="number" min="1" max="10" />
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.mileage' | translate">
+          <input pmInput formControlName="mileage" type="number" min="0" />
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.color' | translate">
+          <input pmInput formControlName="color" maxlength="40" />
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.trim' | translate">
+          <input pmInput formControlName="trimLevel" maxlength="80" />
+        </pm-field>
+        @if (!form.controls.unregistered.value) {
+          <pm-field [label]="'vehicles.fields.vin' | translate">
+            <input pmInput formControlName="vin" maxlength="30" />
+          </pm-field>
+        }
+        <label class="editor__check">
+          <input type="checkbox" formControlName="airConditioning" />
+          {{ 'vehicles.fields.airConditioning' | translate }}
+        </label>
+        <fieldset class="editor__equipment">
+          <legend>{{ 'vehicles.fields.equipment' | translate }}</legend>
+          @for (item of equipments(); track item.id) {
+            <label class="editor__check">
+              <input
+                type="checkbox"
+                [checked]="equipmentIds().has(item.id)"
+                (change)="toggleEquipment(item.id, $any($event.target).checked)"
+              />
+              {{ item.name }}
+            </label>
+          }
+        </fieldset>
+        <div class="est__row">
+          <button pmButton variant="primary" type="submit" [disabled]="busy()">
+            {{ 'vehicles.save' | translate }}
+          </button>
+        </div>
+      </div>
+    }
+  </form>
+
+  @if (vehicle(); as current) {
+    @if (step() === 'photos') {
+      <div class="est__card est__form">
+        <p class="est__muted">
+          {{ 'vehicles.photosHint' | translate: { min: current.minPhotos } }}
+        </p>
+        <ul class="est__photos">
+          @for (photo of current.photos; track photo.id; let first = $first) {
+            <li class="est__photo">
+              <img
+                [src]="photo.image.src"
+                [srcset]="photo.image.srcset"
+                sizes="200px"
+                [alt]="
+                  'vehicles.photoAlt'
+                    | translate: { name: current.brandName + ' ' + current.modelName }
+                "
+              />
+              <div class="est__row">
+                @if (first) {
+                  <span class="est__badge">{{ 'vehicles.mainPhoto' | translate }}</span>
+                } @else {
+                  <button
+                    pmButton
+                    size="sm"
+                    variant="secondary"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="makeMain(photo.id)"
+                  >
+                    {{ 'vehicles.makeMain' | translate }}
+                  </button>
+                }
+                <button
+                  pmButton
+                  size="sm"
+                  variant="ghost"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="removePhoto(photo.id)"
+                >
+                  {{ 'establishments.dossier.removePhoto' | translate }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+        <input
+          #photos
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          hidden
+          data-type="photos"
+          (change)="addPhotos(photos)"
+        />
+        <div class="est__row">
+          <button
+            pmButton
+            variant="primary"
+            type="button"
+            [disabled]="busy()"
+            (click)="photos.click()"
+          >
+            {{ 'vehicles.addPhotos' | translate }}
+          </button>
+          <button pmButton variant="secondary" type="button" (click)="step.set('details')">
+            {{ 'vehicles.next' | translate }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (step() === 'details') {
+      <h2 class="est__subtitle">{{ 'vehicles.documents.title' | translate }}</h2>
+      <p class="est__muted">{{ 'vehicles.documents.hint' | translate }}</p>
+      <ul class="est__card est__list" [formGroup]="expiry">
+        @for (type of documentTypes; track type) {
+          <li class="est__item" [attr.data-document]="type">
+            <span class="est__name">{{ 'vehicles.documents.' + type | translate }}</span>
+            @if (document(type); as saved) {
+              <span class="est__badge">
+                {{ 'vehicles.documents.status.' + saved.status | translate }}
+              </span>
+              @if (saved.rejectionReason) {
+                <span class="est__muted">{{ saved.rejectionReason }}</span>
+              }
+              <button pmButton size="sm" variant="ghost" type="button" (click)="open(saved)">
+                {{ 'vehicles.documents.open' | translate }}
+              </button>
+              <button
+                pmButton
+                size="sm"
+                variant="ghost"
+                type="button"
+                [disabled]="busy()"
+                (click)="removeDocument(saved)"
+              >
+                {{ 'establishments.dossier.removePhoto' | translate }}
+              </button>
+            }
+            @if (type !== 'CARTE_GRISE') {
+              <label class="editor__expiry">
+                {{ 'vehicles.documents.expiresAt' | translate }}
+                <input type="date" [formControlName]="type" />
+              </label>
+              @if (errors()[type]) {
+                <span class="est__alert" role="alert">{{ errors()[type] }}</span>
+              }
+            }
+            <input
+              #picker
+              type="file"
+              accept="application/pdf,image/jpeg,image/png,image/webp"
+              hidden
+              [attr.data-type]="type"
+              (change)="addDocument(type, picker)"
+            />
+            <button
+              pmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              (click)="pick(type, picker)"
+            >
+              {{ 'vehicles.documents.choose' | translate }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

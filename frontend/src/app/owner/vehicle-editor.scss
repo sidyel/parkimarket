@@ -1,0 +1,63 @@
+.editor__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.editor__step {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ocean);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editor__step--on {
+  background: var(--ocean-soft);
+}
+
+.editor__step:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+}
+
+.editor__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+
+.editor__equipment {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editor__equipment legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.editor__expiry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.editor__expiry input {
+  min-height: 36px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: inherit;
+  font: inherit;
+}

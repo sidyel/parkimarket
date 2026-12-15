@@ -56,6 +56,7 @@ export class AdminReferentials {
     name: new FormControl('', { nonNullable: true }),
     categoryId: new FormControl('', { nonNullable: true }),
     region: new FormControl('', { nonNullable: true }),
+    seats: new FormControl('', { nonNullable: true }),
   });
 
   constructor() {
@@ -111,6 +112,7 @@ export class AdminReferentials {
       name: item.name,
       categoryId: item.categoryId ?? '',
       region: item.region ?? '',
+      seats: item.seats ? String(item.seats) : '',
     });
   }
 
@@ -125,12 +127,13 @@ export class AdminReferentials {
     if (this.sending()) {
       return;
     }
-    const { name, categoryId, region } = this.form.getRawValue();
+    const { name, categoryId, region, seats } = this.form.getRawValue();
     const body = {
       name,
       parentId: this.parentId() || undefined,
       categoryId: categoryId || undefined,
       region: region || undefined,
+      seats: seats ? Number(seats) : undefined,
     };
     const item = this.edited();
     this.sending.set(true);

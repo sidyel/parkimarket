@@ -20,6 +20,8 @@ public class VehicleModel extends Referential {
     @Column(nullable = false)
     private UUID categoryId;
 
+    private Short seats;
+
     public VehicleModel(UUID brandId, UUID categoryId, String name) {
         rename(name);
         this.brandId = brandId;
@@ -29,6 +31,10 @@ public class VehicleModel extends Referential {
     @Override
     public UUID getParentId() {
         return brandId;
+    }
+
+    public void setUsualSeats(Short usualSeats) {
+        this.seats = usualSeats;
     }
 
     public void classify(UUID newCategoryId) {

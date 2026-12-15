@@ -157,7 +157,7 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
 
     // F-PRO-02 : profil modifié librement ; changer le NINEA retire le badge tout de suite.
     await page.getByRole('link', { name: 'Modifier le profil' }).click();
-    await expect(page.getByRole('heading', { name: 'Espace propriétaire' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Profil', level: 1 })).toBeVisible();
     await page.getByText('Adresse, description et NINEA / RCCM').click();
     await page.locator('[formcontrolname=ninea]').fill('999999999');
     await expect(page.getByText('retirera le badge')).toBeVisible();
@@ -170,5 +170,42 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(page.getByText('Profil enregistré.')).toBeVisible();
     await expect(page.getByText('Vérifié', { exact: true })).toBeHidden();
     await expect(page.getByLabel('Lundi : ouverture')).toHaveValue('08:00');
+
+    // F-PRO-10, 11, 12 : un véhicule au modèle absent du référentiel, ses photos et une pièce.
+    await page.getByRole('link', { name: 'Véhicules', exact: true }).click();
+    await page.getByRole('link', { name: 'Ajouter un véhicule' }).click();
+    await page.getByLabel('Mon modèle n’est pas dans la liste').check();
+    await page.locator('[formcontrolname=brandName]').fill(`Marque ${stamp}`);
+    await page.locator('[formcontrolname=modelName]').fill('Essai');
+    await page.locator('[formcontrolname=plateNumber]').fill(`dk ${stamp}`);
+    await page.locator('[formcontrolname=year]').fill('2020');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page
+      .locator('input[data-type=photos]')
+      .setInputFiles([1, 2, 3].map((n) => ({ name: `${n}.png`, mimeType: 'image/png', buffer: png })));
+    await expect(page.getByText('Photos enregistrées.')).toBeVisible();
+    await expect(page.getByRole('img', { name: `Photo de Marque ${stamp} Essai` })).toHaveCount(3);
+    await page.getByRole('button', { name: 'Étape suivante' }).click();
+    await page.locator('input[data-type=CARTE_GRISE]').setInputFiles(pdf);
+    await expect(page.getByText('Document envoyé.')).toBeVisible();
+
+    // F-ADM-02 : document à vérifier et modèle à ajouter.
+    const reviewContext = await browser.newContext();
+    const review = await reviewContext.newPage();
+    await review.goto('/connexion');
+    await review.locator('[formcontrolname=identifier]').fill(E2E.adminPhone);
+    await review.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
+    await review.getByRole('button', { name: 'Me connecter' }).click();
+    await review.getByRole('link', { name: 'Administration' }).click();
+    await review.getByRole('link', { name: `Marque ${stamp} Essai` }).first().click();
+    await review.getByRole('button', { name: 'Valider' }).click();
+    await expect(review.getByText('Vérifié', { exact: true })).toBeVisible();
+    await review.locator('[formcontrolname=categoryId]').selectOption({ label: 'SUV' });
+    await review.getByRole('button', { name: 'Ajouter au référentiel' }).click();
+    await expect(review.getByRole('button', { name: 'Ajouter au référentiel' })).toBeHidden();
+    await reviewContext.close();
+
+    await page.getByRole('link', { name: 'Retour aux véhicules' }).click();
+    await expect(page.getByRole('link', { name: `Marque ${stamp} Essai · 2020` })).toBeVisible();
   });
 });

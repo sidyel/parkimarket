@@ -1,0 +1,142 @@
+<section class="users" aria-labelledby="vehicle-title">
+  <a class="users__back" routerLink="/admin/a-traiter">{{ 'admin.vehicle.back' | translate }}</a>
+
+  @if (failure()) {
+    <p class="users__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (vehicle(); as current) {
+    <h1 id="vehicle-title" class="users__title">{{ current.brandName }} {{ current.modelName }}</h1>
+    <dl class="users__panel users__facts">
+      <div>
+        <dt>{{ 'vehicles.fields.plate' | translate }}</dt>
+        <dd>{{ current.plateNumber || ('vehicles.unregisteredShort' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'vehicles.fields.vin' | translate }}</dt>
+        <dd>{{ current.vin || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'vehicles.fields.year' | translate }}</dt>
+        <dd>{{ current.year || '—' }}</dd>
+      </div>
+    </dl>
+
+    @if (!current.modelId) {
+      <h2 class="users__subtitle">{{ 'admin.vehicle.attachTitle' | translate }}</h2>
+      <form class="users__panel users__search" [formGroup]="existing" (ngSubmit)="attach()">
+        <pm-field [label]="'vehicles.fields.brand' | translate">
+          <select
+            pmInput
+            formControlName="brandId"
+            (change)="chooseBrand($any($event.target).value)"
+          >
+            <option value="">{{ 'vehicles.choose' | translate }}</option>
+            @for (brand of brands(); track brand.id) {
+              <option [value]="brand.id">{{ brand.name }}</option>
+            }
+          </select>
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.model' | translate">
+          <select pmInput formControlName="modelId">
+            <option value="">{{ 'vehicles.choose' | translate }}</option>
+            @for (model of models(); track model.id) {
+              <option [value]="model.id">{{ model.name }}</option>
+            }
+          </select>
+        </pm-field>
+        <button pmButton variant="secondary" type="submit" [disabled]="busy()">
+          {{ 'admin.vehicle.attach' | translate }}
+        </button>
+      </form>
+
+      <h2 class="users__subtitle">{{ 'admin.vehicle.addTitle' | translate }}</h2>
+      <form class="users__panel users__search" [formGroup]="added" (ngSubmit)="create()">
+        <pm-field [label]="'vehicles.fields.brand' | translate">
+          <input pmInput formControlName="brandName" maxlength="80" />
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.model' | translate">
+          <input pmInput formControlName="modelName" maxlength="80" />
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.category' | translate">
+          <select pmInput formControlName="categoryId">
+            <option value="">{{ 'vehicles.choose' | translate }}</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </pm-field>
+        <pm-field [label]="'vehicles.fields.seats' | translate">
+          <input pmInput formControlName="seats" type="number" min="1" max="100" />
+        </pm-field>
+        <button pmButton variant="primary" type="submit" [disabled]="busy()">
+          {{ 'admin.vehicle.add' | translate }}
+        </button>
+      </form>
+    }
+
+    <h2 class="users__subtitle">{{ 'vehicles.documents.title' | translate }}</h2>
+    <ul class="users__panel users__list">
+      @for (document of current.documents; track document.id) {
+        <li class="users__item" [attr.data-document]="document.type">
+          <span class="users__name">{{ 'vehicles.documents.' + document.type | translate }}</span>
+          <span class="users__badge">
+            {{ 'vehicles.documents.status.' + document.status | translate }}
+          </span>
+          @if (document.expiresAt) {
+            <span class="users__detail">{{ document.expiresAt | date: 'dd/MM/yyyy' }}</span>
+          }
+          <button pmButton size="sm" variant="ghost" type="button" (click)="open(document)">
+            {{ 'vehicles.documents.open' | translate }}
+          </button>
+          @if (document.status === 'EN_ATTENTE') {
+            <button
+              pmButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              (click)="approve(document)"
+            >
+              {{ 'admin.vehicle.approve' | translate }}
+            </button>
+            <button
+              pmButton
+              size="sm"
+              variant="ghost"
+              type="button"
+              [disabled]="busy()"
+              (click)="reject(document)"
+            >
+              {{ 'admin.vehicle.reject' | translate }}
+            </button>
+          }
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'admin.inbox.nothing' | translate }}</li>
+      }
+    </ul>
+    <pm-field [label]="'admin.vehicle.reason' | translate">
+      <input pmInput [formControl]="reason" maxlength="500" />
+    </pm-field>
+
+    <h2 class="users__subtitle">{{ 'vehicles.steps.photos' | translate }}</h2>
+    <div class="users__actions">
+      @for (photo of current.photos; track photo.id) {
+        <img
+          class="users__photo"
+          width="160"
+          height="120"
+          [src]="photo.image.src"
+          [alt]="
+            'vehicles.photoAlt' | translate: { name: current.brandName + ' ' + current.modelName }
+          "
+        />
+      } @empty {
+        <p class="users__notice">{{ 'admin.inbox.nothing' | translate }}</p>
+      }
+    </div>
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

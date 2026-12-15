@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -62,6 +63,29 @@ public class ReferentialService {
                 .toList();
     }
 
+    /** Modèle avec sa marque, même retiré du référentiel : des véhicules le portent encore. */
+    @Transactional(readOnly = true)
+    public Optional<ModelInfo> modelInfo(UUID id) {
+        return models.findById(id)
+                .map(model -> new ModelInfo(
+                        brands.findById(model.getBrandId()).orElseThrow().getName(),
+                        model.getName(),
+                        model.getCategoryId(),
+                        model.getSeats(),
+                        model.getDeletedAt() == null));
+    }
+
+    /** La marque de ce nom, créée si elle n'existe pas encore. */
+    public UUID brandNamed(String name, String ip) {
+        String wanted = clean(name);
+        return brands.findByDeletedAtIsNull().stream()
+                .filter(brand -> brand.getName().equalsIgnoreCase(wanted))
+                .map(Referential::getId)
+                .findFirst()
+                .orElseGet(() -> create(ReferentialType.BRANDS, new ReferentialData(wanted, null, null, null, null), ip)
+                        .getId());
+    }
+
     public Referential create(ReferentialType type, ReferentialData data, String ip) {
         String name = clean(data.name());
         UUID parentId = switch (type) {
@@ -76,7 +100,11 @@ public class ReferentialService {
             case CATEGORIES -> new Category(name, newSlug(type, null, name), nextPosition());
             case CITIES -> new City(name, newSlug(type, null, name), region(data));
             case DISTRICTS -> new District(parentId, name, newSlug(type, parentId, name));
-            case MODELS -> new VehicleModel(parentId, category(data), name);
+            case MODELS -> {
+                VehicleModel model = new VehicleModel(parentId, category(data), name);
+                model.setUsualSeats(data.seats());
+                yield model;
+            }
         };
         Referential saved = save(type, created);
         record("REFERENTIAL_CREATED", type, saved.getId(), null, snapshot(saved), ip);
@@ -94,6 +122,7 @@ public class ReferentialService {
         }
         if (item instanceof VehicleModel model) {
             model.classify(category(data));
+            model.setUsualSeats(data.seats());
         }
         Referential saved = save(type, item);
         record("REFERENTIAL_UPDATED", type, id, before, snapshot(saved), ip);
@@ -225,6 +254,9 @@ public class ReferentialService {
         if (item.getCategoryId() != null) {
             values.put("categoryId", item.getCategoryId().toString());
         }
+        if (item.getSeats() != null) {
+            values.put("seats", item.getSeats());
+        }
         if (item.getRegion() != null) {
             values.put("region", item.getRegion());
         }
@@ -238,4 +270,7 @@ public class ReferentialService {
     private static ApiException invalid(String field) {
         return new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, "Valeur invalide : " + field + ".");
     }
+
+    /** @param active faux pour un modèle retiré du référentiel */
+    public record ModelInfo(String brandName, String name, UUID categoryId, Short seats, boolean active) {}
 }

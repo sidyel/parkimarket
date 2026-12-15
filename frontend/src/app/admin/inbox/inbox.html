@@ -41,4 +41,38 @@
   } @else if (!failure()) {
     <p role="status">{{ 'establishments.loading' | translate }}</p>
   }
+
+  @if (vehicles(); as current) {
+    <h2 class="users__subtitle">
+      {{ 'admin.inbox.documents' | translate: { count: current.pendingDocumentCount } }}
+    </h2>
+    <ul class="users__panel users__list">
+      @for (item of current.pendingDocuments; track item.id) {
+        <li class="users__item">
+          <a class="users__name" [routerLink]="['/admin/vehicules', item.id]">
+            {{ item.brandName }} {{ item.modelName }}
+          </a>
+          <span class="users__detail">{{ item.plateNumber || item.vin }}</span>
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'admin.inbox.nothing' | translate }}</li>
+      }
+    </ul>
+
+    <h2 class="users__subtitle">
+      {{ 'admin.inbox.models' | translate: { count: current.missingModelCount } }}
+    </h2>
+    <ul class="users__panel users__list">
+      @for (item of current.missingModels; track item.id) {
+        <li class="users__item">
+          <a class="users__name" [routerLink]="['/admin/vehicules', item.id]">
+            {{ item.brandName }} {{ item.modelName }}
+          </a>
+          <span class="users__detail">{{ item.plateNumber || item.vin }}</span>
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'admin.inbox.nothing' | translate }}</li>
+      }
+    </ul>
+  }
 </section>

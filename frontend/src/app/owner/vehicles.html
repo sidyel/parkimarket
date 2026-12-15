@@ -1,0 +1,105 @@
+<section class="est" aria-labelledby="vehicles-title">
+  <h1 id="vehicles-title" class="est__title">{{ 'owner.menu.vehicles' | translate }}</h1>
+
+  @if (context.current()?.status === 'VALIDE') {
+    <div class="est__row">
+      <a pmButton variant="primary" routerLink="/espace/vehicules/nouveau">
+        {{ 'vehicles.add' | translate }}
+      </a>
+    </div>
+  } @else {
+    <p class="est__alert">
+      {{ 'establishments.reason' | translate: { reason: context.current()?.statusReason } }}
+    </p>
+  }
+
+  @if (failure()) {
+    <p class="est__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (vehicles(); as list) {
+    <ul class="vehicles">
+      @for (vehicle of list; track vehicle.id) {
+        <li class="est__card vehicles__item">
+          @if (vehicle.photos[0]; as photo) {
+            <img
+              class="vehicles__photo"
+              [src]="photo.image.src"
+              [srcset]="photo.image.srcset"
+              sizes="140px"
+              [alt]="
+                'vehicles.photoAlt'
+                  | translate: { name: vehicle.brandName + ' ' + vehicle.modelName }
+              "
+            />
+          }
+          <div class="vehicles__text">
+            <a class="est__name" [routerLink]="['/espace/vehicules', vehicle.id]">
+              {{ vehicle.brandName }} {{ vehicle.modelName }}
+              @if (vehicle.year) {
+                · {{ vehicle.year }}
+              }
+            </a>
+            <p class="est__muted">
+              {{ vehicle.plateNumber || ('vehicles.unregisteredShort' | translate) }}
+            </p>
+            <p class="est__row">
+              @if (vehicle.documentsVerified) {
+                <span class="est__badge">{{ 'vehicles.verified' | translate }}</span>
+              }
+              @if (vehicle.photos.length < vehicle.minPhotos) {
+                <span class="est__muted">
+                  {{
+                    'vehicles.photoCount'
+                      | translate: { count: vehicle.photos.length, min: vehicle.minPhotos }
+                  }}
+                </span>
+              }
+            </p>
+          </div>
+          <div class="est__row">
+            <select
+              class="vehicles__status"
+              [attr.aria-label]="'vehicles.statusLabel' | translate"
+              (change)="changeStatus(vehicle, $any($event.target).value)"
+            >
+              @for (status of manual; track status) {
+                <option [value]="status" [selected]="status === vehicle.status">
+                  {{ 'vehicles.status.' + status | translate }}
+                </option>
+              }
+            </select>
+            @if (deleting() === vehicle.id) {
+              <button
+                pmButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                (click)="delete(vehicle)"
+              >
+                {{ 'vehicles.confirmDelete' | translate }}
+              </button>
+              <button pmButton size="sm" variant="ghost" type="button" (click)="deleting.set(null)">
+                {{ 'vehicles.cancel' | translate }}
+              </button>
+            } @else {
+              <button
+                pmButton
+                size="sm"
+                variant="ghost"
+                type="button"
+                (click)="deleting.set(vehicle.id)"
+              >
+                {{ 'vehicles.delete' | translate }}
+              </button>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="est__card">{{ 'vehicles.empty' | translate }}</li>
+      }
+    </ul>
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

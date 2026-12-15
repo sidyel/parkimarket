@@ -14,5 +14,6 @@ export interface ReferentialInput {
     parentId?: string;
     categoryId?: string;
     region?: string;
+    seats?: number;
 }
 

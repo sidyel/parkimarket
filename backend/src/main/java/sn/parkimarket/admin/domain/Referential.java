@@ -42,4 +42,9 @@ public abstract class Referential extends BaseEntity {
     public String getRegion() {
         return null;
     }
+
+    /** Nombre de places habituel d'un modèle. */
+    public Short getSeats() {
+        return null;
+    }
 }

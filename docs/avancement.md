@@ -6,7 +6,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
-| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels, 2.2 utilisateurs et 2.3 demande d'établissement validées (Cloudinary vérifié à la main)  ; 2.4 validation et 2.5 profil des établissements faites, à vérifier |
+| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | En cours : découpage 2.1 à 2.12 validé (14/12/2026), 2.1 référentiels, 2.2 utilisateurs et 2.3 demande d'établissement validées (Cloudinary vérifié à la main)  ; 2.4 validation, 2.5 profil des établissements et 2.6 véhicules faites, à vérifier |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | À faire |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
@@ -46,6 +46,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 14/12/2026 · 2.3 Demande d'établissement : formulaire, pièces privées, photos, stockage Cloudinary ou disque (F-PRO-01, F-PRO-03, SEC-06) · `6926f4b`
 - 14/12/2026 · 2.4 Validation des établissements : « À traiter », validation, refus, correction, suspension, badge, rôle propriétaire, notifications (F-ADM-02, F-ADM-11, F-ADM-13) · `46aaf06`
 - 14/12/2026 · 2.5 Profil de l'établissement : logo, bannière, horaires, services, paiement direct, espace propriétaire ; NINEA et RCCM facultatifs, badge recontrôlé à leur changement (F-PRO-02, F-PRO-03, F-ADM-11) · `afb02a3`
+- 15/12/2026 · 2.6 Véhicules : saisie en trois étapes, photos, documents et badge « documents vérifiés », statuts manuels, modèles absents traités par l'administrateur, menu de l'espace propriétaire (F-PRO-10, F-PRO-11, F-PRO-12, F-PRO-14, F-ADM-02, RG-03)
 
 ## Reporté aux lots suivants
 
@@ -73,3 +74,6 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - Mise en production : ne faire confiance à `X-Forwarded-For` que depuis l'adresse de Nginx
   (`server.tomcat.remoteip.internal-proxies`, configurable par `.env`), et non depuis toute adresse privée.
 - Mise en production : HTTPS, HSTS et CSP (SEC-08).
+- Lot 2, étape 2.7 : publier une annonce exige année, carburant, boîte (F-CLI-11, SEO-03) et 3 photos ;
+  une annonce de location exige une plaque.
+- Lot 4 : le statut « vendu » ferme aussi les annonces du véhicule (RG-32, F-PRO-43).

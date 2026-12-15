@@ -27,6 +27,14 @@ public final class Folders {
         return "documents/etablissements/" + parkingId;
     }
 
+    public static String vehicle(UUID vehicleId) {
+        return "vehicules/" + vehicleId;
+    }
+
+    public static String vehicleDocuments(UUID vehicleId) {
+        return "documents/vehicules/" + vehicleId;
+    }
+
     static String newId(String folder) {
         return requireValid(ROOT + folder + "/" + UUID.randomUUID());
     }

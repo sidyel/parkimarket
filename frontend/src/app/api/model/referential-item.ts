@@ -31,5 +31,9 @@ export interface ReferentialItem {
      * Région d\'une ville
      */
     region?: string;
+    /**
+     * Places d\'un modèle
+     */
+    seats?: number;
 }
 

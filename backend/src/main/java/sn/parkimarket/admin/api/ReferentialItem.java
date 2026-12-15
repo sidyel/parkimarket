@@ -16,7 +16,8 @@ public record ReferentialItem(
         UUID parentId,
 
         @Schema(description = "Catégorie d'un modèle") UUID categoryId,
-        @Schema(description = "Région d'une ville") String region) {
+        @Schema(description = "Région d'une ville") String region,
+        @Schema(description = "Places d'un modèle") Short seats) {
 
     static ReferentialItem of(Referential item) {
         return new ReferentialItem(
@@ -25,6 +26,7 @@ public record ReferentialItem(
                 item.getSlug(),
                 item.getParentId(),
                 item.getCategoryId(),
-                item.getRegion());
+                item.getRegion(),
+                item.getSeats());
     }
 }

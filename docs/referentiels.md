@@ -1,6 +1,7 @@
 # Référentiels : listes initiales
 
-Contenu des migrations `V9`, `V10` et `V12` (corrections de la relecture). Les ajouts faits ensuite par l'écran d'administration n'y figurent pas.
+Contenu des migrations `V9`, `V10`, `V12` (corrections de la relecture) et `V19` (nombre de places, **à relire** :
+il préremplit la fiche véhicule, qui reste modifiable). Les ajouts faits ensuite par l'écran d'administration n'y figurent pas.
 Les corrections se font par une nouvelle migration (les migrations commitées ne sont pas modifiées).
 
 Seuls les catégories, villes et quartiers ont un slug enregistré (utilisé dans les adresses). Pour les marques,
@@ -242,212 +243,212 @@ Villes sans quartier : Bambey, Diourbel, Mbacké, Fatick, Foundiougne, Gossas, B
 
 ### Audi (3)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| A4 | `a4` | Luxe |
-| Q5 | `q5` | Luxe |
-| Q7 | `q7` | Luxe |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| A4 | `a4` | Luxe | 5 |
+| Q5 | `q5` | Luxe | 5 |
+| Q7 | `q7` | Luxe | 7 |
 
 ### BMW (4)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Série 3 | `serie-3` | Luxe |
-| Série 5 | `serie-5` | Luxe |
-| X3 | `x3` | Luxe |
-| X5 | `x5` | Luxe |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Série 3 | `serie-3` | Luxe | 5 |
+| Série 5 | `serie-5` | Luxe | 5 |
+| X3 | `x3` | Luxe | 5 |
+| X5 | `x5` | Luxe | 5 |
 
 ### Chevrolet (1)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Captiva | `captiva` | SUV |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Captiva | `captiva` | SUV | 7 |
 
 ### Dacia (3)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Sandero | `sandero` | Citadine |
-| Logan MCV | `logan-mcv` | Berline |
-| Duster | `duster` | SUV |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Sandero | `sandero` | Citadine | 5 |
+| Logan MCV | `logan-mcv` | Berline | 5 |
+| Duster | `duster` | SUV | 5 |
 
 ### Ford (7)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Fiesta | `fiesta` | Citadine |
-| Focus | `focus` | Berline |
-| EcoSport | `ecosport` | SUV |
-| Explorer | `explorer` | SUV |
-| Everest | `everest` | 4x4 |
-| Ranger | `ranger` | Pick-up |
-| Transit | `transit` | Utilitaire |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Fiesta | `fiesta` | Citadine | 5 |
+| Focus | `focus` | Berline | 5 |
+| EcoSport | `ecosport` | SUV | 5 |
+| Explorer | `explorer` | SUV | 7 |
+| Everest | `everest` | 4x4 | 7 |
+| Ranger | `ranger` | Pick-up | 5 |
+| Transit | `transit` | Utilitaire | 3 |
 
 ### Honda (3)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Accord | `accord` | Berline |
-| Civic | `civic` | Berline |
-| CR-V | `cr-v` | SUV |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Accord | `accord` | Berline | 5 |
+| Civic | `civic` | Berline | 5 |
+| CR-V | `cr-v` | SUV | 5 |
 
 ### Hyundai (10)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| i10 | `i10` | Citadine |
-| i20 | `i20` | Citadine |
-| Accent | `accent` | Berline |
-| Elantra | `elantra` | Berline |
-| Creta | `creta` | SUV |
-| Santa Fe | `santa-fe` | SUV |
-| Tucson | `tucson` | SUV |
-| Porter | `porter` | Utilitaire |
-| County | `county` | Minibus |
-| H-1 | `h-1` | Minibus |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| i10 | `i10` | Citadine | 5 |
+| i20 | `i20` | Citadine | 5 |
+| Accent | `accent` | Berline | 5 |
+| Elantra | `elantra` | Berline | 5 |
+| Creta | `creta` | SUV | 5 |
+| Santa Fe | `santa-fe` | SUV | 7 |
+| Tucson | `tucson` | SUV | 5 |
+| Porter | `porter` | Utilitaire | 3 |
+| County | `county` | Minibus | 29 |
+| H-1 | `h-1` | Minibus | 12 |
 
 ### Isuzu (1)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| D-Max | `d-max` | Pick-up |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| D-Max | `d-max` | Pick-up | 5 |
 
 ### Jeep (2)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Grand Cherokee | `grand-cherokee` | 4x4 |
-| Wrangler | `wrangler` | 4x4 |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Grand Cherokee | `grand-cherokee` | 4x4 | 5 |
+| Wrangler | `wrangler` | 4x4 | 5 |
 
 ### Kia (7)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Picanto | `picanto` | Citadine |
-| Rio | `rio` | Citadine |
-| Cerato | `cerato` | Berline |
-| Seltos | `seltos` | SUV |
-| Sorento | `sorento` | SUV |
-| Sportage | `sportage` | SUV |
-| K2700 | `k2700` | Utilitaire |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Picanto | `picanto` | Citadine | 5 |
+| Rio | `rio` | Citadine | 5 |
+| Cerato | `cerato` | Berline | 5 |
+| Seltos | `seltos` | SUV | 5 |
+| Sorento | `sorento` | SUV | 7 |
+| Sportage | `sportage` | SUV | 5 |
+| K2700 | `k2700` | Utilitaire | 3 |
 
 ### Land Rover (4)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Defender | `defender` | 4x4 |
-| Discovery | `discovery` | 4x4 |
-| Range Rover | `range-rover` | Luxe |
-| Range Rover Sport | `range-rover-sport` | Luxe |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Defender | `defender` | 4x4 | 5 |
+| Discovery | `discovery` | 4x4 | 7 |
+| Range Rover | `range-rover` | Luxe | 5 |
+| Range Rover Sport | `range-rover-sport` | Luxe | 5 |
 
 ### Lexus (3)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| ES | `es` | Luxe |
-| LX | `lx` | Luxe |
-| RX | `rx` | Luxe |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| ES | `es` | Luxe | 5 |
+| LX | `lx` | Luxe | 7 |
+| RX | `rx` | Luxe | 5 |
 
 ### Mercedes-Benz (7)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Classe V | `classe-v` | Minibus |
-| Sprinter | `sprinter` | Minibus |
-| Classe C | `classe-c` | Luxe |
-| Classe E | `classe-e` | Luxe |
-| Classe G | `classe-g` | Luxe |
-| Classe S | `classe-s` | Luxe |
-| GLE | `gle` | Luxe |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Classe V | `classe-v` | Minibus | 7 |
+| Sprinter | `sprinter` | Minibus | 19 |
+| Classe C | `classe-c` | Luxe | 5 |
+| Classe E | `classe-e` | Luxe | 5 |
+| Classe G | `classe-g` | Luxe | 5 |
+| Classe S | `classe-s` | Luxe | 5 |
+| GLE | `gle` | Luxe | 5 |
 
 ### Mitsubishi (5)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| ASX | `asx` | SUV |
-| Outlander | `outlander` | SUV |
-| Pajero | `pajero` | 4x4 |
-| L200 | `l200` | Pick-up |
-| Canter | `canter` | Utilitaire |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| ASX | `asx` | SUV | 5 |
+| Outlander | `outlander` | SUV | 7 |
+| Pajero | `pajero` | 4x4 | 7 |
+| L200 | `l200` | Pick-up | 5 |
+| Canter | `canter` | Utilitaire | 3 |
 
 ### Nissan (7)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Micra | `micra` | Citadine |
-| Sunny | `sunny` | Berline |
-| Qashqai | `qashqai` | SUV |
-| X-Trail | `x-trail` | SUV |
-| Patrol | `patrol` | 4x4 |
-| Navara | `navara` | Pick-up |
-| Urvan | `urvan` | Minibus |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Micra | `micra` | Citadine | 5 |
+| Sunny | `sunny` | Berline | 5 |
+| Qashqai | `qashqai` | SUV | 5 |
+| X-Trail | `x-trail` | SUV | 5 |
+| Patrol | `patrol` | 4x4 | 7 |
+| Navara | `navara` | Pick-up | 5 |
+| Urvan | `urvan` | Minibus | 15 |
 
 ### Peugeot (9)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| 208 | `208` | Citadine |
-| 301 | `301` | Berline |
-| 308 | `308` | Berline |
-| 2008 | `2008` | SUV |
-| 3008 | `3008` | SUV |
-| 5008 | `5008` | SUV |
-| Boxer | `boxer` | Utilitaire |
-| Expert | `expert` | Utilitaire |
-| Partner | `partner` | Utilitaire |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| 208 | `208` | Citadine | 5 |
+| 301 | `301` | Berline | 5 |
+| 308 | `308` | Berline | 5 |
+| 2008 | `2008` | SUV | 5 |
+| 3008 | `3008` | SUV | 5 |
+| 5008 | `5008` | SUV | 7 |
+| Boxer | `boxer` | Utilitaire | 3 |
+| Expert | `expert` | Utilitaire | 3 |
+| Partner | `partner` | Utilitaire | 2 |
 
 ### Renault (8)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Clio | `clio` | Citadine |
-| Logan | `logan` | Berline |
-| Symbol | `symbol` | Berline |
-| Duster | `duster` | SUV |
-| Kadjar | `kadjar` | SUV |
-| Kangoo | `kangoo` | Utilitaire |
-| Master | `master` | Utilitaire |
-| Trafic | `trafic` | Utilitaire |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Clio | `clio` | Citadine | 5 |
+| Logan | `logan` | Berline | 5 |
+| Symbol | `symbol` | Berline | 5 |
+| Duster | `duster` | SUV | 5 |
+| Kadjar | `kadjar` | SUV | 5 |
+| Kangoo | `kangoo` | Utilitaire | 5 |
+| Master | `master` | Utilitaire | 3 |
+| Trafic | `trafic` | Utilitaire | 3 |
 
 ### Suzuki (5)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Celerio | `celerio` | Citadine |
-| Dzire | `dzire` | Citadine |
-| Swift | `swift` | Citadine |
-| Jimny | `jimny` | SUV |
-| Vitara | `vitara` | SUV |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Celerio | `celerio` | Citadine | 5 |
+| Dzire | `dzire` | Citadine | 5 |
+| Swift | `swift` | Citadine | 5 |
+| Jimny | `jimny` | SUV | 4 |
+| Vitara | `vitara` | SUV | 5 |
 
 ### Toyota (15)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Starlet | `starlet` | Citadine |
-| Yaris | `yaris` | Citadine |
-| Avensis | `avensis` | Berline |
-| Camry | `camry` | Berline |
-| Corolla | `corolla` | Berline |
-| Fortuner | `fortuner` | SUV |
-| RAV4 | `rav4` | SUV |
-| Rush | `rush` | SUV |
-| Urban Cruiser | `urban-cruiser` | SUV |
-| Land Cruiser | `land-cruiser` | 4x4 |
-| Land Cruiser Prado | `land-cruiser-prado` | 4x4 |
-| Hilux | `hilux` | Pick-up |
-| Land Cruiser Pick-up | `land-cruiser-pick-up` | Pick-up |
-| Coaster | `coaster` | Minibus |
-| Hiace | `hiace` | Minibus |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Starlet | `starlet` | Citadine | 5 |
+| Yaris | `yaris` | Citadine | 5 |
+| Avensis | `avensis` | Berline | 5 |
+| Camry | `camry` | Berline | 5 |
+| Corolla | `corolla` | Berline | 5 |
+| Fortuner | `fortuner` | SUV | 7 |
+| RAV4 | `rav4` | SUV | 5 |
+| Rush | `rush` | SUV | 7 |
+| Urban Cruiser | `urban-cruiser` | SUV | 5 |
+| Land Cruiser | `land-cruiser` | 4x4 | 7 |
+| Land Cruiser Prado | `land-cruiser-prado` | 4x4 | 7 |
+| Hilux | `hilux` | Pick-up | 5 |
+| Land Cruiser Pick-up | `land-cruiser-pick-up` | Pick-up | 3 |
+| Coaster | `coaster` | Minibus | 30 |
+| Hiace | `hiace` | Minibus | 15 |
 
 ### Volkswagen (5)
 
-| Modèle | Slug (calculé) | Catégorie |
-| --- | --- | --- |
-| Golf | `golf` | Citadine |
-| Polo | `polo` | Citadine |
-| Passat | `passat` | Berline |
-| Tiguan | `tiguan` | SUV |
-| Touareg | `touareg` | SUV |
+| Modèle | Slug (calculé) | Catégorie | Places |
+| --- | --- | --- | --- |
+| Golf | `golf` | Citadine | 5 |
+| Polo | `polo` | Citadine | 5 |
+| Passat | `passat` | Berline | 5 |
+| Tiguan | `tiguan` | SUV | 5 |
+| Touareg | `touareg` | SUV | 5 |
 
 ## Équipements (14)
 
