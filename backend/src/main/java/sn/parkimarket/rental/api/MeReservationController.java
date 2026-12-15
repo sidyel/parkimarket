@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,8 +22,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import sn.parkimarket.admin.application.RequiresFeature;
-import sn.parkimarket.admin.domain.Feature;
 import sn.parkimarket.common.security.CurrentUser;
 import sn.parkimarket.rental.application.ReservationService;
 import sn.parkimarket.rental.application.ReservationService.NewReservation;
@@ -34,7 +34,6 @@ import sn.parkimarket.rental.domain.PaymentMode;
 @RestController
 @RequestMapping("/api/v1/me/reservations")
 @PreAuthorize("isAuthenticated()")
-@RequiresFeature(Feature.PAYMENT_SECURE)
 @RequiredArgsConstructor
 @Tag(name = "MeReservations")
 public class MeReservationController {
@@ -60,7 +59,15 @@ public class MeReservationController {
             LocalDate driverBirthDate,
 
             @Schema(description = "Demandé sans chauffeur, une seule fois (RG-14)")
-            LocalDate licenseDate) {}
+            LocalDate licenseDate,
+
+            @Schema(
+                    description = "EN_LIGNE, ESPECES (paiement direct) ou MIXTE (acompte en ligne, solde direct) ;"
+                            + " en ligne si omis et ouvert")
+            PaymentMode paymentMode,
+
+            @Schema(description = "Mode mixte : part du total payée en ligne, en %") @Min(1) @Max(99)
+            Integer depositPercent) {}
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
@@ -73,9 +80,10 @@ public class MeReservationController {
                 request.end(),
                 request.withChauffeur(),
                 request.optionPositions(),
-                PaymentMode.EN_LIGNE,
+                request.paymentMode(),
                 request.driverBirthDate(),
-                request.licenseDate())));
+                request.licenseDate(),
+                request.depositPercent())));
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)

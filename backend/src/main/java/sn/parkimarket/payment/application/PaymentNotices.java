@@ -26,12 +26,12 @@ class PaymentNotices {
         send(payment, "PAYMENT_LATE_REINSTATED", "payment.reinstated", description);
     }
 
-    void refunded(Payment payment, String description, boolean done) {
+    void refunded(Payment payment, sn.parkimarket.payment.domain.RefundReason reason, boolean done) {
         send(
                 payment,
                 done ? "PAYMENT_AUTO_REFUNDED" : "PAYMENT_REFUND_PENDING",
-                done ? "payment.refunded" : "payment.refund_pending",
-                description);
+                done ? reason.noticeKey() : "payment.refund_pending",
+                "");
     }
 
     private void send(Payment payment, String type, String key, String description) {

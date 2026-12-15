@@ -57,7 +57,8 @@ public class OwnerListingController {
             @Min(0) Long extraKmPrice,
             @Min(0) @Max(1440) Integer preparationMarginMinutes,
             CancellationPolicy cancellationPolicy,
-            Boolean autoConfirm) {}
+            Boolean autoConfirm,
+            @Min(0) @Max(50) Integer directDepositPercent) {}
 
     @GetMapping(value = "/parkings/{pid}/listings", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "listListings")
@@ -123,7 +124,8 @@ public class OwnerListingController {
                 input.extraKmPrice(),
                 input.preparationMarginMinutes(),
                 input.cancellationPolicy(),
-                input.autoConfirm());
+                input.autoConfirm(),
+                input.directDepositPercent());
     }
 
     private ListingResponse view(View view) {

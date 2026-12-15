@@ -20,7 +20,12 @@ public interface PaymentTransactions {
     }
 
     /** @param amount montant à payer, figé sur la transaction */
-    record Payable(UUID parkingId, long amount, String description, Instant expiresAt) {}
+    record Payable(
+            UUID parkingId,
+            long amount,
+            String description,
+            Instant expiresAt,
+            sn.parkimarket.payment.domain.PaymentPurpose purpose) {}
 
     TransactionType type();
 

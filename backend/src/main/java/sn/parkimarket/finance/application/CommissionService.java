@@ -1,0 +1,73 @@
+package sn.parkimarket.finance.application;
+
+import java.time.Clock;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import sn.parkimarket.finance.domain.Commission;
+import sn.parkimarket.finance.domain.CommissionDirection;
+import sn.parkimarket.finance.domain.CommissionStatus;
+import sn.parkimarket.finance.infrastructure.CommissionRepository;
+
+/**
+ * Commissions (8.2, 8.4). Un taux et un montant, une fois enregistrés, ne changent plus : un changement de taux
+ * de l'administrateur ne touche aucune commission existante.
+ */
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class CommissionService {
+
+    /** @param due ce que l'établissement doit à la plateforme ; @param blocked contesté par un client, non réclamé */
+    public record Balance(long due, long blocked) {}
+
+    private final CommissionRepository commissions;
+    private final Clock clock;
+
+    /**
+     * Commission due à l'encaissement d'un paiement direct. Rien n'est créé pour un montant nul, ni deux fois pour le
+     * même paiement.
+     */
+    public void recordDue(
+            UUID parkingId,
+            UUID ownerId,
+            String transactionType,
+            UUID transactionId,
+            UUID paymentId,
+            long baseAmount,
+            int rateBp,
+            long amount) {
+        if (amount <= 0
+                || !commissions
+                        .findByPaymentIdAndStatus(paymentId, CommissionStatus.A_REGLER)
+                        .isEmpty()) {
+            return;
+        }
+        commissions.save(new Commission(
+                parkingId,
+                ownerId,
+                transactionType,
+                transactionId,
+                paymentId,
+                baseAmount,
+                rateBp,
+                amount,
+                CommissionDirection.DUE_PAR_PROPRIETAIRE));
+    }
+
+    /** Le client conteste l'encaissement : la commission n'est plus réclamée en attendant le traitement. */
+    public void block(UUID paymentId, String reason) {
+        commissions
+                .findByPaymentIdAndStatus(paymentId, CommissionStatus.A_REGLER)
+                .forEach(commission -> commission.block(reason, clock.instant()));
+    }
+
+    /** « Vous devez X FCFA » : commissions dues et non contestées, puis celles qui sont bloquées. */
+    @Transactional(readOnly = true)
+    public Balance dueByOwner(UUID ownerId) {
+        return new Balance(
+                commissions.total(ownerId, CommissionDirection.DUE_PAR_PROPRIETAIRE, CommissionStatus.A_REGLER, false),
+                commissions.total(ownerId, CommissionDirection.DUE_PAR_PROPRIETAIRE, CommissionStatus.A_REGLER, true));
+    }
+}

@@ -30,7 +30,8 @@ public class ParkingAccess {
             String cityName,
             String citySlug,
             UUID districtId,
-            boolean verified) {}
+            boolean verified,
+            boolean acceptsCash) {}
 
     public Info info(UUID parkingId) {
         var parking = parkings.findById(parkingId).orElseThrow();
@@ -44,7 +45,8 @@ public class ParkingAccess {
                 city.getName(),
                 city.getSlug(),
                 parking.getDistrictId(),
-                parking.isVerified());
+                parking.isVerified(),
+                parking.isAcceptsCash());
     }
 
     /** Propriétaire de l'établissement, pour le prévenir. */

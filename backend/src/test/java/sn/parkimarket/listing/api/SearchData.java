@@ -15,8 +15,8 @@ public final class SearchData {
                 .param("phone", "+22177" + Math.abs(slug.hashCode() % 10_000_000))
                 .update();
         jdbc.sql("""
-                INSERT INTO parkings (owner_id, type, name, slug, phone, city_id, status, verified)
-                SELECT u.id, 'PARKING', :slug, :slug, '+221338000000', c.id, 'VALIDE', :verified
+                INSERT INTO parkings (owner_id, type, name, slug, phone, city_id, status, verified, accepts_cash)
+                SELECT u.id, 'PARKING', :slug, :slug, '+221338000000', c.id, 'VALIDE', :verified, true
                 FROM users u, cities c WHERE u.phone = :phone AND c.name = :city
                 """)
                 .param("slug", slug)
@@ -86,7 +86,18 @@ public final class SearchData {
     }
 
     public static void clear(JdbcClient jdbc) {
-        for (String table : new String[] {"listings", "vehicles", "parkings", "users"}) {
+        for (String table : new String[] {
+            "commissions",
+            "admin_alerts",
+            "refunds",
+            "payments",
+            "payment_webhook_events",
+            "reservations",
+            "listings",
+            "vehicles",
+            "parkings",
+            "users"
+        }) {
             jdbc.sql("DELETE FROM " + table).update();
         }
     }

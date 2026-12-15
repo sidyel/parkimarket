@@ -87,6 +87,15 @@ public class UserService {
                         User::getId, user -> user.getFirstName() + " " + user.getLastName()));
     }
 
+    /** 8.4 : le client ne s'est pas présenté. */
+    public void registerNoShow(UUID id) {
+        users.findById(id).orElseThrow().registerNoShow();
+    }
+
+    public int noShowCount(UUID id) {
+        return users.findById(id).map(User::getNoShowCount).orElse(0);
+    }
+
     public Optional<User> findById(UUID id) {
         return users.findById(id);
     }

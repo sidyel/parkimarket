@@ -24,6 +24,7 @@ import sn.parkimarket.payment.domain.PaymentChannel;
 import sn.parkimarket.payment.domain.PaymentPurpose;
 import sn.parkimarket.payment.domain.PaymentStatus;
 import sn.parkimarket.payment.domain.Refund;
+import sn.parkimarket.payment.domain.RefundReason;
 import sn.parkimarket.payment.domain.TransactionType;
 import sn.parkimarket.payment.infrastructure.PaymentRepository;
 import sn.parkimarket.payment.infrastructure.RefundRepository;
@@ -41,7 +42,8 @@ public class PaymentService {
     public static final String PROVIDER_UNAVAILABLE = "PAYMENT_PROVIDER_UNAVAILABLE";
     public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
     public static final String PAYMENT_IN_PROGRESS = "PAYMENT_IN_PROGRESS";
-    static final String LATE_REFUND_REASON = "Paiement reçu après l'expiration : dates plus disponibles";
+    public static final String NOT_CONFIRMABLE = "PAYMENT_NOT_CONFIRMABLE";
+    public static final String NOTHING_TO_COLLECT = "NOTHING_TO_COLLECT";
 
     /** Vue d'un paiement pour son payeur. */
     public record View(
@@ -59,6 +61,9 @@ public class PaymentService {
     private final PaymentGateways gateways;
     private final List<PaymentTransactions> transactionPorts;
     private final PaymentNotices notices;
+    private final sn.parkimarket.finance.application.CommissionService commissions;
+    private final sn.parkimarket.admin.application.AdminAlertService alerts;
+    private final sn.parkimarket.admin.application.SettingService settings;
     private final Clock clock;
 
     /**
@@ -90,7 +95,7 @@ public class PaymentService {
                 transactionId,
                 payerId,
                 payable.parkingId(),
-                PaymentPurpose.TOTAL,
+                payable.purpose(),
                 gateway.provider().toUpperCase(java.util.Locale.ROOT),
                 channel,
                 payable.amount(),
@@ -152,6 +157,15 @@ public class PaymentService {
         PaymentTransactions port = port(payment.getTransactionType());
         PaidOutcome outcome = port.onPaid(payment.getTransactionId());
         payment.succeed(clock.instant());
+        if (outcome != PaidOutcome.REFUND_REQUIRED) {
+            // Un paiement remplacé par une nouvelle clé puis confirmé : celui de remplacement n'a plus d'objet.
+            payments
+                    .findByTransactionTypeAndTransactionIdAndStatus(
+                            payment.getTransactionType(), payment.getTransactionId(), PaymentStatus.INITIE)
+                    .stream()
+                    .filter(other -> !other.getId().equals(payment.getId()))
+                    .forEach(Payment::cancel);
+        }
         switch (outcome) {
             case PAID -> {
                 if (wasCancelled) {
@@ -159,7 +173,7 @@ public class PaymentService {
                 }
             }
             case REINSTATED -> notices.reinstated(payment, "");
-            case REFUND_REQUIRED -> autoRefund(payment);
+            case REFUND_REQUIRED -> refundInFull(payment, RefundReason.LATE_PAYMENT);
         }
     }
 
@@ -172,8 +186,8 @@ public class PaymentService {
     }
 
     /** Rembourse la totalité d'un paiement reçu quand il n'y a plus rien à acheter, et prévient le client. */
-    private void autoRefund(Payment payment) {
-        Refund refund = refunds.save(new Refund(payment.getId(), payment.getAmount(), LATE_REFUND_REASON, null));
+    private void refundInFull(Payment payment, RefundReason reason) {
+        Refund refund = refunds.save(new Refund(payment.getId(), payment.getAmount(), reason.label(), null));
         PaymentGateway gateway = gateways.named(payment.getProvider()).orElse(null);
         boolean done = false;
         if (gateway != null) {
@@ -189,7 +203,82 @@ public class PaymentService {
             log.error(
                     "Remboursement automatique du paiement {} à traiter par l'administrateur", payment.getReference());
         }
-        notices.refunded(payment, "", done);
+        notices.refunded(payment, reason, done);
+    }
+
+    /** 8.4, étape 1 : le paiement direct attendu à l'établissement, créé avec la réservation. */
+    public Payment requestCash(
+            TransactionType type,
+            UUID transactionId,
+            UUID payerId,
+            UUID parkingId,
+            PaymentPurpose purpose,
+            long amount) {
+        return payments.save(Payment.cashDue(reference(), type, transactionId, payerId, parkingId, purpose, amount));
+    }
+
+    /** F-PRO-34, 8.4 étape 3 : « Espèces reçues ». Le montant reçu fait foi. */
+    public Payment collectCash(
+            TransactionType type, UUID transactionId, long received, PaymentChannel channel, UUID byUser) {
+        Payment payment = payments.lockCash(type, transactionId)
+                .orElseThrow(() ->
+                        new ApiException(HttpStatus.CONFLICT, NOTHING_TO_COLLECT, "Aucun encaissement n'est attendu."));
+        payment.collect(received, channel, byUser, clock.instant());
+        return payment;
+    }
+
+    /** 8.4, étape 5 : le client confirme ; un « non » alerte l'administrateur et bloque la commission. */
+    public View confirmCash(UUID clientId, String reference, boolean paid) {
+        Payment payment = payments.lockByReference(reference)
+                .filter(found -> found.getPayerId().equals(clientId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
+        if (payment.getStatus() != PaymentStatus.ENCAISSE || payment.getClientConfirmed() != null) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT, NOT_CONFIRMABLE, "Ce paiement n'attend pas votre confirmation.");
+        }
+        payment.clientAnswered(paid, false, clock.instant());
+        if (!paid) {
+            commissions.block(payment.getId(), "Le client conteste l'encaissement");
+            alerts.open(
+                    "CASH_PAYMENT_DISPUTED",
+                    "PAYMENT",
+                    payment.getId(),
+                    payment.getParkingId(),
+                    "Le client conteste avoir payé " + payment.getReceivedAmount() + " FCFA (" + reference + ")");
+        }
+        return view(payment, null);
+    }
+
+    /** Sans réponse du client sous le délai des réglages (72 h), l'encaissement est considéré comme confirmé. */
+    public int autoConfirmCash() {
+        Instant now = clock.instant();
+        var due = payments.dueForAutoConfirmation(
+                now.minus(java.time.Duration.ofHours(settings.getInt("payment.client_confirmation_hours"))),
+                org.springframework.data.domain.PageRequest.of(0, 200));
+        due.forEach(payment -> payment.clientAnswered(true, true, now));
+        return due.size();
+    }
+
+    /**
+     * La transaction ne sera pas honorée (refus, sans réponse) : le paiement en attente est annulé et ce qui a été payé
+     * en ligne est remboursé en totalité.
+     */
+    public void closeTransaction(TransactionType type, UUID transactionId, RefundReason reason) {
+        for (Payment payment : payments.findByTransactionTypeAndTransactionId(type, transactionId)) {
+            switch (payment.getStatus()) {
+                case INITIE -> payment.cancel();
+                case EN_ATTENTE_ESPECES -> payment.cancelCash();
+                case SUCCES -> refundInFull(payment, reason);
+                default -> {
+                    // déjà terminé
+                }
+            }
+        }
+    }
+
+    /** Client absent : l'encaissement direct attendu est annulé. */
+    public void cancelCash(TransactionType type, UUID transactionId) {
+        payments.lockCash(type, transactionId).ifPresent(Payment::cancelCash);
     }
 
     private View replay(Payment existing, TransactionType type, UUID transactionId, PaymentChannel channel) {

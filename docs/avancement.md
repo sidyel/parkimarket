@@ -7,7 +7,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Étapes 2.1 à 2.3 validées ; 2.4 à 2.12 faites (15/12/2026), CI verte, à vérifier par vous : le lot n'est pas marqué validé. Voir `docs/bilan-lot2.md` |
-| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : découpage 3.1 à 3.14 validé (15/12/2026) ; 3.1 à 3.4 validées ; 3.5 paiement en ligne fait, à vérifier |
+| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : découpage 3.1 à 3.14 validé (15/12/2026) ; 3.1 à 3.5 validées ; 3.6 paiement direct fait, à vérifier |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
@@ -58,6 +58,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 15/12/2026 · 3.3 Réservations, marge de préparation figée, maintenance, calendrier public, exclusion sans double réservation sous concurrence (RG-02, RG-10, RG-11, F-PRO-05, F-PRO-15, F-CLI-20)
 - 15/12/2026 · 3.4 Identité du client : pièces, validation par l'admin ou au guichet, dates du conducteur, numéros masqués, photo visible selon la réservation (F-CLI-05, F-ADM-12, RG-14, SEC-10)
 - 15/12/2026 · 3.5 Paiement en ligne : passerelle et faux service, webhook signé et idempotent, clé d'idempotence, expiration à 15 min (ShedLock), paiement tardif rétabli ou remboursé, plafond de 3 réservations en attente (8.6, SEC-07, F-CLI-26)
+- 15/12/2026 · 3.6 Paiement direct : choix du mode par module, mode mixte, accepter/refuser, espèces reçues et commission due, non présenté, confirmation du client (72 h), alertes « À traiter », démarrage refusé avec le faux agrégateur hors dev (8.4, RG-18, F-PRO-31, F-PRO-34, SEC-07)
 
 ## Reporté aux lots suivants
 

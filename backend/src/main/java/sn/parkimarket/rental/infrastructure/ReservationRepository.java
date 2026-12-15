@@ -24,6 +24,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             """)
     List<Reservation> dueForPaymentExpiry(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
 
+    /** RG-18 : réservations dont l'établissement n'a pas répondu à temps. */
+    @Query("""
+            select r from Reservation r
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_ATTENTE_CONFIRMATION
+              and r.confirmationDeadline <= :now
+            order by r.confirmationDeadline
+            """)
+    List<Reservation> dueForConfirmation(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
+
     /** Réservations en attente de paiement dont le délai court encore. */
     @Query("""
             select count(r) from Reservation r

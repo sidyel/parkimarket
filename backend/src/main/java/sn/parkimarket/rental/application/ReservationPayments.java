@@ -30,6 +30,8 @@ public class ReservationPayments implements PaymentTransactions {
     private final MaintenanceRepository maintenance;
     private final VehicleCalendarLock calendar;
     private final RentalPolicyService policies;
+    private final ReservationDeadlines deadlines;
+    private final java.time.Clock clock;
 
     @Override
     public TransactionType type() {
@@ -43,7 +45,7 @@ public class ReservationPayments implements PaymentTransactions {
                 .findById(transactionId)
                 .filter(found -> found.getClientId().equals(payerId))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
-        if (reservation.getPaymentMode() != PaymentMode.EN_LIGNE
+        if (reservation.getPaymentMode() == PaymentMode.ESPECES
                 || reservation.getStatus() != ReservationStatus.EN_ATTENTE_PAIEMENT
                 || reservation.getPaymentExpiresAt() == null
                 || !reservation.getPaymentExpiresAt().isAfter(now)) {
@@ -51,9 +53,12 @@ public class ReservationPayments implements PaymentTransactions {
         }
         return new Payable(
                 reservation.getParkingId(),
-                reservation.getTotalAmount(),
+                reservation.getOnlineAmount(),
                 "Réservation " + reservation.getReference(),
-                reservation.getPaymentExpiresAt());
+                reservation.getPaymentExpiresAt(),
+                reservation.getPaymentMode() == PaymentMode.MIXTE
+                        ? sn.parkimarket.payment.domain.PaymentPurpose.ACOMPTE
+                        : sn.parkimarket.payment.domain.PaymentPurpose.TOTAL);
     }
 
     /**
@@ -65,7 +70,7 @@ public class ReservationPayments implements PaymentTransactions {
         Reservation reservation = reservations.lockById(transactionId).orElseThrow();
         boolean autoConfirm = policies.of(reservation.getParkingId()).autoConfirm();
         if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_PAIEMENT) {
-            reservation.markPaid(autoConfirm);
+            reservation.markPaid(autoConfirm, deadlines.confirmation(clock.instant(), reservation.getStartAt()));
             return PaidOutcome.PAID;
         }
         if (reservation.getStatus() == ReservationStatus.EXPIREE && reservation.getPaymentExpiresAt() != null) {
@@ -80,7 +85,7 @@ public class ReservationPayments implements PaymentTransactions {
                                     ReservationStatus.blockingNames())
                             .isEmpty();
             if (free) {
-                reservation.reinstate(autoConfirm);
+                reservation.reinstate(autoConfirm, deadlines.confirmation(clock.instant(), reservation.getStartAt()));
                 reservations.flush();
                 return PaidOutcome.REINSTATED;
             }

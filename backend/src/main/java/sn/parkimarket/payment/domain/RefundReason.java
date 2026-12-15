@@ -1,0 +1,24 @@
+package sn.parkimarket.payment.domain;
+
+/** Pourquoi la plateforme rembourse sans qu'on le lui demande (le détail arrive avec F-ADM-36). */
+public enum RefundReason {
+    LATE_PAYMENT("Paiement reçu après l'expiration : dates plus disponibles", "payment.refunded"),
+    NOT_ANSWERED("Sans réponse de l'établissement dans le délai", "payment.refunded_unanswered"),
+    REFUSED("Réservation refusée par l'établissement", "payment.refunded_refused");
+
+    private final String label;
+    private final String noticeKey;
+
+    RefundReason(String label, String noticeKey) {
+        this.label = label;
+        this.noticeKey = noticeKey;
+    }
+
+    public String label() {
+        return label;
+    }
+
+    public String noticeKey() {
+        return noticeKey;
+    }
+}

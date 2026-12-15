@@ -41,6 +41,9 @@ public class RentalPolicy {
 
     private Boolean autoConfirm;
 
+    /** F-PRO-05, 8.1 : acompte sécurisé exigé pour un paiement direct, de 0 à 50 % ; vide : aucun. */
+    private Integer directDepositPercent;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -54,6 +57,10 @@ public class RentalPolicy {
 
     public RentalPolicy(UUID parkingId) {
         this.parkingId = parkingId;
+    }
+
+    public void requireDirectDeposit(Integer percent) {
+        this.directDepositPercent = percent;
     }
 
     public void changeBooking(Integer marginMinutes, CancellationPolicy cancellation, Boolean autoConfirm) {

@@ -25,6 +25,7 @@ public class ReservationExpiryService {
 
     private final ReservationRepository reservations;
     private final PaymentService payments;
+    private final ReservationNotices notices;
     private final Clock clock;
 
     /** @return nombre de réservations expirées */
@@ -43,6 +44,25 @@ public class ReservationExpiryService {
         if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_PAIEMENT) {
             expire(reservation);
         }
+    }
+
+    /** RG-18 : sans réponse de l'établissement dans le délai, la réservation expire et l'acompte est remboursé. */
+    public int expireUnanswered() {
+        int expired = 0;
+        for (Reservation due : reservations.dueForConfirmation(clock.instant(), PageRequest.of(0, BATCH))) {
+            Reservation reservation = reservations.lockById(due.getId()).orElseThrow();
+            if (reservation.getStatus() != ReservationStatus.EN_ATTENTE_CONFIRMATION) {
+                continue;
+            }
+            reservation.expireUnanswered();
+            payments.closeTransaction(
+                    TransactionType.LOCATION,
+                    reservation.getId(),
+                    sn.parkimarket.payment.domain.RefundReason.NOT_ANSWERED);
+            notices.unanswered(reservation);
+            expired++;
+        }
+        return expired;
     }
 
     private void expire(Reservation reservation) {

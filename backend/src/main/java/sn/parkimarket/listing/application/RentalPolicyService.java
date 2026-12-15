@@ -28,7 +28,8 @@ public class RentalPolicyService {
             Long extraKmPrice,
             int preparationMarginMinutes,
             CancellationPolicy cancellationPolicy,
-            boolean autoConfirm) {}
+            boolean autoConfirm,
+            int directDepositPercent) {}
 
     @Transactional(readOnly = true)
     public Terms own(UUID ownerId, UUID parkingId) {
@@ -51,7 +52,8 @@ public class RentalPolicyService {
                         policy.getCancellationPolicy() != null ? policy.getCancellationPolicy() : defaultCancellation(),
                         policy.getAutoConfirm() != null
                                 ? policy.getAutoConfirm()
-                                : settings.getBoolean("rental.default_auto_confirm")))
+                                : settings.getBoolean("rental.default_auto_confirm"),
+                        policy.getDirectDepositPercent() != null ? policy.getDirectDepositPercent() : 0))
                 .orElseGet(() -> new Terms(
                         null,
                         settings.getInt("rental.min_driver_age"),
@@ -60,7 +62,8 @@ public class RentalPolicyService {
                         null,
                         settings.getInt("rental.preparation_margin_minutes"),
                         defaultCancellation(),
-                        settings.getBoolean("rental.default_auto_confirm")));
+                        settings.getBoolean("rental.default_auto_confirm"),
+                        0));
     }
 
     private CancellationPolicy defaultCancellation() {
@@ -79,7 +82,8 @@ public class RentalPolicyService {
             Long kmPrice,
             Integer marginMinutes,
             CancellationPolicy cancellation,
-            Boolean autoConfirm) {
+            Boolean autoConfirm,
+            Integer directDepositPercent) {
         parkings.require(ownerId, parkingId, true);
         RentalPolicy policy = policies.findById(parkingId).orElseGet(() -> new RentalPolicy(parkingId));
         policy.change(
@@ -89,6 +93,7 @@ public class RentalPolicyService {
                 kmPerDay,
                 kmPrice);
         policy.changeBooking(marginMinutes, cancellation, autoConfirm);
+        policy.requireDirectDeposit(directDepositPercent);
         policies.saveAndFlush(policy);
         return of(parkingId);
     }

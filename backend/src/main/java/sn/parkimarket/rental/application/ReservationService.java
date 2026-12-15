@@ -14,7 +14,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sn.parkimarket.admin.application.FeatureService;
 import sn.parkimarket.admin.application.SettingService;
+import sn.parkimarket.admin.domain.Feature;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.time.BusinessTime;
 import sn.parkimarket.finance.application.CommissionRateService;
@@ -26,6 +28,10 @@ import sn.parkimarket.listing.application.RentalPolicyService;
 import sn.parkimarket.listing.domain.ListingOption;
 import sn.parkimarket.listing.domain.PricingUnit;
 import sn.parkimarket.listing.domain.RentalTerms;
+import sn.parkimarket.parking.application.ParkingAccess;
+import sn.parkimarket.payment.application.PaymentService;
+import sn.parkimarket.payment.domain.PaymentPurpose;
+import sn.parkimarket.payment.domain.TransactionType;
 import sn.parkimarket.rental.domain.PaymentMode;
 import sn.parkimarket.rental.domain.PricingException;
 import sn.parkimarket.rental.domain.PricingService;
@@ -38,6 +44,7 @@ import sn.parkimarket.rental.domain.ReservationStatus;
 import sn.parkimarket.rental.infrastructure.MaintenanceRepository;
 import sn.parkimarket.rental.infrastructure.ReservationRepository;
 import sn.parkimarket.user.application.IdentityService;
+import sn.parkimarket.user.application.UserService;
 import sn.parkimarket.vehicle.application.VehicleCalendarLock;
 
 /**
@@ -56,6 +63,9 @@ public class ReservationService {
     public static final String DRIVER_TOO_YOUNG = "DRIVER_TOO_YOUNG";
     public static final String LICENSE_TOO_RECENT = "LICENSE_TOO_RECENT";
     public static final String LICENSE_EXPIRED = "LICENSE_EXPIRED";
+    public static final String CASH_NOT_ACCEPTED = "CASH_NOT_ACCEPTED";
+    public static final String DEPOSIT_REQUIRED = "DEPOSIT_REQUIRED";
+    public static final String INVALID_DEPOSIT = "INVALID_DEPOSIT";
 
     /**
      * @param start heure saisie à Dakar (RG-02)
@@ -70,7 +80,31 @@ public class ReservationService {
             List<Integer> optionPositions,
             PaymentMode paymentMode,
             LocalDate driverBirthDate,
-            LocalDate licenseDate) {
+            LocalDate licenseDate,
+            Integer depositPercent) {
+
+        public NewReservation(
+                UUID clientId,
+                UUID listingId,
+                LocalDateTime start,
+                LocalDateTime end,
+                boolean withChauffeur,
+                List<Integer> optionPositions,
+                PaymentMode paymentMode,
+                LocalDate driverBirthDate,
+                LocalDate licenseDate) {
+            this(
+                    clientId,
+                    listingId,
+                    start,
+                    end,
+                    withChauffeur,
+                    optionPositions,
+                    paymentMode,
+                    driverBirthDate,
+                    licenseDate,
+                    null);
+        }
 
         public NewReservation(
                 UUID clientId,
@@ -80,7 +114,7 @@ public class ReservationService {
                 boolean withChauffeur,
                 List<Integer> optionPositions,
                 PaymentMode paymentMode) {
-            this(clientId, listingId, start, end, withChauffeur, optionPositions, paymentMode, null, null);
+            this(clientId, listingId, start, end, withChauffeur, optionPositions, paymentMode, null, null, null);
         }
     }
 
@@ -91,6 +125,11 @@ public class ReservationService {
     private final MaintenanceRepository maintenance;
     private final IdentityService identity;
     private final SettingService settings;
+    private final FeatureService features;
+    private final ParkingAccess parkings;
+    private final PaymentService payments;
+    private final UserService users;
+    private final ReservationDeadlines deadlines;
     private final Clock clock;
 
     public Reservation create(NewReservation request) {
@@ -112,8 +151,9 @@ public class ReservationService {
             checkDriver(request, policy, start, end);
         }
         List<ListingOption> chosen = chosenOptions(listing.getOptions(), request.optionPositions());
+        PaymentMode mode = chooseMode(request, listing.getParkingId(), policy);
         Applied rate = rates.resolve(CommissionType.LOCATION, listing.getParkingId());
-        int serviceFeeBp = request.paymentMode() == PaymentMode.ESPECES
+        int serviceFeeBp = mode == PaymentMode.ESPECES
                 ? 0
                 : rates.resolve(CommissionType.SERVICE_FEE, listing.getParkingId())
                         .rateBp();
@@ -141,7 +181,11 @@ public class ReservationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, ex.getReason().name(), message(ex.getReason()), ex);
         }
 
-        ReservationStatus initial = initialStatus(request.paymentMode(), policy.autoConfirm());
+        ReservationStatus initial = initialStatus(mode, policy.autoConfirm());
+        long onlineAmount = onlineAmount(mode, quote, depositPercent(request, mode, listing.getParkingId(), policy));
+        Instant now = clock.instant();
+        Instant confirmationDeadline =
+                initial == ReservationStatus.EN_ATTENTE_CONFIRMATION ? deadlines.confirmation(now, start) : null;
         Instant paymentExpiresAt = null;
         if (initial == ReservationStatus.EN_ATTENTE_PAIEMENT) {
             paymentExpiresAt = checkPendingLimit(request.clientId());
@@ -177,7 +221,7 @@ public class ReservationService {
                 quote.days(),
                 request.withChauffeur(),
                 initial,
-                request.paymentMode(),
+                mode,
                 quote.rentalAmount() - quote.discountAmount(),
                 quote.chauffeurAmount(),
                 quote.optionsAmount(),
@@ -188,13 +232,88 @@ public class ReservationService {
                 rate.id(),
                 rate.rateBp(),
                 paymentExpiresAt,
+                onlineAmount,
+                confirmationDeadline,
                 options,
                 false));
         try {
-            return reservations.saveAndFlush(reservation);
+            reservation = reservations.saveAndFlush(reservation);
         } catch (DataIntegrityViolationException ex) {
             throw overlap();
         }
+        if (mode != PaymentMode.EN_LIGNE) {
+            // 8.4, étape 1 : le paiement direct attendu à l'établissement ; en mode mixte, le solde.
+            payments.requestCash(
+                    TransactionType.LOCATION,
+                    reservation.getId(),
+                    reservation.getClientId(),
+                    reservation.getParkingId(),
+                    mode == PaymentMode.MIXTE ? PaymentPurpose.SOLDE : PaymentPurpose.TOTAL,
+                    reservation.getTotalAmount() - onlineAmount);
+        }
+        return reservation;
+    }
+
+    /**
+     * Le choix du mode, pas la réservation, dépend des modules : en ligne exige payment.secure, direct et mixte exigent
+     * payment.direct, et le paiement direct n'est proposé que si l'établissement l'accepte (8.1, 9.7).
+     */
+    private PaymentMode chooseMode(NewReservation request, UUID parkingId, RentalPolicyService.Terms policy) {
+        PaymentMode mode = request.paymentMode();
+        if (mode == null) {
+            mode = features.isEnabled(Feature.PAYMENT_SECURE) ? PaymentMode.EN_LIGNE : PaymentMode.ESPECES;
+        }
+        boolean online = mode != PaymentMode.ESPECES;
+        boolean direct = mode != PaymentMode.EN_LIGNE;
+        if (online && !features.isEnabled(Feature.PAYMENT_SECURE)
+                || direct && !features.isEnabled(Feature.PAYMENT_DIRECT)) {
+            throw new ApiException(
+                    HttpStatus.NOT_FOUND, "FEATURE_DISABLED", "Ce mode de paiement n'est pas disponible.");
+        }
+        if (direct && !parkings.info(parkingId).acceptsCash()) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT, CASH_NOT_ACCEPTED, "Cet établissement n'accepte pas le paiement direct.");
+        }
+        int required = requiredDepositPercent(request.clientId(), policy);
+        if (mode == PaymentMode.ESPECES && required > 0) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    DEPOSIT_REQUIRED,
+                    "Un acompte de " + required + " % est exigé : choisissez le mode mixte.");
+        }
+        return mode;
+    }
+
+    /** Acompte minimal d'un paiement direct : celui de l'établissement, ou celui d'un client déjà absent (8.4). */
+    private int requiredDepositPercent(UUID clientId, RentalPolicyService.Terms policy) {
+        int fromNoShows = users.noShowCount(clientId) >= settings.getInt("payment.no_show_limit")
+                ? settings.getInt("payment.no_show_min_deposit_percent")
+                : 0;
+        return Math.max(policy.directDepositPercent(), fromNoShows);
+    }
+
+    private int depositPercent(
+            NewReservation request, PaymentMode mode, UUID parkingId, RentalPolicyService.Terms policy) {
+        if (mode != PaymentMode.MIXTE) {
+            return 0;
+        }
+        int required = requiredDepositPercent(request.clientId(), policy);
+        int chosen = request.depositPercent() != null
+                ? request.depositPercent()
+                : Math.max(required, settings.getInt("payment.default_deposit_percent"));
+        if (chosen < 1 || chosen > 99) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, INVALID_DEPOSIT, "L'acompte doit être entre 1 et 99 %.");
+        }
+        return Math.max(chosen, required);
+    }
+
+    /** Le total en ligne ; en mode mixte, l'acompte sur la base de commission plus les frais de service ; sinon rien. */
+    private static long onlineAmount(PaymentMode mode, Quote quote, int percent) {
+        return switch (mode) {
+            case EN_LIGNE -> quote.totalAmount();
+            case ESPECES -> 0;
+            case MIXTE -> Math.max(1, (quote.totalAmount() - quote.serviceFee()) * percent / 100) + quote.serviceFee();
+        };
     }
 
     /** Au plus N réservations en attente de paiement par client, contre le blocage abusif des calendriers. */

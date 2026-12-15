@@ -33,6 +33,12 @@ public record ReservationResponse(
         @Schema(description = "Heure limite de paiement, tant que la réservation attend son paiement")
         Instant paymentExpiresAt,
 
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Part payée en ligne (total, acompte ou 0)")
+        long onlineAmount,
+
+        @Schema(description = "Heure limite de réponse de l'établissement (RG-18)")
+        Instant confirmationDeadline,
+
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Option> options) {
 
     @Schema(name = "ReservationOption")
@@ -43,7 +49,7 @@ public record ReservationResponse(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
             long amount) {}
 
-    static ReservationResponse of(Reservation reservation) {
+    public static ReservationResponse of(Reservation reservation) {
         return new ReservationResponse(
                 reservation.getId(),
                 reservation.getReference(),
@@ -62,6 +68,8 @@ public record ReservationResponse(
                 reservation.getTotalAmount(),
                 reservation.getDepositAmount(),
                 reservation.getPaymentExpiresAt(),
+                reservation.getOnlineAmount(),
+                reservation.getConfirmationDeadline(),
                 reservation.getOptions().stream()
                         .map(option -> new Option(option.name(), option.amount()))
                         .toList());

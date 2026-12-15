@@ -52,6 +52,8 @@ public class Reservation extends BaseEntity {
             UUID commissionRateId,
             int commissionRateBp,
             Instant paymentExpiresAt,
+            long onlineAmount,
+            Instant confirmationDeadline,
             List<ReservationOption> options,
             boolean createdByCounter) {}
 
@@ -136,6 +138,13 @@ public class Reservation extends BaseEntity {
     /** Heure limite de paiement en ligne (8.6) ; vide pour une réservation sans paiement en attente ou déjà payée. */
     private Instant paymentExpiresAt;
 
+    /** Part payée en ligne : le total en ligne, l'acompte (frais de service compris) en mode mixte, rien en direct. */
+    @Column(nullable = false, updatable = false)
+    private long onlineAmount;
+
+    /** Heure limite de réponse de l'établissement en confirmation manuelle (RG-18). */
+    private Instant confirmationDeadline;
+
     private Instant cancelledAt;
 
     private String cancelReason;
@@ -166,15 +175,58 @@ public class Reservation extends BaseEntity {
         this.commissionRateId = draft.commissionRateId();
         this.commissionRateBp = draft.commissionRateBp();
         this.paymentExpiresAt = draft.paymentExpiresAt();
+        this.onlineAmount = draft.onlineAmount();
+        this.confirmationDeadline = draft.confirmationDeadline();
         this.options = new ArrayList<>(draft.options());
         this.createdByCounter = draft.createdByCounter();
     }
 
     /** 9.6 : paiement confirmé ; la confirmation est automatique ou attend l'établissement. */
-    public void markPaid(boolean autoConfirm) {
+    public void markPaid(boolean autoConfirm, Instant confirmationDeadline) {
         require(ReservationStatus.EN_ATTENTE_PAIEMENT, "payée");
-        this.status = autoConfirm ? ReservationStatus.CONFIRMEE : ReservationStatus.EN_ATTENTE_CONFIRMATION;
+        waitForConfirmation(autoConfirm, confirmationDeadline);
         this.paymentExpiresAt = null;
+    }
+
+    private void waitForConfirmation(boolean autoConfirm, Instant deadline) {
+        this.status = autoConfirm ? ReservationStatus.CONFIRMEE : ReservationStatus.EN_ATTENTE_CONFIRMATION;
+        this.confirmationDeadline = autoConfirm ? null : deadline;
+    }
+
+    /** 9.6, F-PRO-31 : l'établissement accepte. */
+    public void accept() {
+        require(ReservationStatus.EN_ATTENTE_CONFIRMATION, "en attente de confirmation");
+        this.status = ReservationStatus.CONFIRMEE;
+        this.confirmationDeadline = null;
+    }
+
+    /** 9.6, F-PRO-31 : l'établissement refuse. */
+    public void refuse() {
+        require(ReservationStatus.EN_ATTENTE_CONFIRMATION, "en attente de confirmation");
+        this.status = ReservationStatus.REFUSEE;
+        this.confirmationDeadline = null;
+    }
+
+    /** RG-18 : sans réponse de l'établissement dans le délai. */
+    public void expireUnanswered() {
+        require(ReservationStatus.EN_ATTENTE_CONFIRMATION, "en attente de confirmation");
+        this.status = ReservationStatus.EXPIREE;
+    }
+
+    /** 8.4 : le client ne s'est pas présenté dans le délai de tolérance. */
+    public void markNoShow() {
+        require(ReservationStatus.CONFIRMEE, "confirmée");
+        this.status = ReservationStatus.NON_PRESENTE;
+    }
+
+    /** Base de la commission : le total sans les frais de service (8.1). */
+    public long commissionBase() {
+        return totalAmount - serviceFee;
+    }
+
+    /** Part de l'acompte qui compte dans la base de commission (mode mixte). */
+    public long depositPart() {
+        return onlineAmount > 0 && paymentMode == PaymentMode.MIXTE ? onlineAmount - serviceFee : 0;
     }
 
     /** 9.6 : délai de paiement dépassé, ou paiement échoué. */
@@ -187,12 +239,12 @@ public class Reservation extends BaseEntity {
      * Paiement arrivé après l'expiration et véhicule encore libre : la réservation reprend là où elle en était.
      * Réservé à une réservation expirée faute de paiement (heure limite conservée).
      */
-    public void reinstate(boolean autoConfirm) {
+    public void reinstate(boolean autoConfirm, Instant confirmationDeadline) {
         require(ReservationStatus.EXPIREE, "rétablie");
         if (paymentExpiresAt == null) {
             throw new IllegalStateException("Transition refusée : cette réservation n'a pas expiré faute de paiement");
         }
-        this.status = autoConfirm ? ReservationStatus.CONFIRMEE : ReservationStatus.EN_ATTENTE_CONFIRMATION;
+        waitForConfirmation(autoConfirm, confirmationDeadline);
         this.paymentExpiresAt = null;
     }
 

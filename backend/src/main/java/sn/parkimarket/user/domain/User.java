@@ -72,6 +72,11 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private int noShowCount;
 
+    /** 8.4 : une absence à une réservation confirmée. */
+    public void registerNoShow() {
+        this.noShowCount++;
+    }
+
     @Column(nullable = false)
     private boolean mustChangePassword;
 

@@ -117,6 +117,7 @@ class PaymentIT {
                 "MANUELLE",
                 true,
                 null);
+        jdbc.sql("UPDATE parkings SET accepts_cash = true").update();
         listing = jdbc.sql("SELECT id FROM listings").query(UUID.class).single();
     }
 
@@ -300,6 +301,55 @@ class PaymentIT {
         assertThat(paymentStatus(first)).isEqualTo("ANNULE");
         assertThat(count("SELECT count(*) FROM payments WHERE status = 'INITIE'"))
                 .isEqualTo(1);
+    }
+
+    @Test
+    void sec07_aPaymentReplacedByANewKeyThenConfirmedStillConfirmsTheReservation() throws Exception {
+        String token = token(CLIENT);
+        String reservation = reserve(token, 0);
+        String first = pay(token, reservation, "cle-0020-a");
+        String second = pay(token, reservation, "cle-0020-b");
+        assertThat(paymentStatus(first)).isEqualTo("ANNULE");
+
+        // Le client avait payé le premier : traité comme un paiement tardif, celui de remplacement est annulé.
+        webhook(gateway.succeed(providerRef(first)))
+                .andExpect(jsonPath("$.result").value("PROCESSED"));
+        assertThat(paymentStatus(first)).isEqualTo("SUCCES");
+        assertThat(paymentStatus(second)).isEqualTo("ANNULE");
+        assertThat(reservationStatus(reservation)).isEqualTo("CONFIRMEE");
+        assertThat(count("SELECT count(*) FROM refunds")).isZero();
+    }
+
+    @Test
+    void sec07_aReplacedPaymentConfirmedAfterTheExpiryIsReinstatedOrRefunded() throws Exception {
+        String token = token(CLIENT);
+        // Dates encore libres : rétablie, le paiement de remplacement est annulé.
+        String free = reserve(token, 0);
+        String freeFirst = pay(token, free, "cle-0021-a");
+        String freeSecond = pay(token, free, "cle-0021-b");
+        jdbc.sql("UPDATE reservations SET payment_expires_at = now() - interval '1 minute'")
+                .update();
+        expiry.expireDue();
+        webhook(gateway.succeed(providerRef(freeFirst)))
+                .andExpect(jsonPath("$.result").value("PROCESSED"));
+        assertThat(reservationStatus(free)).isEqualTo("CONFIRMEE");
+        assertThat(paymentStatus(freeSecond)).isEqualTo("ANNULE");
+
+        // Dates prises entre-temps : remboursement.
+        String taken = reserve(token, 10);
+        String takenFirst = pay(token, taken, "cle-0021-c");
+        pay(token, taken, "cle-0021-d");
+        jdbc.sql(
+                        "UPDATE reservations SET payment_expires_at = now() - interval '1 minute' WHERE id = CAST(:id AS uuid)")
+                .param("id", taken)
+                .update();
+        expiry.expireDue();
+        reservations.create(new NewReservation(
+                otherClient, listing, at(10, 10), at(11, 10), false, List.of(), PaymentMode.ESPECES));
+        webhook(gateway.succeed(providerRef(takenFirst)))
+                .andExpect(jsonPath("$.result").value("PROCESSED"));
+        assertThat(paymentStatus(takenFirst)).isEqualTo("REMBOURSE");
+        assertThat(reservationStatus(taken)).isEqualTo("EXPIREE");
     }
 
     @Test
@@ -660,6 +710,7 @@ class PaymentIT {
         body.put("start", at(dayOffset, 8).toString());
         body.put("end", at(dayOffset + 2, 8).toString());
         body.put("withChauffeur", false);
+        body.put("paymentMode", "EN_LIGNE");
         return mvc.perform(post("/api/v1/me/reservations")
                 .header(HttpHeaders.AUTHORIZATION, token)
                 .contentType(MediaType.APPLICATION_JSON)

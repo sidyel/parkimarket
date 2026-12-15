@@ -49,8 +49,8 @@ public class Payment extends BaseEntity {
     @Column(updatable = false)
     private String provider;
 
+    /** Moyen choisi ; pour un paiement direct, le moyen réel est connu à l'encaissement (espèces, Wave, virement). */
     @Enumerated(EnumType.STRING)
-    @Column(updatable = false)
     private PaymentChannel channel;
 
     @Column(nullable = false, updatable = false)
@@ -67,6 +67,20 @@ public class Payment extends BaseEntity {
     private String idempotencyKey;
 
     private Instant confirmedAt;
+
+    /** Paiement direct (8.4) : montant réellement reçu, qui fait foi pour la commission. */
+    private Long receivedAmount;
+
+    private UUID receivedBy;
+    private Instant receivedAt;
+
+    /** Réponse du client à « Avez-vous bien payé X FCFA ? » ; vide tant qu'il n'a pas répondu. */
+    private Boolean clientConfirmed;
+
+    private Instant clientAnsweredAt;
+
+    @Column(nullable = false)
+    private boolean clientConfirmedAutomatically;
 
     public Payment(
             String reference,
@@ -90,6 +104,61 @@ public class Payment extends BaseEntity {
         this.channel = channel;
         this.amount = amount;
         this.idempotencyKey = idempotencyKey;
+    }
+
+    /** Paiement direct attendu à l'établissement (8.4, étape 1) : `EN_ATTENTE_ESPECES`. */
+    public static Payment cashDue(
+            String reference,
+            TransactionType transactionType,
+            UUID transactionId,
+            UUID payerId,
+            UUID parkingId,
+            PaymentPurpose purpose,
+            long amount) {
+        Payment payment = new Payment(
+                reference,
+                transactionType,
+                transactionId,
+                payerId,
+                parkingId,
+                purpose,
+                null,
+                PaymentChannel.ESPECES,
+                amount,
+                null);
+        payment.mode = PaymentMode.ESPECES;
+        payment.status = PaymentStatus.EN_ATTENTE_ESPECES;
+        return payment;
+    }
+
+    /** 8.4, étape 3 : « Espèces reçues », avec le montant réellement reçu. */
+    public void collect(long received, PaymentChannel actualChannel, UUID by, Instant when) {
+        if (status != PaymentStatus.EN_ATTENTE_ESPECES) {
+            throw new IllegalStateException("Transition refusée : " + status + " vers " + PaymentStatus.ENCAISSE);
+        }
+        this.status = PaymentStatus.ENCAISSE;
+        this.receivedAmount = received;
+        this.channel = actualChannel;
+        this.receivedBy = by;
+        this.receivedAt = when;
+    }
+
+    /** Réservation refusée, expirée sans réponse ou client absent : plus rien à encaisser. */
+    public void cancelCash() {
+        if (status != PaymentStatus.EN_ATTENTE_ESPECES) {
+            throw new IllegalStateException("Transition refusée : " + status + " vers " + PaymentStatus.ANNULE);
+        }
+        this.status = PaymentStatus.ANNULE;
+    }
+
+    /** 8.4, étape 5 : le client confirme ou conteste ; sans réponse, la confirmation est automatique. */
+    public void clientAnswered(boolean paid, boolean automatic, Instant when) {
+        if (status != PaymentStatus.ENCAISSE || clientConfirmed != null) {
+            throw new IllegalStateException("Ce paiement n'attend pas de réponse du client");
+        }
+        this.clientConfirmed = paid;
+        this.clientConfirmedAutomatically = automatic;
+        this.clientAnsweredAt = when;
     }
 
     public void started(String providerRef, String checkoutUrl) {
