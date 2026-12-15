@@ -20,6 +20,7 @@ export class AdminLayout {
     { path: '/admin/etablissements', label: 'admin.nav.parkings' },
     { path: '/admin/referentiels', label: 'admin.nav.referentials' },
     { path: '/admin/utilisateurs', label: 'admin.nav.users' },
+    { path: '/admin/referencement', label: 'admin.nav.seo' },
     { path: '/admin/modules', label: 'admin.nav.modules' },
   ];
 

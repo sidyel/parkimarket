@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { LucideSearch, LucideShieldCheck, LucideTag, LucideWallet } from '@lucide/angular';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of } from 'rxjs';
 import { Home as HomeData, PublicHomeService, ReferentialsService } from '../../api';
 import { injectTransferred } from '../../core/http/transferred';
+import { Seo } from '../../core/seo/seo';
 import { Button } from '../../shared/ui/button/button';
 import { Field } from '../../shared/ui/field/field';
 import { FieldControl } from '../../shared/ui/field/field-control';
@@ -62,12 +62,7 @@ export class Home {
   protected readonly skeletons = [1, 2, 3, 4];
 
   constructor() {
-    const translate = inject(TranslateService);
-    inject(Title).setTitle(translate.instant('home.metaTitle'));
-    inject(Meta).updateTag({
-      name: 'description',
-      content: translate.instant('home.metaDescription'),
-    });
+    inject(Seo).apply({ template: 'home', vars: {}, path: '/' });
   }
 
   protected search(): void {

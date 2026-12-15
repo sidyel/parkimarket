@@ -116,3 +116,6 @@ valeur par défaut qu'il a appliquée en attendant.
 | Véhicule « inactif » (F-PRO-10) | Ses annonces sont masquées, comme pour un véhicule vendu | À valider |
 | Recherche par mot-clé (F-CLI-11) | Champ facultatif sur le titre de l'annonce, en plus des filtres du cahier des charges | À valider |
 | Limite de requêtes (SEC-04) | Valeur conservée (100 par minute et par adresse) ; risque de refus pour des utilisateurs derrière une même adresse d'opérateur mobile | À valider |
+| Image de partage (SEO-04/MKT-13) | La première photo de l'annonce sert ; image générée avec Syne/Figtree reportée | À valider (lot 6) |
+| Annonces « à la une » de l'accueil (F-CLI-10) | Les plus récentes tant que les mises en avant sont désactivées | À valider |
+| Établissements populaires (F-CLI-10) | Ceux qui ont le plus d'annonces, faute d'avis | À valider |

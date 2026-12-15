@@ -38,8 +38,6 @@
     }
   },
   "home": {
-    "metaTitle": "ParkiMarket – Véhicules et parkings de confiance au Sénégal",
-    "metaDescription": "Louez ou achetez un véhicule auprès d’établissements vérifiés au Sénégal. Payez en ligne en toute sécurité, ou directement sur place.",
     "title": "La bonne voiture, au bon prix, en toute confiance.",
     "intro": "Louez ou achetez un véhicule auprès d’établissements vérifiés. Payez en ligne en toute sécurité, ou directement sur place.",
     "pill": "Établissements vérifiés partout au Sénégal",
@@ -305,7 +303,8 @@
       "site": "Retour au site",
       "users": "Utilisateurs",
       "inbox": "À traiter",
-      "parkings": "Établissements"
+      "parkings": "Établissements",
+      "seo": "Référencement"
     },
     "referentials": {
       "metaTitle": "Référentiels – ParkiMarket",
@@ -472,6 +471,16 @@
       "rejectChange": "Refuser la modification",
       "suspend": "Suspendre",
       "reactivate": "Remettre en ligne"
+    },
+    "seo": {
+      "metaTitle": "Référencement – ParkiMarket",
+      "title": "Référencement",
+      "hint": "Titres et descriptions des pages publiques (SEO-03). Les mots entre accolades sont remplacés : {titre}, {ville}, {prix}, {etablissement}, {lieu}, {nombre}, {site}.",
+      "siteUrl": "Adresse du site",
+      "siteUrlHint": "Sans « / » final, par exemple https://parkimarket.sn. Sert aux liens canoniques et au plan du site.",
+      "siteName": "Nom du site",
+      "save": "Enregistrer",
+      "saved": "Référencement enregistré."
     }
   },
   "establishments": {
@@ -895,5 +904,11 @@
       "6": "Samedi",
       "7": "Dimanche"
     }
+  },
+  "breadcrumb": {
+    "label": "Fil d’Ariane",
+    "home": "Accueil",
+    "rent": "Location de voiture",
+    "sale": "Voitures à vendre"
   }
 }

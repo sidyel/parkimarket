@@ -1,5 +1,6 @@
 <div class="search pm-container">
   <div class="search__head">
+    <pm-breadcrumb [crumbs]="crumbs()" />
     <h1 class="heading-1">{{ heading() }}</h1>
     <p class="search__count" role="status">
       @if (result(); as found) {

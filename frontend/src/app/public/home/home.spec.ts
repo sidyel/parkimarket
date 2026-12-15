@@ -29,14 +29,28 @@ describe('Accueil (F-CLI-10, SEO-22)', () => {
     http
       .expectOne('/api/v1/public/referentials/categories')
       .flush([{ id: 'k1', name: 'SUV', slug: 'suv' }]);
+    http.expectOne('/api/v1/public/seo').flush({
+      siteUrl: 'https://parkimarket.sn',
+      siteName: 'ParkiMarket',
+      templates: {
+        'home.title': '{site} – Louer ou acheter un véhicule au Sénégal',
+        'home.description': 'Des véhicules au Sénégal.',
+      },
+    });
     return { fixture, http, element: fixture.nativeElement as HTMLElement };
   }
 
   it('définit le titre et la description de la page', () => {
     create();
 
-    expect(TestBed.inject(Title).getTitle()).toContain('ParkiMarket');
+    // SEO-03 : le modèle de l'administrateur, avec l'adresse canonique de SEO-01.
+    expect(TestBed.inject(Title).getTitle()).toBe(
+      'ParkiMarket – Louer ou acheter un véhicule au Sénégal',
+    );
     expect(TestBed.inject(Meta).getTag('name="description"')?.content).toContain('Sénégal');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://parkimarket.sn/',
+    );
   });
 
   it('propose la recherche, les catégories et les liens vers les villes', async () => {

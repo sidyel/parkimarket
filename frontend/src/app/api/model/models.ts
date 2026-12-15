@@ -57,6 +57,8 @@ export * from './reset-password-request';
 export * from './sale';
 export * from './sale-input';
 export * from './search-result';
+export * from './seo-config';
+export * from './seo-update';
 export * from './session';
 export * from './status-request';
 export * from './suspension-input';

@@ -36,6 +36,10 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./users/user').then((m) => m.AdminUser),
   },
   {
+    path: 'referencement',
+    loadComponent: () => import('./seo/seo').then((m) => m.AdminSeo),
+  },
+  {
     path: 'modules',
     loadComponent: () => import('./modules/modules').then((m) => m.AdminModules),
   },

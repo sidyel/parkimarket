@@ -114,3 +114,28 @@ réels ; un lien sans page reste caché, même si son module est activé.
 - À tester sur téléphone : la barre de recherche, le choix de ville, le défilement des cartes.
 - CI : la compilation du rendu serveur dépassait la mémoire de l'exécuteur (7,7 Go) ; mémoire de Node
   plafonnée à 3 Go et plus gros processus tracés dans le journal.
+
+### 2.11 Référencement (SEO-01 à 05, 07 à 09, MKT-13) — faite
+
+- Plan : migration V24 (adresse du site et modèles de titres et descriptions dans les réglages, SEO-03),
+  `GET /public/seo` et `PUT /admin/seo` (audité), `sitemap.xml` et `robots.txt` calculés par l'API et servis
+  à la racine par le site, service Angular `Seo` appliqué à l'accueil, la recherche, la fiche et
+  l'établissement : titre, description, canonique, `robots`, Open Graph, `fr-SN`, JSON-LD (`Organization`,
+  `WebSite`, `BreadcrumbList`, `Car` + `Offer`, `AutoRental`/`AutoDealer`/`ParkingFacility`), fil d'Ariane
+  visible (SEO-08), écran admin « Référencement ».
+- Fait : tout ce qui précède. Les filtres et tris sont en `noindex, follow` ; la pagination reste indexable
+  (`?page=N`) ; une recherche vide est en `noindex`. Les ancres des photos disent « titre à louer à ville ».
+- Tests ajoutés : `SeoIT` (plan du site, robots, modèles lisibles et protégés), `seo.spec`, `home.spec`
+  (titre issu du modèle, canonique), parcours : HTML rendu par le serveur (canonique, `robots`, Open Graph,
+  `Car`, `BreadcrumbList`, `fr-SN`, noindex d'un tri, `robots.txt`, `sitemap.xml`).
+- Choix faits sans vous : modèles à variables ({titre}, {ville}, {prix}, {lieu}…) ; adresse du site à régler
+  en production dans l'écran Référencement ; pas d'« image de partage générée » : la première photo de
+  l'annonce sert (à reprendre au lot 6 avec les polices dans Docker) ; pas de numéro de vue dans le texte
+  alternatif (« vue avant ») car les photos n'ont pas de vue enregistrée : « photo N » ; pas de pages
+  ville × catégorie indexées avant le lot 6 (SEO-20), les filtres restent en `noindex`.
+- Écarts avec la maquette : aucun écran nouveau côté public hormis le fil d'Ariane.
+- À tester à la main : saisir l'adresse du site dans l'écran Référencement ; partager une fiche sur
+  WhatsApp et Facebook (aperçu) ; ouvrir `/sitemap.xml` et `/robots.txt` ; outil de test des résultats
+  enrichis de Google une fois en ligne.
+- CI : les parcours servent désormais le site compilé (`e2e/support/serve-ssr.mjs`) au lieu de `ng serve`,
+  qui dépassait la mémoire de l'exécuteur ; ils sont aussi deux fois plus rapides.

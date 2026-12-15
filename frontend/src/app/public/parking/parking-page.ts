@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 import {
   ListingCard as Card,
@@ -12,7 +11,9 @@ import {
 } from '../../api';
 import { injectPageStatus } from '../../core/http/page-status';
 import { injectTransferred } from '../../core/http/transferred';
+import { Seo, largest } from '../../core/seo/seo';
 import { Badge } from '../../shared/ui/badge/badge';
+import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
 import { Button } from '../../shared/ui/button/button';
 import { ListingCard } from '../../shared/ui/listing-card/listing-card';
 
@@ -33,7 +34,7 @@ interface Section {
 /** F-CLI-15. La carte arrive au lot 4, la note avec les avis. */
 @Component({
   selector: 'pm-parking-page',
-  imports: [Badge, Button, ListingCard, RouterLink, TranslatePipe],
+  imports: [Badge, Breadcrumb, Button, ListingCard, RouterLink, TranslatePipe],
   templateUrl: './parking-page.html',
   styleUrl: './parking-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +42,8 @@ interface Section {
 export class ParkingPage {
   private readonly api = inject(PublicParkingsService);
   private readonly listings = inject(PublicListingsService);
-  private readonly title = inject(Title);
+  private readonly seo = inject(Seo);
+  private readonly translate = inject(TranslateService);
   private readonly status = injectPageStatus();
   private readonly transferred = injectTransferred();
 
@@ -55,7 +57,7 @@ export class ParkingPage {
         this.sections.set([]);
         return this.transferred(`parking:${slug}`, this.api.getPublicParking(slug)).pipe(
           tap((parking) => {
-            this.title.setTitle(`${parking.name} – ParkiMarket`);
+            this.describe(parking);
             this.load(parking.slug, 'LOCATION', 1);
             this.load(parking.slug, 'VENTE', 1);
           }),
@@ -71,8 +73,54 @@ export class ParkingPage {
     { initialValue: { parking: null, missing: false } as State },
   );
 
+  protected readonly crumbs = computed(() => {
+    const parking = this.parking();
+    return parking
+      ? [
+          { label: this.translate.instant('breadcrumb.home'), path: '/' },
+          { label: parking.cityName, path: `/location-voiture/${parking.citySlug}` },
+          { label: parking.name },
+        ]
+      : [];
+  });
+
   protected readonly parking = computed(() => this.state().parking);
   protected readonly missing = computed(() => this.state().missing);
+
+  /** SEO-01, SEO-03, 15.2 : l'établissement selon son type. */
+  private describe(parking: PublicParking): void {
+    const kind = {
+      PARKING: 'ParkingFacility',
+      CONCESSION: 'AutoDealer',
+      AGENCE_LOCATION: 'AutoRental',
+      VENDEUR_INTERNATIONAL: 'AutoDealer',
+    }[parking.type];
+    this.seo.apply({
+      template: 'parking',
+      vars: { etablissement: parking.name, ville: parking.cityName },
+      path: `/etablissement/${parking.slug}`,
+      image: largest(parking.banner ?? parking.photos[0] ?? parking.logo),
+      breadcrumbs: [
+        { label: this.translate.instant('breadcrumb.home'), path: '/' },
+        { label: parking.cityName, path: `/location-voiture/${parking.citySlug}` },
+        { label: parking.name },
+      ],
+      jsonLd: [
+        {
+          '@type': kind,
+          name: parking.name,
+          description: parking.description,
+          image: parking.photos.map((photo) => largest(photo)),
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: parking.address,
+            addressLocality: parking.cityName,
+            addressCountry: 'SN',
+          },
+        },
+      ],
+    });
+  }
 
   protected day(number: number) {
     return this.parking()?.openingHours.find((day) => day.day === number);

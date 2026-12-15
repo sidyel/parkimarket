@@ -32,6 +32,7 @@
             <pm-badge variant="neutral">{{ 'card.chauffeur' | translate }}</pm-badge>
           }
         </div>
+        <pm-breadcrumb [crumbs]="crumbs()" />
         <h1 class="heading-1">{{ item.title }}</h1>
         <p class="fiche__muted">
           <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>,

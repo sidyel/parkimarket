@@ -44,6 +44,13 @@ public class Setting extends BaseEntity {
         this.value = Boolean.toString(enabled);
     }
 
+    public void changeText(String text) {
+        if (type != SettingType.STRING) {
+            throw new IllegalStateException("Paramètre non textuel : " + key);
+        }
+        this.value = text;
+    }
+
     public boolean booleanValue() {
         return type == SettingType.BOOLEAN && Boolean.parseBoolean(value);
     }

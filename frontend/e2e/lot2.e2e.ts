@@ -278,6 +278,23 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     expect(old.status()).toBe(301);
     expect(old.headers()['location']).toContain(new URL(address).pathname);
     expect((await visitor.request.get(`${E2E.site}/vehicule/inconnu-zzzzzz`)).status()).toBe(404);
+
+    // SEO-01, SEO-04, SEO-05, SEO-08, 15.2 : ce que lit un robot, dans le HTML rendu par le serveur.
+    const html = await (await visitor.request.get(address)).text();
+    expect(html).toContain(`<link rel="canonical" href="http://localhost:4200${new URL(address).pathname}"`);
+    expect(html).toContain('<meta name="robots" content="index, follow"');
+    expect(html).toContain('property="og:title"');
+    expect(html).toContain('"@type":"Car"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain('<html lang="fr-SN"');
+    const filtered = await (
+      await visitor.request.get(`${E2E.site}/location-voiture/dakar?tri=prix-croissant`)
+    ).text();
+    expect(filtered).toContain('<meta name="robots" content="noindex, follow"');
+    const robots = await (await visitor.request.get(`${E2E.site}/robots.txt`)).text();
+    expect(robots).toContain('Disallow: /admin');
+    const sitemap = await (await visitor.request.get(`${E2E.site}/sitemap.xml`)).text();
+    expect(sitemap).toContain(new URL(address).pathname);
     await visitorContext.close();
   });
 });

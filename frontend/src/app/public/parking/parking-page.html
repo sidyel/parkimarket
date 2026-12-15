@@ -16,6 +16,7 @@
         <img class="park__logo" width="72" height="72" [src]="logo.src" alt="" />
       }
       <div>
+        <pm-breadcrumb [crumbs]="crumbs()" />
         <h1 class="heading-1">{{ item.name }}</h1>
         <p class="park__muted">
           {{ 'establishments.types.' + item.type | translate }} ·

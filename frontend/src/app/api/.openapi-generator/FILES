@@ -24,8 +24,10 @@ api/profile.service.ts
 api/public-home.service.ts
 api/public-listings.service.ts
 api/public-parkings.service.ts
+api/public-seo-files.service.ts
 api/referentials.service.ts
 api/registration.service.ts
+api/seo.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
@@ -90,6 +92,8 @@ model/reset-password-request.ts
 model/sale-input.ts
 model/sale.ts
 model/search-result.ts
+model/seo-config.ts
+model/seo-update.ts
 model/session.ts
 model/status-request.ts
 model/suspension-input.ts

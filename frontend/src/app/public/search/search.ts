@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, combineLatest, map, of, shareReplay, startWith, switchMap } from 'rxjs';
@@ -19,6 +18,8 @@ import {
   SearchResult,
 } from '../../api';
 import { injectTransferred } from '../../core/http/transferred';
+import { Seo } from '../../core/seo/seo';
+import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
 import { Button } from '../../shared/ui/button/button';
 import { Field } from '../../shared/ui/field/field';
 import { FieldControl } from '../../shared/ui/field/field-control';
@@ -47,6 +48,7 @@ const flag = () => new FormControl(false, { nonNullable: true });
 @Component({
   selector: 'pm-search',
   imports: [
+    Breadcrumb,
     Button,
     Field,
     FieldControl,
@@ -65,7 +67,7 @@ export class Search {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
-  private readonly title = inject(Title);
+  private readonly seo = inject(Seo);
   private readonly transferred = injectTransferred();
 
   private readonly cities$ = this.referentials.listReferential('cities').pipe(shareReplay(1));
@@ -136,6 +138,11 @@ export class Search {
     return where ? this.translate.instant('search.headingAt', { heading, where }) : heading;
   });
 
+  protected readonly crumbs = computed(() => [
+    { label: this.translate.instant('breadcrumb.home'), path: '/' },
+    { label: this.heading() },
+  ]);
+
   protected readonly pages = computed(() => {
     const result = this.result();
     return result ? Math.max(1, Math.ceil(result.total / result.pageSize)) : 1;
@@ -161,7 +168,47 @@ export class Search {
   protected readonly selected = computed(() => new Set(this.place().filters.categories));
 
   constructor() {
-    effect(() => this.title.setTitle(`${this.heading()} – ParkiMarket`));
+    effect(() => {
+      const place = this.place();
+      const found = this.result();
+      if (!found) {
+        return;
+      }
+      const where = this.districtName() ?? this.cityName();
+      const filtered =
+        place.filters.sort !== 'RECENT' ||
+        !!(
+          place.filters.brand ||
+          place.filters.model ||
+          place.filters.fuel ||
+          place.filters.gearbox
+        ) ||
+        [
+          place.filters.yearMin,
+          place.filters.yearMax,
+          place.filters.priceMin,
+          place.filters.priceMax,
+          place.filters.seats,
+          place.filters.keyword,
+        ].some((value) => !!value) ||
+        place.filters.chauffeur ||
+        place.filters.airConditioning ||
+        place.filters.categories.length > (place.category ? 1 : 0);
+      const path = `/${place.base}${place.city ? `/${place.city}` : ''}${place.district ? `/${place.district}` : ''}`;
+      this.seo.apply({
+        template: place.type === 'VENTE' ? 'search_sale' : 'search_rent',
+        vars: {
+          lieu: where ? ` à ${where}` : '',
+          nombre: this.translate.instant(`search.count.${found.total === 1 ? 'one' : 'many'}`, {
+            count: found.total,
+          }),
+        },
+        path: place.filters.page > 1 && !filtered ? `${path}?page=${place.filters.page}` : path,
+        // SEO-04 : les filtres et les tris ne s'indexent pas ; la pagination, oui.
+        noindex: filtered || found.total === 0,
+        breadcrumbs: this.crumbs(),
+      });
+    });
     this.place$.pipe(takeUntilDestroyed()).subscribe((place) => this.fill(place));
   }
 

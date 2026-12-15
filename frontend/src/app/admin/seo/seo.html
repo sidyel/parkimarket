@@ -1,0 +1,30 @@
+<section class="users" aria-labelledby="seo-title">
+  <h1 id="seo-title" class="users__title">{{ 'admin.seo.title' | translate }}</h1>
+  <p class="users__detail">{{ 'admin.seo.hint' | translate }}</p>
+
+  <form class="users__panel" [formGroup]="form" (ngSubmit)="save()">
+    <pm-field
+      [label]="'admin.seo.siteUrl' | translate"
+      [hint]="'admin.seo.siteUrlHint' | translate"
+    >
+      <input pmInput formControlName="siteUrl" maxlength="200" />
+    </pm-field>
+    <pm-field [label]="'admin.seo.siteName' | translate">
+      <input pmInput formControlName="siteName" maxlength="80" />
+    </pm-field>
+    <div formGroupName="templates">
+      @for (key of keys(); track key) {
+        <pm-field [label]="key">
+          <input pmInput [formControlName]="key" maxlength="300" />
+        </pm-field>
+      }
+    </div>
+    @if (notice()) {
+      <p role="status">{{ notice() }}</p>
+    }
+    @if (failure()) {
+      <p class="users__alert" role="alert">{{ failure() }}</p>
+    }
+    <button pmButton variant="primary" type="submit">{{ 'admin.seo.save' | translate }}</button>
+  </form>
+</section>

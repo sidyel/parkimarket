@@ -62,6 +62,35 @@ public class ListingSearchRepository {
                         """).param("limit", limit).query(CityCount.class).list();
     }
 
+    /** @param slug adresse, ou titre pour une annonce (le code court la complète) */
+    public record SitemapRow(String type, String slug, String code, java.time.Instant updatedAt) {}
+
+    public List<SitemapRow> sitemapListings() {
+        return jdbc.sql("""
+                        SELECT s.type, s.title AS slug, s.short_code AS code, l.updated_at
+                        FROM listing_search s JOIN listings l ON l.id = s.id
+                        ORDER BY l.updated_at DESC
+                        """).query(SitemapRow.class).list();
+    }
+
+    public List<SitemapRow> sitemapParkings() {
+        return jdbc.sql("""
+                        SELECT 'ETABLISSEMENT' AS type, s.parking_slug AS slug, NULL AS code, max(l.updated_at) AS updated_at
+                        FROM listing_search s JOIN listings l ON l.id = s.id
+                        GROUP BY s.parking_slug
+                        ORDER BY s.parking_slug
+                        """).query(SitemapRow.class).list();
+    }
+
+    public List<SitemapRow> sitemapCities() {
+        return jdbc.sql("""
+                        SELECT s.type, s.city_slug AS slug, NULL AS code, max(l.updated_at) AS updated_at
+                        FROM listing_search s JOIN listings l ON l.id = s.id
+                        GROUP BY s.type, s.city_slug
+                        ORDER BY s.city_slug
+                        """).query(SitemapRow.class).list();
+    }
+
     public long count(SearchCriteria criteria) {
         Where where = where(criteria);
         return jdbc.sql("SELECT count(*) FROM listing_search s" + where.sql)

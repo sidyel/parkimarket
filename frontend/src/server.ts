@@ -26,6 +26,22 @@ app.use(
   }),
 );
 
+/** SEO-05 : plan du site et robots.txt viennent de l'API, servis à la racine. */
+const apiInternal = process.env['API_INTERNAL_URL'] || 'http://localhost:8080';
+for (const file of ['sitemap.xml', 'robots.txt']) {
+  app.get(`/${file}`, (_req, res, next) => {
+    fetch(`${apiInternal}/api/v1/public/${file}`)
+      .then(async (upstream) => {
+        res
+          .status(upstream.status)
+          .type(upstream.headers.get('content-type') ?? 'text/plain')
+          .set('Cache-Control', 'public, max-age=3600')
+          .send(await upstream.text());
+      })
+      .catch(next);
+  });
+}
+
 /**
  * Handle all other requests by rendering the Angular application.
  */

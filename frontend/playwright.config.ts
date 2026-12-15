@@ -23,7 +23,6 @@ export default defineConfig({
   fullyParallel: false,
   retries: process.env['CI'] ? 1 : 0,
   timeout: 60_000,
-  // Le serveur de développement est lent sur les exécuteurs de la CI.
   expect: { timeout: 15_000 },
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
@@ -44,11 +43,11 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command: 'npx ng serve --port 4201 --proxy-config e2e/support/proxy.e2e.json',
+      command: 'npm run build && node e2e/support/serve-ssr.mjs',
       url: E2E.site,
       timeout: 300_000,
       reuseExistingServer: false,
-      // La compilation du rendu serveur gonfle sans limite sur les exécuteurs de la CI.
+      // Le site compilé, comme en production : « ng serve » dépassait la mémoire des exécuteurs de la CI.
       env: { API_INTERNAL_URL: E2E.api, NODE_OPTIONS: '--max-old-space-size=3072' },
     },
   ],

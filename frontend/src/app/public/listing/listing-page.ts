@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 import { PublicListing, PublicListingsService } from '../../api';
 import { injectPageStatus } from '../../core/http/page-status';
 import { injectTransferred } from '../../core/http/transferred';
-import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
+import { Seo, largest } from '../../core/seo/seo';
+import { FcfaPipe, fcfa } from '../../shared/pipes/fcfa.pipe';
 import { Badge } from '../../shared/ui/badge/badge';
+import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
 import { Gallery } from './gallery';
 
 interface State {
@@ -22,14 +23,15 @@ interface State {
  */
 @Component({
   selector: 'pm-listing-page',
-  imports: [Badge, FcfaPipe, Gallery, RouterLink, TranslatePipe],
+  imports: [Badge, Breadcrumb, FcfaPipe, Gallery, RouterLink, TranslatePipe],
   templateUrl: './listing-page.html',
   styleUrl: './listing-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListingPage {
   private readonly api = inject(PublicListingsService);
-  private readonly title = inject(Title);
+  private readonly seo = inject(Seo);
+  private readonly translate = inject(TranslateService);
   private readonly status = injectPageStatus();
   private readonly transferred = injectTransferred();
 
@@ -40,7 +42,7 @@ export class ListingPage {
         const code = slug.slice(slug.lastIndexOf('-') + 1);
         return this.transferred(`listing:${code}`, this.api.getPublicListingByCode(code)).pipe(
           tap((listing) => {
-            this.title.setTitle(`${listing.title} – ParkiMarket`);
+            this.describe(listing);
             if (listing.path !== `/vehicule/${slug}`) {
               this.status.moved(listing.path);
             }
@@ -57,9 +59,75 @@ export class ListingPage {
     { initialValue: { listing: null, missing: false } as State },
   );
 
+  protected readonly crumbs = computed(() => {
+    const listing = this.listing();
+    return listing ? this.crumbsOf(listing) : [];
+  });
+
   protected readonly listing = computed(() => this.state().listing);
   protected readonly missing = computed(() => this.state().missing);
   protected readonly showPlan = signal(false);
+
+  /** SEO-01, SEO-03, 15.2 : titre, description, partage et fiche `Car` avec son offre. */
+  private describe(listing: PublicListing): void {
+    const sale = listing.type === 'VENTE';
+    const price = sale ? listing.sale?.price : listing.rental?.pricePerDay;
+    const crumbs = this.crumbsOf(listing);
+    this.seo.apply({
+      template: sale ? 'listing_sale' : 'listing_rent',
+      vars: {
+        titre: listing.title,
+        ville: listing.parking.cityName,
+        etablissement: listing.parking.name,
+        prix: price === undefined ? '' : fcfa(price),
+      },
+      path: listing.path,
+      image: largest(listing.photos[0]),
+      breadcrumbs: crumbs,
+      jsonLd: [
+        {
+          '@type': 'Car',
+          name: listing.title,
+          brand: { '@type': 'Brand', name: listing.vehicle.brandName },
+          model: listing.vehicle.modelName,
+          vehicleModelDate: listing.vehicle.year?.toString(),
+          color: listing.vehicle.color,
+          fuelType: listing.vehicle.fuel,
+          numberOfSeats: listing.vehicle.seats,
+          mileageFromOdometer: listing.vehicle.mileage
+            ? { '@type': 'QuantitativeValue', value: listing.vehicle.mileage, unitCode: 'KMT' }
+            : undefined,
+          image: listing.photos.map((photo) => largest(photo)),
+          offers:
+            price === undefined
+              ? undefined
+              : {
+                  '@type': 'Offer',
+                  price,
+                  priceCurrency: 'XOF',
+                  availability: 'https://schema.org/InStock',
+                  itemCondition:
+                    listing.sale?.condition === 'NEUF'
+                      ? 'https://schema.org/NewCondition'
+                      : 'https://schema.org/UsedCondition',
+                  areaServed: listing.parking.cityName,
+                  seller: { '@type': 'Organization', name: listing.parking.name },
+                },
+        },
+      ],
+    });
+  }
+
+  private crumbsOf(listing: PublicListing) {
+    const sale = listing.type === 'VENTE';
+    const base = sale ? '/voiture-a-vendre' : '/location-voiture';
+    return [
+      { label: this.translate.instant('breadcrumb.home'), path: '/' },
+      { label: this.translate.instant(sale ? 'breadcrumb.sale' : 'breadcrumb.rent'), path: base },
+      { label: listing.parking.cityName, path: `${base}/${listing.parking.citySlug}` },
+      { label: listing.title },
+    ];
+  }
 
   /** Les quatre repères de la maquette, sans les informations que la fiche n'a pas. */
   protected readonly facts = computed(() => {
