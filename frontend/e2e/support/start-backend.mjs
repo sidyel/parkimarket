@@ -37,7 +37,7 @@ const child = spawn(
       // Toutes les fenêtres des parcours partagent une adresse : sans ceci, les plus longs
       // atteindraient la limite de requêtes (SEC-04, testée par RequestRateLimitIT).
       APP_RATELIMIT_ENABLED: 'false',
-      DB_URL: `jdbc:postgresql://localhost:5432/${database}`,
+      DB_URL: `jdbc:postgresql://localhost:${process.env.DB_PORT ?? 5432}/${database}`,
       DB_USER: 'parkimarket',
       DB_PASSWORD: 'parkimarket',
       // Valeurs de test : le mot de passe doit être changé à la première connexion.

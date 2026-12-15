@@ -2,7 +2,9 @@ package sn.parkimarket.rental.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,7 @@ import sn.parkimarket.finance.application.CommissionRateService.Applied;
 import sn.parkimarket.finance.domain.CommissionType;
 import sn.parkimarket.listing.application.PublicListingService;
 import sn.parkimarket.listing.application.PublicListingService.Fiche;
+import sn.parkimarket.listing.application.RentalPolicyService;
 import sn.parkimarket.listing.domain.ListingOption;
 import sn.parkimarket.listing.domain.PricingUnit;
 import sn.parkimarket.listing.domain.RentalTerms;
@@ -33,6 +36,7 @@ import sn.parkimarket.rental.domain.ReservationOption;
 import sn.parkimarket.rental.domain.ReservationStatus;
 import sn.parkimarket.rental.infrastructure.MaintenanceRepository;
 import sn.parkimarket.rental.infrastructure.ReservationRepository;
+import sn.parkimarket.user.application.IdentityService;
 import sn.parkimarket.vehicle.application.VehicleCalendarLock;
 
 /**
@@ -46,6 +50,10 @@ public class ReservationService {
 
     public static final String OVERLAP = "RESERVATION_OVERLAP";
     public static final String INVALID_OPTION = "INVALID_OPTION";
+    public static final String DRIVER_INFO_REQUIRED = "DRIVER_INFO_REQUIRED";
+    public static final String DRIVER_TOO_YOUNG = "DRIVER_TOO_YOUNG";
+    public static final String LICENSE_TOO_RECENT = "LICENSE_TOO_RECENT";
+    public static final String LICENSE_EXPIRED = "LICENSE_EXPIRED";
 
     /**
      * @param start heure saisie à Dakar (RG-02)
@@ -58,13 +66,28 @@ public class ReservationService {
             LocalDateTime end,
             boolean withChauffeur,
             List<Integer> optionPositions,
-            PaymentMode paymentMode) {}
+            PaymentMode paymentMode,
+            LocalDate driverBirthDate,
+            LocalDate licenseDate) {
+
+        public NewReservation(
+                UUID clientId,
+                UUID listingId,
+                LocalDateTime start,
+                LocalDateTime end,
+                boolean withChauffeur,
+                List<Integer> optionPositions,
+                PaymentMode paymentMode) {
+            this(clientId, listingId, start, end, withChauffeur, optionPositions, paymentMode, null, null);
+        }
+    }
 
     private final PublicListingService listings;
     private final CommissionRateService rates;
     private final VehicleCalendarLock calendar;
     private final ReservationRepository reservations;
     private final MaintenanceRepository maintenance;
+    private final IdentityService identity;
     private final Clock clock;
 
     public Reservation create(NewReservation request) {
@@ -82,6 +105,9 @@ public class ReservationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PERIOD", "Le début de la location est passé.");
         }
 
+        if (!request.withChauffeur()) {
+            checkDriver(request, policy, start, end);
+        }
         List<ListingOption> chosen = chosenOptions(listing.getOptions(), request.optionPositions());
         Applied rate = rates.resolve(CommissionType.LOCATION, listing.getParkingId());
         int serviceFeeBp = request.paymentMode() == PaymentMode.ESPECES
@@ -159,6 +185,40 @@ public class ReservationService {
             return reservations.saveAndFlush(reservation);
         } catch (DataIntegrityViolationException ex) {
             throw overlap();
+        }
+    }
+
+    /**
+     * RG-14 : sans chauffeur, âge et ancienneté du permis, d'après les dates demandées dans le parcours. Les pièces ne
+     * bloquent pas la réservation (elles se valident avant la remise), mais un permis déposé et expiré avant la fin
+     * de la location est refusé.
+     */
+    private void checkDriver(NewReservation request, RentalPolicyService.Terms policy, Instant start, Instant end) {
+        identity.saveDriver(request.clientId(), request.driverBirthDate(), request.licenseDate());
+        IdentityService.Driver driver = identity.driver(request.clientId());
+        if (driver.birthDate() == null || driver.licenseDate() == null) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    DRIVER_INFO_REQUIRED,
+                    "Indiquez votre date de naissance et la date de votre permis.");
+        }
+        LocalDate startDay = BusinessTime.toLocal(start).toLocalDate();
+        LocalDate endDay = BusinessTime.toLocal(end).toLocalDate();
+        if (Period.between(driver.birthDate(), startDay).getYears() < policy.minDriverAge()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    DRIVER_TOO_YOUNG,
+                    "L'âge minimum du conducteur est de " + policy.minDriverAge() + " ans.");
+        }
+        if (Period.between(driver.licenseDate(), startDay).getYears() < policy.minLicenseYears()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    LICENSE_TOO_RECENT,
+                    "Le permis doit avoir au moins " + policy.minLicenseYears() + " ans.");
+        }
+        if (identity.licenseExpiresBefore(request.clientId(), endDay)) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST, LICENSE_EXPIRED, "Votre permis expire avant la fin de la location.");
         }
     }
 

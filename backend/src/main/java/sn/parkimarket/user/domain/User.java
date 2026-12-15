@@ -50,6 +50,9 @@ public class User extends BaseEntity {
     private String city;
     private LocalDate birthDate;
 
+    /** Date d'obtention du permis (RG-14). */
+    private LocalDate licenseDate;
+
     @Column(nullable = false)
     private String locale = "fr";
 
@@ -158,6 +161,17 @@ public class User extends BaseEntity {
         this.city = blankToNull(city);
         this.birthDate = birthDate;
         this.locale = locale;
+    }
+
+    /** RG-14 : dates du conducteur, déjà contrôlées par le service. */
+    public void changeDriver(LocalDate birthDate, LocalDate licenseDate) {
+        this.birthDate = birthDate;
+        this.licenseDate = licenseDate;
+    }
+
+    /** Recalculé à chaque décision sur une pièce, jamais saisi. */
+    public void changeIdentityVerified(boolean verified) {
+        this.identityVerified = verified;
     }
 
     /** @param publicId identifiant de la photo, ou {@code null} pour la retirer */

@@ -13,7 +13,8 @@ public final class Folders {
             + "(?:avatars|etablissements/" + UUID_PATTERN
             + "|vehicules/" + UUID_PATTERN
             + "|documents/etablissements/" + UUID_PATTERN
-            + "|documents/vehicules/" + UUID_PATTERN + ")/" + UUID_PATTERN);
+            + "|documents/vehicules/" + UUID_PATTERN
+            + "|documents/identite/" + UUID_PATTERN + ")/" + UUID_PATTERN);
 
     public static final String AVATARS = "avatars";
 
@@ -25,6 +26,11 @@ public final class Folders {
 
     public static String establishmentDocuments(UUID parkingId) {
         return "documents/etablissements/" + parkingId;
+    }
+
+    /** Pièces d'identité et permis d'un client (F-CLI-05) : privées. */
+    public static String identity(UUID userId) {
+        return "documents/identite/" + userId;
     }
 
     public static String vehicle(UUID vehicleId) {

@@ -176,6 +176,9 @@ class MaintenanceApiIT {
     void f_cli20_thePublicCalendarShowsBlockedPeriodsWithTheirMarginAndNothingElse() throws Exception {
         String url = "/api/v1/owner/vehicles/" + vehicle + "/maintenance";
         create(ownerToken, url, 3, 8, 3, 18).andExpect(status().isCreated());
+        jdbc.sql("UPDATE users SET birth_date = '1990-01-01', license_date = '2015-01-01' WHERE phone = :p")
+                .param("p", CLIENT)
+                .update();
         UUID client = jdbc.sql("SELECT id FROM users WHERE phone = :p")
                 .param("p", CLIENT)
                 .query(UUID.class)

@@ -76,6 +76,8 @@ class ReservationCalendarIT {
         reset();
         users.create(
                 new NewAccount("Awa", "Diop", "+221775500001", null, passwordEncoder.encode("Dakar2026"), true, false));
+        jdbc.sql("UPDATE users SET birth_date = '1990-01-01', license_date = '2015-01-01'")
+                .update();
         client = jdbc.sql("SELECT id FROM users WHERE phone = '+221775500001'")
                 .query(UUID.class)
                 .single();
