@@ -48,7 +48,8 @@ export default defineConfig({
       url: E2E.site,
       timeout: 300_000,
       reuseExistingServer: false,
-      env: { API_INTERNAL_URL: E2E.api },
+      // La compilation du rendu serveur gonfle sans limite sur les exécuteurs de la CI.
+      env: { API_INTERNAL_URL: E2E.api, NODE_OPTIONS: '--max-old-space-size=3072' },
     },
   ],
 });

@@ -41,11 +41,41 @@
     "metaTitle": "ParkiMarket – Véhicules et parkings de confiance au Sénégal",
     "metaDescription": "Louez ou achetez un véhicule auprès d’établissements vérifiés au Sénégal. Payez en ligne en toute sécurité, ou directement sur place.",
     "title": "La bonne voiture, au bon prix, en toute confiance.",
-    "intro": "La plateforme est en construction. Voici les modules ouverts aujourd’hui.",
-    "modules": "État des modules",
-    "loading": "Chargement des modules…",
-    "error": "Impossible de charger les modules. Vérifiez votre connexion puis réessayez.",
-    "retry": "Réessayer"
+    "intro": "Louez ou achetez un véhicule auprès d’établissements vérifiés. Payez en ligne en toute sécurité, ou directement sur place.",
+    "pill": "Établissements vérifiés partout au Sénégal",
+    "artLabel": "Illustration : véhicule sur la corniche au coucher du soleil",
+    "search": "Rechercher un véhicule",
+    "where": "Où ?",
+    "submit": "Rechercher",
+    "trust": {
+      "label": "Nos engagements",
+      "verified": {
+        "title": "Établissements vérifiés",
+        "text": "Chaque parking et chaque concession est contrôlé avant de publier : NINEA, documents, adresse."
+      },
+      "payment": {
+        "title": "Vous choisissez comment payer",
+        "text": "Paiement sécurisé par Wave, Orange Money ou carte, ou paiement direct à l’établissement."
+      },
+      "price": {
+        "title": "Le prix affiché est le prix payé",
+        "text": "Options et chauffeur affichés dès la recherche. Pas de surprise au moment de payer."
+      }
+    },
+    "featured": "Les dernières annonces",
+    "seeAll": "Voir tous les véhicules →",
+    "noListing": "Aucune annonce pour le moment.",
+    "categories": "Trouver par catégorie",
+    "parkings": "Établissements populaires",
+    "listings": "{{count}} annonces",
+    "owners": {
+      "title": "Vous avez un parking ou une concession ?",
+      "text": "Publiez votre parc et suivez vos annonces. L’inscription est gratuite.",
+      "cta": "Ouvrir mon espace"
+    },
+    "links": "Liens utiles",
+    "rentIn": "Location de voiture à {{city}}",
+    "buyIn": "Voiture à vendre à {{city}}"
   },
   "features": {
     "enabled": "Activé",

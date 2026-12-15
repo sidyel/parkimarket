@@ -263,6 +263,13 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(visitor.getByRole('heading', { name: `Parc ${stamp}`, level: 1 })).toBeVisible();
     await expect(visitor.getByRole('heading', { name: 'À louer (1)' })).toBeVisible();
 
+    // F-CLI-10 : l'accueil la montre parmi les dernières annonces, avec ses liens vers la ville.
+    await visitor.goto('/');
+    await expect(
+      visitor.getByRole('link', { name: new RegExp(`Marque ${stamp} Essai 2020 à Dakar`) }),
+    ).toBeVisible();
+    await expect(visitor.getByRole('link', { name: 'Location de voiture à Dakar' })).toBeVisible();
+
     // SEO-02 : une ancienne adresse redirige, une annonce inconnue répond 404.
     const code = address.slice(address.lastIndexOf('-') + 1);
     const old = await visitor.request.get(`${E2E.site}/vehicule/ancien-titre-${code}`, {

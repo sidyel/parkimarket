@@ -65,7 +65,7 @@ jobs:
         working-directory: frontend
       # Mémoire bornée et suivie : sans cela l'exécuteur arrête le job (code 143) au début des parcours.
       - run: |
-          (while true; do free -m | awk 'NR==2{print "[mémoire] utilisée="$3" disponible="$7" Mo"}'; sleep 10; done) &
+          (while true; do free -m | awk 'NR==2{print "[mémoire] utilisée="$3" disponible="$7" Mo"}'; ps -eo rss,comm --sort=-rss | head -4 | awk '{print "  " int($1/1024) " Mo " $2}'; sleep 10; done) &
           npm run e2e
         working-directory: frontend
         env:

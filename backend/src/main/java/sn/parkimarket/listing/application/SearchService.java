@@ -31,7 +31,15 @@ public class SearchService {
 
     public Result search(SearchCriteria criteria) {
         int size = settings.getInt("search.page_size");
-        List<Row> rows = search.page(criteria, size);
+        return new Result(hits(search.page(criteria, size)), search.count(criteria), criteria.page(), size);
+    }
+
+    /** Première page de {@code size} résultats, sans compter le total. */
+    public List<Hit> featured(SearchCriteria criteria, int size) {
+        return hits(search.page(criteria, size));
+    }
+
+    private List<Hit> hits(List<Row> rows) {
         Map<Object, String> photos =
                 vehicles
                         .photosByIds(rows.stream()
@@ -40,12 +48,11 @@ public class SearchService {
                                 .toList())
                         .stream()
                         .collect(Collectors.toMap(VehiclePhoto::getId, VehiclePhoto::getPublicId, (a, b) -> a));
-        List<Hit> hits = rows.stream()
+        return rows.stream()
                 .map(row -> new Hit(
                         row,
                         "/vehicule/" + Slugs.of(row.title()) + "-" + row.shortCode(),
                         row.photoId() == null ? null : photos.get(row.photoId())))
                 .toList();
-        return new Result(hits, search.count(criteria), criteria.page(), size);
     }
 }

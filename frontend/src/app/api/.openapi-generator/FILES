@@ -21,6 +21,7 @@ api/owner-parkings.service.ts
 api/owner-vehicles.service.ts
 api/password-reset.service.ts
 api/profile.service.ts
+api/public-home.service.ts
 api/public-listings.service.ts
 api/public-parkings.service.ts
 api/referentials.service.ts
@@ -48,6 +49,9 @@ model/establishment.ts
 model/features-update.ts
 model/features.ts
 model/forgot-password-request.ts
+model/home-city.ts
+model/home-parking.ts
+model/home.ts
 model/image-set.ts
 model/listing-card.ts
 model/listing-decision.ts

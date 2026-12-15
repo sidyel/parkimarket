@@ -42,10 +42,10 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
   }
 
   it('masque les liens des modules désactivés au lancement', async () => {
-    expect(await texts(Header, 'nav a')).toEqual(['Louer', 'Acheter', 'Places de parking']);
+    expect(await texts(Header, 'nav a')).toEqual(['Louer', 'Acheter']);
 
     const footer = await texts(Footer, 'a');
-    expect(footer).toContain('Paiement sécurisé');
+    expect(footer).toEqual(['Louer un véhicule', 'Acheter un véhicule', 'Ouvrir mon espace']);
     expect(footer).not.toContain('Importer un véhicule');
     expect(footer).not.toContain('Répondre aux appels d’offres');
   });
@@ -68,20 +68,14 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
     expect(await texts(Header, '.header__actions .header__action')).toContain('Administration');
   });
 
-  it('reproduit la maquette quand les modules sont activés', async () => {
+  it('ne montre jamais un lien sans page, même si son module est activé', async () => {
     features.set({ ...LAUNCH_FEATURES, imports: true, tenders: true });
 
-    expect(await texts(Header, 'nav a')).toEqual([
-      'Louer',
-      'Acheter',
-      'À importer',
-      'Places de parking',
-      'Appels d’offres',
-    ]);
+    expect(await texts(Header, 'nav a')).toEqual(['Louer', 'Acheter']);
     expect(await texts(Header, '.header__actions a')).toEqual([
       'Se connecter',
       'Publier mon véhicule',
     ]);
-    expect(await texts(Footer, 'a')).toHaveLength(11);
+    expect(await texts(Footer, 'a')).toHaveLength(3);
   });
 });

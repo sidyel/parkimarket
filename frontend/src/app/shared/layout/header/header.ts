@@ -6,13 +6,13 @@ import { FeaturesService } from '../../../core/features/features.service';
 import { Button } from '../../ui/button/button';
 import { SiteLink } from '../site-link';
 
-// Chaque lien recevra son adresse quand sa page existera ; d'ici là, il mène à l'accueil.
+// Un lien sans page reste caché (`soon`) jusqu'au lot qui la construit.
 const LINKS: readonly SiteLink[] = [
-  { label: 'header.rent', path: '/' },
-  { label: 'header.buy', path: '/' },
-  { label: 'header.import', path: '/', feature: 'imports' },
-  { label: 'header.spots', path: '/' },
-  { label: 'header.tenders', path: '/', feature: 'tenders' },
+  { label: 'header.rent', path: '/location-voiture' },
+  { label: 'header.buy', path: '/voiture-a-vendre' },
+  { label: 'header.import', path: '/', feature: 'imports', soon: true },
+  { label: 'header.spots', path: '/', soon: true },
+  { label: 'header.tenders', path: '/', feature: 'tenders', soon: true },
 ];
 
 /** En-tête public, d'après docs/maquettes/Main.dc.html. */
@@ -32,7 +32,7 @@ export class Header {
   protected readonly isAdmin = computed(() => !!this.user() && this.session.hasRole('ADMIN'));
 
   protected readonly links = computed(() =>
-    LINKS.filter((link) => !link.feature || this.features.isEnabled(link.feature)),
+    LINKS.filter((link) => !link.soon && (!link.feature || this.features.isEnabled(link.feature))),
   );
 
   protected signOut(): void {

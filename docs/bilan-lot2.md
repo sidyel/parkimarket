@@ -28,6 +28,12 @@ l'adresse. Test à 10 000 annonces exécuté par la CI.
 l'adresse d'un établissement ne change jamais et le code court identifie l'annonce, l'historique d'adresses
 prévu est donc inutile.
 
+### 2.10 Accueil (F-CLI-10, SEO-22)
+
+Migration V23 (réglages), `GET /public/home` : dernières annonces, établissements les plus fournis, villes.
+Accueil d'après la maquette (un seul bouton terracotta : « Rechercher »). En-tête et pied de page : liens
+réels ; un lien sans page reste caché, même si son module est activé.
+
 ## Résultats
 
 ### 2.7 Annonces et modération — faite
@@ -91,3 +97,20 @@ prévu est donc inutile.
 - Budget du paquet initial : seuil d'avertissement relevé de 550 à 600 Ko (brut). Le poids transféré est
   de 136 Ko, sous les 250 Ko de UX-23 ; à surveiller à la clôture (2.12).
 - CI de la 2.8 : verte sur les quatre jobs (parcours compris).
+
+### 2.10 Accueil — faite
+
+- Fait : accueil (présentation, recherche par type et ville, engagements, dernières annonces, catégories,
+  établissements populaires, appel aux établissements, liens vers les villes), liens réels dans l'en-tête et
+  le pied de page, « Publier mon véhicule » mène à la demande d'établissement.
+- Tests ajoutés : `HomeIT`, `home.spec`, `layout.spec` (aucun lien sans page), étape de l'accueil dans le
+  parcours.
+- Choix faits sans vous : « à la une » = les plus récentes tant que les mises en avant sont désactivées ;
+  « populaires » = les plus d'annonces (pas d'avis) ; pied de page réduit à 3 liens (le reste n'a pas de
+  page) ; nombres d'éléments dans les réglages `home.*`.
+- Écarts avec la maquette : pas de dates dans la recherche, pas de note sur les cartes, pas de bloc
+  « appels d'offres », ni « à importer », ni « avec chauffeur » dans les catégories ; l'illustration est
+  dessinée avec les couleurs de la charte.
+- À tester sur téléphone : la barre de recherche, le choix de ville, le défilement des cartes.
+- CI : la compilation du rendu serveur dépassait la mémoire de l'exécuteur (7,7 Go) ; mémoire de Node
+  plafonnée à 3 Go et plus gros processus tracés dans le journal.

@@ -1,46 +1,170 @@
 <section class="hero pm-container">
-  <h1 class="hero__title">{{ 'home.title' | translate }}</h1>
-  <p class="hero__intro">{{ 'home.intro' | translate }}</p>
+  <div class="hero__text">
+    <p class="hero__pill">
+      <svg lucideShieldCheck class="pm-ico" [size]="16"></svg>
+      {{ 'home.pill' | translate }}
+    </p>
+    <h1 class="hero__title">{{ 'home.title' | translate }}</h1>
+    <p class="hero__intro">{{ 'home.intro' | translate }}</p>
+  </div>
+  <svg
+    class="hero__art"
+    viewBox="0 0 400 300"
+    role="img"
+    [attr.aria-label]="'home.artLabel' | translate"
+  >
+    <rect width="400" height="300" fill="var(--surface-sand)" />
+    <path d="M110 190 A90 90 0 0 1 290 190 Z" fill="var(--sun)" />
+    <rect y="190" width="400" height="30" fill="var(--ocean)" />
+    <rect y="220" width="400" height="80" fill="var(--surface-sunk)" />
+    <path
+      d="M40 262 L50 232 Q60 214 90 212 L136 186 Q148 178 168 178 L278 178 Q300 178 314 190 L344 212 Q376 214 388 228 L392 262 Z"
+      fill="var(--night)"
+    />
+    <circle cx="104" cy="264" r="26" fill="var(--ink)" />
+    <circle cx="104" cy="264" r="10" fill="var(--surface-sunk)" />
+    <circle cx="322" cy="264" r="26" fill="var(--ink)" />
+    <circle cx="322" cy="264" r="10" fill="var(--surface-sunk)" />
+  </svg>
 </section>
 
-<section class="modules pm-container" aria-labelledby="modules-title">
-  <h2 id="modules-title" class="heading-1 pm-horizon">{{ 'home.modules' | translate }}</h2>
-  @switch (features.status()) {
-    @case ('ready') {
-      <ul class="modules__list">
-        @for (module of modules(); track module.name) {
-          <li class="modules__item">
-            <span class="heading-3">{{ 'features.' + module.name | translate }}</span>
-            @if (module.enabled) {
-              <pm-badge variant="verified">
-                <svg lucideCircleCheck class="pm-ico" [size]="14"></svg>
-                {{ 'features.enabled' | translate }}
-              </pm-badge>
-            } @else {
-              <pm-badge variant="neutral">
-                <svg lucideCircleMinus class="pm-ico" [size]="14"></svg>
-                {{ 'features.disabled' | translate }}
-              </pm-badge>
-            }
-          </li>
-        }
-      </ul>
-    }
-    @case ('error') {
-      <div class="modules__error" role="alert">
-        <p>{{ 'home.error' | translate }}</p>
-        <button pmButton variant="secondary" type="button" (click)="features.load()">
-          {{ 'home.retry' | translate }}
+<section class="pm-container" aria-labelledby="search-title">
+  <h2 id="search-title" class="home__sr">{{ 'home.search' | translate }}</h2>
+  <form class="bar" [formGroup]="form" (ngSubmit)="search()">
+    <div class="bar__tabs" role="group" [attr.aria-label]="'search.offer' | translate">
+      @for (type of ['LOCATION', 'VENTE']; track type) {
+        <button
+          type="button"
+          class="bar__tab"
+          [attr.aria-pressed]="offer() === type"
+          (click)="offer.set($any(type))"
+        >
+          {{ 'search.types.' + type | translate }}
         </button>
-      </div>
-    }
-    @default {
-      <!-- Squelette aux couleurs de la charte (UX-22). -->
-      <div class="modules__list" role="status" [attr.aria-label]="'home.loading' | translate">
-        @for (module of modules(); track module.name) {
-          <span class="modules__skeleton"></span>
+      }
+    </div>
+    <pm-field [label]="'home.where' | translate">
+      <select pmInput formControlName="city">
+        <option value="">{{ 'search.allCities' | translate }}</option>
+        @for (city of cities(); track city.id) {
+          <option [value]="city.slug">{{ city.name }}</option>
         }
-      </div>
-    }
+      </select>
+    </pm-field>
+    <button pmButton variant="primary" type="submit">
+      <svg lucideSearch class="pm-ico" [size]="18"></svg>
+      {{ 'home.submit' | translate }}
+    </button>
+  </form>
+</section>
+
+<section class="pm-container trust" aria-label="{{ 'home.trust.label' | translate }}">
+  <div>
+    <svg lucideShieldCheck class="pm-ico" [size]="24"></svg>
+    <h3>{{ 'home.trust.verified.title' | translate }}</h3>
+    <p>{{ 'home.trust.verified.text' | translate }}</p>
+  </div>
+  <div>
+    <svg lucideWallet class="pm-ico" [size]="24"></svg>
+    <h3>{{ 'home.trust.payment.title' | translate }}</h3>
+    <p>{{ 'home.trust.payment.text' | translate }}</p>
+  </div>
+  <div>
+    <svg lucideTag class="pm-ico" [size]="24"></svg>
+    <h3>{{ 'home.trust.price.title' | translate }}</h3>
+    <p>{{ 'home.trust.price.text' | translate }}</p>
+  </div>
+</section>
+
+<section class="pm-container block" aria-labelledby="featured-title">
+  <div class="block__head">
+    <h2 id="featured-title" class="heading-2">{{ 'home.featured' | translate }}</h2>
+    <a routerLink="/location-voiture">{{ 'home.seeAll' | translate }}</a>
+  </div>
+  @if (page(); as data) {
+    <div class="grid">
+      @for (card of data.featured; track card.id) {
+        <pm-listing-card [card]="card" [priority]="$first" />
+      } @empty {
+        <p class="block__empty">{{ 'home.noListing' | translate }}</p>
+      }
+    </div>
+  } @else {
+    <div class="grid" role="status" [attr.aria-label]="'establishments.loading' | translate">
+      @for (item of skeletons; track item) {
+        <span class="skeleton"></span>
+      }
+    </div>
   }
 </section>
+
+<section class="pm-container block" aria-labelledby="categories-title">
+  <h2 id="categories-title" class="heading-2">{{ 'home.categories' | translate }}</h2>
+  <ul class="chips">
+    @for (category of categories(); track category.id) {
+      <li>
+        <a class="chip" routerLink="/location-voiture" [queryParams]="{ categorie: category.slug }">
+          {{ category.name }}
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+@if (page()?.parkings?.length) {
+  <section class="pm-container block" aria-labelledby="parkings-title">
+    <h2 id="parkings-title" class="heading-2">{{ 'home.parkings' | translate }}</h2>
+    <ul class="parkings">
+      @for (parking of page()!.parkings; track parking.slug) {
+        <li>
+          <a class="parking" [routerLink]="['/etablissement', parking.slug]">
+            @if (parking.logo; as logo) {
+              <img width="48" height="48" loading="lazy" [src]="logo.src" alt="" />
+            }
+            <span>
+              <strong>{{ parking.name }}</strong>
+              <span class="block__muted">
+                {{ parking.cityName }} ·
+                {{ 'home.listings' | translate: { count: parking.listings } }}
+              </span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<section class="pm-container block owners">
+  <div>
+    <h2 class="heading-2">{{ 'home.owners.title' | translate }}</h2>
+    <p>{{ 'home.owners.text' | translate }}</p>
+  </div>
+  <a pmButton variant="secondary" routerLink="/etablissements/demande">
+    {{ 'home.owners.cta' | translate }}
+  </a>
+</section>
+
+@if (page()?.cities?.length) {
+  <!-- SEO-22 : liens internes vers les villes qui ont des annonces. -->
+  <nav class="pm-container block links" [attr.aria-label]="'home.links' | translate">
+    <ul>
+      @for (city of page()!.cities; track city.slug) {
+        @if (city.rentals) {
+          <li>
+            <a [routerLink]="['/location-voiture', city.slug]">
+              {{ 'home.rentIn' | translate: { city: city.name } }}
+            </a>
+          </li>
+        }
+        @if (city.sales) {
+          <li>
+            <a [routerLink]="['/voiture-a-vendre', city.slug]">
+              {{ 'home.buyIn' | translate: { city: city.name } }}
+            </a>
+          </li>
+        }
+      }
+    </ul>
+  </nav>
+}

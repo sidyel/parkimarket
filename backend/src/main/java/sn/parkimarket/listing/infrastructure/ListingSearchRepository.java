@@ -35,6 +35,33 @@ public class ListingSearchRepository {
             Boolean airConditioning,
             UUID photoId) {}
 
+    public record ParkingCount(String slug, String name, String cityName, long listings) {}
+
+    public record CityCount(String slug, String name, long rentals, long sales) {}
+
+    /** Établissements populaires : ceux qui ont le plus d'annonces visibles (pas encore d'avis). */
+    public List<ParkingCount> topParkings(int limit) {
+        return jdbc.sql("""
+                        SELECT parking_slug AS slug, parking_name AS name, city_name, count(*) AS listings
+                        FROM listing_search
+                        GROUP BY parking_slug, parking_name, city_name
+                        ORDER BY listings DESC, parking_name
+                        LIMIT :limit
+                        """).param("limit", limit).query(ParkingCount.class).list();
+    }
+
+    public List<CityCount> topCities(int limit) {
+        return jdbc.sql("""
+                        SELECT city_slug AS slug, city_name AS name,
+                               count(*) FILTER (WHERE type = 'LOCATION') AS rentals,
+                               count(*) FILTER (WHERE type = 'VENTE') AS sales
+                        FROM listing_search
+                        GROUP BY city_slug, city_name
+                        ORDER BY count(*) DESC, city_name
+                        LIMIT :limit
+                        """).param("limit", limit).query(CityCount.class).list();
+    }
+
     public long count(SearchCriteria criteria) {
         Where where = where(criteria);
         return jdbc.sql("SELECT count(*) FROM listing_search s" + where.sql)

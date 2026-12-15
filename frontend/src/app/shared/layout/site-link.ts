@@ -5,4 +5,6 @@ export interface SiteLink {
   readonly label: string;
   readonly path: string;
   readonly feature?: FeatureName;
+  /** Pas encore de page : le lien reste caché plutôt que de mener à l'accueil. */
+  readonly soon?: boolean;
 }

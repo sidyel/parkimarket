@@ -13,27 +13,27 @@ const COLUMNS: readonly FooterColumn[] = [
   {
     title: 'footer.clients.title',
     links: [
-      { label: 'footer.clients.rent', path: '/' },
-      { label: 'footer.clients.buy', path: '/' },
-      { label: 'footer.clients.import', path: '/', feature: 'imports' },
-      { label: 'footer.clients.tender', path: '/', feature: 'tenders' },
+      { label: 'footer.clients.rent', path: '/location-voiture' },
+      { label: 'footer.clients.buy', path: '/voiture-a-vendre' },
+      { label: 'footer.clients.import', path: '/', feature: 'imports', soon: true },
+      { label: 'footer.clients.tender', path: '/', feature: 'tenders', soon: true },
     ],
   },
   {
     title: 'footer.owners.title',
     links: [
-      { label: 'footer.owners.open', path: '/' },
-      { label: 'footer.owners.foreign', path: '/', feature: 'imports' },
-      { label: 'footer.owners.tenders', path: '/', feature: 'tenders' },
+      { label: 'footer.owners.open', path: '/etablissements/demande' },
+      { label: 'footer.owners.foreign', path: '/', feature: 'imports', soon: true },
+      { label: 'footer.owners.tenders', path: '/', feature: 'tenders', soon: true },
     ],
   },
   {
     title: 'footer.help.title',
     links: [
-      { label: 'footer.help.howItWorks', path: '/' },
-      { label: 'footer.help.securePayment', path: '/', feature: 'paymentSecure' },
-      { label: 'footer.help.contact', path: '/' },
-      { label: 'footer.help.terms', path: '/' },
+      { label: 'footer.help.howItWorks', path: '/', soon: true },
+      { label: 'footer.help.securePayment', path: '/', feature: 'paymentSecure', soon: true },
+      { label: 'footer.help.contact', path: '/', soon: true },
+      { label: 'footer.help.terms', path: '/', soon: true },
     ],
   },
 ];
@@ -52,7 +52,9 @@ export class Footer {
   protected readonly columns = computed(() =>
     COLUMNS.map((column) => ({
       title: column.title,
-      links: column.links.filter((link) => !link.feature || this.features.isEnabled(link.feature)),
+      links: column.links.filter(
+        (link) => !link.soon && (!link.feature || this.features.isEnabled(link.feature)),
+      ),
     })),
   );
 }
