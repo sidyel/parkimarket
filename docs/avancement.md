@@ -56,6 +56,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 
 ## Reporté aux lots suivants
 
+- Lot 6 : polices Syne et Figtree hébergées par nous (LCP de l'accueil à 2,8 s pour 2,5 s visés, UX-20) ; plus aucun appel à Google avant le consentement (section 15.6).
 - Lots 3, 6, 7, 8 : retirer le module de `ImplementedFeatures` et poser `@RequiresFeature` sur chaque contrôleur de module (abonnements, mises en avant,
   appels d'offres, imports) ; consultation du journal d'audit par l'admin (F-ADM-53, lot 3).
 - Services externes : existent déjà `SmsSender` (mock `MockSmsSender`), `FileStorage` (disque

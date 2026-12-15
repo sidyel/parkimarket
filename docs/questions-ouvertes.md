@@ -68,11 +68,11 @@ valeur par défaut qu'il a appliquée en attendant.
 | Images (UX-21) | Remplacé par la décision Cloudinary ci-dessous : tailles 400, 1 000 et 1 600 px et format automatique d'après l'URL, pas de bibliothèque WebP native | Validé (14/12/2026) |
 | Test de performance (ENF-01) | 10 000 annonces, catégorie de tests à part : lancée en CI, pas par `./mvnw verify` | Validé (14/12/2026) |
 | Image Open Graph (MKT-13) | Polices Syne et Figtree incluses dans l'image Docker | Validé (14/12/2026) |
-| Référentiels (F-ADM-23) | Choix par défaut : adresse (slug) fixée à la création et conservée au renommage ; suppression logique refusée tant que des éléments en dépendent ; motifs de litige au lot 5 avec les litiges ; listes initiales de villes, quartiers, marques et modèles à relire | À valider |
+| Référentiels (F-ADM-23) | Choix par défaut : adresse (slug) fixée à la création et conservée au renommage ; suppression logique refusée tant que des éléments en dépendent ; motifs de litige au lot 5 avec les litiges ; listes initiales de villes, quartiers, marques et modèles à relire | Validé (15/12/2026) |
 | Suspension d'un compte (F-ADM-10) | Motif obligatoire, conservé dans le journal et non envoyé ; la personne est prévenue par e-mail prouvé, sinon par SMS, à la suspension et à la réactivation | Validé (14/12/2026) |
 | Qui agit sur quel compte (F-ADM-10) | Personne sur son propre compte ; seul un super-administrateur agit sur un administrateur | Validé (14/12/2026) |
-| Réinitialisation par l'admin (F-ADM-10) | Envoi d'un code au titulaire (saisi avec le numéro sur « Mot de passe oublié », « J'ai déjà un code ») ; l'admin ne voit ni ne choisit de mot de passe ; les connexions ne tombent qu'au changement. Les limites d'envoi de codes s'appliquent | À valider |
-| Historique d'un compte (F-ADM-10) | Actions d'administration sur le compte ; réservations, paiements et établissements s'ajouteront avec leurs lots | À valider |
+| Réinitialisation par l'admin (F-ADM-10) | Envoi d'un code au titulaire (saisi avec le numéro sur « Mot de passe oublié », « J'ai déjà un code ») ; l'admin ne voit ni ne choisit de mot de passe ; les connexions ne tombent qu'au changement. Les limites d'envoi de codes s'appliquent | Validé (15/12/2026) |
+| Historique d'un compte (F-ADM-10) | Actions d'administration sur le compte ; réservations, paiements et établissements s'ajouteront avec leurs lots | Validé (15/12/2026) |
 | Stockage des images et documents (F-CLI-04, F-PRO-01, F-PRO-12, SEC-06) | Cloudinary en production, par dossiers : `parkimarket/avatars/`, `etablissements/{parkingId}/`, `vehicules/{vehicleId}/`, `documents/etablissements/{parkingId}/`, `documents/vehicules/{vehicleId}/` (tous sous `parkimarket/`) | Validé (14/12/2026) |
 | Images publiques et documents privés | Images en mode `upload` ; documents en mode `authenticated`, jamais d'URL Cloudinary dans le navigateur : l'API contrôle les droits, récupère le fichier par lien signé, le transmet et journalise. La base garde le `public_id`, un service construit les URL | Validé (14/12/2026) |
 | Fichiers en développement et en test | Disque, même arborescence, redimensionnement JPEG en Java standard ; les tests n'appellent jamais Cloudinary. Clé `CLOUDINARY_URL` dans `.env` et `.env.example` | Validé (14/12/2026) |
@@ -96,10 +96,10 @@ valeur par défaut qu'il a appliquée en attendant.
 | Contact de l'assistance (F-ADM-10) | Sera donné plus tard par le porteur du projet : ne plus le redemander. Paramètres `support.email` et `support.phone` vides, aucun contact ajouté aux messages d'ici là | À fournir |
 | Profil de l'établissement (F-PRO-02) | Type non modifiable ; adresse de la page inchangée si le nom change ; services : lavage, gardiennage, livraison ; seulement « accepte le paiement direct », l'acompte sécurisé au lot 3 ; page publique à la 2.9 | Validé (14/12/2026) |
 | Horaires (F-PRO-02) | Par jour : fermé, 24 h/24, ou une ouverture avant la fermeture dans la même journée ; « Appliquer à tous les jours » ; le passage de minuit attendra | Validé (14/12/2026) |
-| Établissement suspendu (F-ADM-13) | Profil et photos en lecture seule | À valider |
-| Établissement validé qui complète NINEA et RCCM | Il apparaît aussi dans « À traiter » ; l'administrateur attribue le badge ou clôt le contrôle sans badge | À valider |
+| Établissement suspendu (F-ADM-13) | Profil et photos en lecture seule | Validé (15/12/2026) |
+| Établissement validé qui complète NINEA et RCCM | Il apparaît aussi dans « À traiter » ; l'administrateur attribue le badge ou clôt le contrôle sans badge | Validé (15/12/2026) |
 | Simplicité des formulaires | Règle non négociable ajoutée à CLAUDE.md : n'est obligatoire que ce qu'exige une règle du cahier des charges ou la sécurité | Validé (14/12/2026) |
-| Champs obligatoires d’un établissement (F-PRO-01) | Type (conditionne l'offre, 10.1), nom (page et adresse uniques, 10.1), ville (recherche F-CLI-11), CNI du gérant pour valider. Adresse, téléphone (par défaut celui du compte), quartier, GPS, description, NINEA, RCCM, photos : facultatifs | À valider |
+| Champs obligatoires d’un établissement (F-PRO-01) | Type (conditionne l'offre, 10.1), nom (page et adresse uniques, 10.1), ville (recherche F-CLI-11), CNI du gérant pour valider. Adresse, téléphone (par défaut celui du compte), quartier, GPS, description, NINEA, RCCM, photos : facultatifs | Validé (15/12/2026) |
 | Véhicules (2.6) | VIN facultatif (obligatoire seulement pour les imports, lot 8) ; carte grise, assurance et visite technique facultatives, avec un badge « documents vérifiés » sur l'annonce ; 3 photos minimum | Validé (14/12/2026) |
 | Pièce d'identité du client au guichet (F-CLI-05, lot 3) | Contrôlable aussi par l'établissement | Validé (14/12/2026) |
 | Véhicule pas encore immatriculé (RG-03, F-PRO-10) | Case « Pas encore immatriculé » : le VIN devient obligatoire. Plaque et VIN normalisés, uniques parmi les véhicules ni supprimés ni vendus. Une annonce de location exigera une plaque (à vérifier à la 2.7) | Validé (15/12/2026) |
@@ -108,14 +108,15 @@ valeur par défaut qu'il a appliquée en attendant.
 | Statut « vendu » (RG-32, F-PRO-43, lot 4) | Il fermera aussi les annonces du véhicule ; aujourd'hui il libère la plaque et le VIN | Validé (15/12/2026) |
 | Places par modèle (F-PRO-10) | Valeurs initiales de la migration V19, listées dans `referentiels.md`, modifiables dans l'écran des référentiels | À relire |
 | Badge « documents vérifiés » (F-PRO-12) | Carte grise, assurance et visite technique validées et non expirées ; une nouvelle pièce du même type remplace l'ancienne et repasse en vérification. Un refus prévient le propriétaire (application, e-mail, SMS) ; le SMS dit seulement « un document a été refusé, consultez votre espace » ; document, véhicule et motif sont dans l'application et l'e-mail | Validé (15/12/2026) |
-| Limites des véhicules (SEC-04, SEC-06) | Paramètres : 3 photos pour publier, 15 au plus, plus grand côté 2 000 px, 20 documents déposés par véhicule | À valider |
-| Véhicules d'un établissement suspendu (F-ADM-13) | En lecture seule | À valider |
-| Annonce suspendue par son propriétaire, sans badge (F-PRO-24, 9.6) | La remise en ligne repasse par la modération : la suspension permet de changer le véhicule | À valider |
-| Annonce en ligne sans badge : champs figés (F-PRO-24) | Marque, modèle, année, immatriculation (VIN si non immatriculé), noms des options et historique d'entretien ; les prix restent immédiats | À valider |
-| Retrait d'une annonce (9.6) | Le propriétaire peut retirer (archiver) une annonce quel que soit son statut | À valider |
-| Véhicule « inactif » (F-PRO-10) | Ses annonces sont masquées, comme pour un véhicule vendu | À valider |
-| Recherche par mot-clé (F-CLI-11) | Champ facultatif sur le titre de l'annonce, en plus des filtres du cahier des charges | À valider |
-| Limite de requêtes (SEC-04) | Valeur conservée (100 par minute et par adresse) ; risque de refus pour des utilisateurs derrière une même adresse d'opérateur mobile | À valider |
-| Image de partage (SEO-04/MKT-13) | La première photo de l'annonce sert ; image générée avec Syne/Figtree reportée | À valider (lot 6) |
-| Annonces « à la une » de l'accueil (F-CLI-10) | Les plus récentes tant que les mises en avant sont désactivées | À valider |
-| Établissements populaires (F-CLI-10) | Ceux qui ont le plus d'annonces, faute d'avis | À valider |
+| Limites des véhicules (SEC-04, SEC-06) | Paramètres : 3 photos pour publier, 15 au plus, plus grand côté 2 000 px, 20 documents déposés par véhicule | Validé (15/12/2026) |
+| Véhicules d'un établissement suspendu (F-ADM-13) | En lecture seule | Validé (15/12/2026) |
+| Annonce suspendue par son propriétaire, sans badge (F-PRO-24, 9.6) | La remise en ligne repasse par la modération : la suspension permet de changer le véhicule | Validé (15/12/2026) |
+| Annonce en ligne sans badge : champs figés (F-PRO-24) | Marque, modèle, année, immatriculation (VIN si non immatriculé), noms des options et historique d'entretien ; les prix restent immédiats | Validé (15/12/2026) |
+| Retrait d'une annonce (9.6) | Le propriétaire peut retirer (archiver) une annonce quel que soit son statut | Validé (15/12/2026) |
+| Véhicule « inactif » (F-PRO-10) | Ses annonces sont masquées, comme pour un véhicule vendu | Validé (15/12/2026) |
+| Recherche par mot-clé (F-CLI-11) | Champ facultatif sur le titre de l'annonce, en plus des filtres du cahier des charges | Validé (15/12/2026) |
+| Limite de requêtes (SEC-04) | Passée de 100 à 300 par minute et par adresse (migration V25) : plusieurs utilisateurs derrière une même adresse d'opérateur mobile | Validé (15/12/2026) |
+| Image de partage (SEO-04/MKT-13) | La première photo de l'annonce sert ; image générée avec Syne/Figtree reportée | Validé (15/12/2026) ; image générée au lot 6 |
+| Annonces « à la une » de l'accueil (F-CLI-10) | Les plus récentes tant que les mises en avant sont désactivées | Validé (15/12/2026) |
+| Établissements populaires (F-CLI-10) | Ceux qui ont le plus d'annonces, faute d'avis | Validé (15/12/2026) |
+| Adresse d'un établissement (SEO-02) | Elle ne change pas quand le nom change : plus simple, et aucun lien cassé (écart assumé avec SEO-02) | Validé (15/12/2026) |

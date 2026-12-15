@@ -95,6 +95,14 @@ class SeoIT {
                 .contains("Disallow: /admin")
                 .contains("Disallow: /api")
                 .contains("Disallow: /espace")
+                .contains("Disallow: /mon-compte")
+                .contains("Disallow: /mes-etablissements")
+                .contains("Disallow: /etablissements/demande")
+                .contains("Disallow: /connexion")
+                .contains("Disallow: /inscription")
+                .contains("Disallow: /verification")
+                .contains("Disallow: /mot-de-passe-oublie")
+                .contains("Disallow: /changer-mot-de-passe")
                 .contains("Sitemap: http://localhost:4200/sitemap.xml");
     }
 

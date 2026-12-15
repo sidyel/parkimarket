@@ -23,7 +23,7 @@ import org.springframework.test.context.ActiveProfiles;
 import sn.parkimarket.MutableClock;
 import sn.parkimarket.TestcontainersConfiguration;
 
-/** SEC-04 : 100 requêtes par minute et par adresse IP (seuil réglable dans les réglages). */
+/** SEC-04 : 300 requêtes par minute et par adresse IP (seuil réglable dans les réglages). */
 @ActiveProfiles("test")
 @Import({TestcontainersConfiguration.class, RequestRateLimitIT.TimeConfiguration.class})
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "app.rate-limit.enabled=true")
@@ -60,17 +60,17 @@ class RequestRateLimitIT {
 
     @AfterEach
     void defaultThreshold() {
-        threshold(100);
+        threshold(300);
     }
 
     @Test
-    void sec04_launchValueIsOneHundredPerMinute() {
+    void sec04_launchValueIsThreeHundredPerMinute() {
         defaultThreshold();
         assertThat(jdbc.sql("SELECT value FROM settings WHERE key = :key")
                         .param("key", SETTING)
                         .query(String.class)
                         .single())
-                .isEqualTo("100");
+                .isEqualTo("300");
     }
 
     @Test
