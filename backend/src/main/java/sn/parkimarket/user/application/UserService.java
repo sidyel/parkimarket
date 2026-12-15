@@ -80,6 +80,13 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    /** Prénom et nom, pour afficher « qui » dans le journal d'audit (F-ADM-53). */
+    public java.util.Map<UUID, String> displayNames(java.util.Collection<UUID> ids) {
+        return users.findAllById(ids).stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        User::getId, user -> user.getFirstName() + " " + user.getLastName()));
+    }
+
     public Optional<User> findById(UUID id) {
         return users.findById(id);
     }

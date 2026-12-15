@@ -3,11 +3,11 @@ package sn.parkimarket.listing.api;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** Annonces publiées posées directement en base, pour les tests de recherche. */
-final class SearchData {
+public final class SearchData {
 
     private SearchData() {}
 
-    static void establishment(JdbcClient jdbc, String city, String slug, boolean verified) {
+    public static void establishment(JdbcClient jdbc, String city, String slug, boolean verified) {
         jdbc.sql("""
                 INSERT INTO users (first_name, last_name, phone, password_hash, status)
                 VALUES ('Awa', 'Diop', :phone, 'x', 'ACTIF')
@@ -85,7 +85,7 @@ final class SearchData {
         }
     }
 
-    static void clear(JdbcClient jdbc) {
+    public static void clear(JdbcClient jdbc) {
         for (String table : new String[] {"listings", "vehicles", "parkings", "users"}) {
             jdbc.sql("DELETE FROM " + table).update();
         }

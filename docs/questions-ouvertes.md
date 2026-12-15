@@ -131,3 +131,10 @@ valeur par défaut qu'il a appliquée en attendant.
 | Prorata hebdomadaire et mensuel (RG-13, 3.1) | Prix du forfait × jours ÷ 7 (ou 30), arrondi à l'unité inférieure ; un forfait plus cher que le prix par jour est ignoré | À valider |
 | Chauffeur (RG-13, 3.1) | Facturé au prix de l'annonce par jour, sans remise de durée | À valider |
 | Frais de service (8.2, 3.1) | Pris sur la base de commission, ajoutés au total ; pour un paiement direct, l'application passe 0 (la plateforme ne peut pas les encaisser) | À valider |
+| Taux de commission, saisie (3.2, F-ADM-31) | L'API parle en points de base ; les écrans affichent et saisissent des pourcentages (ex. 2,5 %) | Validé (15/12/2026) |
+| Frais de service et paiement direct (8.2, UX-04) | Frais de service à 0 en paiement direct. À revoir si les frais de service passent au-dessus de 0 % : écart de prix entre les modes | Validé (15/12/2026), à revoir si > 0 % |
+| Historique des taux (3.2) | Un taux ne se modifie jamais (la base le refuse) : un nouveau taux ferme l'ancien. Pas de chevauchement pour un même type et un même établissement (contrainte en base). Un nouveau taux s'applique tout de suite, ou à une date d'effet future ; il remplace un taux programmé non encore en vigueur | À valider |
+| Contrôles des taux (3.2) | Taux de 0 à 100 % ; plafond positif, réservé à la vente ; date d'effet jamais dans le passé | À valider |
+| Retrait d'un taux (3.2) | Possible pour un taux programmé (le précédent reprend) ou propre à un établissement (le taux par défaut reprend) ; jamais pour le taux par défaut ni pour l'historique | À valider |
+| Paramètres généraux (F-ADM-50, 3.2) | Tous les réglages modifiables d'un coup, contrôlés selon leur type (entier positif, booléen, JSON valide…), tout ou rien, journalisés ; les modules (`feature.`) et le référencement (`seo.`) restent sur leurs écrans | À valider |
+| Journal d'audit (F-ADM-53, 3.2) | Consultable par l'administrateur, du plus récent au plus ancien, filtres par personne, action, type d'élément et période, 50 lignes par page (200 au plus) | À valider |

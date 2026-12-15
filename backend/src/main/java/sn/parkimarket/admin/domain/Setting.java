@@ -44,6 +44,11 @@ public class Setting extends BaseEntity {
         this.value = Boolean.toString(enabled);
     }
 
+    /** La valeur est déjà contrôlée selon le type par l'appelant (F-ADM-50). */
+    public void changeValue(String value) {
+        this.value = value;
+    }
+
     public void changeText(String text) {
         if (type != SettingType.STRING) {
             throw new IllegalStateException("Paramètre non textuel : " + key);
