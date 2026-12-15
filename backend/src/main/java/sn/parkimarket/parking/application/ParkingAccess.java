@@ -18,6 +18,11 @@ public class ParkingAccess {
 
     private final ParkingRepository parkings;
 
+    /** Propriétaire de l'établissement, pour le prévenir. */
+    public UUID ownerOf(UUID parkingId) {
+        return parkings.findById(parkingId).orElseThrow().getOwnerId();
+    }
+
     /**
      * L'établissement validé ou suspendu de cette personne ; tout autre est « introuvable ».
      *

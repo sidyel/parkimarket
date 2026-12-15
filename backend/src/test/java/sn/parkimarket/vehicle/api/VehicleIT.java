@@ -87,7 +87,7 @@ class VehicleIT {
 
     @AfterEach
     void clear() {
-        for (String table : new String[] {"vehicles", "parkings", "audit_logs", "users"}) {
+        for (String table : new String[] {"notifications", "vehicles", "parkings", "audit_logs", "users"}) {
             jdbc.sql("DELETE FROM " + table).update();
         }
         jdbc.sql("DELETE FROM models WHERE name IN ('Niva')").update();
@@ -234,6 +234,24 @@ class VehicleIT {
         mvc.perform(get(VEHICLES + id).header(HttpHeaders.AUTHORIZATION, owner))
                 .andExpect(jsonPath("$.documents.length()").value(3))
                 .andExpect(jsonPath("$.documentsVerified").value(false));
+    }
+
+    @Test
+    void section132_aRefusedDocumentIsReportedToTheOwnerWithItsReason() throws Exception {
+        String id = id(create(owner, parking, vehicle("DK1")));
+        String card = document(id, "CARTE_GRISE", null);
+
+        send(
+                        post("/api/v1/admin/vehicles/" + id + "/documents/" + card + "/reject"),
+                        admin,
+                        Map.of("reason", "Photo illisible"))
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.sql("SELECT type || ' ' || channels || ' ' || body FROM notifications")
+                        .query(String.class)
+                        .single())
+                .startsWith("VEHICLE_DOCUMENT_REJECTED APP,SMS")
+                .contains("Carte grise", "DK1", "Motif : Photo illisible");
     }
 
     @Test

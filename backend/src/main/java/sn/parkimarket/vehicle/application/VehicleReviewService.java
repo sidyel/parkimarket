@@ -32,6 +32,7 @@ public class VehicleReviewService {
     private final VehicleService vehicleService;
     private final ReferentialService referentials;
     private final AuditService audit;
+    private final VehicleNotices notices;
 
     @Transactional(readOnly = true)
     public View get(UUID id) {
@@ -125,6 +126,9 @@ public class VehicleReviewService {
                 null,
                 null,
                 ip);
+        if (reason != null) {
+            notices.documentRejected(vehicle, document);
+        }
         return views.of(vehicle);
     }
 
