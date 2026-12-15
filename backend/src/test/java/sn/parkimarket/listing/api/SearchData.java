@@ -26,7 +26,7 @@ public final class SearchData {
                 .update();
     }
 
-    static void listing(
+    public static void listing(
             JdbcClient jdbc,
             String parking,
             String model,

@@ -27,6 +27,10 @@ public class SettingService {
         return Integer.parseInt(value(key).trim());
     }
 
+    public boolean getBoolean(String key) {
+        return Boolean.parseBoolean(value(key).trim());
+    }
+
     public List<String> getStringList(String key) {
         return jsonMapper.readValue(value(key), new TypeReference<List<String>>() {});
     }

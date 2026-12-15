@@ -13,6 +13,11 @@ import sn.parkimarket.vehicle.domain.VehicleStatus;
 
 public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
 
+    /** Verrou d'écriture sur la ligne du véhicule : sérialise les écritures de son calendrier (RG-10). */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from Vehicle v where v.id = :id and v.deletedAt is null")
+    Optional<Vehicle> lockById(@Param("id") UUID id);
+
     List<Vehicle> findByParkingIdAndDeletedAtIsNullOrderByCreatedAtDesc(UUID parkingId);
 
     Optional<Vehicle> findByIdAndDeletedAtIsNull(UUID id);

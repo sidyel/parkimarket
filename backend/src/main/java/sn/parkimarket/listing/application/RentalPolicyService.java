@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.admin.application.SettingService;
+import sn.parkimarket.listing.domain.CancellationPolicy;
 import sn.parkimarket.listing.domain.RentalPolicy;
 import sn.parkimarket.listing.infrastructure.RentalPolicyRepository;
 import sn.parkimarket.parking.application.ParkingAccess;
@@ -20,7 +21,14 @@ public class RentalPolicyService {
     private final SettingService settings;
 
     public record Terms(
-            Long deposit, int minDriverAge, int minLicenseYears, Integer kmIncludedPerDay, Long extraKmPrice) {}
+            Long deposit,
+            int minDriverAge,
+            int minLicenseYears,
+            Integer kmIncludedPerDay,
+            Long extraKmPrice,
+            int preparationMarginMinutes,
+            CancellationPolicy cancellationPolicy,
+            boolean autoConfirm) {}
 
     @Transactional(readOnly = true)
     public Terms own(UUID ownerId, UUID parkingId) {
@@ -36,13 +44,28 @@ public class RentalPolicyService {
                         policy.getMinDriverAge(),
                         policy.getMinLicenseYears(),
                         policy.getKmIncludedPerDay(),
-                        policy.getExtraKmPrice()))
+                        policy.getExtraKmPrice(),
+                        policy.getPreparationMarginMinutes() != null
+                                ? policy.getPreparationMarginMinutes()
+                                : settings.getInt("rental.preparation_margin_minutes"),
+                        policy.getCancellationPolicy() != null ? policy.getCancellationPolicy() : defaultCancellation(),
+                        policy.getAutoConfirm() != null
+                                ? policy.getAutoConfirm()
+                                : settings.getBoolean("rental.default_auto_confirm")))
                 .orElseGet(() -> new Terms(
                         null,
                         settings.getInt("rental.min_driver_age"),
                         settings.getInt("rental.min_license_years"),
                         null,
-                        null));
+                        null,
+                        settings.getInt("rental.preparation_margin_minutes"),
+                        defaultCancellation(),
+                        settings.getBoolean("rental.default_auto_confirm")));
+    }
+
+    private CancellationPolicy defaultCancellation() {
+        return CancellationPolicy.valueOf(
+                settings.getText("rental.default_cancellation_policy").orElseThrow());
     }
 
     /** @param driverAge {@code null} pour la valeur par défaut */
@@ -53,7 +76,10 @@ public class RentalPolicyService {
             Integer driverAge,
             Integer licenseYears,
             Integer kmPerDay,
-            Long kmPrice) {
+            Long kmPrice,
+            Integer marginMinutes,
+            CancellationPolicy cancellation,
+            Boolean autoConfirm) {
         parkings.require(ownerId, parkingId, true);
         RentalPolicy policy = policies.findById(parkingId).orElseGet(() -> new RentalPolicy(parkingId));
         policy.change(
@@ -62,6 +88,7 @@ public class RentalPolicyService {
                 licenseYears == null ? settings.getInt("rental.min_license_years") : licenseYears,
                 kmPerDay,
                 kmPrice);
+        policy.changeBooking(marginMinutes, cancellation, autoConfirm);
         policies.saveAndFlush(policy);
         return of(parkingId);
     }

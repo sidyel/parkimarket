@@ -7,7 +7,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Étapes 2.1 à 2.3 validées ; 2.4 à 2.12 faites (15/12/2026), CI verte, à vérifier par vous : le lot n'est pas marqué validé. Voir `docs/bilan-lot2.md` |
-| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : découpage 3.1 à 3.14 validé (15/12/2026) ; 3.1 validée ; 3.2 taux de commission, paramètres et journal d'audit faits, à vérifier |
+| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : découpage 3.1 à 3.14 validé (15/12/2026) ; 3.1 et 3.2 validées ; 3.3 réservations et calendrier faites, à vérifier |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
@@ -55,6 +55,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 15/12/2026 · 2.12 Clôture : mesure Lighthouse, parcours complet, bilan du lot · voir le commit suivant
 - 15/12/2026 · 3.1 PricingService et CommissionCalculator purs, couverture de 100 % exigée par le build ; les 3 cas de 8.3 (RG-01, RG-12, RG-13, F-CLI-22)
 - 15/12/2026 · 3.2 Taux de commission avec historique sans chevauchement et taux figés, paramètres généraux, journal d'audit consultable (F-ADM-31, F-ADM-50, F-ADM-53, section 8.2)
+- 15/12/2026 · 3.3 Réservations, marge de préparation figée, maintenance, calendrier public, exclusion sans double réservation sous concurrence (RG-02, RG-10, RG-11, F-PRO-05, F-PRO-15, F-CLI-20)
 
 ## Reporté aux lots suivants
 

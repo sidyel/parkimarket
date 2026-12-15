@@ -3,6 +3,8 @@ package sn.parkimarket.listing.domain;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
@@ -31,6 +33,14 @@ public class RentalPolicy {
     private Integer kmIncludedPerDay;
     private Long extraKmPrice;
 
+    /** Valeurs facultatives : absentes, ce sont les réglages de la plateforme qui s'appliquent (F-PRO-05). */
+    private Integer preparationMarginMinutes;
+
+    @Enumerated(EnumType.STRING)
+    private CancellationPolicy cancellationPolicy;
+
+    private Boolean autoConfirm;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -44,6 +54,12 @@ public class RentalPolicy {
 
     public RentalPolicy(UUID parkingId) {
         this.parkingId = parkingId;
+    }
+
+    public void changeBooking(Integer marginMinutes, CancellationPolicy cancellation, Boolean autoConfirm) {
+        this.preparationMarginMinutes = marginMinutes;
+        this.cancellationPolicy = cancellation;
+        this.autoConfirm = autoConfirm;
     }
 
     public void change(Long deposit, int driverAge, int licenseYears, Integer kmPerDay, Long kmPrice) {

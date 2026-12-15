@@ -27,6 +27,7 @@ import sn.parkimarket.common.storage.ImageUrls;
 import sn.parkimarket.listing.application.ListingService;
 import sn.parkimarket.listing.application.ListingViews.View;
 import sn.parkimarket.listing.application.RentalPolicyService;
+import sn.parkimarket.listing.domain.CancellationPolicy;
 import sn.parkimarket.listing.domain.ListingType;
 
 /** F-PRO-20, 21, 24 : les annonces du propriétaire. */
@@ -53,7 +54,10 @@ public class OwnerListingController {
             @Min(18) @Max(99) Integer minDriverAge,
             @Min(0) @Max(60) Integer minLicenseYears,
             @Min(1) @Max(100_000) Integer kmIncludedPerDay,
-            @Min(0) Long extraKmPrice) {}
+            @Min(0) Long extraKmPrice,
+            @Min(0) @Max(1440) Integer preparationMarginMinutes,
+            CancellationPolicy cancellationPolicy,
+            Boolean autoConfirm) {}
 
     @GetMapping(value = "/parkings/{pid}/listings", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "listListings")
@@ -116,7 +120,10 @@ public class OwnerListingController {
                 input.minDriverAge(),
                 input.minLicenseYears(),
                 input.kmIncludedPerDay(),
-                input.extraKmPrice());
+                input.extraKmPrice(),
+                input.preparationMarginMinutes(),
+                input.cancellationPolicy(),
+                input.autoConfirm());
     }
 
     private ListingResponse view(View view) {
