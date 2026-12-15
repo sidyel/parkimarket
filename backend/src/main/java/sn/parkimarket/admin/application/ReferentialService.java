@@ -63,6 +63,12 @@ public class ReferentialService {
                 .toList();
     }
 
+    /** Ville, même retirée du référentiel : des établissements la portent encore. */
+    @Transactional(readOnly = true)
+    public Referential city(UUID id) {
+        return cities.findById(id).orElseThrow();
+    }
+
     /** Modèle avec sa marque, même retiré du référentiel : des véhicules le portent encore. */
     @Transactional(readOnly = true)
     public Optional<ModelInfo> modelInfo(UUID id) {

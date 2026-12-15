@@ -1,0 +1,30 @@
+<details class="est__card est__more">
+  <summary>{{ 'policy.title' | translate }}</summary>
+  <form class="est__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <p class="est__muted">{{ 'policy.hint' | translate }}</p>
+    <pm-field [label]="'policy.minDriverAge' | translate">
+      <input pmInput formControlName="minDriverAge" type="number" min="18" max="99" />
+    </pm-field>
+    <pm-field [label]="'policy.minLicenseYears' | translate">
+      <input pmInput formControlName="minLicenseYears" type="number" min="0" max="60" />
+    </pm-field>
+    <pm-field [label]="'policy.deposit' | translate" suffix="FCFA">
+      <input pmInput formControlName="deposit" type="number" min="0" />
+    </pm-field>
+    <pm-field [label]="'policy.kmIncluded' | translate">
+      <input pmInput formControlName="kmIncludedPerDay" type="number" min="1" />
+    </pm-field>
+    <pm-field [label]="'policy.extraKm' | translate" suffix="FCFA">
+      <input pmInput formControlName="extraKmPrice" type="number" min="0" />
+    </pm-field>
+    @if (notice()) {
+      <p class="est__warning" role="status">{{ notice() }}</p>
+    }
+    @if (failure()) {
+      <p class="est__alert" role="alert">{{ failure() }}</p>
+    }
+    <div class="est__row">
+      <button pmButton variant="secondary" type="submit">{{ 'policy.save' | translate }}</button>
+    </div>
+  </form>
+</details>

@@ -1,0 +1,146 @@
+<section class="users" aria-labelledby="listing-title">
+  <a class="users__back" routerLink="/admin/a-traiter">{{ 'admin.vehicle.back' | translate }}</a>
+
+  @if (failure()) {
+    <p class="users__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (listing(); as current) {
+    <h1 id="listing-title" class="users__title">{{ current.title }}</h1>
+    <p class="users__actions">
+      <span class="users__badge">{{ 'listings.type.' + current.type | translate }}</span>
+      <span class="users__badge" data-status>
+        {{ 'listings.status.' + current.status | translate }}
+      </span>
+      <span class="users__detail">{{ current.parkingName }}</span>
+    </p>
+
+    <dl class="users__panel users__facts">
+      <div>
+        <dt>{{ 'vehicles.fields.plate' | translate }}</dt>
+        <dd>{{ current.plateNumber || ('vehicles.unregisteredShort' | translate) }}</dd>
+      </div>
+      @if (current.rental; as rental) {
+        <div>
+          <dt>{{ 'listings.fields.pricePerDay' | translate }}</dt>
+          <dd>{{ rental.pricePerDay | fcfa }}</dd>
+        </div>
+        @for (option of rental.options; track option.name) {
+          <div>
+            <dt>{{ option.name }}</dt>
+            <dd>{{ option.price | fcfa }}</dd>
+          </div>
+        }
+      }
+      @if (current.sale; as sale) {
+        <div>
+          <dt>{{ 'listings.fields.price' | translate }}</dt>
+          <dd>{{ sale.price | fcfa }}</dd>
+        </div>
+        @if (sale.maintenanceHistory) {
+          <div>
+            <dt>{{ 'listings.fields.history' | translate }}</dt>
+            <dd>{{ sale.maintenanceHistory }}</dd>
+          </div>
+        }
+      }
+    </dl>
+
+    <h2 class="users__subtitle">{{ 'admin.listing.online' | translate }}</h2>
+    <div class="users__panel">
+      <p class="users__name">{{ current.title }}</p>
+      <p>{{ current.description || '—' }}</p>
+      <div class="users__actions">
+        @for (photo of current.photos; track photo.src) {
+          <img class="users__photo" width="160" height="120" [src]="photo.src" alt="" />
+        }
+      </div>
+    </div>
+
+    @if (current.pendingText || current.pendingPhotos) {
+      <h2 class="users__subtitle">{{ 'admin.listing.proposed' | translate }}</h2>
+      <div class="users__panel" data-proposed>
+        @if (current.pendingText) {
+          <p class="users__name">
+            {{ current.pendingTitle || ('admin.listing.generatedTitle' | translate) }}
+          </p>
+          <p>{{ current.pendingDescription || '—' }}</p>
+        }
+        @if (current.pendingPhotos) {
+          <div class="users__actions">
+            @for (photo of current.vehiclePhotos; track photo.src) {
+              <img class="users__photo" width="160" height="120" [src]="photo.src" alt="" />
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <pm-field [label]="'admin.listing.reason' | translate">
+      <input pmInput [formControl]="reason" maxlength="500" />
+    </pm-field>
+    <div class="users__actions">
+      @if (current.status === 'EN_MODERATION') {
+        <button
+          pmButton
+          variant="primary"
+          type="button"
+          [disabled]="busy()"
+          (click)="act('approve')"
+        >
+          {{ 'admin.listing.approve' | translate }}
+        </button>
+        <button
+          pmButton
+          variant="secondary"
+          type="button"
+          [disabled]="busy()"
+          (click)="act('correction')"
+        >
+          {{ 'admin.listing.correction' | translate }}
+        </button>
+        <button pmButton variant="ghost" type="button" [disabled]="busy()" (click)="act('reject')">
+          {{ 'admin.listing.reject' | translate }}
+        </button>
+      }
+      @if (current.pendingText || current.pendingPhotos) {
+        <button
+          pmButton
+          variant="primary"
+          type="button"
+          [disabled]="busy()"
+          (click)="act('approveChange')"
+        >
+          {{ 'admin.listing.approveChange' | translate }}
+        </button>
+        <button
+          pmButton
+          variant="ghost"
+          type="button"
+          [disabled]="busy()"
+          (click)="act('rejectChange')"
+        >
+          {{ 'admin.listing.rejectChange' | translate }}
+        </button>
+      }
+      @if (current.status === 'PUBLIEE') {
+        <button pmButton variant="ghost" type="button" [disabled]="busy()" (click)="act('suspend')">
+          {{ 'admin.listing.suspend' | translate }}
+        </button>
+      }
+      @if (current.status === 'SUSPENDUE' && current.suspendedByAdmin) {
+        <button
+          pmButton
+          variant="secondary"
+          type="button"
+          [disabled]="busy()"
+          (click)="act('reactivate')"
+        >
+          {{ 'admin.listing.reactivate' | translate }}
+        </button>
+      }
+    </div>
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

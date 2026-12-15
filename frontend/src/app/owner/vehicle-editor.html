@@ -309,5 +309,30 @@
         }
       </ul>
     }
+
+    <h2 class="est__subtitle">{{ 'owner.menu.listings' | translate }}</h2>
+    <ul class="est__card est__list">
+      @for (type of listingTypes; track type) {
+        <li class="est__item">
+          <span class="est__name">{{ 'listings.type.' + type | translate }}</span>
+          @if (listingOf(type); as listing) {
+            <span class="est__badge">{{ 'listings.status.' + listing.status | translate }}</span>
+            <a class="est__back" [routerLink]="['/espace/annonces', listing.id]">
+              {{ 'listings.open' | translate }}
+            </a>
+          } @else {
+            <a
+              pmButton
+              size="sm"
+              variant="secondary"
+              routerLink="/espace/annonces/nouvelle"
+              [queryParams]="{ vehicule: current.id, type: type }"
+            >
+              {{ 'listings.create.' + type | translate }}
+            </a>
+          }
+        </li>
+      }
+    </ul>
   }
 </section>

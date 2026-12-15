@@ -42,6 +42,38 @@
     <p role="status">{{ 'establishments.loading' | translate }}</p>
   }
 
+  @if (listings(); as current) {
+    <h2 class="users__subtitle">
+      {{ 'admin.inbox.listings' | translate: { count: current.pendingCount } }}
+    </h2>
+    <ul class="users__panel users__list">
+      @for (item of current.pending; track item.id) {
+        <li class="users__item">
+          <a class="users__name" [routerLink]="['/admin/annonces', item.id]">{{ item.title }}</a>
+          <span class="users__detail">{{ item.parkingName }}</span>
+          <span class="users__detail">{{ 'listings.type.' + item.type | translate }}</span>
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'admin.inbox.nothing' | translate }}</li>
+      }
+    </ul>
+
+    <h2 class="users__subtitle">
+      {{ 'admin.inbox.changes' | translate: { count: current.changeCount } }}
+    </h2>
+    <ul class="users__panel users__list">
+      @for (item of current.changes; track item.id) {
+        <li class="users__item">
+          <a class="users__name" [routerLink]="['/admin/annonces', item.id]">{{ item.title }}</a>
+          <span class="users__detail">{{ item.parkingName }}</span>
+          <span class="users__detail">{{ 'listings.type.' + item.type | translate }}</span>
+        </li>
+      } @empty {
+        <li class="users__item">{{ 'admin.inbox.nothing' | translate }}</li>
+      }
+    </ul>
+  }
+
   @if (vehicles(); as current) {
     <h2 class="users__subtitle">
       {{ 'admin.inbox.documents' | translate: { count: current.pendingDocumentCount } }}

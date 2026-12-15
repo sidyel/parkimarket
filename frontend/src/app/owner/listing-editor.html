@@ -1,0 +1,220 @@
+<section class="est" aria-labelledby="listing-title">
+  <a class="est__back" routerLink="/espace/annonces">{{ 'listings.back' | translate }}</a>
+  <h1 id="listing-title" class="est__title">
+    {{ listing()?.title ?? ('listings.new.' + type() | translate) }}
+  </h1>
+
+  @if (listing(); as current) {
+    <p class="est__row">
+      <span class="est__badge">{{ 'listings.type.' + current.type | translate }}</span>
+      <span class="est__badge" data-status>
+        {{ 'listings.status.' + current.status | translate }}
+      </span>
+      <a class="est__back" [routerLink]="['/espace/vehicules', current.vehicleId]">
+        {{ 'listings.seeVehicle' | translate }}
+      </a>
+    </p>
+    @if (current.statusReason) {
+      <p class="est__alert">
+        {{ 'establishments.reason' | translate: { reason: current.statusReason } }}
+      </p>
+    }
+    @if (current.changeReason) {
+      <p class="est__alert">
+        {{ 'listings.changeRejected' | translate: { reason: current.changeReason } }}
+      </p>
+    }
+    @if (current.pendingText || current.pendingPhotos) {
+      <p class="est__warning" role="status">{{ 'listings.pending' | translate }}</p>
+    }
+    @if (current.missing.length) {
+      <div class="est__warning">
+        {{ 'listings.missingTitle' | translate }}
+        <ul>
+          @for (item of current.missing; track item) {
+            <li>{{ 'listings.missing.' + item | translate }}</li>
+          }
+        </ul>
+        <a class="est__back" [routerLink]="['/espace/vehicules', current.vehicleId]">
+          {{ 'listings.complete' | translate }}
+        </a>
+      </div>
+    }
+  } @else if (vehicle(); as chosen) {
+    <p class="est__muted">{{ chosen.brandName }} {{ chosen.modelName }}</p>
+  }
+
+  @if (notice()) {
+    <p class="est__warning" role="status">{{ notice() }}</p>
+  }
+  @if (failure()) {
+    <p class="est__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (listing() || vehicle()) {
+    <form class="est__card est__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <pm-field
+        [label]="
+          (type() === 'LOCATION' ? 'listings.fields.pricePerDay' : 'listings.fields.price')
+            | translate
+        "
+        [error]="priceError()"
+        suffix="FCFA"
+      >
+        <input pmInput formControlName="price" type="number" min="1" inputmode="numeric" />
+      </pm-field>
+
+      <details class="est__more">
+        <summary>{{ 'listings.more' | translate }}</summary>
+        <div class="est__form">
+          <pm-field
+            [label]="'listings.fields.title' | translate"
+            [hint]="'listings.fields.titleHint' | translate"
+          >
+            <input pmInput formControlName="title" maxlength="150" />
+          </pm-field>
+          <label class="editor__text">
+            {{ 'listings.fields.description' | translate }}
+            <textarea formControlName="description" rows="4" maxlength="4000"></textarea>
+          </label>
+
+          @if (type() === 'LOCATION') {
+            <pm-field [label]="'listings.fields.pricePerWeek' | translate" suffix="FCFA">
+              <input pmInput formControlName="pricePerWeek" type="number" min="1" />
+            </pm-field>
+            <pm-field [label]="'listings.fields.pricePerMonth' | translate" suffix="FCFA">
+              <input pmInput formControlName="pricePerMonth" type="number" min="1" />
+            </pm-field>
+            <pm-field
+              [label]="'listings.fields.chauffeurPrice' | translate"
+              [hint]="'listings.fields.chauffeurHint' | translate"
+              suffix="FCFA"
+            >
+              <input pmInput formControlName="chauffeurPrice" type="number" min="0" />
+            </pm-field>
+            <pm-field [label]="'listings.fields.deposit' | translate" suffix="FCFA">
+              <input pmInput formControlName="deposit" type="number" min="0" />
+            </pm-field>
+            <pm-field [label]="'listings.fields.minDays' | translate">
+              <input pmInput formControlName="minDays" type="number" min="1" />
+            </pm-field>
+            <pm-field [label]="'listings.fields.maxDays' | translate">
+              <input pmInput formControlName="maxDays" type="number" min="1" />
+            </pm-field>
+
+            <fieldset class="editor__options" formArrayName="options">
+              <legend>{{ 'listings.fields.options' | translate }}</legend>
+              @for (option of form.controls.options.controls; track option; let index = $index) {
+                <div class="editor__option" [formGroupName]="index">
+                  <input
+                    formControlName="name"
+                    maxlength="80"
+                    [attr.aria-label]="'listings.fields.optionName' | translate"
+                    [placeholder]="'listings.fields.optionName' | translate"
+                  />
+                  <input
+                    formControlName="price"
+                    type="number"
+                    min="0"
+                    [attr.aria-label]="'listings.fields.optionPrice' | translate"
+                    [placeholder]="'listings.fields.optionPrice' | translate"
+                  />
+                  <select
+                    formControlName="pricingUnit"
+                    [attr.aria-label]="'listings.fields.optionUnit' | translate"
+                  >
+                    <option value="PAR_JOUR">{{ 'listings.unit.PAR_JOUR' | translate }}</option>
+                    <option value="FORFAIT">{{ 'listings.unit.FORFAIT' | translate }}</option>
+                  </select>
+                  <button
+                    pmButton
+                    size="sm"
+                    variant="ghost"
+                    type="button"
+                    (click)="removeOption(index)"
+                  >
+                    {{ 'establishments.dossier.removePhoto' | translate }}
+                  </button>
+                </div>
+              }
+              <button pmButton size="sm" variant="secondary" type="button" (click)="addOption()">
+                {{ 'listings.fields.addOption' | translate }}
+              </button>
+            </fieldset>
+          } @else {
+            <label class="editor__check">
+              <input type="checkbox" formControlName="negotiable" />
+              {{ 'listings.fields.negotiable' | translate }}
+            </label>
+            <pm-field [label]="'listings.fields.condition' | translate">
+              <select pmInput formControlName="condition">
+                <option value="">{{ 'vehicles.choose' | translate }}</option>
+                <option value="NEUF">{{ 'listings.condition.NEUF' | translate }}</option>
+                <option value="OCCASION">{{ 'listings.condition.OCCASION' | translate }}</option>
+              </select>
+            </pm-field>
+            <pm-field [label]="'listings.fields.warranty' | translate">
+              <input pmInput formControlName="warrantyMonths" type="number" min="0" max="120" />
+            </pm-field>
+            <label class="editor__text">
+              {{ 'listings.fields.history' | translate }}
+              <textarea formControlName="history" rows="3" maxlength="2000"></textarea>
+            </label>
+            <pm-field [label]="'listings.fields.depositAmount' | translate" suffix="FCFA">
+              <input pmInput formControlName="deposit" type="number" min="0" />
+            </pm-field>
+          }
+        </div>
+      </details>
+
+      <div class="est__row">
+        @if (publishable()) {
+          <button
+            pmButton
+            variant="primary"
+            type="button"
+            data-publish
+            [disabled]="busy()"
+            (click)="publish()"
+          >
+            {{ 'listings.publish' | translate }}
+          </button>
+          <button pmButton variant="secondary" type="submit" [disabled]="busy()">
+            {{ 'listings.saveDraft' | translate }}
+          </button>
+        } @else {
+          <button pmButton variant="primary" type="submit" [disabled]="busy()">
+            {{ 'vehicles.save' | translate }}
+          </button>
+          @if (listing()?.status === 'PUBLIEE') {
+            <button
+              pmButton
+              variant="secondary"
+              type="button"
+              [disabled]="busy()"
+              (click)="suspend()"
+            >
+              {{ 'listings.suspend' | translate }}
+            </button>
+          }
+        }
+        @if (listing()) {
+          @if (confirming()) {
+            <button pmButton variant="secondary" type="button" (click)="archive()">
+              {{ 'listings.confirmArchive' | translate }}
+            </button>
+            <button pmButton variant="ghost" type="button" (click)="confirming.set(false)">
+              {{ 'vehicles.cancel' | translate }}
+            </button>
+          } @else {
+            <button pmButton variant="ghost" type="button" (click)="confirming.set(true)">
+              {{ 'listings.archive' | translate }}
+            </button>
+          }
+        }
+      </div>
+    </form>
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

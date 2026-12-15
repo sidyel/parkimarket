@@ -50,6 +50,7 @@ public class VehicleService {
     private final VehiclePhotoRepository photos;
     private final VehicleDocumentRepository documents;
     private final VehicleViews views;
+    private final VehicleListings listings;
     private final ParkingAccess parkings;
     private final ReferentialService referentials;
     private final SettingService settings;
@@ -86,11 +87,14 @@ public class VehicleService {
         Vehicle vehicle = owned(ownerId, id, true);
         Vehicle.Details details = completed(input, vehicle);
         requireFree(details, id);
+        listings.checkChange(vehicle, details);
         apply(() -> {
             vehicle.describe(details);
             return vehicle;
         });
-        return views.of(save(vehicle));
+        Vehicle saved = save(vehicle);
+        listings.vehicleChanged(saved);
+        return views.of(saved);
     }
 
     public View changeStatus(UUID ownerId, UUID id, VehicleStatus next) {
@@ -110,7 +114,9 @@ public class VehicleService {
 
     /** RG-05 : suppression logique. */
     public void delete(UUID ownerId, UUID id) {
-        owned(ownerId, id, true).delete(clock.instant());
+        Vehicle vehicle = owned(ownerId, id, true);
+        vehicle.delete(clock.instant());
+        listings.vehicleDeleted(vehicle);
     }
 
     public View addPhoto(UUID ownerId, UUID id, byte[] content) {
@@ -131,16 +137,21 @@ public class VehicleService {
         int position =
                 current.stream().mapToInt(VehiclePhoto::getPosition).max().orElse(-1) + 1;
         photos.saveAndFlush(new VehiclePhoto(id, publicId, position));
+        listings.photosChanged(vehicle);
         return views.of(vehicle);
     }
 
     public void removePhoto(UUID ownerId, UUID id, UUID photoId) {
-        owned(ownerId, id, true);
-        currentPhotos(id).stream()
+        Vehicle vehicle = owned(ownerId, id, true);
+        List<VehiclePhoto> current = currentPhotos(id);
+        VehiclePhoto removed = current.stream()
                 .filter(photo -> photo.getId().equals(photoId))
                 .findFirst()
-                .orElseThrow(VehicleViews::notFound)
-                .delete(clock.instant());
+                .orElseThrow(VehicleViews::notFound);
+        listings.checkPhotoRemoval(vehicle, current.size() - 1);
+        removed.delete(clock.instant());
+        photos.flush();
+        listings.photosChanged(vehicle);
     }
 
     /** @param order toutes les photos, la principale d'abord */
@@ -153,6 +164,7 @@ public class VehicleService {
         }
         current.forEach(photo -> photo.moveTo(order.indexOf(photo.getId())));
         photos.flush();
+        listings.photosChanged(vehicle);
         return views.of(vehicle);
     }
 

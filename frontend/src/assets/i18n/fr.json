@@ -135,7 +135,11 @@
     "CONCURRENT_MODIFICATION": "Cette fiche a changé entre-temps. Vérifiez-la, puis recommencez.",
     "BADGE_CRITERIA_MISSING": "Le badge demande le NINEA et le RCCM, avec leurs pièces.",
     "PLATE_TAKEN": "Cette immatriculation est déjà enregistrée.",
-    "VIN_TAKEN": "Ce numéro de châssis est déjà enregistré."
+    "VIN_TAKEN": "Ce numéro de châssis est déjà enregistré.",
+    "LISTING_INCOMPLETE": "Complétez la fiche du véhicule avant de publier.",
+    "LISTING_LOCKED": "Suspendez l’annonce pour modifier ces informations.",
+    "LISTING_REQUIRES": "Une annonce en ligne a besoin de cette information. Suspendez-la d’abord.",
+    "LISTING_DUPLICATE": "Ce véhicule a déjà une annonce de ce type."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -369,7 +373,9 @@
       "nothing": "Rien à traiter.",
       "rechecks": "À contrôler de nouveau ({{count}})",
       "documents": "Documents de véhicules à vérifier ({{count}})",
-      "models": "Modèles absents du référentiel ({{count}})"
+      "models": "Modèles absents du référentiel ({{count}})",
+      "listings": "Annonces à modérer ({{count}})",
+      "changes": "Modifications à valider ({{count}})"
     },
     "parkings": {
       "metaTitle": "Établissements – ParkiMarket",
@@ -421,6 +427,21 @@
       "reject": "Refuser",
       "reason": "Motif en cas de refus",
       "reasonMissing": "Indiquez le motif du refus."
+    },
+    "listing": {
+      "metaTitle": "Annonce – Administration ParkiMarket",
+      "online": "Version actuelle",
+      "proposed": "Modification proposée",
+      "generatedTitle": "Titre généré",
+      "reason": "Motif (refus, correction, suspension)",
+      "reasonMissing": "Indiquez le motif.",
+      "approve": "Approuver",
+      "correction": "Demander une correction",
+      "reject": "Refuser",
+      "approveChange": "Accepter la modification",
+      "rejectChange": "Refuser la modification",
+      "suspend": "Suspendre",
+      "reactivate": "Remettre en ligne"
     }
   },
   "establishments": {
@@ -548,7 +569,8 @@
     "allDay": "24 h/24",
     "menu": {
       "vehicles": "Véhicules",
-      "profile": "Profil"
+      "profile": "Profil",
+      "listings": "Annonces"
     }
   },
   "vehicles": {
@@ -634,5 +656,98 @@
     },
     "documentSaved": "Document envoyé.",
     "documentRemoved": "Document retiré."
+  },
+  "listings": {
+    "metaTitle": "Annonce – ParkiMarket",
+    "createHint": "Pour créer une annonce, ouvrez un véhicule.",
+    "empty": "Aucune annonce pour le moment.",
+    "back": "Retour aux annonces",
+    "open": "Ouvrir",
+    "seeVehicle": "Voir le véhicule",
+    "perDay": "par jour",
+    "type": {
+      "LOCATION": "Location",
+      "VENTE": "Vente"
+    },
+    "status": {
+      "BROUILLON": "Brouillon",
+      "EN_MODERATION": "En modération",
+      "PUBLIEE": "Publiée",
+      "REFUSEE": "Refusée",
+      "SUSPENDUE": "Suspendue",
+      "ARCHIVEE": "Archivée"
+    },
+    "new": {
+      "LOCATION": "Mettre en location",
+      "VENTE": "Mettre en vente"
+    },
+    "create": {
+      "LOCATION": "Mettre en location",
+      "VENTE": "Mettre en vente"
+    },
+    "more": "Titre, description et autres conditions (facultatif)",
+    "publish": "Publier l’annonce",
+    "saveDraft": "Enregistrer sans publier",
+    "suspend": "Suspendre",
+    "archive": "Retirer l’annonce",
+    "confirmArchive": "Confirmer le retrait",
+    "saved": "Annonce enregistrée.",
+    "submitted": "Annonce envoyée.",
+    "suspended": "Annonce suspendue.",
+    "pending": "Votre modification est en vérification. L’ancienne version reste en ligne.",
+    "pendingShort": "Modification en vérification",
+    "changeRejected": "Modification refusée : {{reason}}",
+    "missingTitle": "Avant de publier, il manque :",
+    "missing": {
+      "PHOTOS": "des photos",
+      "YEAR": "l’année",
+      "FUEL": "le carburant",
+      "GEARBOX": "la boîte de vitesses",
+      "PLATE": "l’immatriculation"
+    },
+    "complete": "Compléter le véhicule",
+    "condition": {
+      "NEUF": "Neuf",
+      "OCCASION": "Occasion"
+    },
+    "unit": {
+      "PAR_JOUR": "Par jour",
+      "FORFAIT": "Forfait"
+    },
+    "fields": {
+      "pricePerDay": "Prix par jour",
+      "price": "Prix de vente",
+      "title": "Titre",
+      "titleHint": "Laissez vide pour le titre généré.",
+      "description": "Description",
+      "pricePerWeek": "Prix par semaine",
+      "pricePerMonth": "Prix par mois",
+      "chauffeurPrice": "Chauffeur, par jour",
+      "chauffeurHint": "Laissez vide sans chauffeur.",
+      "deposit": "Caution",
+      "minDays": "Durée minimale (jours)",
+      "maxDays": "Durée maximale (jours)",
+      "options": "Options payantes",
+      "optionName": "Option",
+      "optionPrice": "Prix",
+      "optionUnit": "Facturation",
+      "addOption": "Ajouter une option",
+      "negotiable": "Prix négociable",
+      "condition": "État",
+      "warranty": "Garantie (mois)",
+      "history": "Historique d’entretien",
+      "depositAmount": "Acompte demandé"
+    }
+  },
+  "policy": {
+    "title": "Conditions de location (facultatif)",
+    "hint": "Affichées sur vos annonces de location.",
+    "minDriverAge": "Âge minimum du conducteur",
+    "minLicenseYears": "Permis depuis (années)",
+    "deposit": "Caution par défaut",
+    "kmIncluded": "Kilomètres inclus par jour",
+    "extraKm": "Prix du kilomètre supplémentaire",
+    "save": "Enregistrer les conditions",
+    "saved": "Conditions enregistrées."
   }
 }

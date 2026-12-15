@@ -78,6 +78,8 @@ test.describe('Gestion des utilisateurs (F-ADM-10)', () => {
 
 test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
   test('un client dépose sa demande, l’administrateur la valide', async ({ browser, page }) => {
+    // Long parcours : établissement, véhicule, annonce, modération.
+    test.setTimeout(150_000);
     const stamp = Date.now().toString().slice(-6);
     const email = `etablissement.${stamp}@example.sn`;
     const password = 'Parcours2026';
@@ -207,5 +209,37 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
 
     await page.getByRole('link', { name: 'Retour aux véhicules' }).click();
     await expect(page.getByRole('link', { name: `Marque ${stamp} Essai · 2020` })).toBeVisible();
+
+    // F-PRO-20, F-PRO-24 : annonce de location. Sans badge, elle passe en modération.
+    await page.getByRole('link', { name: `Marque ${stamp} Essai · 2020` }).click();
+    await page.getByRole('link', { name: 'Mettre en location' }).click();
+    await page.locator('[formcontrolname=price]').fill('25000');
+    await page.getByRole('button', { name: 'Publier l’annonce' }).click();
+    // Il manque le carburant et la boîte.
+    await expect(page.getByText('Complétez la fiche du véhicule avant de publier.')).toBeVisible();
+    await page.getByRole('link', { name: 'Compléter le véhicule' }).click();
+    await page.locator('[formcontrolname=fuel]').selectOption('DIESEL');
+    await page.locator('[formcontrolname=gearbox]').selectOption('MANUELLE');
+    await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+    await expect(page.getByText('Véhicule enregistré.')).toBeVisible();
+    await page.getByRole('link', { name: 'Ouvrir', exact: true }).click();
+    await page.getByRole('button', { name: 'Publier l’annonce' }).click();
+    await expect(page.locator('[data-status]')).toHaveText('En modération');
+
+    // F-ADM-20.
+    const moderationContext = await browser.newContext();
+    const moderation = await moderationContext.newPage();
+    await moderation.goto('/connexion');
+    await moderation.locator('[formcontrolname=identifier]').fill(E2E.adminPhone);
+    await moderation.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
+    await moderation.getByRole('button', { name: 'Me connecter' }).click();
+    await moderation.getByRole('link', { name: 'Administration' }).click();
+    await moderation.getByRole('link', { name: `Marque ${stamp} Essai 2020 à Dakar` }).click();
+    await moderation.getByRole('button', { name: 'Approuver' }).click();
+    await expect(moderation.locator('[data-status]')).toHaveText('Publiée');
+    await moderationContext.close();
+
+    await page.reload();
+    await expect(page.locator('[data-status]')).toHaveText('Publiée');
   });
 });

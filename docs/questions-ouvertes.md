@@ -107,6 +107,10 @@ valeur par défaut qu'il a appliquée en attendant.
 | Modèle absent : décision de l'administrateur (F-ADM-02) | Depuis « À traiter » : ajouter le modèle au référentiel (les véhicules saisis avec la même marque et le même nom sont rattachés) ou rattacher à un modèle existant | Validé (15/12/2026) |
 | Statut « vendu » (RG-32, F-PRO-43, lot 4) | Il fermera aussi les annonces du véhicule ; aujourd'hui il libère la plaque et le VIN | Validé (15/12/2026) |
 | Places par modèle (F-PRO-10) | Valeurs initiales de la migration V19, listées dans `referentiels.md`, modifiables dans l'écran des référentiels | À relire |
-| Badge « documents vérifiés » (F-PRO-12) | Carte grise, assurance et visite technique validées et non expirées ; une nouvelle pièce du même type remplace l'ancienne et repasse en vérification. Un refus prévient le propriétaire (application, e-mail, SMS) ; comme pour un établissement, le motif est dans l'application et l'e-mail, pas dans le SMS | Validé (15/12/2026) |
+| Badge « documents vérifiés » (F-PRO-12) | Carte grise, assurance et visite technique validées et non expirées ; une nouvelle pièce du même type remplace l'ancienne et repasse en vérification. Un refus prévient le propriétaire (application, e-mail, SMS) ; le SMS dit seulement « un document a été refusé, consultez votre espace » ; document, véhicule et motif sont dans l'application et l'e-mail | Validé (15/12/2026) |
 | Limites des véhicules (SEC-04, SEC-06) | Paramètres : 3 photos pour publier, 15 au plus, plus grand côté 2 000 px, 20 documents déposés par véhicule | À valider |
 | Véhicules d'un établissement suspendu (F-ADM-13) | En lecture seule | À valider |
+| Annonce suspendue par son propriétaire, sans badge (F-PRO-24, 9.6) | La remise en ligne repasse par la modération : la suspension permet de changer le véhicule | À valider |
+| Annonce en ligne sans badge : champs figés (F-PRO-24) | Marque, modèle, année, immatriculation (VIN si non immatriculé), noms des options et historique d'entretien ; les prix restent immédiats | À valider |
+| Retrait d'une annonce (9.6) | Le propriétaire peut retirer (archiver) une annonce quel que soit son statut | À valider |
+| Véhicule « inactif » (F-PRO-10) | Ses annonces sont masquées, comme pour un véhicule vendu | À valider |

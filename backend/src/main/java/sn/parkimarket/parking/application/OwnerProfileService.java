@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ public class OwnerProfileService {
     private final ParkingRepository parkings;
     private final EstablishmentService establishments;
     private final SettingService settings;
+    private final ApplicationEventPublisher events;
     private final ImageSanitizer sanitizer;
     private final FileStorage storage;
 
@@ -68,6 +70,7 @@ public class OwnerProfileService {
         boolean proofs = !Objects.equals(parking.getNinea(), details.ninea())
                 || !Objects.equals(parking.getRccm(), details.rccm());
         parking.updateProfile(details, profile.acceptsDirectPayment(), profile.openingHours(), profile.services());
+        events.publishEvent(new ParkingProfileChanged(parking.getId()));
         parkings.saveAndFlush(parking);
         if (proofs) {
             establishments.proofChanged(parking, ip);

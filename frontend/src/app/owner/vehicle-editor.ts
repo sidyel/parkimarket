@@ -5,6 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { concat, from, Observable, switchMap, toArray } from 'rxjs';
 import {
+  Listing,
+  OwnerListingsService,
   OwnerVehiclesService,
   ReferentialItem,
   ReferentialsService,
@@ -42,6 +44,7 @@ const flag = () => new FormControl(false, { nonNullable: true });
 export class VehicleEditor {
   private readonly api = inject(OwnerVehiclesService);
   private readonly referentials = inject(ReferentialsService);
+  private readonly listingsApi = inject(OwnerListingsService);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly context = inject(OwnerContext);
@@ -53,6 +56,8 @@ export class VehicleEditor {
   protected readonly gearboxes = Object.values(VehicleInputGearboxEnum);
   protected readonly step = signal<Step>('vehicle');
   protected readonly vehicle = signal<Vehicle | null>(null);
+  protected readonly listingTypes = ['LOCATION', 'VENTE'] as const;
+  protected readonly listings = signal<readonly Listing[]>([]);
   protected readonly brands = signal<readonly ReferentialItem[]>([]);
   protected readonly models = signal<readonly ReferentialItem[]>([]);
   protected readonly categories = signal<readonly ReferentialItem[]>([]);
@@ -100,7 +105,14 @@ export class VehicleEditor {
       const wanted = this.route.snapshot.queryParamMap.get('etape');
       this.step.set(this.steps.find((step) => step === wanted) ?? 'vehicle');
       this.api.getVehicle(id).subscribe({
-        next: (vehicle) => this.fill(vehicle),
+        next: (vehicle) => {
+          this.fill(vehicle);
+          this.listingsApi
+            .listListings(vehicle.parkingId)
+            .subscribe((list) =>
+              this.listings.set(list.filter((listing) => listing.vehicleId === vehicle.id)),
+            );
+        },
         error: (error: unknown) => this.fail(error),
       });
     }
@@ -181,6 +193,10 @@ export class VehicleEditor {
       'vehicles.photoRemoved',
       false,
     );
+  }
+
+  protected listingOf(type: string): Listing | undefined {
+    return this.listings().find((listing) => listing.type === type);
   }
 
   protected document(type: DocumentType): VehicleDocument | undefined {

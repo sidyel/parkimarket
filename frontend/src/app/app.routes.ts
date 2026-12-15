@@ -45,6 +45,18 @@ export const routes: Routes = [
         loadComponent: () => import('./owner/owner-space').then((m) => m.OwnerSpace),
       },
       {
+        path: 'annonces',
+        loadComponent: () => import('./owner/listings').then((m) => m.OwnerListings),
+      },
+      {
+        path: 'annonces/nouvelle',
+        loadComponent: () => import('./owner/listing-editor').then((m) => m.ListingEditor),
+      },
+      {
+        path: 'annonces/:id',
+        loadComponent: () => import('./owner/listing-editor').then((m) => m.ListingEditor),
+      },
+      {
         path: 'vehicules/nouveau',
         loadComponent: () => import('./owner/vehicle-editor').then((m) => m.VehicleEditor),
       },
@@ -93,6 +105,10 @@ export const routes: Routes = [
       {
         path: 'vehicules/:id',
         loadComponent: () => import('./admin/vehicles/vehicle').then((m) => m.AdminVehicle),
+      },
+      {
+        path: 'annonces/:id',
+        loadComponent: () => import('./admin/listings/listing').then((m) => m.AdminListing),
       },
       {
         path: 'referentiels',

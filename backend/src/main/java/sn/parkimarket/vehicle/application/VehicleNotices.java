@@ -28,12 +28,15 @@ class VehicleNotices {
         User owner = users.findById(parkings.ownerOf(vehicle.getParkingId())).orElseThrow();
         String type = text("vehicle.document." + document.getType().name().toLowerCase(Locale.ROOT));
         String plate = vehicle.getPlateNumber() == null ? vehicle.getVin() : vehicle.getPlateNumber();
-        String sms = text("vehicle.document.rejected.body", type, plate);
+        // Le SMS ne dit rien du document ni du motif : tout est dans l'espace.
+        String sms = text("vehicle.document.rejected.body");
+        String body = text("vehicle.document.rejected.detail", type, plate) + " "
+                + text("establishment.reason", document.getRejectionReason());
         notifications.send(new Notice(
                 owner.getId(),
                 "VEHICLE_DOCUMENT_REJECTED",
                 text("vehicle.document.rejected.title"),
-                sms + " " + text("establishment.reason", document.getRejectionReason()),
+                body,
                 "/espace/vehicules/" + vehicle.getId() + "?etape=details",
                 contacts.verifiedEmail(owner).orElse(null),
                 contacts.smsNumber(owner).orElse(null),

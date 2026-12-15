@@ -26,6 +26,7 @@ import { Button } from '../shared/ui/button/button';
 import { Field } from '../shared/ui/field/field';
 import { FieldControl } from '../shared/ui/field/field-control';
 import { OwnerContext } from './owner-context';
+import { RentalPolicy } from './rental-policy';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
 const SERVICES = ['LAVAGE', 'GARDIENNAGE', 'LIVRAISON'] as const;
@@ -46,7 +47,7 @@ function dayForm() {
 /** F-PRO-02, F-PRO-03 : profil de l'établissement choisi. */
 @Component({
   selector: 'pm-owner-space',
-  imports: [Button, Field, FieldControl, ReactiveFormsModule, TranslatePipe],
+  imports: [Button, Field, FieldControl, ReactiveFormsModule, RentalPolicy, TranslatePipe],
   templateUrl: './owner-space.html',
   styleUrls: ['../client/establishments/establishments.scss', './owner-space.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

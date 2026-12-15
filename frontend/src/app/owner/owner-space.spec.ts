@@ -47,6 +47,7 @@ describe('Profil de l’établissement (F-PRO-02)', () => {
     fixture.detectChanges();
     http.expectOne(`${REFERENTIALS}/districts?parentId=c1`).flush([]);
     await fixture.whenStable();
+    http.expectOne(`${URL}/p1/rental-policy`).flush({ minDriverAge: 21, minLicenseYears: 2 });
     const element = fixture.nativeElement as HTMLElement;
     const settle = async () => {
       fixture.detectChanges();
@@ -83,6 +84,7 @@ describe('Profil de l’établissement (F-PRO-02)', () => {
     fixture.detectChanges();
     http.expectOne(`${REFERENTIALS}/districts?parentId=c1`).flush([]);
     await fixture.whenStable();
+    http.expectOne(`${URL}/p1/rental-policy`).flush({ minDriverAge: 21, minLicenseYears: 2 });
     const element = fixture.nativeElement as HTMLElement;
 
     element.querySelector<HTMLInputElement>('[formcontrolname=allDay]')!.click();

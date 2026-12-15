@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sn.parkimarket.admin.application.ReferentialService;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
 import sn.parkimarket.parking.domain.ParkingStatus;
@@ -17,6 +18,34 @@ import sn.parkimarket.parking.infrastructure.ParkingRepository;
 public class ParkingAccess {
 
     private final ParkingRepository parkings;
+    private final ReferentialService referentials;
+
+    /** @param verified badge « vérifié » : les annonces sont publiées sans modération (F-PRO-24) */
+    public record Info(
+            UUID id,
+            UUID ownerId,
+            String name,
+            String slug,
+            UUID cityId,
+            String cityName,
+            String citySlug,
+            UUID districtId,
+            boolean verified) {}
+
+    public Info info(UUID parkingId) {
+        var parking = parkings.findById(parkingId).orElseThrow();
+        var city = referentials.city(parking.getCityId());
+        return new Info(
+                parking.getId(),
+                parking.getOwnerId(),
+                parking.getName(),
+                parking.getSlug(),
+                parking.getCityId(),
+                city.getName(),
+                city.getSlug(),
+                parking.getDistrictId(),
+                parking.isVerified());
+    }
 
     /** Propriétaire de l'établissement, pour le prévenir. */
     public UUID ownerOf(UUID parkingId) {

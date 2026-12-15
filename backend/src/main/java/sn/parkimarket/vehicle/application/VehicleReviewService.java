@@ -33,6 +33,7 @@ public class VehicleReviewService {
     private final ReferentialService referentials;
     private final AuditService audit;
     private final VehicleNotices notices;
+    private final VehicleListings listings;
 
     @Transactional(readOnly = true)
     public View get(UUID id) {
@@ -103,6 +104,7 @@ public class VehicleReviewService {
             throw attached();
         }
         vehicles.saveAndFlush(vehicle);
+        listings.vehicleChanged(vehicle);
         audit.record("VEHICLE_MODEL_ATTACHED", "VEHICLE", vehicle.getId(), null, null, ip);
     }
 

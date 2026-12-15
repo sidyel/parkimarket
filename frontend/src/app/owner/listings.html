@@ -1,0 +1,50 @@
+<section class="est" aria-labelledby="listings-title">
+  <h1 id="listings-title" class="est__title">{{ 'owner.menu.listings' | translate }}</h1>
+  <p class="est__muted">{{ 'listings.createHint' | translate }}</p>
+
+  @if (failure()) {
+    <p class="est__alert" role="alert">{{ failure() }}</p>
+  }
+
+  @if (listings(); as list) {
+    <ul class="vehicles">
+      @for (listing of list; track listing.id) {
+        <li class="est__card vehicles__item">
+          @if (listing.photos[0]; as photo) {
+            <img
+              class="vehicles__photo"
+              [src]="photo.src"
+              [srcset]="photo.srcset"
+              sizes="140px"
+              [alt]="'vehicles.photoAlt' | translate: { name: listing.vehicleName }"
+            />
+          }
+          <div class="vehicles__text">
+            <a class="est__name" [routerLink]="['/espace/annonces', listing.id]">
+              {{ listing.title }}
+            </a>
+            <p class="est__row">
+              <span class="est__badge">{{ 'listings.type.' + listing.type | translate }}</span>
+              <span class="est__badge">{{ 'listings.status.' + listing.status | translate }}</span>
+              @if (listing.pendingText || listing.pendingPhotos) {
+                <span class="est__muted">{{ 'listings.pendingShort' | translate }}</span>
+              }
+            </p>
+            <p class="est__muted">
+              @if (listing.rental; as rental) {
+                {{ rental.pricePerDay | fcfa }} {{ 'listings.perDay' | translate }}
+              }
+              @if (listing.sale; as sale) {
+                {{ sale.price | fcfa }}
+              }
+            </p>
+          </div>
+        </li>
+      } @empty {
+        <li class="est__card">{{ 'listings.empty' | translate }}</li>
+      }
+    </ul>
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

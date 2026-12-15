@@ -61,6 +61,19 @@ public class VehicleViews {
                 settings.getInt("files.vehicle.min_photos"));
     }
 
+    /** Pour les annonces : le véhicule quel que soit son propriétaire, déjà contrôlé par l'appelant. */
+    public View byId(UUID id) {
+        return of(find(id));
+    }
+
+    /** Photos désignées, même retirées depuis : la version en ligne d'une annonce peut les montrer encore. */
+    public List<VehiclePhoto> photosByIds(List<UUID> ids) {
+        var found = photos.findAllById(ids);
+        return ids.stream()
+                .flatMap(id -> found.stream().filter(photo -> photo.getId().equals(id)))
+                .toList();
+    }
+
     Vehicle find(UUID id) {
         return vehicles.findByIdAndDeletedAtIsNull(id).orElseThrow(VehicleViews::notFound);
     }

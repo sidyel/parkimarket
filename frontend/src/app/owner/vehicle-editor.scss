@@ -61,3 +61,44 @@
   color: inherit;
   font: inherit;
 }
+
+.editor__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.editor__text textarea,
+.editor__option input,
+.editor__option select {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.editor__options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editor__options legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.editor__option {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
