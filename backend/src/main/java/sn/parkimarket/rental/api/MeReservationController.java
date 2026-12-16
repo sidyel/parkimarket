@@ -64,7 +64,16 @@ public class MeReservationController {
             @Schema(
                     description = "EN_LIGNE, ESPECES (paiement direct) ou MIXTE (acompte en ligne, solde direct) ;"
                             + " en ligne si omis et ouvert")
-            PaymentMode paymentMode) {}
+            PaymentMode paymentMode,
+
+            @jakarta.validation.constraints.Size(max = 100) @Schema(description = "MKT-05 : source de la visite")
+            String utmSource,
+
+            @jakarta.validation.constraints.Size(max = 100) @Schema(description = "MKT-05 : campagne de la visite")
+            String utmCampaign,
+
+            @Schema(description = "MKT-10 : le client a accepté la publicité")
+            Boolean adsConsent) {}
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
@@ -80,7 +89,91 @@ public class MeReservationController {
                 request.paymentMode(),
                 request.driverBirthDate(),
                 request.licenseDate(),
-                null)));
+                null,
+                new NewReservation.Attribution(
+                        request.utmSource(), request.utmCampaign(), Boolean.TRUE.equals(request.adsConsent())))));
+    }
+
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "listMyReservations", summary = "Mes réservations, les plus récentes d'abord")
+    public java.util.List<ReservationSummary> mine() {
+        return reservations.mine(user()).stream()
+                .map(reservation ->
+                        ReservationSummary.of(reservation, reservations.titleOf(reservation.getListingId()), null))
+                .toList();
+    }
+
+    @Schema(name = "ReservationQuote")
+    public record QuoteResponse(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            int days,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long pricePerDay,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long rentalAmount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long discountAmount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long chauffeurAmount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long optionsAmount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long totalAmount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Caution, payée à part")
+            long deposit,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Modes ouverts à ce client")
+            java.util.List<ModeOfferResponse> modes) {}
+
+    @Schema(name = "PaymentModeOffer")
+    public record ModeOfferResponse(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            PaymentMode mode,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long serviceFee,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "À payer en ligne maintenant")
+            long onlineAmount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Acompte exigé, mode mixte")
+            int depositPercent) {}
+
+    @PostMapping(
+            value = "/quote",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "quoteReservation", summary = "Prix exact et modes de paiement ouverts, sans réserver")
+    public QuoteResponse quote(@Valid @RequestBody CreateRequest request) {
+        var preview = reservations.preview(new NewReservation(
+                user(),
+                request.listingId(),
+                request.start(),
+                request.end(),
+                request.withChauffeur(),
+                request.optionPositions(),
+                null));
+        var quote = preview.quote();
+        return new QuoteResponse(
+                quote.days(),
+                quote.pricePerDay(),
+                quote.rentalAmount(),
+                quote.discountAmount(),
+                quote.chauffeurAmount(),
+                quote.optionsAmount(),
+                quote.totalAmount(),
+                quote.deposit(),
+                preview.modes().stream()
+                        .map(offer -> new ModeOfferResponse(
+                                offer.mode(), offer.serviceFee(), offer.onlineAmount(), offer.depositPercent()))
+                        .toList());
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)

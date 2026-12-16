@@ -2,6 +2,7 @@ package sn.parkimarket.rental.application;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -153,6 +154,22 @@ public class OwnerReservationService {
     private static Reservation ready(Reservation reservation) {
         reservation.getOptions().size();
         return reservation;
+    }
+
+    /** F-PRO-30 : les réservations d'un établissement, les plus récentes d'abord, avec le nom du client. */
+    @Transactional(readOnly = true)
+    public List<Reservation> ofParking(UUID ownerId, UUID parkingId, ReservationStatus status) {
+        parkings.require(ownerId, parkingId, false);
+        return status == null
+                ? reservations.findTop100ByParkingIdOrderByStartAtDesc(parkingId)
+                : reservations.findTop100ByParkingIdAndStatusOrderByStartAtDesc(parkingId, status);
+    }
+
+    @Transactional(readOnly = true)
+    public String clientName(UUID clientId) {
+        return users.findById(clientId)
+                .map(user -> (user.getFirstName() + " " + user.getLastName()).trim())
+                .orElse("");
     }
 
     private Reservation owned(UUID ownerId, UUID reservationId) {

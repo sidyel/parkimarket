@@ -1,0 +1,60 @@
+<div class="notif pm-container">
+  <h1 class="heading-1">{{ 'notifications.title' | translate }}</h1>
+
+  <section class="notif__prefs" [attr.aria-label]="'notifications.preferences' | translate">
+    <h2 class="heading-2">{{ 'notifications.preferences' | translate }}</h2>
+    <label class="notif__check">
+      <input type="checkbox" [ngModel]="sms()" (ngModelChange)="change('sms', $event)" />
+      <span>{{ 'notifications.sms' | translate }}</span>
+    </label>
+    <label class="notif__check">
+      <input type="checkbox" [ngModel]="email()" (ngModelChange)="change('email', $event)" />
+      <span>{{ 'notifications.email' | translate }}</span>
+    </label>
+    <p class="notif__muted">{{ 'notifications.securityNote' | translate }}</p>
+    @if (saved()) {
+      <p role="status">{{ 'notifications.saved' | translate }}</p>
+    }
+  </section>
+
+  @if (center(); as c) {
+    <div class="notif__head">
+      <h2 class="heading-2">{{ 'notifications.latest' | translate }}</h2>
+      <button
+        pmButton
+        variant="secondary"
+        size="sm"
+        type="button"
+        [disabled]="!c.unread"
+        (click)="readAll()"
+      >
+        {{ 'notifications.readAll' | translate }}
+      </button>
+    </div>
+    @if (c.items.length === 0) {
+      <p>{{ 'notifications.empty' | translate }}</p>
+    }
+    <ul class="notif__list">
+      @for (item of c.items; track item.id) {
+        <li class="notif__item" [class.notif__item--unread]="!item.read">
+          <strong>{{ item.title }}</strong>
+          <p>{{ item.body }}</p>
+          <span class="notif__muted">{{
+            item.createdAt | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar'
+          }}</span>
+          @if (item.link) {
+            <a [routerLink]="item.link" (click)="open(item.id)">{{
+              'notifications.see' | translate
+            }}</a>
+          } @else if (!item.read) {
+            <button pmButton variant="ghost" size="sm" type="button" (click)="open(item.id)">
+              {{ 'notifications.markRead' | translate }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</div>

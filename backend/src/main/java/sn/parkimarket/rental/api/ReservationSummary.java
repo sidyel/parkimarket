@@ -1,0 +1,42 @@
+package sn.parkimarket.rental.api;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
+import java.util.UUID;
+import sn.parkimarket.rental.domain.PaymentMode;
+import sn.parkimarket.rental.domain.Reservation;
+import sn.parkimarket.rental.domain.ReservationStatus;
+
+/** Une ligne de liste de réservations (F-CLI-27, F-PRO-30). */
+@Schema(name = "ReservationSummary")
+public record ReservationSummary(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String reference,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) ReservationStatus status,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID listingId,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String listingTitle,
+
+        @Schema(description = "Nom du client, pour l'établissement")
+        String clientName,
+
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant start,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant end,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) PaymentMode paymentMode,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long totalAmount,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long onlineAmount) {
+
+    static ReservationSummary of(Reservation reservation, String listingTitle, String clientName) {
+        return new ReservationSummary(
+                reservation.getId(),
+                reservation.getReference(),
+                reservation.getStatus(),
+                reservation.getListingId(),
+                listingTitle,
+                clientName,
+                reservation.getStartAt(),
+                reservation.getEndAt(),
+                reservation.getPaymentMode(),
+                reservation.getTotalAmount(),
+                reservation.getOnlineAmount());
+    }
+}

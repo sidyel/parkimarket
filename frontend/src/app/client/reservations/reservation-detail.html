@@ -1,0 +1,158 @@
+<div class="mine pm-container">
+  <a routerLink="/mes-reservations">{{ 'reservations.back' | translate }}</a>
+  @if (reservation(); as r) {
+    <h1 class="heading-1">
+      {{ 'reservations.reference' | translate: { reference: r.reference } }}
+    </h1>
+    <p>
+      <pm-badge [variant]="tone(r.status)">{{
+        'reservations.status.' + r.status | translate
+      }}</pm-badge>
+    </p>
+
+    @if (error(); as message) {
+      <p class="mine__error" role="alert">{{ message }}</p>
+    }
+
+    <dl class="pm-summary__rows">
+      <div class="pm-summary__row">
+        <dt>{{ 'booking.start' | translate }}</dt>
+        <dd>{{ r.start | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar' }}</dd>
+      </div>
+      <div class="pm-summary__row">
+        <dt>{{ 'booking.end' | translate }}</dt>
+        <dd>{{ r.end | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar' }}</dd>
+      </div>
+      <div class="pm-summary__row">
+        <dt>{{ 'reservations.mode' | translate }}</dt>
+        <dd>{{ 'booking.mode.' + r.paymentMode + '.title' | translate }}</dd>
+      </div>
+      <div class="pm-summary__row">
+        <dt>{{ 'booking.total' | translate }}</dt>
+        <dd>
+          <strong>{{ r.totalAmount | fcfa }}</strong>
+        </dd>
+      </div>
+      @if (r.onlineAmount && r.onlineAmount !== r.totalAmount) {
+        <div class="pm-summary__row">
+          <dt>{{ 'reservations.online' | translate }}</dt>
+          <dd>{{ r.onlineAmount | fcfa }}</dd>
+        </div>
+      }
+      @if (r.depositAmount) {
+        <div class="pm-summary__row">
+          <dt>{{ 'reservations.deposit' | translate }}</dt>
+          <dd>{{ r.depositAmount | fcfa }}</dd>
+        </div>
+      }
+      @if (r.fundsState) {
+        <div class="pm-summary__row">
+          <dt>{{ 'reservations.funds' | translate }}</dt>
+          <dd>{{ 'reservations.fundsState.' + r.fundsState | translate }}</dd>
+        </div>
+      }
+    </dl>
+
+    @if (r.status === 'EN_ATTENTE_CONFIRMATION' && r.confirmationDeadline) {
+      <p>
+        {{
+          'reservations.waitingOwner'
+            | translate
+              : { date: (r.confirmationDeadline | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar') }
+        }}
+      </p>
+    }
+
+    @if (awaitingPayment()) {
+      <fieldset class="pm-paychoice">
+        <legend>
+          {{
+            'reservations.payBefore'
+              | translate
+                : {
+                    amount: r.onlineAmount | fcfa,
+                    date: (r.paymentExpiresAt | date: 'HH:mm' : 'Africa/Dakar'),
+                  }
+          }}
+        </legend>
+        @for (item of channels; track item) {
+          <label class="pm-payopt">
+            <input
+              type="radio"
+              name="channel"
+              [value]="item"
+              [checked]="channel() === item"
+              (change)="channel.set(item)"
+            />
+            <span class="pm-payopt__title">{{ 'reservations.channel.' + item | translate }}</span>
+          </label>
+        }
+      </fieldset>
+      <button
+        pmButton
+        variant="accent"
+        size="lg"
+        block
+        type="button"
+        [disabled]="busy()"
+        (click)="pay()"
+      >
+        {{ 'reservations.pay' | translate: { amount: r.onlineAmount | fcfa } }}
+      </button>
+    }
+
+    @if (cancellable() && !cancelling()) {
+      <button
+        pmButton
+        variant="ghost"
+        block
+        type="button"
+        [disabled]="busy()"
+        (click)="askCancel()"
+      >
+        {{ 'reservations.cancel' | translate }}
+      </button>
+    }
+
+    @if (cancelling(); as _) {
+      @let q = quote();
+      @if (q) {
+        <section
+          class="mine__cancel"
+          role="alertdialog"
+          [attr.aria-label]="'reservations.cancel' | translate"
+        >
+          <p>
+            @if (r.onlineAmount === 0) {
+              {{ 'reservations.cancelFree' | translate }}
+            } @else if (q.refundAmount === 0) {
+              {{ 'reservations.cancelNothing' | translate }}
+            } @else {
+              {{
+                'reservations.cancelRefund'
+                  | translate: { amount: q.refundAmount | fcfa, percent: q.refundPercent }
+              }}
+            }
+          </p>
+          <button
+            pmButton
+            variant="primary"
+            block
+            type="button"
+            [disabled]="busy()"
+            (click)="confirmCancel()"
+          >
+            {{ 'reservations.cancelConfirm' | translate }}
+          </button>
+          <button pmButton variant="ghost" block type="button" (click)="keep()">
+            {{ 'reservations.keep' | translate }}
+          </button>
+        </section>
+      }
+    }
+  } @else if (missing()) {
+    <p>{{ 'reservations.missing' | translate }}</p>
+  } @else {
+    <div role="status" [attr.aria-label]="'establishments.loading' | translate"></div>
+  }
+</div>

@@ -148,6 +148,20 @@ public class Reservation extends BaseEntity {
     /** « Véhicule remis » (8.7) et « Véhicule rendu ». */
     private Instant handedOverAt;
 
+    /** MKT-05 : d'où vient la réservation. */
+    private String utmSource;
+
+    private String utmCampaign;
+
+    /** MKT-10 : le client a accepté la publicité ; sans cela, aucun événement n'est envoyé à Meta. */
+    private boolean adsConsent;
+
+    private Instant purchaseTrackedAt;
+
+    private Instant startRemindedAt;
+
+    private Instant endRemindedAt;
+
     private Instant returnedAt;
 
     private Instant cancelledAt;
@@ -225,6 +239,32 @@ public class Reservation extends BaseEntity {
     public void markNoShow() {
         require(ReservationStatus.CONFIRMEE, "confirmée");
         this.status = ReservationStatus.NON_PRESENTE;
+    }
+
+    public void attribution(String source, String campaign, boolean adsConsent) {
+        this.utmSource = clip(source);
+        this.utmCampaign = clip(campaign);
+        this.adsConsent = adsConsent;
+    }
+
+    private static String clip(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String text = value.strip();
+        return text.length() > 100 ? text.substring(0, 100) : text;
+    }
+
+    public void purchaseTracked(Instant when) {
+        this.purchaseTrackedAt = when;
+    }
+
+    public void startReminded(Instant when) {
+        this.startRemindedAt = when;
+    }
+
+    public void endReminded(Instant when) {
+        this.endRemindedAt = when;
     }
 
     /** F-PRO-32 : la remise du véhicule commence la location. */

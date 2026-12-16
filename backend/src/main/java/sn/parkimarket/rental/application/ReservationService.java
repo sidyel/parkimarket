@@ -81,7 +81,26 @@ public class ReservationService {
             PaymentMode paymentMode,
             LocalDate driverBirthDate,
             LocalDate licenseDate,
-            Integer depositPercent) {
+            Integer depositPercent,
+            Attribution attribution) {
+
+        /** MKT-05, MKT-10 : source et campagne, et accord du client pour la publicité. */
+        public record Attribution(String utmSource, String utmCampaign, boolean adsConsent) {}
+
+        NewReservation withMode(PaymentMode mode) {
+            return new NewReservation(
+                    clientId,
+                    listingId,
+                    start,
+                    end,
+                    withChauffeur,
+                    optionPositions,
+                    mode,
+                    driverBirthDate,
+                    licenseDate,
+                    depositPercent,
+                    attribution);
+        }
 
         public NewReservation(
                 UUID clientId,
@@ -103,6 +122,7 @@ public class ReservationService {
                     paymentMode,
                     driverBirthDate,
                     licenseDate,
+                    null,
                     null);
         }
 
@@ -114,7 +134,7 @@ public class ReservationService {
                 boolean withChauffeur,
                 List<Integer> optionPositions,
                 PaymentMode paymentMode) {
-            this(clientId, listingId, start, end, withChauffeur, optionPositions, paymentMode, null, null, null);
+            this(clientId, listingId, start, end, withChauffeur, optionPositions, paymentMode, null, null, null, null);
         }
     }
 
@@ -158,28 +178,7 @@ public class ReservationService {
                 : rates.resolve(CommissionType.SERVICE_FEE, listing.getParkingId())
                         .rateBp();
         Long deposit = terms.getDeposit() != null ? terms.getDeposit() : policy.deposit();
-        Quote quote;
-        try {
-            quote = PricingService.quote(
-                    new Tariff(
-                            terms.getPricePerDay(),
-                            terms.getPricePerWeek(),
-                            terms.getPricePerMonth(),
-                            terms.getChauffeurPricePerDay(),
-                            deposit,
-                            terms.getMinDays(),
-                            terms.getMaxDays()),
-                    start,
-                    end,
-                    request.withChauffeur(),
-                    chosen.stream()
-                            .map(option -> new OptionPrice(
-                                    option.name(), option.price(), option.pricingUnit() == PricingUnit.PAR_JOUR))
-                            .toList(),
-                    serviceFeeBp);
-        } catch (PricingException ex) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, ex.getReason().name(), message(ex.getReason()), ex);
-        }
+        Quote quote = price(terms, deposit, start, end, request.withChauffeur(), chosen, serviceFeeBp);
 
         ReservationStatus initial = initialStatus(mode, policy.autoConfirm());
         long onlineAmount = onlineAmount(mode, quote, depositPercent(request, mode, listing.getParkingId(), policy));
@@ -236,6 +235,12 @@ public class ReservationService {
                 confirmationDeadline,
                 options,
                 false));
+        if (request.attribution() != null) {
+            reservation.attribution(
+                    request.attribution().utmSource(),
+                    request.attribution().utmCampaign(),
+                    request.attribution().adsConsent());
+        }
         try {
             reservation = reservations.saveAndFlush(reservation);
         } catch (DataIntegrityViolationException ex) {
@@ -258,6 +263,86 @@ public class ReservationService {
      * Le choix du mode, pas la réservation, dépend des modules : en ligne exige payment.secure, direct et mixte exigent
      * payment.direct, et le paiement direct n'est proposé que si l'établissement l'accepte (8.1, 9.7).
      */
+    private Quote price(
+            RentalTerms terms,
+            Long deposit,
+            Instant start,
+            Instant end,
+            boolean withChauffeur,
+            List<ListingOption> chosen,
+            int serviceFeeBp) {
+        try {
+            return PricingService.quote(
+                    new Tariff(
+                            terms.getPricePerDay(),
+                            terms.getPricePerWeek(),
+                            terms.getPricePerMonth(),
+                            terms.getChauffeurPricePerDay(),
+                            deposit,
+                            terms.getMinDays(),
+                            terms.getMaxDays()),
+                    start,
+                    end,
+                    withChauffeur,
+                    chosen.stream()
+                            .map(option -> new OptionPrice(
+                                    option.name(), option.price(), option.pricingUnit() == PricingUnit.PAR_JOUR))
+                            .toList(),
+                    serviceFeeBp);
+        } catch (PricingException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, ex.getReason().name(), message(ex.getReason()), ex);
+        }
+    }
+
+    /** Un mode de paiement proposé, avec ce qu'il faut payer en ligne maintenant (F-CLI-23, 8.1). */
+    public record ModeOffer(PaymentMode mode, long serviceFee, long onlineAmount, int depositPercent) {}
+
+    /** Le récapitulatif avant de réserver : le prix exact et les modes de paiement ouverts à ce client. */
+    public record Preview(Quote quote, List<ModeOffer> modes) {}
+
+    /**
+     * F-CLI-22, F-CLI-23 : le prix et les modes ouverts, sans rien enregistrer. Un mode refusé pour ce client
+     * (module fermé, espèces non acceptées, acompte exigé…) n'est simplement pas proposé.
+     */
+    @Transactional(readOnly = true)
+    public Preview preview(NewReservation request) {
+        Fiche fiche = listings.byId(request.listingId());
+        RentalTerms terms = fiche.view().rental();
+        if (terms == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Cette annonce n'est pas une location.");
+        }
+        var listing = fiche.view().listing();
+        var policy = fiche.conditions();
+        Instant start = BusinessTime.toInstant(request.start()).truncatedTo(ChronoUnit.MINUTES);
+        Instant end = BusinessTime.toInstant(request.end()).truncatedTo(ChronoUnit.MINUTES);
+        List<ListingOption> chosen = chosenOptions(listing.getOptions(), request.optionPositions());
+        Long deposit = terms.getDeposit() != null ? terms.getDeposit() : policy.deposit();
+        Quote base = null;
+        List<ModeOffer> offers = new ArrayList<>();
+        for (PaymentMode mode : PaymentMode.values()) {
+            NewReservation asked = request.withMode(mode);
+            try {
+                chooseMode(asked, listing.getParkingId(), policy);
+            } catch (ApiException refused) {
+                continue;
+            }
+            int serviceFeeBp = mode == PaymentMode.ESPECES
+                    ? 0
+                    : rates.resolve(CommissionType.SERVICE_FEE, listing.getParkingId())
+                            .rateBp();
+            Quote quote = price(terms, deposit, start, end, request.withChauffeur(), chosen, serviceFeeBp);
+            int percent = depositPercent(asked, mode, listing.getParkingId(), policy);
+            offers.add(new ModeOffer(mode, quote.serviceFee(), onlineAmount(mode, quote, percent), percent));
+            if (base == null || mode == PaymentMode.EN_LIGNE) {
+                base = quote;
+            }
+        }
+        if (base == null) {
+            base = price(terms, deposit, start, end, request.withChauffeur(), chosen, 0);
+        }
+        return new Preview(base, offers);
+    }
+
     private PaymentMode chooseMode(NewReservation request, UUID parkingId, RentalPolicyService.Terms policy) {
         PaymentMode mode = request.paymentMode();
         if (mode == null) {
@@ -327,6 +412,18 @@ public class ReservationService {
                     "Vous avez trop de réservations en attente de paiement. Payez-en une ou attendez son expiration.");
         }
         return now.plus(java.time.Duration.ofMinutes(settings.getInt("payment.expiry_minutes")));
+    }
+
+    /** F-CLI-27 : mes réservations, les plus récentes d'abord. */
+    @Transactional(readOnly = true)
+    public List<Reservation> mine(UUID clientId) {
+        return reservations.findTop50ByClientIdOrderByCreatedAtDesc(clientId);
+    }
+
+    /** Titre de l'annonce, pour les listes. */
+    @Transactional(readOnly = true)
+    public String titleOf(UUID listingId) {
+        return listings.byId(listingId).view().listing().getTitle();
     }
 
     @Transactional(readOnly = true)

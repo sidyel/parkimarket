@@ -79,7 +79,7 @@ test.describe('Gestion des utilisateurs (F-ADM-10)', () => {
 test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
   test('un client dépose sa demande, l’administrateur la valide', async ({ browser, page }) => {
     // Long parcours : établissement, véhicule, annonce, modération.
-    test.setTimeout(150_000);
+    test.setTimeout(260_000);
     const stamp = Date.now().toString().slice(-6);
     const email = `etablissement.${stamp}@example.sn`;
     const password = 'Parcours2026';
@@ -184,7 +184,9 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await page.getByRole('button', { name: 'Continuer' }).click();
     await page
       .locator('input[data-type=photos]')
-      .setInputFiles([1, 2, 3].map((n) => ({ name: `${n}.png`, mimeType: 'image/png', buffer: png })));
+      .setInputFiles(
+        [1, 2, 3].map((n) => ({ name: `${n}.png`, mimeType: 'image/png', buffer: png })),
+      );
     await expect(page.getByText('Photos enregistrées.')).toBeVisible();
     await expect(page.getByRole('img', { name: `Photo de Marque ${stamp} Essai` })).toHaveCount(3);
     await page.getByRole('button', { name: 'Étape suivante' }).click();
@@ -199,7 +201,10 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await review.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
     await review.getByRole('button', { name: 'Me connecter' }).click();
     await review.getByRole('link', { name: 'Administration' }).click();
-    await review.getByRole('link', { name: `Marque ${stamp} Essai` }).first().click();
+    await review
+      .getByRole('link', { name: `Marque ${stamp} Essai` })
+      .first()
+      .click();
     await review.getByRole('button', { name: 'Valider' }).click();
     await expect(review.getByText('Vérifié', { exact: true })).toBeVisible();
     await review.locator('[formcontrolname=categoryId]').selectOption({ label: 'SUV' });
@@ -246,20 +251,27 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     const visitorContext = await browser.newContext();
     const visitor = await visitorContext.newPage();
     await visitor.goto(`/location-voiture/dakar?q=Marque+${stamp}`);
-    await expect(visitor.getByRole('heading', { name: 'Location de voitures à Dakar' })).toBeVisible();
+    await expect(
+      visitor.getByRole('heading', { name: 'Location de voitures à Dakar' }),
+    ).toBeVisible();
     await expect(visitor.getByText('1 véhicule disponible')).toBeVisible();
     await expect(
       visitor.getByRole('link', { name: new RegExp(`Marque ${stamp} Essai 2020 à Dakar`) }),
     ).toBeVisible();
 
     // F-CLI-14, F-CLI-15 : la fiche puis l'établissement, sans donnée privée.
-    await visitor.getByRole('link', { name: new RegExp(`Marque ${stamp} Essai 2020 à Dakar`) }).click();
+    await visitor
+      .getByRole('link', { name: new RegExp(`Marque ${stamp} Essai 2020 à Dakar`) })
+      .click();
     await expect(
       visitor.getByRole('heading', { name: `Marque ${stamp} Essai 2020 à Dakar`, level: 1 }),
     ).toBeVisible();
     await expect(visitor.getByText(`DK${stamp}`)).toHaveCount(0);
     const address = visitor.url();
-    await visitor.getByRole('link', { name: `Parc ${stamp}` }).first().click();
+    await visitor
+      .getByRole('link', { name: `Parc ${stamp}` })
+      .first()
+      .click();
     await expect(visitor.getByRole('heading', { name: `Parc ${stamp}`, level: 1 })).toBeVisible();
     await expect(visitor.getByRole('heading', { name: 'À louer (1)' })).toBeVisible();
 
@@ -281,7 +293,9 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
 
     // SEO-01, SEO-04, SEO-05, SEO-08, 15.2 : ce que lit un robot, dans le HTML rendu par le serveur.
     const html = await (await visitor.request.get(address)).text();
-    expect(html).toContain(`<link rel="canonical" href="http://localhost:4200${new URL(address).pathname}"`);
+    expect(html).toContain(
+      `<link rel="canonical" href="http://localhost:4200${new URL(address).pathname}"`,
+    );
     expect(html).toContain('<meta name="robots" content="index, follow"');
     expect(html).toContain('property="og:title"');
     expect(html).toContain('"@type":"Car"');
@@ -295,6 +309,49 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     expect(robots).toContain('Disallow: /admin');
     const sitemap = await (await visitor.request.get(`${E2E.site}/sitemap.xml`)).text();
     expect(sitemap).toContain(new URL(address).pathname);
+
+    // F-CLI-20 à F-CLI-24 (lot 3) : un autre client réserve en trois écrans, et paie en ligne.
+    const clientEmail = `client.${stamp}@example.sn`;
+    await visitor.goto('/inscription');
+    await visitor.locator('[formcontrolname=firstName]').fill('Awa');
+    await visitor.locator('[formcontrolname=lastName]').fill('Ndiaye');
+    await visitor.locator('[formcontrolname=country]').selectOption('FR');
+    await visitor.locator('[formcontrolname=phone]').fill(`615${stamp}`);
+    await visitor.locator('[formcontrolname=email]').fill(clientEmail);
+    await visitor.locator('[formcontrolname=password]').fill(password);
+    await visitor.getByRole('button', { name: 'Créer mon compte' }).click();
+    await visitor.locator('[formcontrolname=code]').fill(await lastCodeSentTo(clientEmail));
+    await visitor.getByRole('button', { name: 'Valider mon compte' }).click();
+    await visitor.getByRole('link', { name: 'Me connecter' }).click();
+    await visitor.locator('[formcontrolname=identifier]').fill(`+33615${stamp}`);
+    await visitor.locator('[formcontrolname=password]').fill(password);
+    await visitor.getByRole('button', { name: 'Me connecter' }).click();
+    await expect(visitor.getByRole('link', { name: 'Awa' })).toBeVisible();
+
+    await visitor.goto(address);
+    await visitor.getByRole('link', { name: 'Réserver', exact: true }).click();
+    const day = (offset: number) => {
+      const date = new Date(Date.now() + offset * 86_400_000);
+      return `${date.toISOString().slice(0, 10)}T08:00`;
+    };
+    await visitor.getByLabel('Début de la location').fill(day(40));
+    await visitor.getByLabel('Fin de la location').fill(day(43));
+    await visitor.getByLabel('Date de naissance').fill('1990-05-10');
+    await visitor.getByLabel('Date d’obtention du permis').fill('2012-03-01');
+    await visitor.getByRole('button', { name: 'Voir le prix' }).click();
+    await expect(visitor.getByText('Total à payer')).toBeVisible();
+    await expect(visitor.getByText(/75[\s\u00a0]000[\s\u00a0]FCFA/).first()).toBeVisible();
+    await expect(visitor.getByText('Paiement sécurisé')).toBeVisible();
+    await visitor.getByRole('button', { name: 'Réserver et payer' }).click();
+
+    await expect(visitor.getByText('Paiement attendu').first()).toBeVisible();
+    await visitor.getByRole('button', { name: /^Payer/ }).click();
+    await visitor.getByRole('button', { name: 'Le paiement réussit' }).click();
+    await visitor.getByRole('link', { name: new RegExp(`Marque ${stamp} Essai`) }).click();
+    await expect(
+      visitor.getByText(/Confirmée|En attente de l’établissement/).first(),
+    ).toBeVisible();
+    await expect(visitor.getByText('Paiement attendu')).toBeHidden();
     await visitorContext.close();
   });
 });

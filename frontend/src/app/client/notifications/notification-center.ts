@@ -1,0 +1,64 @@
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { MeNotificationsService, NotificationCenter } from '../../api';
+import { Button } from '../../shared/ui/button/button';
+
+/**
+ * F-CLI-55, 13.2 : le centre de notifications (toujours actif) et le choix des canaux SMS et e-mail. Les
+ * messages de sécurité (code reçu, alerte de connexion) ne se coupent pas.
+ */
+@Component({
+  selector: 'pm-notification-center',
+  imports: [Button, DatePipe, FormsModule, RouterLink, TranslatePipe],
+  templateUrl: './notification-center.html',
+  styleUrl: './notification-center.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class NotificationCenterPage {
+  private readonly api = inject(MeNotificationsService);
+  private readonly translate = inject(TranslateService);
+
+  protected readonly center = signal<NotificationCenter | null>(null);
+  protected readonly sms = signal(true);
+  protected readonly email = signal(true);
+  protected readonly saved = signal(false);
+
+  constructor() {
+    inject(Title).setTitle(this.translate.instant('notifications.metaTitle'));
+    this.load();
+    this.api.getNotificationPreferences().subscribe({
+      next: (preferences) => {
+        this.sms.set(preferences.sms);
+        this.email.set(preferences.email);
+      },
+      error: () => undefined,
+    });
+  }
+
+  private load(): void {
+    this.api.getNotificationCenter().subscribe({
+      next: (center) => this.center.set(center),
+      error: () => this.center.set({ unread: 0, items: [] }),
+    });
+  }
+
+  protected readAll(): void {
+    this.api.readAllNotifications().subscribe({ next: () => this.load() });
+  }
+
+  protected open(id: string): void {
+    this.api.readNotification(id).subscribe({ next: () => this.load() });
+  }
+
+  protected change(channel: 'sms' | 'email', value: boolean): void {
+    (channel === 'sms' ? this.sms : this.email).set(value);
+    this.saved.set(false);
+    this.api
+      .saveNotificationPreferences({ sms: this.sms(), email: this.email() })
+      .subscribe({ next: () => this.saved.set(true) });
+  }
+}

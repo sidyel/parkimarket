@@ -43,6 +43,9 @@ app:
     provider: ${PAYMENT_PROVIDER:}
     # SEC-07 : secret de signature des webhooks, jamais dans le code.
     webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
+  tracking:
+    # MKT-10 : jeton de l'API Conversions de Meta, jamais dans le code ni en base. Vide : envoi simulé.
+    meta-capi-token: ${META_CAPI_TOKEN:}
   storage:
     # « cloudinary » en production, « local » (disque) en développement et en test.
     provider: ${STORAGE_PROVIDER}

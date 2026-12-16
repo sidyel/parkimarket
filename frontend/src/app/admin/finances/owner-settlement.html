@@ -1,0 +1,125 @@
+<div class="bal">
+  <a routerLink="/admin/finances">{{ 'adminFinances.back' | translate }}</a>
+  <h1 class="heading-1">{{ 'adminFinances.settlementTitle' | translate }}</h1>
+
+  @if (error(); as message) {
+    <p class="bal__error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="bal__ok" role="status">{{ message }}</p>
+  }
+
+  @if (preview(); as p) {
+    <dl class="bal__rows">
+      <div>
+        <dt>{{ 'adminFinances.platformOwes' | translate }}</dt>
+        <dd>{{ p.platformOwes | fcfa }} ({{ p.payouts }})</dd>
+      </div>
+      <div>
+        <dt>{{ 'adminFinances.ownerOwes' | translate }}</dt>
+        <dd>{{ p.ownerOwes | fcfa }} ({{ p.commissions }})</dd>
+      </div>
+      <div>
+        <dt>{{ 'adminFinances.net' | translate }}</dt>
+        <dd>
+          <strong>{{ p.amount | fcfa }}</strong>
+          · {{ 'adminFinances.direction.' + p.direction | translate }}
+        </dd>
+      </div>
+    </dl>
+
+    @if (p.payouts + p.commissions > 0) {
+      <form class="bal__form" (ngSubmit)="record()">
+        <div class="pm-field">
+          <label class="pm-field__label" for="set-method">{{
+            'adminFinances.method' | translate
+          }}</label>
+          <select
+            id="set-method"
+            class="pm-input"
+            name="method"
+            [ngModel]="method()"
+            (ngModelChange)="method.set($event)"
+          >
+            @for (item of methods; track item) {
+              <option [value]="item">{{ 'adminFinances.methods.' + item | translate }}</option>
+            }
+          </select>
+        </div>
+        <div class="pm-field">
+          <label class="pm-field__label" for="set-ref">{{
+            'adminFinances.reference' | translate
+          }}</label>
+          <input
+            id="set-ref"
+            class="pm-input"
+            name="reference"
+            [ngModel]="reference()"
+            (ngModelChange)="reference.set($event)"
+          />
+        </div>
+        <div class="pm-field">
+          <label class="pm-field__label" for="set-note">{{
+            'adminFinances.note' | translate
+          }}</label>
+          <input
+            id="set-note"
+            class="pm-input"
+            name="note"
+            [ngModel]="note()"
+            (ngModelChange)="note.set($event)"
+          />
+        </div>
+        <button pmButton variant="accent" size="lg" type="submit" [disabled]="busy()">
+          {{ 'adminFinances.record' | translate: { amount: p.amount | fcfa } }}
+        </button>
+      </form>
+    } @else {
+      <p>{{ 'adminFinances.nothing' | translate }}</p>
+    }
+  }
+
+  <h2 class="heading-2">{{ 'adminFinances.history' | translate }}</h2>
+  @if (history(); as list) {
+    <ul class="bal__list">
+      @for (item of list; track item.id) {
+        <li>
+          <span>{{ item.createdAt | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar' }}</span>
+          <span>{{ 'adminFinances.direction.' + item.direction | translate }}</span>
+          <strong>{{ item.amount | fcfa }}</strong>
+          <span>{{ 'adminFinances.methods.' + item.method | translate }}</span>
+          @if (item.reversed) {
+            <span class="bal__note">{{ 'adminFinances.reversedTag' | translate }}</span>
+          } @else if (item.reversesSettlementId) {
+            <span class="bal__note">{{ 'adminFinances.correctionTag' | translate }}</span>
+          } @else if (reversing() === item.id) {
+            <label class="bal__reason">
+              <span>{{ 'adminFinances.reason' | translate }}</span>
+              <input class="pm-input" [ngModel]="reason()" (ngModelChange)="reason.set($event)" />
+            </label>
+            <button
+              pmButton
+              variant="primary"
+              size="sm"
+              type="button"
+              [disabled]="busy() || reason().trim().length < 3"
+              (click)="reverse(item.id)"
+            >
+              {{ 'adminFinances.reverseConfirm' | translate }}
+            </button>
+          } @else {
+            <button
+              pmButton
+              variant="secondary"
+              size="sm"
+              type="button"
+              (click)="reversing.set(item.id)"
+            >
+              {{ 'adminFinances.reverse' | translate }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

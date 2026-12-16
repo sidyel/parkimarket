@@ -84,8 +84,29 @@ class ReservationNotices {
                 reservation.getReference());
     }
 
+    /** 13.2 : rappel la veille du début. */
+    void startReminder(Reservation reservation) {
+        toClient(reservation, "RESERVATION_REMINDER", "reservation.reminder_start", reservation.getReference());
+    }
+
+    /** 13.2 : rappel quelques heures avant le retour. */
+    void returnReminder(Reservation reservation) {
+        toClient(reservation, "RESERVATION_REMINDER", "reservation.reminder_return", reservation.getReference());
+    }
+
+    /** 13.2 : relance d'une commission espèces restée due. */
+    void commissionReminder(Reservation reservation, long commission) {
+        send(
+                parkings.ownerOf(reservation.getParkingId()),
+                "COMMISSION_REMINDER",
+                "reservation.commission_reminder",
+                "/espace/finances",
+                amount(commission),
+                reservation.getReference());
+    }
+
     private void toClient(Reservation reservation, String type, String key, Object... arguments) {
-        send(reservation.getClientId(), type, key, "/espace/reservations", arguments);
+        send(reservation.getClientId(), type, key, "/mes-reservations/" + reservation.getId(), arguments);
     }
 
     private void send(UUID userId, String type, String key, String link, Object... arguments) {

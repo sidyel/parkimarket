@@ -7,8 +7,10 @@ import { PublicListing, PublicListingsService } from '../../api';
 import { injectPageStatus } from '../../core/http/page-status';
 import { injectTransferred } from '../../core/http/transferred';
 import { Seo, largest } from '../../core/seo/seo';
+import { Tracking } from '../../core/tracking/tracking';
 import { FcfaPipe, fcfa } from '../../shared/pipes/fcfa.pipe';
 import { Badge } from '../../shared/ui/badge/badge';
+import { Button } from '../../shared/ui/button/button';
 import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
 import { Gallery } from './gallery';
 
@@ -23,7 +25,7 @@ interface State {
  */
 @Component({
   selector: 'pm-listing-page',
-  imports: [Badge, Breadcrumb, FcfaPipe, Gallery, RouterLink, TranslatePipe],
+  imports: [Badge, Breadcrumb, Button, FcfaPipe, Gallery, RouterLink, TranslatePipe],
   templateUrl: './listing-page.html',
   styleUrl: './listing-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +33,7 @@ interface State {
 export class ListingPage {
   private readonly api = inject(PublicListingsService);
   private readonly seo = inject(Seo);
+  private readonly tracking = inject(Tracking);
   private readonly translate = inject(TranslateService);
   private readonly status = injectPageStatus();
   private readonly transferred = injectTransferred();
@@ -66,6 +69,11 @@ export class ListingPage {
 
   protected readonly listing = computed(() => this.state().listing);
   protected readonly missing = computed(() => this.state().missing);
+  /** Code court de l'annonce, la fin de l'adresse : il sert au parcours de réservation (F-CLI-20). */
+  protected readonly code = computed(() => {
+    const path = this.listing()?.path ?? '';
+    return path.slice(path.lastIndexOf('-') + 1);
+  });
   protected readonly showPlan = signal(false);
 
   /** SEO-01, SEO-03, 15.2 : titre, description, partage et fiche `Car` avec son offre. */
@@ -73,6 +81,12 @@ export class ListingPage {
     const sale = listing.type === 'VENTE';
     const price = sale ? listing.sale?.price : listing.rental?.pricePerDay;
     const crumbs = this.crumbsOf(listing);
+    // MKT-02, MKT-11 : fiche consultée (`view_item`, `ViewContent`).
+    this.tracking.event('view_item', {
+      currency: 'XOF',
+      value: price,
+      items: [{ item_id: listing.id, item_name: listing.title, price }],
+    });
     this.seo.apply({
       template: sale ? 'listing_sale' : 'listing_rent',
       vars: {

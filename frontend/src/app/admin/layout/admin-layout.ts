@@ -18,9 +18,11 @@ export class AdminLayout {
   protected readonly links = [
     { path: '/admin/a-traiter', label: 'admin.nav.inbox' },
     { path: '/admin/etablissements', label: 'admin.nav.parkings' },
+    { path: '/admin/finances', label: 'admin.nav.finances' },
     { path: '/admin/referentiels', label: 'admin.nav.referentials' },
     { path: '/admin/utilisateurs', label: 'admin.nav.users' },
     { path: '/admin/referencement', label: 'admin.nav.seo' },
+    { path: '/admin/mesure', label: 'admin.nav.tracking' },
     { path: '/admin/modules', label: 'admin.nav.modules' },
   ];
 

@@ -1,0 +1,114 @@
+<div class="fin">
+  <h1 class="heading-1">{{ 'finances.title' | translate }}</h1>
+
+  @if (balance(); as b) {
+    <section class="fin__cards" [attr.aria-label]="'finances.balance' | translate">
+      <div class="pm-stat">
+        <span class="pm-stat__label">{{ 'finances.platformOwes' | translate }}</span>
+        <span class="pm-stat__value">{{ b.platformOwes | fcfa }}</span>
+      </div>
+      <div class="pm-stat">
+        <span class="pm-stat__label">{{ 'finances.ownerOwes' | translate }}</span>
+        <span class="pm-stat__value">{{ b.ownerOwes | fcfa }}</span>
+      </div>
+      <div class="pm-stat">
+        <span class="pm-stat__label">{{ 'finances.net' | translate }}</span>
+        <span class="pm-stat__value">{{ b.net | fcfa }}</span>
+        <span class="pm-stat__trend pm-stat__trend--neutral">
+          {{ (b.net >= 0 ? 'finances.netPositive' : 'finances.netNegative') | translate }}
+        </span>
+      </div>
+    </section>
+    @if (b.blocked) {
+      <p class="fin__note">{{ 'finances.blocked' | translate: { amount: b.blocked | fcfa } }}</p>
+    }
+  }
+
+  <section>
+    <h2 class="heading-2">{{ 'finances.payout' | translate }}</h2>
+    <p class="fin__note">{{ 'finances.payoutHint' | translate }}</p>
+    <form class="fin__form" (ngSubmit)="save()">
+      <div class="pm-field">
+        <label class="pm-field__label" for="fin-method">{{ 'finances.method' | translate }}</label>
+        <select
+          id="fin-method"
+          class="pm-input"
+          name="method"
+          [ngModel]="method()"
+          (ngModelChange)="method.set($event)"
+        >
+          @for (item of methods; track item) {
+            <option [value]="item">{{ 'finances.methods.' + item | translate }}</option>
+          }
+        </select>
+      </div>
+      <div class="pm-field">
+        <label class="pm-field__label" for="fin-account">{{
+          'finances.account' | translate
+        }}</label>
+        <input
+          id="fin-account"
+          class="pm-input"
+          name="account"
+          [ngModel]="account()"
+          (ngModelChange)="account.set($event)"
+        />
+      </div>
+      <div class="pm-field">
+        <label class="pm-field__label" for="fin-holder">{{ 'finances.holder' | translate }}</label>
+        <input
+          id="fin-holder"
+          class="pm-input"
+          name="holder"
+          [ngModel]="holder()"
+          (ngModelChange)="holder.set($event)"
+        />
+      </div>
+      <button pmButton variant="primary" type="submit" [disabled]="!account()">
+        {{ 'finances.save' | translate }}
+      </button>
+      @if (saved()) {
+        <p role="status">{{ 'finances.saved' | translate }}</p>
+      }
+      @if (error(); as message) {
+        <p class="fin__error" role="alert">{{ message }}</p>
+      }
+    </form>
+  </section>
+
+  <section>
+    <div class="fin__head">
+      <h2 class="heading-2">{{ 'finances.history' | translate }}</h2>
+      <button
+        pmButton
+        variant="secondary"
+        size="sm"
+        type="button"
+        [disabled]="!settlements()?.length"
+        (click)="exportCsv()"
+      >
+        {{ 'finances.export' | translate }}
+      </button>
+    </div>
+    @if (settlements(); as list) {
+      @if (list.length === 0) {
+        <p>{{ 'finances.noSettlement' | translate }}</p>
+      }
+      <ul class="fin__list">
+        @for (item of list; track item.id) {
+          <li>
+            <span>{{ item.createdAt | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar' }}</span>
+            <span>{{ 'finances.direction.' + item.direction | translate }}</span>
+            <strong>{{ item.amount | fcfa }}</strong>
+            @if (item.reversed) {
+              <span class="fin__note">{{ 'finances.reversed' | translate }}</span>
+            }
+            @if (item.reversesSettlementId) {
+              <span class="fin__note">{{ 'finances.correction' | translate }}</span>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

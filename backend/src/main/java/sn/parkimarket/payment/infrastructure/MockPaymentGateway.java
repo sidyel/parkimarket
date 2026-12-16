@@ -57,7 +57,7 @@ public class MockPaymentGateway implements PaymentGateway {
     public Checkout initiate(Request request) {
         String providerRef = "MOCK-" + UUID.randomUUID();
         payments.put(providerRef, new State(request.reference(), request.amount(), Status.PENDING, 0L));
-        return new Checkout(providerRef, "/mock-paiement/" + providerRef);
+        return new Checkout(providerRef, "/mock-paiement/" + request.reference());
     }
 
     @Override

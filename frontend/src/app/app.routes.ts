@@ -24,6 +24,34 @@ export const routes: Routes = [
       import('./public/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
   {
+    path: 'reserver/:code',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/booking/booking').then((m) => m.Booking),
+  },
+  {
+    path: 'mes-notifications',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/notifications/notification-center').then((m) => m.NotificationCenterPage),
+  },
+  {
+    path: 'mes-reservations',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/reservations/reservation-list').then((m) => m.ReservationList),
+  },
+  {
+    path: 'mes-reservations/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/reservations/reservation-detail').then((m) => m.ReservationDetail),
+  },
+  {
+    path: 'mock-paiement/:reference',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/mock-payment/mock-payment').then((m) => m.MockPayment),
+  },
+  {
     path: 'mon-compte',
     canActivate: [authGuard],
     loadComponent: () => import('./client/account/account').then((m) => m.Account),

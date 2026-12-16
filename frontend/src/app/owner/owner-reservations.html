@@ -1,0 +1,127 @@
+<div class="resv">
+  <h1 class="heading-1">{{ 'ownerReservations.title' | translate }}</h1>
+
+  <div class="resv__bar">
+    <label class="resv__filter">
+      <span>{{ 'ownerReservations.filter' | translate }}</span>
+      <select class="pm-input" [ngModel]="filter()" (ngModelChange)="filter.set($event)">
+        <option value="">{{ 'ownerReservations.all' | translate }}</option>
+        @for (
+          status of [
+            'EN_ATTENTE_CONFIRMATION',
+            'CONFIRMEE',
+            'EN_COURS',
+            'TERMINEE',
+            'ANNULEE_CLIENT',
+            'ANNULEE_PARKING',
+          ];
+          track status
+        ) {
+          <option [value]="status">{{ 'reservations.status.' + status | translate }}</option>
+        }
+      </select>
+    </label>
+    <button
+      pmButton
+      variant="secondary"
+      type="button"
+      [disabled]="!items()?.length"
+      (click)="exportCsv()"
+    >
+      {{ 'ownerReservations.export' | translate }}
+    </button>
+  </div>
+
+  @if (error(); as message) {
+    <p class="resv__error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="resv__notice" role="status">{{ message }}</p>
+  }
+
+  @if (items(); as list) {
+    @if (list.length === 0) {
+      <p>{{ 'ownerReservations.empty' | translate }}</p>
+    }
+    <ul class="resv__list">
+      @for (item of list; track item.id) {
+        <li class="resv__item">
+          <div class="resv__head">
+            <strong>{{ item.listingTitle }}</strong>
+            <pm-badge [variant]="tone(item.status)">{{
+              'reservations.status.' + item.status | translate
+            }}</pm-badge>
+          </div>
+          <p class="resv__meta">
+            {{ item.clientName }} · {{ item.start | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar' }} →
+            {{ item.end | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar' }}
+          </p>
+          <p class="resv__meta">
+            {{ item.reference }} · {{ 'booking.mode.' + item.paymentMode + '.title' | translate }} ·
+            <strong>{{ item.totalAmount | fcfa }}</strong>
+          </p>
+
+          @if (cashFor() === item.id) {
+            <div class="resv__confirm">
+              <label>
+                <span>{{ 'ownerReservations.cashAmount' | translate }}</span>
+                <input
+                  class="pm-input"
+                  type="number"
+                  min="0"
+                  [ngModel]="amount()"
+                  (ngModelChange)="amount.set($event)"
+                />
+              </label>
+              <button
+                pmButton
+                variant="primary"
+                type="button"
+                [disabled]="busy()"
+                (click)="run(item, 'cash')"
+              >
+                {{ 'ownerReservations.cashConfirm' | translate }}
+              </button>
+              <button pmButton variant="ghost" type="button" (click)="stop()">
+                {{ 'ownerReservations.back' | translate }}
+              </button>
+            </div>
+          } @else if (cancelFor() === item.id) {
+            <div class="resv__confirm">
+              <p>{{ 'ownerReservations.cancelWarning' | translate }}</p>
+              <button
+                pmButton
+                variant="primary"
+                type="button"
+                [disabled]="busy()"
+                (click)="run(item, 'cancel')"
+              >
+                {{ 'ownerReservations.cancelConfirm' | translate }}
+              </button>
+              <button pmButton variant="ghost" type="button" (click)="stop()">
+                {{ 'ownerReservations.back' | translate }}
+              </button>
+            </div>
+          } @else {
+            <div class="resv__actions">
+              @for (action of actions(item); track action) {
+                <button
+                  pmButton
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="run(item, action)"
+                >
+                  {{ 'ownerReservations.action.' + action | translate }}
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</div>

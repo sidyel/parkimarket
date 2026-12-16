@@ -162,7 +162,17 @@
   aspect-ratio: 16 / 9;
 }
 
+/* Un seul bouton terracotta par écran : sur téléphone, c'est celui de la barre du bas. */
+.fiche__reserve {
+  display: none;
+  margin-top: var(--space-4);
+}
+
 @media (min-width: 900px) {
+  .fiche__reserve {
+    display: inline-flex;
+  }
+
   .fiche__columns {
     grid-template-columns: 1fr 360px;
     align-items: start;

@@ -32,6 +32,18 @@ export default defineConfig({
     // En local, on peut utiliser le navigateur installé : PW_CHANNEL=msedge.
     channel: process.env['PW_CHANNEL'] || undefined,
     trace: 'retain-on-failure',
+    // Le bandeau de consentement (15.6) est déjà refusé : il ne masque pas les boutons des parcours.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:4201',
+          localStorage: [
+            { name: 'pm.consent', value: JSON.stringify({ analytics: false, ads: false }) },
+          ],
+        },
+      ],
+    },
   },
   webServer: [
     {

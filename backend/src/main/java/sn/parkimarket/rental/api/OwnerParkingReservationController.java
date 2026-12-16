@@ -1,0 +1,42 @@
+package sn.parkimarket.rental.api;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import sn.parkimarket.common.security.CurrentUser;
+import sn.parkimarket.rental.application.OwnerReservationService;
+import sn.parkimarket.rental.application.ReservationService;
+import sn.parkimarket.rental.domain.ReservationStatus;
+
+/** F-PRO-30 : les réservations d'un établissement (le contrôle d'appartenance est fait par le service). */
+@RestController
+@RequestMapping("/api/v1/owner/parkings/{parkingId}/reservations")
+@PreAuthorize("hasRole('OWNER')")
+@RequiredArgsConstructor
+@Tag(name = "OwnerReservations")
+public class OwnerParkingReservationController {
+
+    private final OwnerReservationService service;
+    private final ReservationService reservations;
+
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "listParkingReservations", summary = "Réservations de l'établissement")
+    public List<ReservationSummary> list(
+            @PathVariable UUID parkingId, @RequestParam(required = false) ReservationStatus status) {
+        return service.ofParking(CurrentUser.id().orElseThrow(), parkingId, status).stream()
+                .map(reservation -> ReservationSummary.of(
+                        reservation,
+                        reservations.titleOf(reservation.getListingId()),
+                        service.clientName(reservation.getClientId())))
+                .toList();
+    }
+}

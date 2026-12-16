@@ -36,6 +36,23 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./users/user').then((m) => m.AdminUser),
   },
   {
+    path: 'finances',
+    loadComponent: () => import('./finances/balances').then((m) => m.AdminBalances),
+  },
+  {
+    path: 'finances/:ownerId',
+    loadComponent: () => import('./finances/owner-settlement').then((m) => m.AdminOwnerSettlement),
+  },
+  {
+    path: 'remboursements',
+    loadComponent: () => import('./finances/refunds').then((m) => m.AdminRefunds),
+  },
+  {
+    path: 'mesure',
+    loadComponent: () =>
+      import('./tracking/tracking-settings').then((m) => m.AdminTrackingSettings),
+  },
+  {
     path: 'referencement',
     loadComponent: () => import('./seo/seo').then((m) => m.AdminSeo),
   },

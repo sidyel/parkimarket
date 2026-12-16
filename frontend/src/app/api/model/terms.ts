@@ -15,5 +15,16 @@ export interface Terms {
     minLicenseYears?: number;
     kmIncludedPerDay?: number;
     extraKmPrice?: number;
+    preparationMarginMinutes?: number;
+    cancellationPolicy?: TermsCancellationPolicyEnum;
+    autoConfirm?: boolean;
+    directDepositPercent?: number;
 }
+export enum TermsCancellationPolicyEnum {
+    Souple = 'SOUPLE',
+    Moderee = 'MODEREE',
+    Stricte = 'STRICTE'
+};
+
+
 

@@ -91,6 +91,11 @@ abstract class MoneyIT {
 
     @AfterEach
     void wipe() {
+        jdbc.sql("UPDATE settings SET value = 'false' WHERE key IN ('tracking.google', 'tracking.meta')")
+                .update();
+        jdbc.sql(
+                        "UPDATE settings SET value = '' WHERE key IN ('tracking.gtm_id', 'tracking.ga4_id', 'tracking.meta_pixel_id')")
+                .update();
         // Les tables des étapes suivantes (reversements, règlements…) sont vidées si elles existent déjà.
         for (String table : new String[] {
             "payouts",
@@ -102,6 +107,7 @@ abstract class MoneyIT {
             "payment_webhook_events",
             "reservations",
             "notifications",
+            "notification_preferences",
             "rental_policies",
             "payout_accounts",
             "identity_documents"

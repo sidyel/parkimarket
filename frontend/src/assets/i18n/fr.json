@@ -304,7 +304,9 @@
       "users": "Utilisateurs",
       "inbox": "À traiter",
       "parkings": "Établissements",
-      "seo": "Référencement"
+      "seo": "Référencement",
+      "finances": "Finances",
+      "tracking": "Mesure"
     },
     "referentials": {
       "metaTitle": "Référentiels – ParkiMarket",
@@ -609,7 +611,9 @@
     "menu": {
       "vehicles": "Véhicules",
       "profile": "Profil",
-      "listings": "Annonces"
+      "listings": "Annonces",
+      "reservations": "Réservations",
+      "finances": "Finances"
     }
   },
   "vehicles": {
@@ -910,5 +914,318 @@
     "home": "Accueil",
     "rent": "Location de voiture",
     "sale": "Voitures à vendre"
+  },
+  "booking": {
+    "metaTitle": "Réserver – ParkiMarket",
+    "reserve": "Réserver",
+    "reserveAndPay": "Réserver et payer",
+    "backToListing": "Retour à l’annonce",
+    "stepsLabel": "Étapes de la réservation",
+    "step1": "1. Dates",
+    "step2": "2. Prix et paiement",
+    "start": "Début de la location",
+    "end": "Fin de la location",
+    "days": "Durée : de {{min}} à {{max}} jours.",
+    "chauffeur": "Avec chauffeur",
+    "options": "Options",
+    "driver": "Conducteur",
+    "driverHint": "Facultatif ici : l’établissement vérifie vos pièces avant la remise. Ces dates servent à contrôler l’âge et l’ancienneté du permis.",
+    "birthDate": "Date de naissance",
+    "licenseDate": "Date d’obtention du permis",
+    "seePrice": "Voir le prix",
+    "summary": "Récapitulatif du prix",
+    "rental": "{{price}} × {{days}} jours",
+    "discount": "Remise de durée",
+    "chauffeurLine": "Chauffeur ({{days}} jours)",
+    "optionsLine": "Options",
+    "serviceFee": "Frais de service",
+    "total": "Total à payer",
+    "deposit": "Caution de {{amount}} versée à la remise du véhicule, rendue au retour.",
+    "howToPay": "Comment voulez-vous payer ?",
+    "recommended": "Recommandé",
+    "noMode": "Aucun mode de paiement n’est disponible pour cette réservation.",
+    "change": "Modifier les dates",
+    "mode": {
+      "EN_LIGNE": {
+        "title": "Paiement sécurisé",
+        "desc": "Vous payez en ligne. L’argent reste bloqué sur ParkiMarket et n’est versé à l’établissement qu’à la remise du véhicule."
+      },
+      "ESPECES": {
+        "title": "Paiement direct à l’établissement",
+        "desc": "Vous réglez sur place, en espèces, par Wave ou par virement. Vous pouvez négocier le prix avec l’établissement."
+      },
+      "MIXTE": {
+        "title": "Paiement direct avec acompte",
+        "desc": "Acompte de {{amount}} en ligne, le reste sur place."
+      }
+    },
+    "errors": {
+      "RESERVATION_OVERLAP": "Ce véhicule n’est plus libre à ces dates. Choisissez d’autres dates.",
+      "MAINTENANCE_OVERLAP": "Ce véhicule n’est pas disponible à ces dates. Choisissez d’autres dates.",
+      "INVALID_PERIOD": "Vérifiez les dates : la fin doit suivre le début, et le début ne peut pas être passé.",
+      "BELOW_MIN_DAYS": "La durée est trop courte pour ce véhicule.",
+      "ABOVE_MAX_DAYS": "La durée est trop longue pour ce véhicule.",
+      "CHAUFFEUR_UNAVAILABLE": "Ce véhicule n’est pas proposé avec chauffeur.",
+      "DRIVER_INFO_REQUIRED": "Indiquez votre date de naissance et la date d’obtention de votre permis.",
+      "DRIVER_TOO_YOUNG": "Vous n’avez pas l’âge minimum demandé par l’établissement.",
+      "LICENSE_TOO_RECENT": "Votre permis est trop récent pour ce véhicule.",
+      "LICENSE_EXPIRED": "Votre permis expire avant la fin de la location.",
+      "INVALID_OPTION": "Une option choisie n’existe plus. Revenez en arrière.",
+      "TOO_MANY_PENDING_PAYMENTS": "Vous avez trop de réservations en attente de paiement. Payez-en une ou attendez son expiration.",
+      "CASH_NOT_ACCEPTED": "Cet établissement n’accepte pas le paiement direct.",
+      "DEPOSIT_REQUIRED": "Un acompte est exigé : choisissez le paiement direct avec acompte.",
+      "MIXED_NOT_AVAILABLE": "Ce mode n’est pas proposé pour cette réservation.",
+      "FEATURE_DISABLED": "Ce mode de paiement n’est pas disponible."
+    }
+  },
+  "reservations": {
+    "metaTitle": "Mes réservations – ParkiMarket",
+    "detailTitle": "Ma réservation – ParkiMarket",
+    "title": "Mes réservations",
+    "empty": "Vous n’avez pas encore de réservation.",
+    "seeCars": "Voir les voitures à louer",
+    "back": "Mes réservations",
+    "reference": "Réservation {{reference}}",
+    "mode": "Paiement",
+    "online": "Payé en ligne",
+    "deposit": "Caution (à la remise)",
+    "funds": "Votre argent",
+    "fundsState": {
+      "BLOQUES": "Bloqué sur ParkiMarket jusqu’à la remise du véhicule",
+      "LIBERES": "Versé à l’établissement",
+      "REMBOURSES": "Remboursé"
+    },
+    "waitingOwner": "L’établissement doit répondre avant le {{date}}. Sans réponse, votre réservation est annulée.",
+    "payBefore": "Payez {{amount}} avant {{date}}",
+    "pay": "Payer {{amount}}",
+    "channel": {
+      "WAVE": "Wave",
+      "ORANGE_MONEY": "Orange Money",
+      "FREE_MONEY": "Free Money",
+      "CARTE": "Carte bancaire"
+    },
+    "cancel": "Annuler la réservation",
+    "cancelConfirm": "Oui, annuler",
+    "keep": "Garder ma réservation",
+    "cancelFree": "Annulation sans frais : vous n’avez encore rien payé en ligne.",
+    "cancelNothing": "Annuler maintenant : aucun remboursement des sommes payées en ligne.",
+    "cancelRefund": "Annuler maintenant : vous récupérez {{amount}} ({{percent}} % des sommes payées en ligne).",
+    "missing": "Cette réservation est introuvable.",
+    "status": {
+      "EN_ATTENTE_PAIEMENT": "Paiement attendu",
+      "EN_ATTENTE_CONFIRMATION": "En attente de l’établissement",
+      "CONFIRMEE": "Confirmée",
+      "EN_COURS": "En cours",
+      "TERMINEE": "Terminée",
+      "EXPIREE": "Expirée",
+      "REFUSEE": "Refusée",
+      "ANNULEE_CLIENT": "Annulée par vous",
+      "ANNULEE_PARKING": "Annulée par l’établissement",
+      "NON_PRESENTE": "Non présenté",
+      "EN_LITIGE": "En litige"
+    },
+    "mock": {
+      "title": "Paiement de test",
+      "text": "Cet écran remplace Wave, Orange Money ou la carte en développement.",
+      "success": "Le paiement réussit",
+      "failure": "Le paiement échoue"
+    },
+    "errors": {
+      "RESERVATION_NOT_CANCELLABLE": "Cette réservation ne peut plus être annulée.",
+      "CANCEL_AFTER_COLLECTION": "L’établissement a déjà encaissé : contactez-le pour annuler.",
+      "RESERVATION_NOT_PAYABLE": "Cette réservation n’attend plus de paiement.",
+      "PAYMENT_PROVIDER_UNAVAILABLE": "Le paiement est momentanément indisponible. Réessayez dans un instant."
+    }
+  },
+  "ownerReservations": {
+    "metaTitle": "Réservations – ParkiMarket",
+    "title": "Réservations",
+    "filter": "Statut",
+    "all": "Toutes",
+    "empty": "Aucune réservation pour le moment.",
+    "export": "Exporter en CSV",
+    "cashAmount": "Montant reçu (FCFA)",
+    "cashConfirm": "Confirmer les espèces reçues",
+    "back": "Retour",
+    "cancelWarning": "Le client sera remboursé intégralement. Au-delà de trois annulations en 30 jours, l’administrateur est prévenu.",
+    "cancelConfirm": "Oui, annuler la réservation",
+    "action": {
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "cash": "Paiement reçu",
+      "handover": "Véhicule remis",
+      "return": "Véhicule rendu",
+      "noShow": "Client non présenté",
+      "cancel": "Annuler"
+    },
+    "done": {
+      "accept": "Réservation acceptée.",
+      "refuse": "Réservation refusée.",
+      "cash": "Paiement enregistré.",
+      "handover": "Véhicule remis.",
+      "return": "Véhicule rendu : les fonds payés en ligne sont libérés.",
+      "noShow": "Client marqué non présenté.",
+      "cancel": "Réservation annulée, le client est remboursé."
+    },
+    "csv": {
+      "reference": "Référence",
+      "listing": "Annonce",
+      "client": "Client",
+      "start": "Début",
+      "end": "Fin",
+      "mode": "Paiement",
+      "total": "Total (FCFA)",
+      "online": "Payé en ligne (FCFA)",
+      "status": "Statut"
+    },
+    "errors": {
+      "IDENTITY_NOT_VERIFIED": "L’identité du client n’est pas encore validée : validez ses pièces avant la remise.",
+      "INVALID_STATUS_TRANSITION": "Cette action n’est pas possible pour le statut actuel.",
+      "TOO_EARLY": "Trop tôt : le client peut encore se présenter.",
+      "CANCEL_AFTER_COLLECTION": "Vous avez déjà encaissé : une annulation n’est plus possible ici.",
+      "NOTHING_TO_COLLECT": "Rien à encaisser sur cette réservation.",
+      "RESERVATION_NOT_CANCELLABLE": "Cette réservation ne peut plus être annulée."
+    }
+  },
+  "finances": {
+    "metaTitle": "Finances – ParkiMarket",
+    "title": "Finances",
+    "balance": "Soldes",
+    "platformOwes": "ParkiMarket vous doit",
+    "ownerOwes": "Vous devez à ParkiMarket",
+    "net": "Solde net",
+    "netPositive": "En votre faveur",
+    "netNegative": "En faveur de ParkiMarket",
+    "blocked": "{{amount}} de commission sont contestés par des clients et ne sont pas encore comptés.",
+    "payout": "Mes coordonnées de reversement",
+    "payoutHint": "Facultatif : sans elles, vos reversements restent en attente, sans rien bloquer d’autre.",
+    "method": "Moyen de reversement",
+    "account": "Numéro de compte ou de téléphone",
+    "holder": "Nom du titulaire",
+    "save": "Enregistrer",
+    "saved": "Coordonnées enregistrées.",
+    "methods": {
+      "WAVE": "Wave",
+      "ORANGE_MONEY": "Orange Money",
+      "FREE_MONEY": "Free Money",
+      "VIREMENT": "Virement bancaire"
+    },
+    "history": "Règlements",
+    "export": "Exporter en CSV",
+    "noSettlement": "Aucun règlement pour le moment.",
+    "direction": {
+      "PLATEFORME_VERSE": "ParkiMarket vous a versé",
+      "PROPRIETAIRE_VERSE": "Vous avez versé à ParkiMarket"
+    },
+    "reversed": "Corrigé",
+    "correction": "Correction d’un règlement",
+    "yes": "oui",
+    "no": "non",
+    "csv": {
+      "date": "Date",
+      "direction": "Sens",
+      "amount": "Montant (FCFA)",
+      "method": "Moyen",
+      "reference": "Référence",
+      "note": "Note",
+      "reversed": "Corrigé"
+    }
+  },
+  "adminFinances": {
+    "metaTitle": "Finances – Administration ParkiMarket",
+    "title": "Soldes des propriétaires",
+    "export": "Exporter en CSV",
+    "refundLink": "Rembourser un paiement",
+    "empty": "Aucun solde ouvert.",
+    "owner": "Propriétaire",
+    "platformOwes": "Dû par la plateforme",
+    "ownerOwes": "Dû par le propriétaire",
+    "net": "Solde net",
+    "oldest": "Plus ancienne dette",
+    "back": "Retour aux soldes",
+    "settlementTitle": "Règlement",
+    "direction": {
+      "PLATEFORME_VERSE": "ParkiMarket verse au propriétaire",
+      "PROPRIETAIRE_VERSE": "Le propriétaire verse à ParkiMarket"
+    },
+    "method": "Moyen de règlement",
+    "reference": "Référence (facultatif)",
+    "note": "Note (facultatif)",
+    "record": "Enregistrer le règlement de {{amount}}",
+    "nothing": "Rien à régler pour ce propriétaire.",
+    "history": "Règlements enregistrés",
+    "reverse": "Corriger",
+    "reverseConfirm": "Enregistrer la correction",
+    "reason": "Motif (obligatoire)",
+    "reversedTag": "Corrigé",
+    "correctionTag": "Correction",
+    "recorded": "Règlement enregistré.",
+    "reversed": "Correction enregistrée : les soldes sont rouverts.",
+    "methods": {
+      "ESPECES": "Espèces",
+      "WAVE": "Wave",
+      "ORANGE_MONEY": "Orange Money",
+      "FREE_MONEY": "Free Money",
+      "VIREMENT": "Virement",
+      "COMPENSATION": "Compensation"
+    },
+    "refundTitle": "Remboursement manuel",
+    "paymentRef": "Référence du paiement",
+    "refundAmount": "Montant à rembourser",
+    "refundAmountHint": "Laissez vide pour rembourser tout ce qui reste.",
+    "refundDo": "Rembourser",
+    "refundDone": "Remboursement effectué : {{amount}} remboursés au total.",
+    "refundPending": "Le remboursement a été refusé par l’opérateur : il apparaît dans « À traiter ».",
+    "csv": {
+      "owner": "Propriétaire",
+      "platformOwes": "Dû par la plateforme (FCFA)",
+      "ownerOwes": "Dû par le propriétaire (FCFA)",
+      "blocked": "Contesté (FCFA)",
+      "net": "Solde net (FCFA)",
+      "oldest": "Plus ancienne dette"
+    },
+    "errors": {
+      "NOTHING_TO_SETTLE": "Rien à régler pour ce propriétaire.",
+      "SETTLEMENT_MISMATCH": "Le solde a changé depuis l’affichage. Rechargez la page.",
+      "SETTLEMENT_NOT_REVERSIBLE": "Ce règlement est déjà corrigé.",
+      "PAYMENT_NOT_REFUNDABLE": "Ce paiement ne peut pas être remboursé.",
+      "REFUND_AMOUNT_TOO_HIGH": "Le montant dépasse ce qui reste à rembourser."
+    }
+  },
+  "notifications": {
+    "metaTitle": "Notifications – ParkiMarket",
+    "title": "Mes notifications",
+    "preferences": "Comment être prévenu",
+    "sms": "Par SMS, pour les événements importants",
+    "email": "Par e-mail, si votre adresse est validée",
+    "securityNote": "Les messages de sécurité (code reçu, alerte de connexion) sont toujours envoyés.",
+    "saved": "Préférences enregistrées.",
+    "latest": "Dernières notifications",
+    "readAll": "Tout marquer comme lu",
+    "empty": "Aucune notification pour le moment.",
+    "see": "Voir",
+    "markRead": "Marquer comme lu"
+  },
+  "adminTracking": {
+    "metaTitle": "Mesure – Administration ParkiMarket",
+    "title": "Mesure d’audience et publicité",
+    "intro": "Les balises ne se chargent que si le drapeau est actif et si le visiteur les a acceptées. Le jeton de l’API Conversions de Meta se règle dans l’environnement du serveur, pas ici.",
+    "google": "Google (Tag Manager et Analytics 4)",
+    "meta": "Meta (Pixel et API Conversions)",
+    "enable": "Activer",
+    "gtm": "Identifiant Google Tag Manager",
+    "ga4": "Identifiant de mesure Analytics 4 (facultatif avec Tag Manager)",
+    "pixel": "Identifiant du Pixel",
+    "save": "Enregistrer",
+    "saved": "Réglages enregistrés."
+  },
+  "consent": {
+    "title": "Vos choix sur la mesure et la publicité",
+    "text": "ParkiMarket mesure l’audience pour s’améliorer et peut mesurer ses publicités. Rien n’est chargé sans votre accord, et vous pouvez refuser.",
+    "analytics": "Mesure d’audience",
+    "ads": "Publicité",
+    "acceptAll": "Tout accepter",
+    "save": "Enregistrer mon choix",
+    "refuseAll": "Tout refuser"
   }
 }

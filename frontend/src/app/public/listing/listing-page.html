@@ -184,7 +184,20 @@
             }
           </dl>
         }
-        <p class="fiche__muted">{{ 'listing.soon' | translate }}</p>
+        @if (rental) {
+          <a
+            pmButton
+            variant="accent"
+            size="lg"
+            block
+            class="fiche__reserve"
+            [routerLink]="['/reserver', code()]"
+          >
+            {{ 'booking.reserve' | translate }}
+          </a>
+        } @else {
+          <p class="fiche__muted">{{ 'listing.soon' | translate }}</p>
+        }
       </aside>
     </div>
 
@@ -200,7 +213,13 @@
           ><strong>{{ sale.price | fcfa }}</strong></span
         >
       }
-      <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>
+      @if (rental) {
+        <a pmButton variant="accent" [routerLink]="['/reserver', code()]">
+          {{ 'booking.reserve' | translate }}
+        </a>
+      } @else {
+        <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>
+      }
     </div>
   } @else if (missing()) {
     <div class="fiche__gone">

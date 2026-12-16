@@ -19,6 +19,7 @@ import {
 } from '../../api';
 import { injectTransferred } from '../../core/http/transferred';
 import { Seo } from '../../core/seo/seo';
+import { Tracking } from '../../core/tracking/tracking';
 import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
 import { Button } from '../../shared/ui/button/button';
 import { Field } from '../../shared/ui/field/field';
@@ -68,6 +69,7 @@ export class Search {
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   private readonly seo = inject(Seo);
+  private readonly tracking = inject(Tracking);
   private readonly transferred = injectTransferred();
 
   private readonly cities$ = this.referentials.listReferential('cities').pipe(shareReplay(1));
@@ -195,6 +197,8 @@ export class Search {
         place.filters.airConditioning ||
         place.filters.categories.length > (place.category ? 1 : 0);
       const path = `/${place.base}${place.city ? `/${place.city}` : ''}${place.district ? `/${place.district}` : ''}`;
+      // MKT-02, MKT-11 : recherche affichée (`search`, `Search`).
+      this.tracking.event('search', { search_term: place.filters.keyword ?? '' });
       this.seo.apply({
         template: place.type === 'VENTE' ? 'search_sale' : 'search_rent',
         vars: {

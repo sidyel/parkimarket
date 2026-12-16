@@ -1,0 +1,238 @@
+<div class="booking pm-container">
+  @if (listing(); as item) {
+    <a class="booking__back" [routerLink]="item.path">{{ 'booking.backToListing' | translate }}</a>
+    <h1 class="heading-1">{{ item.title }}</h1>
+
+    <ol class="booking__steps" [attr.aria-label]="'booking.stepsLabel' | translate">
+      <li [attr.aria-current]="step() === 'dates' ? 'step' : null">
+        {{ 'booking.step1' | translate }}
+      </li>
+      <li [attr.aria-current]="step() === 'summary' ? 'step' : null">
+        {{ 'booking.step2' | translate }}
+      </li>
+    </ol>
+
+    @if (error(); as message) {
+      <p class="booking__error" role="alert">{{ message }}</p>
+    }
+
+    @if (step() === 'dates') {
+      <form class="booking__form" (ngSubmit)="showSummary()">
+        <div class="pm-field">
+          <label class="pm-field__label" for="booking-start">{{
+            'booking.start' | translate
+          }}</label>
+          <input
+            id="booking-start"
+            class="pm-input"
+            type="datetime-local"
+            name="start"
+            required
+            [ngModel]="start()"
+            (ngModelChange)="start.set($event)"
+          />
+        </div>
+        <div class="pm-field">
+          <label class="pm-field__label" for="booking-end">{{ 'booking.end' | translate }}</label>
+          <input
+            id="booking-end"
+            class="pm-input"
+            type="datetime-local"
+            name="end"
+            required
+            [ngModel]="end()"
+            (ngModelChange)="end.set($event)"
+          />
+          @if (rental(); as terms) {
+            <span class="pm-field__hint">
+              {{ 'booking.days' | translate: { min: terms.minDays, max: terms.maxDays } }}
+            </span>
+          }
+        </div>
+
+        @if (rental(); as terms) {
+          @if (terms.chauffeurPricePerDay !== undefined) {
+            <label class="booking__check">
+              <input
+                type="checkbox"
+                name="chauffeur"
+                [ngModel]="withChauffeur()"
+                (ngModelChange)="withChauffeur.set($event)"
+              />
+              <span>{{ 'booking.chauffeur' | translate }}</span>
+            </label>
+          }
+          @if (terms.options.length) {
+            <fieldset class="booking__options">
+              <legend>{{ 'booking.options' | translate }}</legend>
+              @for (option of terms.options; track option.name; let position = $index) {
+                <label class="booking__check">
+                  <input
+                    type="checkbox"
+                    [name]="'option-' + position"
+                    [ngModel]="chosen().has(position)"
+                    (ngModelChange)="toggleOption(position, $event)"
+                  />
+                  <span>{{ option.name }} · {{ option.price | fcfa }}</span>
+                </label>
+              }
+            </fieldset>
+          }
+        }
+
+        @if (!withChauffeur()) {
+          <fieldset class="booking__options">
+            <legend>{{ 'booking.driver' | translate }}</legend>
+            <p class="pm-field__hint">{{ 'booking.driverHint' | translate }}</p>
+            <div class="pm-field">
+              <label class="pm-field__label" for="booking-birth">{{
+                'booking.birthDate' | translate
+              }}</label>
+              <input
+                id="booking-birth"
+                class="pm-input"
+                type="date"
+                name="birth"
+                [ngModel]="birthDate()"
+                (ngModelChange)="birthDate.set($event)"
+              />
+            </div>
+            <div class="pm-field">
+              <label class="pm-field__label" for="booking-license">{{
+                'booking.licenseDate' | translate
+              }}</label>
+              <input
+                id="booking-license"
+                class="pm-input"
+                type="date"
+                name="license"
+                [ngModel]="licenseDate()"
+                (ngModelChange)="licenseDate.set($event)"
+              />
+            </div>
+          </fieldset>
+        }
+
+        <button
+          pmButton
+          variant="primary"
+          size="lg"
+          block
+          type="submit"
+          [disabled]="!canQuote() || busy()"
+        >
+          {{ 'booking.seePrice' | translate }}
+        </button>
+      </form>
+    } @else {
+      @let q = quote();
+      @if (q) {
+        <section class="pm-summary" [attr.aria-label]="'booking.summary' | translate">
+          <div class="pm-summary__head">
+            <span class="pm-price">{{ q.pricePerDay | fcfa }}</span>
+            <span class="pm-price__unit">{{ 'card.perDay' | translate }}</span>
+          </div>
+          <dl class="pm-summary__rows">
+            <div class="pm-summary__row">
+              <dt>
+                {{ 'booking.rental' | translate: { price: q.pricePerDay | fcfa, days: q.days } }}
+              </dt>
+              <dd>{{ q.rentalAmount | fcfa }}</dd>
+            </div>
+            @if (q.discountAmount) {
+              <div class="pm-summary__row">
+                <dt>{{ 'booking.discount' | translate }}</dt>
+                <dd>− {{ q.discountAmount | fcfa }}</dd>
+              </div>
+            }
+            @if (q.chauffeurAmount) {
+              <div class="pm-summary__row">
+                <dt>{{ 'booking.chauffeurLine' | translate: { days: q.days } }}</dt>
+                <dd>{{ q.chauffeurAmount | fcfa }}</dd>
+              </div>
+            }
+            @if (q.optionsAmount) {
+              <div class="pm-summary__row">
+                <dt>{{ 'booking.optionsLine' | translate }}</dt>
+                <dd>{{ q.optionsAmount | fcfa }}</dd>
+              </div>
+            }
+            <div class="pm-summary__row">
+              <dt>{{ 'booking.serviceFee' | translate }}</dt>
+              <dd>{{ selected()?.serviceFee ?? 0 | fcfa }}</dd>
+            </div>
+          </dl>
+          <div class="pm-summary__total">
+            <span>{{ 'booking.total' | translate }}</span>
+            <span>{{ q.totalAmount + (selected()?.serviceFee ?? 0) | fcfa }}</span>
+          </div>
+          @if (q.deposit) {
+            <p class="pm-summary__deposit">
+              {{ 'booking.deposit' | translate: { amount: q.deposit | fcfa } }}
+            </p>
+          }
+        </section>
+
+        @if (offers().length === 0) {
+          <p class="booking__error" role="alert">{{ 'booking.noMode' | translate }}</p>
+        } @else {
+          <fieldset class="pm-paychoice">
+            <legend>{{ 'booking.howToPay' | translate }}</legend>
+            @for (offer of offers(); track offer.mode) {
+              <label class="pm-payopt">
+                <input
+                  type="radio"
+                  name="pay"
+                  [hidden]="offers().length === 1"
+                  [value]="offer.mode"
+                  [checked]="mode() === offer.mode"
+                  (change)="mode.set(offer.mode)"
+                />
+                <span>
+                  <span class="pm-payopt__title">
+                    {{ 'booking.mode.' + offer.mode + '.title' | translate }}
+                    @if (offer.mode === 'EN_LIGNE') {
+                      <span class="pm-badge pm-badge--verified">{{
+                        'booking.recommended' | translate
+                      }}</span>
+                    }
+                  </span>
+                  <span class="pm-payopt__desc" style="display: block">
+                    @if (offer.mode === 'MIXTE') {
+                      {{
+                        'booking.mode.MIXTE.desc' | translate: { amount: offer.onlineAmount | fcfa }
+                      }}
+                    } @else {
+                      {{ 'booking.mode.' + offer.mode + '.desc' | translate }}
+                    }
+                  </span>
+                </span>
+              </label>
+            }
+          </fieldset>
+        }
+
+        <div class="booking__actions">
+          <button
+            pmButton
+            variant="accent"
+            size="lg"
+            block
+            type="button"
+            [disabled]="!mode() || busy()"
+            (click)="reserve()"
+          >
+            {{ (mode() === 'ESPECES' ? 'booking.reserve' : 'booking.reserveAndPay') | translate }}
+          </button>
+          <button pmButton variant="ghost" block type="button" (click)="back()">
+            {{ 'booking.change' | translate }}
+          </button>
+        </div>
+      }
+    }
+  } @else if (missing()) {
+    <p>{{ 'listing.goneText' | translate }}</p>
+  } @else {
+    <div role="status" [attr.aria-label]="'establishments.loading' | translate"></div>
+  }
+</div>

@@ -6,6 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RegistrationChannelEnum, RegistrationService } from '../../../api';
 import { errorMessage } from '../../../core/errors/error-message';
 import { problemCode } from '../../../core/errors/problem';
+import { Tracking } from '../../../core/tracking/tracking';
 import { Button } from '../../../shared/ui/button/button';
 import { Field } from '../../../shared/ui/field/field';
 import { FieldControl } from '../../../shared/ui/field/field-control';
@@ -22,6 +23,7 @@ import { PendingRegistrationStore } from '../pending-registration.store';
 export class Verify {
   private readonly api = inject(RegistrationService);
   private readonly store = inject(PendingRegistrationStore);
+  private readonly tracking = inject(Tracking);
   private readonly translate = inject(TranslateService);
 
   protected readonly pending = this.store.pending;
@@ -51,6 +53,8 @@ export class Verify {
       next: () => {
         this.busy.set(false);
         this.done.set(true);
+        // MKT-02, MKT-11 : inscription terminée (`sign_up`, `CompleteRegistration`).
+        this.tracking.event('sign_up');
         this.store.clear();
       },
       error: (error: unknown) => this.refuse(error),

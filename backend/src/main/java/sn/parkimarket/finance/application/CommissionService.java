@@ -1,6 +1,8 @@
 package sn.parkimarket.finance.application;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -57,6 +59,12 @@ public class CommissionService {
     }
 
     /** Le client conteste l'encaissement : la commission n'est plus réclamée en attendant le traitement. */
+    /** 13.2 : commissions dues à relancer (J+7, réglable). */
+    @Transactional(readOnly = true)
+    public List<Commission> remindable(Instant cutoff, int max) {
+        return commissions.dueForReminder(cutoff, org.springframework.data.domain.PageRequest.of(0, max));
+    }
+
     public void block(UUID paymentId, String reason) {
         commissions
                 .findByPaymentIdAndStatus(paymentId, CommissionStatus.A_REGLER)

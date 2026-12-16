@@ -8,8 +8,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import sn.parkimarket.rental.domain.Reservation;
+import sn.parkimarket.rental.domain.ReservationStatus;
 
 public interface ReservationRepository extends JpaRepository<Reservation, UUID> {
+
+    List<Reservation> findTop50ByClientIdOrderByCreatedAtDesc(UUID clientId);
+
+    List<Reservation> findTop100ByParkingIdOrderByStartAtDesc(UUID parkingId);
+
+    List<Reservation> findTop100ByParkingIdAndStatusOrderByStartAtDesc(UUID parkingId, ReservationStatus status);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Reservation r where r.id = :id")
@@ -23,6 +30,39 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             order by r.paymentExpiresAt
             """)
     List<Reservation> dueForPaymentExpiry(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
+
+    /** MKT-10 : achats confirmés, acceptés par le client pour la publicité et pas encore envoyés. */
+    @Query("""
+            select r from Reservation r
+            where r.adsConsent = true and r.purchaseTrackedAt is null
+              and r.status in (sn.parkimarket.rental.domain.ReservationStatus.CONFIRMEE,
+                               sn.parkimarket.rental.domain.ReservationStatus.EN_COURS,
+                               sn.parkimarket.rental.domain.ReservationStatus.TERMINEE)
+            order by r.createdAt
+            """)
+    List<Reservation> untrackedPurchases(org.springframework.data.domain.Pageable page);
+
+    /** 13.2 : locations confirmées qui commencent bientôt, sans rappel déjà envoyé. */
+    @Query("""
+            select r from Reservation r
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.CONFIRMEE
+              and r.startAt > :now and r.startAt <= :horizon and r.startRemindedAt is null
+            order by r.startAt
+            """)
+    List<Reservation> dueForStartReminder(
+            @Param("now") Instant now,
+            @Param("horizon") Instant horizon,
+            org.springframework.data.domain.Pageable page);
+
+    /** 13.2 : locations en cours à rendre bientôt, sans rappel déjà envoyé. */
+    @Query("""
+            select r from Reservation r
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_COURS
+              and r.endAt <= :horizon and r.endRemindedAt is null
+            order by r.endAt
+            """)
+    List<Reservation> dueForReturnReminder(
+            @Param("horizon") Instant horizon, org.springframework.data.domain.Pageable page);
 
     /** 8.7 : locations en cours dont la fin prévue est dépassée de plus que le délai de libération. */
     @Query("""

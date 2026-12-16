@@ -17,6 +17,16 @@ public interface CommissionRepository extends JpaRepository<Commission, UUID> {
 
     List<Commission> findBySettlementId(UUID settlementId);
 
+    /** Commissions espèces dues depuis avant `cutoff`, non contestées et pas encore relancées. */
+    @Query("""
+            select c from Commission c
+            where c.direction = 'DUE_PAR_PROPRIETAIRE' and c.status = 'A_REGLER' and c.blockedAt is null
+              and c.remindedAt is null and c.createdAt <= :cutoff
+            order by c.createdAt
+            """)
+    List<Commission> dueForReminder(
+            @Param("cutoff") java.time.Instant cutoff, org.springframework.data.domain.Pageable page);
+
     /** Commissions dues par un propriétaire et réclamables : non réglées, non contestées. */
     @Query("""
             select c from Commission c

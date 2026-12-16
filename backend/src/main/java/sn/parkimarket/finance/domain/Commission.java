@@ -55,6 +55,8 @@ public class Commission extends BaseEntity {
     private CommissionStatus status = CommissionStatus.A_REGLER;
 
     private Instant blockedAt;
+
+    private Instant remindedAt;
     private String blockedReason;
     private UUID settlementId;
 
@@ -122,6 +124,11 @@ public class Commission extends BaseEntity {
 
     public boolean isBlocked() {
         return blockedAt != null;
+    }
+
+    /** 13.2 : l'établissement a été relancé ; on ne le relance qu'une fois. */
+    public void reminded(Instant when) {
+        this.remindedAt = when;
     }
 
     public void block(String reason, Instant when) {

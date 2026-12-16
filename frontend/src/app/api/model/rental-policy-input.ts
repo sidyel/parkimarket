@@ -15,5 +15,16 @@ export interface RentalPolicyInput {
     minLicenseYears?: number;
     kmIncludedPerDay?: number;
     extraKmPrice?: number;
+    preparationMarginMinutes?: number;
+    cancellationPolicy?: RentalPolicyInputCancellationPolicyEnum;
+    autoConfirm?: boolean;
+    directDepositPercent?: number;
 }
+export enum RentalPolicyInputCancellationPolicyEnum {
+    Souple = 'SOUPLE',
+    Moderee = 'MODEREE',
+    Stricte = 'STRICTE'
+};
+
+
 

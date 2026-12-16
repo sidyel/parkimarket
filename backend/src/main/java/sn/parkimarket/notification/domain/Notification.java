@@ -36,6 +36,12 @@ public class Notification extends BaseEntity {
 
     private Instant readAt;
 
+    public void markRead(java.time.Instant when) {
+        if (readAt == null) {
+            readAt = when;
+        }
+    }
+
     public Notification(UUID userId, String type, String title, String body, String link, String channels) {
         this.userId = userId;
         this.type = type;
