@@ -2,6 +2,7 @@ package sn.parkimarket.rental.application;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
+import sn.parkimarket.common.time.BusinessTime;
 import sn.parkimarket.parking.application.ParkingAccess;
 import sn.parkimarket.rental.domain.Reservation;
 import sn.parkimarket.rental.domain.ReservationStatus;
@@ -19,6 +21,7 @@ import sn.parkimarket.rental.infrastructure.ReservationRepository;
 import sn.parkimarket.user.application.IdentityReviewService;
 import sn.parkimarket.user.application.IdentityService;
 import sn.parkimarket.user.application.UserService;
+import sn.parkimarket.user.domain.IdentityDocumentType;
 
 /**
  * Ce qu'un établissement voit de son client : l'identité, la photo de profil et, au guichet, la validation des
@@ -59,10 +62,39 @@ public class ClientIdentityService {
                 identity.isVerified(reservation.getClientId(), reservation.getParkingId()));
     }
 
-    /** F-CLI-05 : validation au guichet, sur présentation des originaux. Un doute se règle avec l'administrateur. */
-    public ClientView approveAtCounter(UUID ownerId, UUID reservationId, UUID documentId, String ip) {
+    /**
+     * F-CLI-05, RG-14 : « J'ai vu les originaux », au moment de la remise, que le client ait déposé ses pièces ou non.
+     * Le permis doit être valable jusqu'à la fin de la location.
+     */
+    public ClientView verifyAtCounter(
+            UUID ownerId,
+            UUID reservationId,
+            IdentityDocumentType identityType,
+            LocalDate licenseExpiresOn,
+            String ip) {
         Reservation reservation = visible(ownerId, reservationId, true);
-        reviews.approve(ownerId, reservation.getParkingId(), reservation.getClientId(), documentId, ip);
+        if (reservation.getStatus() != ReservationStatus.CONFIRMEE) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    IdentityReviewService.INVALID_TRANSITION,
+                    "Les originaux se contrôlent sur une réservation confirmée, avant la remise.");
+        }
+        if (identityType.isLicense()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    ErrorCode.VALIDATION_ERROR,
+                    "Choisissez une carte d'identité ou un passeport.");
+        }
+        if (licenseExpiresOn.isBefore(LocalDate.ofInstant(reservation.getEndAt(), BusinessTime.ZONE))) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    ReservationService.LICENSE_EXPIRED,
+                    "Le permis expire avant la fin de la location.");
+        }
+        if (!identity.isVerified(reservation.getClientId(), reservation.getParkingId())) {
+            reviews.attestAtCounter(
+                    ownerId, reservation.getParkingId(), reservation.getClientId(), identityType, licenseExpiresOn, ip);
+        }
         return view(ownerId, reservationId);
     }
 

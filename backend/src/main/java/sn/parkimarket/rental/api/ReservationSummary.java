@@ -23,7 +23,8 @@ public record ReservationSummary(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant end,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) PaymentMode paymentMode,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long totalAmount,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long onlineAmount) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long onlineAmount,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean withChauffeur) {
 
     static ReservationSummary of(Reservation reservation, String listingTitle, String clientName) {
         return new ReservationSummary(
@@ -37,6 +38,7 @@ public record ReservationSummary(
                 reservation.getEndAt(),
                 reservation.getPaymentMode(),
                 reservation.getTotalAmount(),
-                reservation.getOnlineAmount());
+                reservation.getOnlineAmount(),
+                reservation.isWithChauffeur());
     }
 }

@@ -1,0 +1,79 @@
+@if (error(); as message) {
+  <p class="idoc__error" role="alert">{{ message }}</p>
+}
+@if (identity()) {
+  @for (kind of kinds; track kind) {
+    <div class="idoc" [attr.data-identity]="kind">
+      <strong>{{ 'identity.' + kind + '.title' | translate }}</strong>
+      @if (documents()[kind]; as document) {
+        <div class="idoc__current">
+          <span>{{ 'identity.type.' + document.type | translate }}</span>
+          <pm-badge [variant]="tone(document)">{{
+            'identity.status.' + document.status | translate
+          }}</pm-badge>
+          @if (document.expiresOn) {
+            <span class="idoc__muted">{{
+              'identity.validUntil' | translate: { date: (document.expiresOn | date: 'dd/MM/yyyy') }
+            }}</span>
+          }
+        </div>
+        @if (document.rejectionReason) {
+          <p class="idoc__reason">
+            {{ 'identity.reason' | translate: { reason: document.rejectionReason } }}
+          </p>
+        }
+        <div>
+          <button
+            pmButton
+            variant="ghost"
+            size="sm"
+            type="button"
+            [disabled]="busy()"
+            (click)="remove(document)"
+          >
+            {{ 'identity.remove' | translate }}
+          </button>
+        </div>
+      }
+      @if (kind === 'license') {
+        <label class="idoc__field">
+          <span>{{ 'identity.license.expiresOn' | translate }}</span>
+          <input
+            class="pm-input"
+            type="date"
+            data-license-expiry
+            [ngModel]="expiresOn()"
+            (ngModelChange)="expiresOn.set($event)"
+          />
+        </label>
+        @if (!expiresOn()) {
+          <span class="idoc__muted">{{ 'identity.license.expiryFirst' | translate }}</span>
+        }
+      } @else {
+        <label class="idoc__field">
+          <span>{{ 'identity.identity.type' | translate }}</span>
+          <select
+            class="pm-input"
+            [ngModel]="identityType()"
+            (ngModelChange)="identityType.set($event)"
+          >
+            <option value="CNI">{{ 'identity.type.CNI' | translate }}</option>
+            <option value="PASSEPORT">{{ 'identity.type.PASSEPORT' | translate }}</option>
+          </select>
+        </label>
+      }
+      <label class="idoc__field">
+        <span>{{ (documents()[kind] ? 'identity.replace' : 'identity.add') | translate }}</span>
+        <input
+          #file
+          class="idoc__file"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,application/pdf"
+          [disabled]="busy() || (kind === 'license' && !expiresOn())"
+          (change)="send(kind, file)"
+        />
+      </label>
+    </div>
+  }
+  <p class="idoc__muted">{{ 'identity.privacy' | translate }}</p>
+}

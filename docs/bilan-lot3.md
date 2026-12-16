@@ -218,7 +218,25 @@ que le serveur est fait et testé mais qu'aucun écran ne l'appelle. La dernièr
 - Les notifications de paiement envoyaient le client vers `/espace/reservations`, l'espace de l'établissement.
 - « Mes réservations » n'avait pas les onglets par statut de F-CLI-25.
 
-### Placement proposé pour le reste
+### Placement décidé (16/12/2026)
+
+Le lot 3 n'est pas terminé : il se finit avant de reprendre le lot 4, en quatre étapes, avec un arrêt après chacune.
+Il n'y a pas de 4.12 bis. Ce qui suit remplace la colonne « où le placer » des tableaux ci-dessus et la proposition
+plus bas.
+
+| Étape | Contenu | État |
+| --- | --- | --- |
+| 3.15 Identité | Dépôt des pièces par le client (réservation sans chauffeur et « Mon compte »), validation par l'administrateur, validation au guichet (F-CLI-05, F-ADM-12, RG-14) | Faite, à vérifier |
+| 3.16 Administration | F-ADM-31 (en pourcentage), F-ADM-50, F-ADM-53, F-ADM-30 avec filtres et export CSV, F-ADM-01 | À faire |
+| 3.17 Établissement | F-PRO-15, F-PRO-60, F-PRO-30 (filtres et vue calendrier) | À faire |
+| 3.18 Argent | F-CLI-50, reçus PDF avec OpenPDF (F-CLI-24, F-PRO-34), F-PRO-61 avec commission et net en CSV et PDF, justificatifs de règlement (F-PRO-63, F-ADM-33), alerte « terminée sans encaissement sous 24 h » (8.5). La 4.6 réutilisera ces PDF | À faire |
+
+Preuves de la 3.15 : `IdentityIT` (`f_cli05_anEstablishmentValidatesAtTheCounterEvenWhenTheClientUploadedNothing`,
+`f_adm12_aCounterCheckLeavesTheUploadedPiecesToTheAdministrator`,
+`rg14_theCounterRefusesALicenseExpiringBeforeTheEndAndAReservationNotConfirmed`) et le parcours `lot2.e2e.ts`, qui va
+jusqu'à « Véhicule remis » par les deux voies.
+
+### Placement proposé pour le reste (remplacé par la décision ci-dessus)
 
 1. **3.15, avant la 4.2** : écrans d'identité (F-CLI-05, F-ADM-12, validation au guichet). Seul manque qui bloque un
    parcours : sans eux, aucune location sans chauffeur ne peut être remise.

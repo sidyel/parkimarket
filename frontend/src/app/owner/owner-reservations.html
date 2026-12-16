@@ -61,6 +61,24 @@
             <strong>{{ item.totalAmount | fcfa }}</strong>
           </p>
 
+          @if (item.status === 'CONFIRMEE' && item.withChauffeur === false) {
+            <div>
+              <button
+                pmButton
+                variant="secondary"
+                size="sm"
+                type="button"
+                [attr.aria-expanded]="identityFor() === item.id"
+                (click)="identityFor.set(identityFor() === item.id ? null : item.id)"
+              >
+                {{ 'identity.counter.open' | translate }}
+              </button>
+            </div>
+            @if (identityFor() === item.id) {
+              <pm-counter-identity [reservationId]="item.id" />
+            }
+          }
+
           @if (cashFor() === item.id) {
             <div class="resv__confirm">
               <label>

@@ -125,6 +125,8 @@ class IdentityIT {
     @AfterEach
     void reset() {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).detachAppender(logs);
+        jdbc.sql("DELETE FROM notifications").update();
+        jdbc.sql("DELETE FROM payments").update();
         jdbc.sql("DELETE FROM reservations").update();
         jdbc.sql("DELETE FROM identity_documents").update();
         SearchData.clear(jdbc);
@@ -373,66 +375,110 @@ class IdentityIT {
     }
 
     @Test
-    void f_cli05_anEstablishmentValidatesAtTheCounterOnPresentationOfTheOriginals() throws Exception {
+    void f_cli05_anEstablishmentValidatesAtTheCounterEvenWhenTheClientUploadedNothing() throws Exception {
+        UUID reservation = confirmedWithoutChauffeur();
+        assertThatThrownBy(() -> identity.requireVerified(client, parkingId())).isInstanceOf(ApiException.class);
+
+        counter(token(OTHER), reservation, "CNI", DAY.plusYears(2)).andExpect(status().isNotFound());
+        counter(token(CLIENT), reservation, "CNI", DAY.plusYears(2)).andExpect(status().isForbidden());
+        counter(token(OWNER), reservation, "CNI", DAY.plusYears(2))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.verifiedHere").value(true))
+                .andExpect(jsonPath("$.identity.verified").value(false))
+                .andExpect(jsonPath("$.identity.documents.length()").value(0));
+
+        // Vérifié chez lui seulement, et pas pour la plateforme.
+        identity.requireVerified(client, parkingId());
+        assertThat(identity.isVerified(client)).isFalse();
+        assertThat(identity.isVerified(client, UUID.randomUUID())).isFalse();
+        assertThat(jdbc.sql("SELECT identity_verified FROM users WHERE phone = :p")
+                        .param("p", CLIENT)
+                        .query(Boolean.class)
+                        .single())
+                .isFalse();
+        assertThat(jdbc.sql("SELECT count(*) FROM audit_logs WHERE action = 'IDENTITY_VERIFIED_AT_COUNTER'")
+                        .query(Long.class)
+                        .single())
+                .isEqualTo(1);
+        // Le même geste deux fois n'ajoute rien.
+        counter(token(OWNER), reservation, "CNI", DAY.plusYears(2)).andExpect(status().isOk());
+        assertThat(jdbc.sql("SELECT count(*) FROM identity_documents")
+                        .query(Long.class)
+                        .single())
+                .isEqualTo(2);
+    }
+
+    @Test
+    void f_adm12_aCounterCheckLeavesTheUploadedPiecesToTheAdministrator() throws Exception {
         String token = token(CLIENT);
         upload(token, "CNI", null, null).andExpect(status().isCreated());
         upload(token, "PERMIS", null, LocalDate.now().plusYears(2)).andExpect(status().isCreated());
+        UUID cni = documentId("CNI");
+        UUID license = documentId("PERMIS");
+        UUID reservation = confirmedWithoutChauffeur();
+
+        counter(token(OWNER), reservation, "PASSEPORT", DAY.plusYears(2)).andExpect(status().isOk());
+
+        String adminToken = token(ADMIN);
+        mvc.perform(get(ADMIN_URL + "/pending").header(HttpHeaders.AUTHORIZATION, adminToken))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].documents.length()").value(2));
+        decide(adminToken, cni, "approve").andExpect(status().isOk());
+        decide(adminToken, license, "approve").andExpect(jsonPath("$.verified").value(true));
+        assertThat(identity.isVerified(client, UUID.randomUUID())).isTrue();
+
+        // Une nouvelle pièce du client ne retire pas ce que l'établissement a vu.
+        upload(token, "PERMIS", null, LocalDate.now().plusYears(5)).andExpect(status().isCreated());
+        assertThat(identity.isVerified(client)).isFalse();
+        assertThat(identity.isVerified(client, parkingId())).isTrue();
+
+        // Une attestation n'est pas une pièce du client : il ne peut pas la supprimer, il n'y a aucun fichier à lire.
+        UUID seen = jdbc.sql("SELECT id FROM identity_documents WHERE public_id IS NULL AND type = 'PERMIS'")
+                .query(UUID.class)
+                .single();
+        mvc.perform(delete(ME + "/documents/" + seen).header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(ADMIN_URL + "/" + client + "/documents/" + seen + "/content")
+                        .header(HttpHeaders.AUTHORIZATION, adminToken))
+                .andExpect(status().isNotFound());
+        // Le guichet ne voit pas les fichiers : seul l'administrateur les consulte.
+        mvc.perform(get(ADMIN_URL + "/" + client + "/documents/" + cni + "/content")
+                        .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void rg14_theCounterRefusesALicenseExpiringBeforeTheEndAndAReservationNotConfirmed() throws Exception {
+        UUID reservation = confirmedWithoutChauffeur();
+        String owner = token(OWNER);
+
+        counter(owner, reservation, "CNI", DAY)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("LICENSE_EXPIRED"));
+        counter(owner, reservation, "PERMIS", DAY.plusYears(2)).andExpect(status().isBadRequest());
+        setStatus(reservation, "EN_ATTENTE_CONFIRMATION");
+        counter(owner, reservation, "CNI", DAY.plusYears(2)).andExpect(status().isConflict());
+        assertThat(identity.isVerified(client, parkingId())).isFalse();
+    }
+
+    private UUID confirmedWithoutChauffeur() {
         jdbc.sql("UPDATE users SET birth_date = '1990-01-01', license_date = '2015-01-01' WHERE phone = :p")
                 .param("p", CLIENT)
                 .update();
         UUID reservation = reservations
                 .create(new NewReservation(client, listing, at(0, 8), at(1, 8), false, List.of(), PaymentMode.ESPECES))
                 .getId();
-        UUID document = documentId("CNI");
-        String url = "/api/v1/owner/reservations/" + reservation + "/client/documents/" + document + "/approve";
+        setStatus(reservation, "CONFIRMEE");
+        return reservation;
+    }
 
-        mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, token(OTHER))).andExpect(status().isNotFound());
-        mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, token(OWNER)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.identity.documents[0].status").value("VALIDE"))
-                .andExpect(jsonPath("$.verifiedHere").value(false));
-
-        assertThat(jdbc.sql("SELECT reviewed_at_parking_id IS NOT NULL FROM identity_documents WHERE type = 'CNI'")
-                        .query(Boolean.class)
-                        .single())
-                .isTrue();
-        assertThat(jdbc.sql("SELECT count(*) FROM audit_logs WHERE action = 'IDENTITY_DOCUMENT_APPROVED_AT_COUNTER'")
-                        .query(Long.class)
-                        .single())
-                .isEqualTo(1);
-        mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, token(OWNER))).andExpect(status().isConflict());
-
-        // Une pièce d'identité et un permis validés à son guichet : vérifié chez lui seulement.
-        mvc.perform(post("/api/v1/owner/reservations/" + reservation + "/client/documents/" + documentId("PERMIS")
-                                + "/approve")
-                        .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
-                .andExpect(jsonPath("$.verifiedHere").value(true))
-                .andExpect(jsonPath("$.identity.verified").value(false));
-        identity.requireVerified(client, parkingId());
-        assertThat(identity.isVerified(client)).isFalse();
-        assertThat(identity.isVerified(client, UUID.randomUUID())).isFalse();
-        assertThatThrownBy(() -> identity.requireVerified(client, UUID.randomUUID()))
-                .isInstanceOfSatisfying(
-                        ApiException.class, e -> assertThat(e.getCode()).isEqualTo("IDENTITY_NOT_VERIFIED"));
-        assertThat(jdbc.sql("SELECT identity_verified FROM users WHERE phone = :p")
-                        .param("p", CLIENT)
-                        .query(Boolean.class)
-                        .single())
-                .isFalse();
-        // Seule la validation de l'administrateur vaut pour toute la plateforme.
-        jdbc.sql(
-                        "UPDATE identity_documents SET status = 'EN_ATTENTE', reviewed_at_parking_id = NULL, reviewed_by = NULL, reviewed_at = NULL")
-                .update();
-        decide(token(ADMIN), documentId("CNI"), "approve").andExpect(status().isOk());
-        decide(token(ADMIN), documentId("PERMIS"), "approve")
-                .andExpect(jsonPath("$.verified").value(true));
-        assertThat(identity.isVerified(client)).isTrue();
-        assertThat(identity.isVerified(client, UUID.randomUUID())).isTrue();
-
-        // Le guichet ne voit pas le fichier lui-même : seul l'administrateur le consulte.
-        mvc.perform(get(ADMIN_URL + "/" + client + "/documents/" + document + "/content")
-                        .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
-                .andExpect(status().isForbidden());
+    private ResultActions counter(String token, UUID reservation, String type, LocalDate licenseExpiresOn)
+            throws Exception {
+        return mvc.perform(post("/api/v1/owner/reservations/" + reservation + "/client/verify")
+                .header(HttpHeaders.AUTHORIZATION, token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(
+                        Map.of("identityType", type, "licenseExpiresOn", licenseExpiresOn.toString()))));
     }
 
     private LocalDateTime at(int dayOffset, int hour) {

@@ -21,6 +21,7 @@ export class AdminLayout {
     { path: '/admin/finances', label: 'admin.nav.finances' },
     { path: '/admin/referentiels', label: 'admin.nav.referentials' },
     { path: '/admin/utilisateurs', label: 'admin.nav.users' },
+    { path: '/admin/identites', label: 'admin.nav.identities' },
     { path: '/admin/referencement', label: 'admin.nav.seo' },
     { path: '/admin/mesure', label: 'admin.nav.tracking' },
     { path: '/admin/modules', label: 'admin.nav.modules' },

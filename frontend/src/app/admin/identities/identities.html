@@ -1,0 +1,133 @@
+<section class="ident" aria-labelledby="ident-title">
+  <h1 id="ident-title" class="heading-1">{{ 'adminIdentity.title' | translate }}</h1>
+  @if (error(); as message) {
+    <p class="ident__error" role="alert">{{ message }}</p>
+  }
+  @if (clients(); as list) {
+    @if (list.length === 0) {
+      <p>{{ 'adminIdentity.empty' | translate }}</p>
+    } @else {
+      <p>{{ 'adminIdentity.count' | translate: { count: total() } }}</p>
+    }
+    <ul class="ident__list">
+      @for (client of list; track client.userId) {
+        <li class="ident__client" data-identity-client>
+          <div>
+            <strong>{{ client.firstName }} {{ client.lastName }}</strong>
+            @if (client.birthDate) {
+              <p class="ident__muted">
+                {{
+                  'identity.counter.born'
+                    | translate: { date: (client.birthDate | date: 'dd/MM/yyyy') }
+                }}
+              </p>
+            }
+            @if (client.licenseDate) {
+              <p class="ident__muted">
+                {{
+                  'identity.counter.licenseSince'
+                    | translate: { date: (client.licenseDate | date: 'dd/MM/yyyy') }
+                }}
+              </p>
+            }
+          </div>
+          @for (document of client.documents; track document.id) {
+            <div class="ident__document" [attr.data-document]="document.type">
+              <div class="ident__head">
+                <span>{{ 'identity.type.' + document.type | translate }}</span>
+                <pm-badge
+                  [variant]="
+                    document.status === 'VALIDE'
+                      ? 'verified'
+                      : document.status === 'REFUSE'
+                        ? 'danger'
+                        : 'pending'
+                  "
+                  >{{ 'identity.status.' + document.status | translate }}</pm-badge
+                >
+                @if (document.maskedNumber) {
+                  <span class="ident__muted">{{ document.maskedNumber }}</span>
+                }
+                @if (document.expiresOn) {
+                  <span class="ident__muted">{{
+                    'identity.validUntil'
+                      | translate: { date: (document.expiresOn | date: 'dd/MM/yyyy') }
+                  }}</span>
+                }
+              </div>
+              @if (rejecting() === document.id) {
+                <label class="ident__field">
+                  <span>{{ 'adminIdentity.reason' | translate }}</span>
+                  <textarea
+                    class="pm-input"
+                    rows="2"
+                    maxlength="500"
+                    [ngModel]="reason()"
+                    (ngModelChange)="reason.set($event)"
+                  ></textarea>
+                </label>
+                <div class="ident__actions">
+                  <button
+                    pmButton
+                    variant="primary"
+                    size="sm"
+                    type="button"
+                    [disabled]="busy() || !reason().trim()"
+                    (click)="reject(client, document)"
+                  >
+                    {{ 'adminIdentity.confirmReject' | translate }}
+                  </button>
+                  <button
+                    pmButton
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    (click)="rejecting.set(null)"
+                  >
+                    {{ 'adminIdentity.back' | translate }}
+                  </button>
+                </div>
+              } @else {
+                <div class="ident__actions">
+                  <button
+                    pmButton
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    (click)="view(client, document)"
+                  >
+                    {{ 'adminIdentity.view' | translate }}
+                  </button>
+                  @if (document.status === 'EN_ATTENTE') {
+                    <button
+                      pmButton
+                      variant="secondary"
+                      size="sm"
+                      type="button"
+                      [disabled]="busy()"
+                      (click)="approve(client, document)"
+                    >
+                      {{ 'adminIdentity.approve' | translate }}
+                    </button>
+                    <button
+                      pmButton
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      [disabled]="busy()"
+                      (click)="askReason(document)"
+                    >
+                      {{ 'adminIdentity.reject' | translate }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (!error()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

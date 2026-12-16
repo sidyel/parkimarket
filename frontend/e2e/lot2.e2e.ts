@@ -343,6 +343,8 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(visitor.getByText('Total à payer')).toBeVisible();
     await expect(visitor.getByText(/75[\s\u00a0]000[\s\u00a0]FCFA/).first()).toBeVisible();
     await expect(visitor.getByText('Paiement sécurisé')).toBeVisible();
+    // F-CLI-05 : sans chauffeur, l'envoi des pièces est proposé, sans être obligatoire.
+    await expect(visitor.getByText('Envoyer mes pièces maintenant (facultatif)')).toBeVisible();
     await visitor.getByRole('button', { name: 'Réserver et payer' }).click();
 
     await expect(visitor.getByText('Paiement attendu').first()).toBeVisible();
@@ -455,6 +457,81 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await visitor.goto(confirmed);
     await expect(visitor.getByText('Paiement direct à l’établissement')).toBeVisible();
     await expect(question).toHaveCount(0);
+
+    // Étape 3.15 (F-CLI-05, F-ADM-12, RG-14) : sans identité vérifiée, le véhicule ne part pas.
+    const cardOf = async (url: string) => {
+      await visitor.goto(url);
+      const heading = visitor.getByRole('heading', { level: 1 });
+      await expect(heading).toContainText(/\S/);
+      const reference = (await heading.innerText()).match(/[A-Z0-9]+(?:-[A-Z0-9]+)+/)![0];
+      await page.goto('/espace/reservations');
+      return page.locator('.resv__item', { hasText: reference });
+    };
+    const first = await cardOf(confirmed);
+    await first.getByRole('button', { name: 'Véhicule remis' }).click();
+    await expect(page.getByText('L’identité du client n’est pas encore validée')).toBeVisible();
+
+    // Première voie : le client envoie ses pièces depuis sa réservation, l'administrateur les valide.
+    await visitor.goto(confirmed);
+    const pieces = visitor.locator('[data-reservation-identity]');
+    const idCard = pieces.locator('[data-identity=identity]');
+    await idCard.locator('input[type=file]').setInputFiles(pdf);
+    await expect(idCard.getByText('En cours de vérification')).toBeVisible();
+    const license = pieces.locator('[data-identity=license]');
+    await expect(license.locator('input[type=file]')).toBeDisabled();
+    await license.locator('[data-license-expiry]').fill(day(900).slice(0, 10));
+    await license.locator('input[type=file]').setInputFiles(pdf);
+    await expect(license.getByText('En cours de vérification')).toBeVisible();
+
+    const idContext = await browser.newContext();
+    const reviewer = await idContext.newPage();
+    await reviewer.goto('/connexion');
+    await reviewer.locator('[formcontrolname=identifier]').fill(E2E.adminPhone);
+    await reviewer.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
+    await reviewer.getByRole('button', { name: 'Me connecter' }).click();
+    await reviewer.getByRole('link', { name: 'Administration' }).click();
+    await reviewer.getByRole('link', { name: 'Identités' }).click();
+    const applicant = reviewer
+      .locator('[data-identity-client]')
+      .filter({ hasText: 'Awa Ndiaye' });
+    await applicant
+      .locator('[data-document=CNI]')
+      .getByRole('button', { name: 'Valider' })
+      .click();
+    await expect(applicant.locator('[data-document=CNI]').getByText('Validée')).toBeVisible();
+    await applicant
+      .locator('[data-document=PERMIS]')
+      .getByRole('button', { name: 'Valider' })
+      .click();
+    await expect(applicant).toHaveCount(0);
+    await idContext.close();
+
+    // « Mon compte » montre les mêmes pièces, validées.
+    await visitor.goto('/mon-compte');
+    await expect(visitor.locator('[data-identity=identity]').getByText('Validée')).toBeVisible();
+    await expect(visitor.locator('[data-identity=license]').getByText('Validée')).toBeVisible();
+
+    const verified = await cardOf(confirmed);
+    await verified.getByRole('button', { name: 'Véhicule remis' }).click();
+    await expect(verified.getByRole('button', { name: 'Véhicule rendu' })).toBeVisible();
+
+    // Seconde voie : un permis remplacé n'est plus validé ; l'établissement contrôle les originaux au guichet.
+    await visitor.goto('/mon-compte');
+    const replaced = visitor.locator('[data-identity=license]');
+    await replaced.locator('[data-license-expiry]').fill(day(1200).slice(0, 10));
+    await replaced.locator('input[type=file]').setInputFiles(pdf);
+    await expect(replaced.getByText('En cours de vérification')).toBeVisible();
+
+    const second = await cardOf(contested);
+    await second.getByRole('button', { name: 'Véhicule remis' }).click();
+    await expect(page.getByText('L’identité du client n’est pas encore validée')).toBeVisible();
+    await second.getByRole('button', { name: 'Identité du client' }).click();
+    await second.locator('[data-counter-expiry]').fill(day(900).slice(0, 10));
+    await second.getByRole('button', { name: 'J’ai vu les originaux' }).click();
+    await expect(second.getByText('Identité vérifiée')).toBeVisible();
+    await second.getByRole('button', { name: 'Véhicule remis' }).click();
+    await expect(second.getByRole('button', { name: 'Véhicule rendu' })).toBeVisible();
+
     await visitorContext.close();
   });
 });

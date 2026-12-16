@@ -82,6 +82,7 @@ model/cash-received-request.ts
 model/change-password-request.ts
 model/commission-rate-request.ts
 model/commission-rate.ts
+model/counter-check.ts
 model/create-reservation-request.ts
 model/decision-request.ts
 model/driver-request.ts

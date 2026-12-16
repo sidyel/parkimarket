@@ -1,0 +1,54 @@
+.ident {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 760px;
+}
+
+.ident p {
+  margin: 0;
+}
+
+.ident__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ident__client {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.ident__document {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.ident__head,
+.ident__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ident__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ident__muted {
+  color: var(--ink-muted);
+}
+
+.ident__error {
+  color: var(--danger);
+}

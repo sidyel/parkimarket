@@ -113,7 +113,8 @@ public class IdentityService {
         if (expiresOn != null && expiresOn.isBefore(today())) {
             throw bad(DOCUMENT_EXPIRED, "Cette pièce est expirée.");
         }
-        if (documents.countByUserIdAndDeletedAtIsNull(userId) >= settings.getInt("identity.max_documents")) {
+        if (documents.countByUserIdAndDeletedAtIsNullAndPublicIdIsNotNull(userId)
+                >= settings.getInt("identity.max_documents")) {
             throw new ApiException(
                     HttpStatus.CONFLICT, LIMIT_REACHED, "Trop de pièces déposées. Contactez l'assistance.");
         }
@@ -127,6 +128,7 @@ public class IdentityService {
                 storage.upload(Folders.identity(userId), checked.content(), checked.type(), Visibility.PRIVATE);
         Uploads.afterRollback(() -> storage.delete(publicId, checked.type(), Visibility.PRIVATE));
         documents.findByUserIdAndDeletedAtIsNullOrderByCreatedAt(userId).stream()
+                .filter(IdentityDocument::hasFile)
                 .filter(document -> document.getType().isLicense() == type.isLicense())
                 .forEach(document -> document.replace(clock.instant()));
         IdentityDocument saved = documents.saveAndFlush(new IdentityDocument(
@@ -144,7 +146,7 @@ public class IdentityService {
     public void removeDocument(UUID userId, UUID documentId, String ip) {
         User user = user(userId);
         documents.findByUserIdAndDeletedAtIsNullOrderByCreatedAt(userId).stream()
-                .filter(document -> document.getId().equals(documentId))
+                .filter(document -> document.hasFile() && document.getId().equals(documentId))
                 .findFirst()
                 .orElseThrow(IdentityService::notFound)
                 .replace(clock.instant());
@@ -200,7 +202,10 @@ public class IdentityService {
                 user.getBirthDate(),
                 user.getLicenseDate(),
                 verified(current, today(), null),
-                current.stream().map(IdentityService::view).toList());
+                current.stream()
+                        .filter(IdentityDocument::hasFile)
+                        .map(IdentityService::view)
+                        .toList());
     }
 
     static boolean verified(List<IdentityDocument> current, LocalDate on, UUID parkingId) {

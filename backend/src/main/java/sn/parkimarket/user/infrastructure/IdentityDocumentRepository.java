@@ -14,7 +14,7 @@ public interface IdentityDocumentRepository extends JpaRepository<IdentityDocume
 
     List<IdentityDocument> findByUserIdAndDeletedAtIsNullOrderByCreatedAt(UUID userId);
 
-    long countByUserIdAndDeletedAtIsNull(UUID userId);
+    long countByUserIdAndDeletedAtIsNullAndPublicIdIsNotNull(UUID userId);
 
     /** Clients qui ont au moins une pièce à contrôler, la plus ancienne attente d'abord (F-ADM-12). */
     @Query(value = """

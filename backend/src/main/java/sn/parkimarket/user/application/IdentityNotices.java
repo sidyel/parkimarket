@@ -28,7 +28,7 @@ class IdentityNotices {
                 "IDENTITY_DOCUMENT_REJECTED",
                 text("identity.document.rejected.title"),
                 body,
-                "/espace/profil",
+                "/mon-compte",
                 contacts.verifiedEmail(user).orElse(null),
                 contacts.smsNumber(user).orElse(null),
                 text("identity.document.rejected.body")));

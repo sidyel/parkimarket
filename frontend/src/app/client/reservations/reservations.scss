@@ -79,3 +79,12 @@
   border-color: var(--ink);
   color: var(--surface-raised);
 }
+
+.mine__identity {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mine__identity p {
+  margin: 0;
+}

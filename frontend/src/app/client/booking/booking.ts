@@ -17,6 +17,7 @@ import { Tracking } from '../../core/tracking/tracking';
 import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
 import { Button } from '../../shared/ui/button/button';
 import { AvailabilityCalendar } from './calendar/availability-calendar';
+import { IdentityDocuments } from '../identity/identity-documents';
 
 type Step = 'dates' | 'summary';
 
@@ -28,7 +29,15 @@ type Step = 'dates' | 'summary';
  */
 @Component({
   selector: 'pm-booking',
-  imports: [AvailabilityCalendar, Button, FcfaPipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [
+    IdentityDocuments,
+    AvailabilityCalendar,
+    Button,
+    FcfaPipe,
+    FormsModule,
+    RouterLink,
+    TranslatePipe,
+  ],
   templateUrl: './booking.html',
   styleUrl: './booking.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

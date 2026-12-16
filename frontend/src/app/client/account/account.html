@@ -4,6 +4,11 @@
     <pm-photo-section class="auth__card account__section" [options]="options()" />
     <pm-profile-section class="auth__card account__section" [options]="options()" />
     <pm-email-section class="auth__card account__section" />
+    <div class="auth__card account__section" id="pieces">
+      <h2 class="account__subtitle">{{ 'identity.title' | translate }}</h2>
+      <p class="account__fact">{{ 'identity.lead' | translate }}</p>
+      <pm-identity-documents />
+    </div>
     <div class="auth__card account__section">
       <h2 class="account__subtitle">{{ 'account.establishments' | translate }}</h2>
       <a pmButton variant="secondary" block routerLink="/mes-etablissements">

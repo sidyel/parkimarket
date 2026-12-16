@@ -69,6 +69,9 @@ Mets à jour cette section si tu ajoutes ou changes une commande.
 4. Une fonctionnalité n'est finie que si `./mvnw verify`, `npm test`, `npm run lint` et `npm run build`
    passent. Puis un commit : `feat(rental): F-CLI-20 choix des dates (RG-10, RG-11)`.
 5. Arrête-toi après chaque fonctionnalité pour que je vérifie, sauf si je dis de continuer.
+6. À la clôture de chaque lot, fais un tableau de vérification de chaque fonctionnalité et règle de la ligne
+   du lot (16.1) et des lignes de 13.2 concernées, avec l'état réel dans le code et le test qui le prouve.
+   Un lot n'est présenté comme terminé que si tout y est « Fait » ou explicitement reporté avec mon accord.
 
 ## Règles qui ne se négocient pas
 

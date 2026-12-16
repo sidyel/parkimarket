@@ -17,6 +17,7 @@ import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
 import { CashQuestion } from './cash-question/cash-question';
+import { IdentityDocuments } from '../identity/identity-documents';
 
 /**
  * F-CLI-24 à F-CLI-27 : suivi d'une réservation, paiement en ligne, annulation avec ce qu'on récupère
@@ -24,7 +25,16 @@ import { CashQuestion } from './cash-question/cash-question';
  */
 @Component({
   selector: 'pm-reservation-detail',
-  imports: [Badge, Button, CashQuestion, DatePipe, FcfaPipe, RouterLink, TranslatePipe],
+  imports: [
+    IdentityDocuments,
+    Badge,
+    Button,
+    CashQuestion,
+    DatePipe,
+    FcfaPipe,
+    RouterLink,
+    TranslatePipe,
+  ],
   templateUrl: './reservation-detail.html',
   styleUrl: './reservations.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

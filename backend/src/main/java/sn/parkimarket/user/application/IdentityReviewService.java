@@ -2,6 +2,7 @@ package sn.parkimarket.user.application;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -15,6 +16,7 @@ import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.storage.FileStorage;
 import sn.parkimarket.common.storage.FileType;
 import sn.parkimarket.user.domain.IdentityDocument;
+import sn.parkimarket.user.domain.IdentityDocumentType;
 import sn.parkimarket.user.domain.IdentityStatus;
 import sn.parkimarket.user.domain.User;
 import sn.parkimarket.user.infrastructure.IdentityDocumentRepository;
@@ -65,19 +67,29 @@ public class IdentityReviewService {
     }
 
     public IdentityService.Overview approve(UUID reviewer, UUID userId, UUID documentId, String ip) {
-        return approve(reviewer, null, userId, documentId, ip);
+        IdentityDocument document = current(userId, documentId);
+        decide(() -> document.approve(reviewer, clock.instant()));
+        finish(userId, "IDENTITY_DOCUMENT_APPROVED", documentId, ip);
+        return identity.overview(userId);
     }
 
-    /** @param parkingId établissement qui a vu les originaux au guichet, {@code null} pour l'administrateur */
-    public IdentityService.Overview approve(UUID reviewer, UUID parkingId, UUID userId, UUID documentId, String ip) {
-        IdentityDocument document = current(userId, documentId);
-        decide(() -> document.approve(reviewer, parkingId, clock.instant()));
-        finish(
-                userId,
-                parkingId == null ? "IDENTITY_DOCUMENT_APPROVED" : "IDENTITY_DOCUMENT_APPROVED_AT_COUNTER",
-                documentId,
-                ip);
-        return identity.overview(userId);
+    /**
+     * F-CLI-05 : l'établissement atteste avoir vu la pièce d'identité et le permis originaux. Les pièces déposées par le
+     * client ne changent pas : elles restent à contrôler par l'administrateur, seul à valider pour toute la plateforme.
+     */
+    public void attestAtCounter(
+            UUID reviewer,
+            UUID parkingId,
+            UUID userId,
+            IdentityDocumentType identityType,
+            LocalDate licenseExpiresOn,
+            String ip) {
+        var now = clock.instant();
+        documents.save(IdentityDocument.seenAtCounter(userId, identityType, null, reviewer, parkingId, now));
+        IdentityDocument license = documents.save(IdentityDocument.seenAtCounter(
+                userId, IdentityDocumentType.PERMIS, licenseExpiresOn, reviewer, parkingId, now));
+        documents.flush();
+        audit.record("IDENTITY_VERIFIED_AT_COUNTER", "IDENTITY_DOCUMENT", license.getId(), null, null, ip);
     }
 
     public IdentityService.Overview reject(UUID reviewer, UUID userId, UUID documentId, String reason, String ip) {
@@ -97,7 +109,7 @@ public class IdentityReviewService {
 
     private IdentityDocument current(UUID userId, UUID documentId) {
         return documents.findByUserIdAndDeletedAtIsNullOrderByCreatedAt(userId).stream()
-                .filter(document -> document.getId().equals(documentId))
+                .filter(document -> document.hasFile() && document.getId().equals(documentId))
                 .findFirst()
                 .orElseThrow(IdentityService::notFound);
     }

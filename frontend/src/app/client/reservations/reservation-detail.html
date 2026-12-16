@@ -65,6 +65,17 @@
       </p>
     }
 
+    @if (
+      !r.withChauffeur &&
+      ['EN_ATTENTE_PAIEMENT', 'EN_ATTENTE_CONFIRMATION', 'CONFIRMEE'].includes(r.status)
+    ) {
+      <section class="mine__identity" data-reservation-identity>
+        <h2 class="heading-2">{{ 'identity.title' | translate }}</h2>
+        <p>{{ 'identity.booking.text' | translate }}</p>
+        <pm-identity-documents />
+      </section>
+    }
+
     @if (awaitingPayment()) {
       <fieldset class="pm-paychoice">
         <legend>

@@ -22,6 +22,7 @@ export * from './cash-received-request';
 export * from './change-password-request';
 export * from './commission-rate';
 export * from './commission-rate-request';
+export * from './counter-check';
 export * from './create-reservation-request';
 export * from './decision-request';
 export * from './driver-request';

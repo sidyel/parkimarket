@@ -31,10 +31,11 @@ public class IdentityDocument extends BaseEntity {
     @Column(updatable = false)
     private String number;
 
-    @Column(nullable = false, updatable = false)
+    /** {@code null}, comme le type de fichier, pour une attestation de guichet. */
+    @Column(updatable = false)
     private String publicId;
 
-    @Column(nullable = false, updatable = false)
+    @Column(updatable = false)
     private String contentType;
 
     private LocalDate expiresOn;
@@ -64,9 +65,21 @@ public class IdentityDocument extends BaseEntity {
         this.expiresOn = expiresOn;
     }
 
-    /** @param parkingId établissement qui valide au guichet, {@code null} pour l'administrateur */
-    public void approve(UUID reviewer, UUID parkingId, Instant when) {
-        decide(IdentityStatus.VALIDE, null, reviewer, parkingId, when);
+    /** F-CLI-05 : l'établissement a vu l'original au guichet. Sans fichier, valable chez lui seulement. */
+    public static IdentityDocument seenAtCounter(
+            UUID userId, IdentityDocumentType type, LocalDate expiresOn, UUID reviewer, UUID parkingId, Instant when) {
+        IdentityDocument document = new IdentityDocument(userId, type, null, null, null, expiresOn);
+        document.decide(IdentityStatus.VALIDE, null, reviewer, parkingId, when);
+        return document;
+    }
+
+    /** Pièce déposée par le client, par opposition à une attestation de guichet. */
+    public boolean hasFile() {
+        return publicId != null;
+    }
+
+    public void approve(UUID reviewer, Instant when) {
+        decide(IdentityStatus.VALIDE, null, reviewer, null, when);
     }
 
     public void reject(String reason, UUID reviewer, Instant when) {

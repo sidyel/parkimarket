@@ -312,7 +312,8 @@
       "parkings": "Établissements",
       "seo": "Référencement",
       "finances": "Finances",
-      "tracking": "Mesure"
+      "tracking": "Mesure",
+      "identities": "Identités"
     },
     "referentials": {
       "metaTitle": "Référentiels – ParkiMarket",
@@ -1244,6 +1245,67 @@
       "PAYMENT_NOT_REFUNDABLE": "Ce paiement ne peut pas être remboursé.",
       "REFUND_AMOUNT_TOO_HIGH": "Le montant dépasse ce qui reste à rembourser."
     }
+  },
+  "identity": {
+    "title": "Pièces du conducteur",
+    "lead": "Pour louer sans chauffeur, l’établissement doit voir votre pièce d’identité et votre permis. Envoyez-les maintenant, ou montrez les originaux le jour de la remise.",
+    "add": "Choisir une photo ou un PDF",
+    "replace": "Remplacer par une autre photo ou un PDF",
+    "remove": "Supprimer",
+    "validUntil": "Valable jusqu’au {{date}}",
+    "reason": "Motif : {{reason}}",
+    "privacy": "Vos pièces sont privées. Seule l’équipe ParkiMarket peut ouvrir les fichiers.",
+    "identity": {
+      "title": "Pièce d’identité",
+      "type": "Type de pièce"
+    },
+    "license": {
+      "title": "Permis de conduire",
+      "expiresOn": "Permis valable jusqu’au",
+      "expiryFirst": "Indiquez d’abord la date, puis choisissez le fichier."
+    },
+    "type": {
+      "CNI": "Carte d’identité",
+      "PASSEPORT": "Passeport",
+      "PERMIS": "Permis de conduire"
+    },
+    "status": {
+      "EN_ATTENTE": "En cours de vérification",
+      "VALIDE": "Validée",
+      "REFUSE": "Refusée"
+    },
+    "booking": {
+      "summary": "Envoyer mes pièces maintenant (facultatif)",
+      "text": "Ce n’est pas obligatoire pour réserver. Sans envoi, apportez votre pièce d’identité et votre permis originaux le jour de la remise."
+    },
+    "counter": {
+      "open": "Identité du client",
+      "born": "Date de naissance : {{date}}",
+      "licenseSince": "Permis obtenu le {{date}} (déclaré)",
+      "verified": "Identité vérifiée",
+      "canHandOver": "Vous pouvez remettre le véhicule.",
+      "instructions": "Demandez la pièce d’identité et le permis originaux, et vérifiez que c’est bien cette personne. Votre confirmation vaut pour votre établissement.",
+      "confirm": "J’ai vu les originaux"
+    },
+    "errors": {
+      "DOCUMENT_EXPIRED": "Cette pièce est expirée.",
+      "LIMIT_REACHED": "Trop de pièces déposées. Contactez l’assistance.",
+      "LICENSE_EXPIRED": "Ce permis expire avant la fin de la location.",
+      "INVALID_STATUS_TRANSITION": "Cette réservation n’attend plus de contrôle d’identité.",
+      "UNSUPPORTED_MEDIA_TYPE": "Choisissez une photo ou un PDF."
+    }
+  },
+  "adminIdentity": {
+    "metaTitle": "Identités – Administration ParkiMarket",
+    "title": "Pièces à vérifier",
+    "empty": "Aucune pièce à vérifier.",
+    "count": "Clients en attente : {{count}}",
+    "view": "Ouvrir la pièce",
+    "approve": "Valider",
+    "reject": "Refuser",
+    "reason": "Motif, envoyé au client",
+    "confirmReject": "Refuser la pièce",
+    "back": "Retour"
   },
   "notifications": {
     "metaTitle": "Notifications – ParkiMarket",

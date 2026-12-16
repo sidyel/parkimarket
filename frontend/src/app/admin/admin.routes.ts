@@ -28,6 +28,10 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./listings/listing').then((m) => m.AdminListing),
   },
   {
+    path: 'identites',
+    loadComponent: () => import('./identities/identities').then((m) => m.AdminIdentities),
+  },
+  {
     path: 'referentiels',
     loadComponent: () => import('./referentials/referentials').then((m) => m.AdminReferentials),
   },

@@ -218,6 +218,14 @@
           </fieldset>
         }
 
+        @if (!withChauffeur()) {
+          <details class="booking__identity" data-booking-identity>
+            <summary>{{ 'identity.booking.summary' | translate }}</summary>
+            <p>{{ 'identity.booking.text' | translate }}</p>
+            <pm-identity-documents />
+          </details>
+        }
+
         <div class="booking__actions">
           <button
             pmButton

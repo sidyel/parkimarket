@@ -58,15 +58,35 @@ public class OwnerClientIdentityController {
         return Response.of(clients.view(user(), reservationId), images);
     }
 
-    @PostMapping(value = "/documents/{documentId}/approve", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Schema(name = "CounterCheck")
+    public record CounterCheck(
+            @jakarta.validation.constraints.NotNull
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "CNI ou PASSEPORT")
+            sn.parkimarket.user.domain.IdentityDocumentType identityType,
+
+            @jakarta.validation.constraints.NotNull
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Fin de validité du permis (RG-14)")
+            java.time.LocalDate licenseExpiresOn) {}
+
+    @PostMapping(
+            value = "/verify",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
-            operationId = "approveClientDocumentAtCounter",
-            summary = "Valide une pièce au guichet, sur présentation des originaux")
-    public Response approve(
+            operationId = "verifyClientAtCounter",
+            summary = "Identité vérifiée au guichet, sur présentation des originaux, pour cet établissement")
+    public Response verify(
             @PathVariable UUID reservationId,
-            @PathVariable UUID documentId,
+            @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody CounterCheck request,
             @Parameter(hidden = true) HttpServletRequest http) {
-        return Response.of(clients.approveAtCounter(user(), reservationId, documentId, http.getRemoteAddr()), images);
+        return Response.of(
+                clients.verifyAtCounter(
+                        user(),
+                        reservationId,
+                        request.identityType(),
+                        request.licenseExpiresOn(),
+                        http.getRemoteAddr()),
+                images);
     }
 
     private static UUID user() {

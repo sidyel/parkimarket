@@ -24,6 +24,7 @@ export interface ReservationSummary {
     paymentMode: ReservationSummaryPaymentModeEnum;
     totalAmount: number;
     onlineAmount: number;
+    withChauffeur: boolean;
 }
 export enum ReservationSummaryStatusEnum {
     EnAttentePaiement = 'EN_ATTENTE_PAIEMENT',

@@ -110,7 +110,9 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry("POST /reservations/{id}/no-show", ops(null)),
             Map.entry("POST /reservations/{id}/cancel", ops(JSON_EMPTY)),
             Map.entry("GET /reservations/{reservationId}/client", ops(null)),
-            Map.entry("POST /reservations/{reservationId}/client/documents/{documentId}/approve", ops(null)),
+            Map.entry(
+                    "POST /reservations/{reservationId}/client/verify",
+                    ops("{\"identityType\":\"CNI\",\"licenseExpiresOn\":\"2099-01-01\"}")),
             // Paramètres
             Map.entry("GET /parkings/{pid}", own(null)),
             Map.entry(

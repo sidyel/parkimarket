@@ -10,6 +10,7 @@ import { downloadCsv, toCsv } from '../shared/csv/csv';
 import { FcfaPipe } from '../shared/pipes/fcfa.pipe';
 import { Badge } from '../shared/ui/badge/badge';
 import { Button } from '../shared/ui/button/button';
+import { CounterIdentity } from './counter-identity';
 import { OwnerContext } from './owner-context';
 
 type Action = 'accept' | 'refuse' | 'cash' | 'handover' | 'return' | 'noShow' | 'cancel';
@@ -20,7 +21,7 @@ type Action = 'accept' | 'refuse' | 'cash' | 'handover' | 'return' | 'noShow' | 
  */
 @Component({
   selector: 'pm-owner-reservations',
-  imports: [Badge, Button, DatePipe, FcfaPipe, FormsModule, TranslatePipe],
+  imports: [Badge, Button, CounterIdentity, DatePipe, FcfaPipe, FormsModule, TranslatePipe],
   templateUrl: './owner-reservations.html',
   styleUrl: './owner-reservations.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +39,8 @@ export class OwnerReservations {
   /** Réservation dont on saisit les espèces reçues, ou dont on confirme l'annulation. */
   protected readonly cashFor = signal<string | null>(null);
   protected readonly cancelFor = signal<string | null>(null);
+  /** Réservation dont on regarde l'identité du client. */
+  protected readonly identityFor = signal<string | null>(null);
   protected readonly amount = signal<number | null>(null);
 
   constructor() {
