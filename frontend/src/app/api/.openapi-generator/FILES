@@ -7,6 +7,7 @@ api/admin-alerts.service.ts
 api/admin-audit.service.ts
 api/admin-balances.service.ts
 api/admin-commission-rates.service.ts
+api/admin-dashboard.service.ts
 api/admin-features.service.ts
 api/admin-identity.service.ts
 api/admin-inbox.service.ts
@@ -17,6 +18,7 @@ api/admin-refunds.service.ts
 api/admin-reservations.service.ts
 api/admin-settings.service.ts
 api/admin-settlements.service.ts
+api/admin-transactions.service.ts
 api/admin-users.service.ts
 api/admin-vehicles.service.ts
 api/api.ts
@@ -62,11 +64,14 @@ model/admin-alert-link.ts
 model/admin-alert.ts
 model/admin-features.ts
 model/admin-inbox.ts
+model/admin-indicators.ts
 model/admin-owner-balance.ts
 model/admin-parking-summary.ts
 model/admin-parking.ts
 model/admin-reservation-payment.ts
 model/admin-reservation.ts
+model/admin-transaction-page.ts
+model/admin-transaction.ts
 model/admin-user-detail.ts
 model/admin-user-summary.ts
 model/attach-model-request.ts

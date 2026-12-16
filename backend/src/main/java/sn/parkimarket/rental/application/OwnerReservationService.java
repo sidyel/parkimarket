@@ -189,4 +189,9 @@ public class OwnerReservationService {
                     HttpStatus.CONFLICT, INVALID_TRANSITION, "Cette réservation ne peut pas passer à cet état.");
         }
     }
+
+    /** F-ADM-01 : réservations de la période qui tiennent toujours (ni impayées, ni refusées, ni annulées). */
+    public long countKept(java.time.Instant from, java.time.Instant to) {
+        return reservations.countKept(from, to);
+    }
 }

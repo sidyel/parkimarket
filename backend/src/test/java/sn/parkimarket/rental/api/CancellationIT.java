@@ -108,6 +108,32 @@ class CancellationIT extends MoneyIT {
     }
 
     @Test
+    void r9_3_anEstablishmentChangingItsPolicyDoesNotChangeTheTermsOfAPaidReservation() throws Exception {
+        policy("SOUPLE", null, null);
+        String reservation = paid(0);
+        startsIn(reservation, 48); // souple : tout est rendu ; stricte : rien
+        policy("STRICTE", null, null);
+        cancel(token(CLIENT), reservation).andExpect(status().isOk());
+        assertThat(paymentStatus(reservation)).isEqualTo("REMBOURSE");
+    }
+
+    @Test
+    void fAdm50_changingACancellationSettingDoesNotChangeTheTermsOfAPaidReservation() throws Exception {
+        policy("SOUPLE", null, null);
+        String reservation = paid(0);
+        startsIn(reservation, 5);
+        jdbc.sql("UPDATE settings SET value = '0' WHERE key = 'cancellation.souple.after_percent'")
+                .update();
+        try {
+            cancel(token(CLIENT), reservation).andExpect(status().isOk());
+            assertThat(count("SELECT amount FROM refunds")).isEqualTo(37_500);
+        } finally {
+            jdbc.sql("UPDATE settings SET value = '50' WHERE key = 'cancellation.souple.after_percent'")
+                    .update();
+        }
+    }
+
+    @Test
     void r9_3_aReservationStillWaitingIsCancelledWithoutFee() throws Exception {
         policy("STRICTE", false, null);
         // En attente de paiement : le paiement en cours est annulé ; un paiement tardif est remboursé tout seul.

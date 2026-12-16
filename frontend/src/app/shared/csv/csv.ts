@@ -7,7 +7,9 @@ export function toCsv(
   rows: readonly (readonly (string | number)[])[],
 ): string {
   const cell = (value: string | number): string => {
-    const text = String(value);
+    // Un nom saisi par un utilisateur ne doit pas être lu comme une formule par le tableur.
+    const text =
+      typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value);
     return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
   const lines = [headers, ...rows].map((row) => row.map(cell).join(';'));

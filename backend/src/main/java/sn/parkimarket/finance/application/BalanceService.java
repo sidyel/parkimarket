@@ -48,4 +48,14 @@ public class BalanceService {
         owners.addAll(commissions.ownersWithOpenCommissions());
         return List.copyOf(owners);
     }
+
+    /** F-ADM-01 : commissions des transactions de la période, hors annulées et hors contestées. */
+    public long commissionsEarned(java.time.Instant from, java.time.Instant to) {
+        return commissions.sumEarned(from, to);
+    }
+
+    /** F-ADM-01 : commissions de paiement direct que les établissements n'ont pas encore réglées. */
+    public long unsettledCashCommissions() {
+        return commissions.sumUnsettledCash();
+    }
 }

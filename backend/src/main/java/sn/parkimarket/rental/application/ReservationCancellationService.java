@@ -11,12 +11,10 @@ import sn.parkimarket.admin.application.AdminAlertService;
 import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
-import sn.parkimarket.listing.application.RentalPolicyService;
 import sn.parkimarket.parking.application.ParkingAccess;
 import sn.parkimarket.payment.application.PaymentService;
 import sn.parkimarket.payment.domain.RefundReason;
 import sn.parkimarket.payment.domain.TransactionType;
-import sn.parkimarket.rental.domain.CancellationScale;
 import sn.parkimarket.rental.domain.Reservation;
 import sn.parkimarket.rental.domain.ReservationStatus;
 import sn.parkimarket.rental.infrastructure.ReservationRepository;
@@ -39,7 +37,7 @@ public class ReservationCancellationService {
     public record Quote(int refundPercent, long refundAmount) {}
 
     private final ReservationRepository reservations;
-    private final RentalPolicyService policies;
+    private final CancellationScales scales;
     private final ParkingAccess parkings;
     private final PaymentService payments;
     private final AdminAlertService alerts;
@@ -104,22 +102,11 @@ public class ReservationCancellationService {
     private int clientPercent(Reservation reservation) {
         return switch (reservation.getStatus()) {
             case EN_ATTENTE_PAIEMENT, EN_ATTENTE_CONFIRMATION -> 100; // encore en attente : sans frais
-            case CONFIRMEE -> scale(reservation).refundPercent(reservation.getStartAt(), clock.instant());
+            case CONFIRMEE -> scales.of(reservation).refundPercent(reservation.getStartAt(), clock.instant());
             default ->
                 throw new ApiException(
                         HttpStatus.CONFLICT, NOT_CANCELLABLE, "Cette réservation ne peut plus être annulée.");
         };
-    }
-
-    private CancellationScale scale(Reservation reservation) {
-        String policy = policies.of(reservation.getParkingId())
-                .cancellationPolicy()
-                .name()
-                .toLowerCase(java.util.Locale.ROOT);
-        return new CancellationScale(
-                settings.getInt("cancellation." + policy + ".window_hours"),
-                settings.getInt("cancellation." + policy + ".before_percent"),
-                settings.getInt("cancellation." + policy + ".after_percent"));
     }
 
     private Reservation clientReservation(UUID clientId, UUID id, boolean lock) {

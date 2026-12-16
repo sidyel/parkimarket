@@ -1,0 +1,119 @@
+.adm {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1080px;
+}
+
+.adm p,
+.adm h2 {
+  margin: 0;
+}
+
+.adm__muted {
+  color: var(--ink-muted);
+}
+
+.adm__error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.adm__ok {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.adm__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.adm__tile {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.adm__tile dt {
+  color: var(--ink-muted);
+}
+
+.adm__tile dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.adm__field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+
+.adm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.adm__scroll {
+  overflow-x: auto;
+}
+
+.adm__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.adm__table th,
+.adm__table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.adm__num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.adm__card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.adm__narrow {
+  max-width: 560px;
+}
+
+.adm__json {
+  margin: var(--space-2) 0 0;
+  max-width: 420px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+}

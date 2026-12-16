@@ -128,4 +128,12 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             @Param("from") Instant from,
             @Param("to") Instant to,
             @Param("statuses") Collection<String> statuses);
+
+    @org.springframework.data.jpa.repository.Query(
+            value =
+                    "select count(*) from reservations where created_at >= :from and created_at < :to and status not in ('EN_ATTENTE_PAIEMENT', 'EXPIREE', 'REFUSEE', 'ANNULEE_CLIENT', 'ANNULEE_PARKING')",
+            nativeQuery = true)
+    long countKept(
+            @org.springframework.data.repository.query.Param("from") java.time.Instant from,
+            @org.springframework.data.repository.query.Param("to") java.time.Instant to);
 }

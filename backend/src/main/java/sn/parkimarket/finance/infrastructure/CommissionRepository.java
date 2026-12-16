@@ -62,4 +62,18 @@ public interface CommissionRepository extends JpaRepository<Commission, UUID> {
             @Param("direction") CommissionDirection direction,
             @Param("status") CommissionStatus status,
             @Param("blocked") boolean blocked);
+
+    @org.springframework.data.jpa.repository.Query(
+            value =
+                    "select coalesce(sum(amount), 0) from commissions where status <> 'ANNULEE' and blocked_at is null and created_at >= :from and created_at < :to",
+            nativeQuery = true)
+    long sumEarned(
+            @org.springframework.data.repository.query.Param("from") java.time.Instant from,
+            @org.springframework.data.repository.query.Param("to") java.time.Instant to);
+
+    @org.springframework.data.jpa.repository.Query(
+            value =
+                    "select coalesce(sum(amount), 0) from commissions where status = 'A_REGLER' and blocked_at is null and direction = 'DUE_PAR_PROPRIETAIRE'",
+            nativeQuery = true)
+    long sumUnsettledCash();
 }

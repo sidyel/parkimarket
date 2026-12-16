@@ -368,4 +368,9 @@ public class EstablishmentService {
         return new ApiException(
                 HttpStatus.CONFLICT, LOCKED, "Le statut de l'établissement ne permet pas cette modification.");
     }
+
+    /** F-ADM-01. */
+    public long countActive() {
+        return parkings.countActive();
+    }
 }

@@ -129,4 +129,9 @@ public class UserService {
     public Optional<User> findByPhone(String phone) {
         return users.findByPhone(phone);
     }
+
+    /** F-ADM-01. */
+    public long countNewClients(java.time.Instant from, java.time.Instant to) {
+        return users.countNewClients(from, to);
+    }
 }

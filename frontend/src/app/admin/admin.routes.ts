@@ -56,6 +56,26 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./finances/refunds').then((m) => m.AdminRefunds),
   },
   {
+    path: 'tableau-de-bord',
+    loadComponent: () => import('./dashboard/dashboard').then((m) => m.AdminDashboard),
+  },
+  {
+    path: 'transactions',
+    loadComponent: () => import('./transactions/transactions').then((m) => m.AdminTransactions),
+  },
+  {
+    path: 'commissions',
+    loadComponent: () => import('./commissions/commissions').then((m) => m.AdminCommissions),
+  },
+  {
+    path: 'parametres',
+    loadComponent: () => import('./settings/settings').then((m) => m.AdminSettings),
+  },
+  {
+    path: 'journal',
+    loadComponent: () => import('./audit/audit').then((m) => m.AdminAudit),
+  },
+  {
     path: 'mesure',
     loadComponent: () =>
       import('./tracking/tracking-settings').then((m) => m.AdminTrackingSettings),

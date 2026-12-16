@@ -247,4 +247,9 @@ public class ListingService {
     private static sn.parkimarket.common.error.ApiException duplicate() {
         return ListingErrors.conflict(ListingErrors.DUPLICATE, "Ce véhicule a déjà une annonce de ce type.");
     }
+
+    /** F-ADM-01. */
+    public long countPublished() {
+        return listings.countPublished();
+    }
 }

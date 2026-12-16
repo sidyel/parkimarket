@@ -226,15 +226,29 @@ plus bas.
 
 | Étape | Contenu | État |
 | --- | --- | --- |
-| 3.15 Identité | Dépôt des pièces par le client (réservation sans chauffeur et « Mon compte »), validation par l'administrateur, validation au guichet (F-CLI-05, F-ADM-12, RG-14) | Faite, à vérifier |
-| 3.16 Administration | F-ADM-31 (en pourcentage), F-ADM-50, F-ADM-53, F-ADM-30 avec filtres et export CSV, F-ADM-01 | À faire |
+| 3.15 Identité | Dépôt des pièces par le client (réservation sans chauffeur et « Mon compte »), validation par l'administrateur, validation au guichet (F-CLI-05, F-ADM-12, RG-14) | Faite, validée le 16/12 |
+| 3.16 Administration | F-ADM-31 (en pourcentage), F-ADM-50, F-ADM-53, F-ADM-30 avec filtres et export CSV, F-ADM-01 | Faite, à vérifier |
 | 3.17 Établissement | F-PRO-15, F-PRO-60, F-PRO-30 (filtres et vue calendrier) | À faire |
-| 3.18 Argent | F-CLI-50, reçus PDF avec OpenPDF (F-CLI-24, F-PRO-34), F-PRO-61 avec commission et net en CSV et PDF, justificatifs de règlement (F-PRO-63, F-ADM-33), alerte « terminée sans encaissement sous 24 h » (8.5). La 4.6 réutilisera ces PDF | À faire |
+| 3.18 Argent | F-CLI-50, reçus PDF avec OpenPDF (F-CLI-24, F-PRO-34), F-PRO-61 avec commission et net en CSV et PDF, justificatifs de règlement (F-PRO-63, F-ADM-33) avec, sur la fiche d'un règlement, la liste des transactions qu'il a soldées (pas de choix : un règlement solde tout ce qui est ouvert), date de l'encaissement modifiable (F-PRO-34 : aujourd'hui par défaut, ni dans le futur ni avant la création de la réservation), alerte « terminée sans encaissement sous 24 h » (8.5). La 4.6 réutilisera ces PDF | À faire |
 
 Preuves de la 3.15 : `IdentityIT` (`f_cli05_anEstablishmentValidatesAtTheCounterEvenWhenTheClientUploadedNothing`,
 `f_adm12_aCounterCheckLeavesTheUploadedPiecesToTheAdministrator`,
 `rg14_theCounterRefusesALicenseExpiringBeforeTheEndAndAReservationNotConfirmed`) et le parcours `lot2.e2e.ts`, qui va
 jusqu'à « Véhicule remis » par les deux voies.
+
+Preuves de la 3.16 :
+
+| Fonctionnalité | Test |
+| --- | --- |
+| F-ADM-01 indicateurs | `AdminOverviewIT.fAdm01_*`, parcours « Administration » de `lot3.e2e.ts` |
+| F-ADM-30 transactions, filtres, export CSV | `AdminOverviewIT.fAdm30_*`, `csv.spec.ts`, même parcours |
+| F-ADM-31 taux en pourcentage | `percent.spec.ts`, même parcours (taux programmé puis retiré) |
+| F-ADM-50 paramètres | `AdminOverviewIT.fAdm50_*`, même parcours |
+| F-ADM-53 journal d'audit | `AdminOverviewIT.fAdm53_aSettingChangeShowsWhoBeforeAndAfter`, même parcours |
+| 9.3 barème d'annulation figé à la réservation | `CancellationIT.r9_3_anEstablishmentChangingItsPolicyDoesNotChangeTheTermsOfAPaidReservation`, `CancellationIT.fAdm50_changingACancellationSettingDoesNotChangeTheTermsOfAPaidReservation` |
+
+Reporté avec accord (16/12), à reprendre dans le tableau de clôture : **agrégateur de paiement réel**, avant la mise
+en production.
 
 ### Placement proposé pour le reste (remplacé par la décision ci-dessus)
 

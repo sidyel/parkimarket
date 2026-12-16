@@ -1,0 +1,137 @@
+<section class="adm" aria-labelledby="tx-title">
+  <h1 id="tx-title" class="heading-1">{{ 'adminTransactions.title' | translate }}</h1>
+  <form class="adm__filters" (ngSubmit)="load(1)">
+    <label class="adm__field">
+      <span>{{ 'adminTransactions.column.parking' | translate }}</span>
+      <select class="pm-input" name="parking" [(ngModel)]="parkingId">
+        <option value="">{{ 'adminTransactions.all' | translate }}</option>
+        @for (parking of parkings(); track parking.id) {
+          <option [value]="parking.id">{{ parking.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="adm__field">
+      <span>{{ 'adminTransactions.from' | translate }}</span>
+      <input class="pm-input" type="date" name="from" [(ngModel)]="from" />
+    </label>
+    <label class="adm__field">
+      <span>{{ 'adminTransactions.to' | translate }}</span>
+      <input class="pm-input" type="date" name="to" [(ngModel)]="to" />
+    </label>
+    <label class="adm__field">
+      <span>{{ 'adminTransactions.column.type' | translate }}</span>
+      <select class="pm-input" name="type" [(ngModel)]="type">
+        <option value="">{{ 'adminTransactions.all' | translate }}</option>
+        @for (value of types; track value) {
+          <option [value]="value">{{ 'adminTransactions.type.' + value | translate }}</option>
+        }
+      </select>
+    </label>
+    <label class="adm__field">
+      <span>{{ 'adminTransactions.column.mode' | translate }}</span>
+      <select class="pm-input" name="mode" data-filter-mode [(ngModel)]="mode">
+        <option value="">{{ 'adminTransactions.all' | translate }}</option>
+        @for (value of modes; track value) {
+          <option [value]="value">{{ 'adminTransactions.mode.' + value | translate }}</option>
+        }
+      </select>
+    </label>
+    <label class="adm__field">
+      <span>{{ 'adminTransactions.column.status' | translate }}</span>
+      <select class="pm-input" name="status" [(ngModel)]="status">
+        <option value="">{{ 'adminTransactions.all' | translate }}</option>
+        @for (value of statuses; track value) {
+          <option [value]="value">{{ 'adminTransactions.status.' + value | translate }}</option>
+        }
+      </select>
+    </label>
+    <div class="adm__actions">
+      <button pmButton variant="primary" type="submit">
+        {{ 'adminTransactions.filter' | translate }}
+      </button>
+      <button pmButton variant="secondary" type="button" [disabled]="busy()" (click)="exportCsv()">
+        {{ 'adminTransactions.export' | translate }}
+      </button>
+    </div>
+  </form>
+  @if (error(); as message) {
+    <p class="adm__error" role="alert">{{ message }}</p>
+  }
+  @if (result(); as found) {
+    <p data-transactions-total>
+      {{ 'adminTransactions.total' | translate: { count: found.total } }}
+    </p>
+    @if (found.items.length > 0) {
+      <div class="adm__scroll">
+        <table class="adm__table">
+          <thead>
+            <tr>
+              @for (
+                column of [
+                  'reference',
+                  'date',
+                  'parking',
+                  'client',
+                  'type',
+                  'mode',
+                  'status',
+                  'amount',
+                  'received',
+                  'refunded',
+                ];
+                track column
+              ) {
+                <th scope="col">{{ 'adminTransactions.column.' + column | translate }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of found.items; track row.id) {
+              <tr>
+                <th scope="row" class="adm__num">{{ row.reference }}</th>
+                <td class="adm__num">{{ row.createdAt | date: 'dd/MM/yyyy' : 'Africa/Dakar' }}</td>
+                <td>{{ row.parkingName }}</td>
+                <td>{{ row.clientName }}</td>
+                <td>{{ 'adminTransactions.type.' + row.type | translate }}</td>
+                <td>{{ 'adminTransactions.mode.' + row.mode | translate }}</td>
+                <td>{{ 'adminTransactions.status.' + row.status | translate }}</td>
+                <td class="adm__num">{{ row.amount | fcfa }}</td>
+                <td class="adm__num">{{ row.receivedAmount | fcfa }}</td>
+                <td class="adm__num">
+                  {{ row.refundedAmount ? (row.refundedAmount | fcfa) : '' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="adm__actions">
+        <button
+          pmButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          [disabled]="found.page <= 1"
+          (click)="load(found.page - 1)"
+        >
+          {{ 'adminTransactions.previous' | translate }}
+        </button>
+        <span>{{
+          'adminTransactions.page' | translate: { page: found.page, pages: pages(found) }
+        }}</span>
+        <button
+          pmButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          [disabled]="found.page >= pages(found)"
+          (click)="load(found.page + 1)"
+        >
+          {{ 'adminTransactions.next' | translate }}
+        </button>
+      </div>
+    }
+  } @else if (!error()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

@@ -130,6 +130,16 @@ public class Reservation extends BaseEntity {
     @Column(nullable = false, updatable = false)
     private int commissionRateBp;
 
+    /** 9.3 : barème d'annulation en vigueur quand le client a réservé. */
+    @Column(updatable = false)
+    private Integer cancellationWindowHours;
+
+    @Column(updatable = false)
+    private Integer cancellationBeforePercent;
+
+    @Column(updatable = false)
+    private Integer cancellationAfterPercent;
+
     @ElementCollection
     @CollectionTable(name = "reservation_options", joinColumns = @JoinColumn(name = "reservation_id"))
     @OrderColumn(name = "position")
@@ -201,6 +211,13 @@ public class Reservation extends BaseEntity {
         this.confirmationDeadline = draft.confirmationDeadline();
         this.options = new ArrayList<>(draft.options());
         this.createdByCounter = draft.createdByCounter();
+    }
+
+    /** 9.3 : fige le barème d'annulation, avant le premier enregistrement. */
+    public void freezeCancellation(CancellationScale scale) {
+        this.cancellationWindowHours = scale.windowHours();
+        this.cancellationBeforePercent = scale.beforePercent();
+        this.cancellationAfterPercent = scale.afterPercent();
     }
 
     /** 9.6 : paiement confirmé ; la confirmation est automatique ou attend l'établissement. */

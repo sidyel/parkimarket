@@ -313,7 +313,12 @@
       "seo": "Référencement",
       "finances": "Finances",
       "tracking": "Mesure",
-      "identities": "Identités"
+      "identities": "Identités",
+      "dashboard": "Tableau de bord",
+      "transactions": "Transactions",
+      "commissions": "Commissions",
+      "settings": "Paramètres",
+      "audit": "Journal"
     },
     "referentials": {
       "metaTitle": "Référentiels – ParkiMarket",
@@ -1415,5 +1420,172 @@
       "REMBOURSE": "Remboursé",
       "PARTIELLEMENT_REMBOURSE": "Partiellement remboursé"
     }
+  },
+  "adminDashboard": {
+    "metaTitle": "Tableau de bord – Administration",
+    "title": "Tableau de bord",
+    "month": "Mois",
+    "ofTheMonth": "Sur le mois",
+    "now": "En ce moment",
+    "onlineVolume": "Encaissé en ligne",
+    "cashVolume": "Encaissé en paiement direct",
+    "commissionsEarned": "Commissions gagnées",
+    "reservations": "Réservations",
+    "newClients": "Nouveaux clients",
+    "cashCommissionsUnsettled": "Commissions espèces à recevoir",
+    "activeParkings": "Établissements actifs",
+    "publishedListings": "Annonces en ligne",
+    "note": "En ligne : montants payés, moins les remboursements. Réservations : hors impayées, expirées, refusées et annulées. Les ventes apparaîtront ici avec le lot 4."
+  },
+  "adminTransactions": {
+    "metaTitle": "Transactions – Administration",
+    "title": "Transactions",
+    "all": "Tout",
+    "from": "Du",
+    "to": "Au",
+    "filter": "Filtrer",
+    "export": "Exporter en CSV",
+    "total": "Transactions trouvées : {{count}}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {{page}} sur {{pages}}",
+    "column": {
+      "reference": "Référence",
+      "date": "Date",
+      "parking": "Établissement",
+      "client": "Client",
+      "type": "Type",
+      "mode": "Mode de paiement",
+      "status": "Statut",
+      "amount": "Montant",
+      "received": "Reçu en direct",
+      "refunded": "Remboursé"
+    },
+    "type": {
+      "LOCATION": "Location",
+      "PLACE": "Place de parking",
+      "VENTE": "Vente",
+      "ABONNEMENT": "Abonnement",
+      "MISE_EN_AVANT": "Mise en avant",
+      "FRAIS": "Frais"
+    },
+    "mode": {
+      "EN_LIGNE": "En ligne",
+      "ESPECES": "Paiement direct"
+    },
+    "status": {
+      "INITIE": "Commencé",
+      "SUCCES": "Payé",
+      "ECHOUE": "Échoué",
+      "ANNULE": "Annulé",
+      "EN_ATTENTE_ESPECES": "À encaisser",
+      "ENCAISSE": "Encaissé",
+      "REMBOURSE": "Remboursé",
+      "PARTIELLEMENT_REMBOURSE": "Remboursé en partie"
+    }
+  },
+  "adminRates": {
+    "metaTitle": "Commissions – Administration",
+    "title": "Taux de commission",
+    "frozen": "Un nouveau taux vaut pour les prochaines réservations. Celles qui existent gardent leur taux.",
+    "newRate": "Nouveau taux",
+    "type": "Appliqué à",
+    "parking": "Établissement",
+    "everyone": "Tous (taux par défaut)",
+    "rate": "Taux en %",
+    "rateColumn": "Taux",
+    "cap": "Plafond en FCFA (facultatif)",
+    "date": "À partir du (facultatif, sinon tout de suite)",
+    "save": "Enregistrer le taux",
+    "saved": "Taux enregistré.",
+    "invalidRate": "Saisissez un taux entre 0 et 100, avec deux décimales au plus (par exemple 12,5).",
+    "invalidCap": "Le plafond est un montant entier en FCFA.",
+    "history": "Afficher les taux terminés",
+    "period": "Période",
+    "state": "État",
+    "capped": "plafonné à {{amount}}",
+    "remove": "Retirer",
+    "end": "Revenir au taux par défaut",
+    "confirm": "Confirmer",
+    "keep": "Ne rien changer",
+    "status": {
+      "ACTIVE": "En vigueur",
+      "SCHEDULED": "Programmé",
+      "ENDED": "Terminé"
+    },
+    "types": {
+      "LOCATION": "Location",
+      "SERVICE_FEE": "Frais de service client",
+      "VENTE": "Vente",
+      "PLACE": "Place de parking",
+      "IMPORT": "Import"
+    }
+  },
+  "adminSettings": {
+    "metaTitle": "Paramètres – Administration",
+    "title": "Paramètres",
+    "serviceFee": "Les frais de service client sont un taux :",
+    "serviceFeeLink": "les régler dans Commissions",
+    "save": "Enregistrer",
+    "saved": "Paramètres enregistrés.",
+    "group": {
+      "reservations": "Réponse des établissements",
+      "sales": "Réservation d’achat",
+      "debt": "Dette de commissions",
+      "cancellation": "Politiques d’annulation",
+      "support": "Contact de la plateforme"
+    },
+    "hint": {
+      "reservations": "Sans réponse dans ce délai, la demande de réservation expire.",
+      "sales": "Utilisé quand les ventes ouvriront (lot 4).",
+      "debt": "La relance est active. La coupure du paiement direct arrive au lot 5.",
+      "cancellation": "Un changement vaut pour les prochaines réservations. Celles qui existent gardent les conditions acceptées par le client.",
+      "support": "Affiché aux clients et aux établissements."
+    },
+    "policy": {
+      "SOUPLE": "Souple",
+      "MODEREE": "Modérée",
+      "STRICTE": "Stricte"
+    },
+    "field": {
+      "confirmationHours": "Délai de réponse, en heures",
+      "holdHours": "Durée de blocage du véhicule, en heures",
+      "maxHoldHours": "Durée maximale qu’un établissement peut choisir, en heures",
+      "debtReminderDays": "Relance après, en jours",
+      "debtMaxAmount": "Coupure du paiement direct au-delà de, en FCFA",
+      "debtMaxDays": "Coupure du paiement direct après, en jours",
+      "defaultPolicy": "Politique d’un établissement qui n’a rien choisi",
+      "soupleWindow": "Souple : délai avant le début, en heures",
+      "soupleBefore": "Souple : % remboursé avant ce délai",
+      "soupleAfter": "Souple : % remboursé après",
+      "modereeWindow": "Modérée : délai avant le début, en heures",
+      "modereeBefore": "Modérée : % remboursé avant ce délai",
+      "modereeAfter": "Modérée : % remboursé après",
+      "stricteWindow": "Stricte : délai avant le début, en heures",
+      "stricteBefore": "Stricte : % remboursé avant ce délai",
+      "stricteAfter": "Stricte : % remboursé après",
+      "supportPhone": "Téléphone",
+      "supportEmail": "E-mail"
+    }
+  },
+  "adminAudit": {
+    "metaTitle": "Journal – Administration",
+    "title": "Journal d’audit",
+    "action": "Action",
+    "entity": "Objet",
+    "from": "Du",
+    "to": "Au",
+    "filter": "Filtrer",
+    "empty": "Aucune action ne correspond.",
+    "when": "Quand",
+    "who": "Qui",
+    "values": "Détail",
+    "show": "Voir",
+    "before": "Avant",
+    "after": "Après",
+    "system": "Automatique",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {{page}} sur {{pages}}"
   }
 }

@@ -151,6 +151,7 @@ public class ReservationService {
     private final PaymentService payments;
     private final UserService users;
     private final ReservationDeadlines deadlines;
+    private final CancellationScales cancellationScales;
     private final Clock clock;
 
     public Reservation create(NewReservation request) {
@@ -236,6 +237,7 @@ public class ReservationService {
                 confirmationDeadline,
                 options,
                 false));
+        reservation.freezeCancellation(cancellationScales.current(listing.getParkingId()));
         if (request.attribution() != null) {
             reservation.attribution(
                     request.attribution().utmSource(),

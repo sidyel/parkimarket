@@ -1,0 +1,143 @@
+<section class="adm" aria-labelledby="rates-title">
+  <h1 id="rates-title" class="heading-1">{{ 'adminRates.title' | translate }}</h1>
+  <p class="adm__muted">{{ 'adminRates.frozen' | translate }}</p>
+  @if (error(); as message) {
+    <p class="adm__error" role="alert">{{ message }}</p>
+  }
+  @if (saved()) {
+    <p class="adm__ok" role="status">{{ 'adminRates.saved' | translate }}</p>
+  }
+  <form class="adm__card adm__narrow" (ngSubmit)="create()">
+    <h2 class="heading-3">{{ 'adminRates.newRate' | translate }}</h2>
+    <label class="adm__field">
+      <span>{{ 'adminRates.type' | translate }}</span>
+      <select class="pm-input" name="type" [(ngModel)]="type">
+        @for (value of types; track value) {
+          <option [value]="value">{{ 'adminRates.types.' + value | translate }}</option>
+        }
+      </select>
+    </label>
+    <label class="adm__field">
+      <span>{{ 'adminRates.parking' | translate }}</span>
+      <select class="pm-input" name="parking" data-rate-parking [(ngModel)]="parkingId">
+        <option value="">{{ 'adminRates.everyone' | translate }}</option>
+        @for (parking of parkings(); track parking.id) {
+          <option [value]="parking.id">{{ parking.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="adm__field">
+      <span>{{ 'adminRates.rate' | translate }}</span>
+      <input class="pm-input" name="rate" inputmode="decimal" data-rate-input [(ngModel)]="rate" />
+    </label>
+    @if (type === 'VENTE') {
+      <label class="adm__field">
+        <span>{{ 'adminRates.cap' | translate }}</span>
+        <input class="pm-input" name="cap" inputmode="numeric" [(ngModel)]="cap" />
+      </label>
+    }
+    <label class="adm__field">
+      <span>{{ 'adminRates.date' | translate }}</span>
+      <input class="pm-input" type="date" name="date" [(ngModel)]="date" />
+    </label>
+    <div class="adm__actions">
+      <button pmButton variant="primary" type="submit" [disabled]="busy() || !rate.trim()">
+        {{ 'adminRates.save' | translate }}
+      </button>
+    </div>
+  </form>
+  <label class="adm__actions">
+    <input
+      type="checkbox"
+      name="history"
+      [ngModel]="history()"
+      (ngModelChange)="toggleHistory($event)"
+    />
+    <span>{{ 'adminRates.history' | translate }}</span>
+  </label>
+  @if (rates(); as list) {
+    <div class="adm__scroll">
+      <table class="adm__table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'adminRates.type' | translate }}</th>
+            <th scope="col">{{ 'adminRates.parking' | translate }}</th>
+            <th scope="col">{{ 'adminRates.rateColumn' | translate }}</th>
+            <th scope="col">{{ 'adminRates.period' | translate }}</th>
+            <th scope="col">{{ 'adminRates.state' | translate }}</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of list; track item.id) {
+            <tr data-rate-row>
+              <th scope="row">{{ 'adminRates.types.' + item.transactionType | translate }}</th>
+              <td>{{ item.parkingName || ('adminRates.everyone' | translate) }}</td>
+              <td class="adm__num">
+                {{ percent(item.rateBp) }}
+                @if (item.cap) {
+                  <div class="adm__muted">
+                    {{ 'adminRates.capped' | translate: { amount: (item.cap | fcfa) } }}
+                  </div>
+                }
+              </td>
+              <td>
+                {{ item.validFrom | date: 'dd/MM/yyyy' : 'Africa/Dakar' }}
+                @if (item.validTo) {
+                  &ndash; {{ item.validTo | date: 'dd/MM/yyyy' : 'Africa/Dakar' }}
+                }
+              </td>
+              <td>
+                <pm-badge [variant]="item.status === 'ACTIVE' ? 'verified' : 'pending'">{{
+                  'adminRates.status.' + item.status | translate
+                }}</pm-badge>
+              </td>
+              <td>
+                @if (removable(item)) {
+                  @if (removing() === item.id) {
+                    <div class="adm__actions">
+                      <button
+                        pmButton
+                        variant="secondary"
+                        size="sm"
+                        type="button"
+                        [disabled]="busy()"
+                        (click)="remove(item)"
+                      >
+                        {{ 'adminRates.confirm' | translate }}
+                      </button>
+                      <button
+                        pmButton
+                        variant="ghost"
+                        size="sm"
+                        type="button"
+                        (click)="removing.set(null)"
+                      >
+                        {{ 'adminRates.keep' | translate }}
+                      </button>
+                    </div>
+                  } @else {
+                    <button
+                      pmButton
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      (click)="removing.set(item.id)"
+                    >
+                      {{
+                        (item.status === 'SCHEDULED' ? 'adminRates.remove' : 'adminRates.end')
+                          | translate
+                      }}
+                    </button>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!error()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

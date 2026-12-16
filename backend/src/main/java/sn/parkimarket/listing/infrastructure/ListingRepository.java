@@ -33,4 +33,9 @@ public interface ListingRepository extends JpaRepository<Listing, UUID> {
     boolean isVisible(@Param("id") UUID id);
 
     Optional<Listing> findByShortCodeAndDeletedAtIsNull(String shortCode);
+
+    @org.springframework.data.jpa.repository.Query(
+            value = "select count(*) from listings where status = 'PUBLIEE' and deleted_at is null",
+            nativeQuery = true)
+    long countPublished();
 }

@@ -33,4 +33,9 @@ public interface ParkingRepository extends JpaRepository<Parking, UUID> {
                    OR lower(p.rccm) LIKE :text ESCAPE '!')
             """)
     Page<Parking> search(@Param("text") String text, @Param("status") ParkingStatus status, Pageable page);
+
+    @org.springframework.data.jpa.repository.Query(
+            value = "select count(*) from parkings where status = 'VALIDE' and deleted_at is null",
+            nativeQuery = true)
+    long countActive();
 }

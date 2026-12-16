@@ -56,4 +56,12 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     /** @param email en minuscules */
     @Query("select u from User u where u.emailVerified = true and lower(u.email) = :email")
     Optional<User> findByVerifiedEmail(@Param("email") String email);
+
+    @org.springframework.data.jpa.repository.Query(
+            value =
+                    "select count(*) from users u where u.created_at >= :from and u.created_at < :to and u.deleted_at is null and exists (select 1 from user_roles r where r.user_id = u.id and r.role = 'CLIENT')",
+            nativeQuery = true)
+    long countNewClients(
+            @org.springframework.data.repository.query.Param("from") java.time.Instant from,
+            @org.springframework.data.repository.query.Param("to") java.time.Instant to);
 }

@@ -13,4 +13,8 @@ describe('Export CSV (F-PRO-61)', () => {
     expect(csv).toContain('R-1;75000\r\n');
     expect(csv).toContain('"À ""voir""; vite";0\r\n');
   });
+
+  it('neutralise une valeur qui serait lue comme une formule, sans toucher aux nombres', () => {
+    expect(toCsv(['a', 'b'], [['=1+1', -5]])).toContain("'=1+1;-5");
+  });
 });

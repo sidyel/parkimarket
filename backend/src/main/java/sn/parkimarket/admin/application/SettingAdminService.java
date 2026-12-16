@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,8 @@ public class SettingAdminService {
     static final List<String> MANAGED_ELSEWHERE = List.of("feature.", "seo.");
 
     private static final int MAX_TEXT = 2_000;
+
+    private static final Set<String> CANCELLATION_POLICIES = Set.of("SOUPLE", "MODEREE", "STRICTE");
 
     public record Entry(String key, String value, SettingType type, String description) {}
 
@@ -88,6 +91,12 @@ public class SettingAdminService {
         };
         if (!valid) {
             throw invalid("Valeur refusée pour " + key + " (" + setting.getType() + ").");
+        }
+        if (key.endsWith("_percent") && new BigDecimal(value).compareTo(BigDecimal.valueOf(100)) > 0) {
+            throw invalid("Un pourcentage ne peut pas dépasser 100 : " + key);
+        }
+        if (key.equals("rental.default_cancellation_policy") && !CANCELLATION_POLICIES.contains(value)) {
+            throw invalid("Politique d'annulation inconnue : " + value);
         }
     }
 

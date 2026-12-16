@@ -17,14 +17,19 @@ export class AdminLayout {
 
   protected readonly links = [
     { path: '/admin/a-traiter', label: 'admin.nav.inbox' },
+    { path: '/admin/tableau-de-bord', label: 'admin.nav.dashboard' },
     { path: '/admin/etablissements', label: 'admin.nav.parkings' },
+    { path: '/admin/transactions', label: 'admin.nav.transactions' },
     { path: '/admin/finances', label: 'admin.nav.finances' },
+    { path: '/admin/commissions', label: 'admin.nav.commissions' },
     { path: '/admin/referentiels', label: 'admin.nav.referentials' },
     { path: '/admin/utilisateurs', label: 'admin.nav.users' },
     { path: '/admin/identites', label: 'admin.nav.identities' },
     { path: '/admin/referencement', label: 'admin.nav.seo' },
     { path: '/admin/mesure', label: 'admin.nav.tracking' },
     { path: '/admin/modules', label: 'admin.nav.modules' },
+    { path: '/admin/parametres', label: 'admin.nav.settings' },
+    { path: '/admin/journal', label: 'admin.nav.audit' },
   ];
 
   protected signOut(): void {
