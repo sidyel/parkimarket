@@ -16,12 +16,20 @@ import sn.parkimarket.admin.infrastructure.AdminAlertRepository;
 public class AdminAlertService {
 
     private final AdminAlertRepository alerts;
+    private final java.time.Clock clock;
 
     /** Une seule alerte ouverte par type et par élément : la rouvrir ne la double pas. */
     public void open(String type, String entityType, UUID entityId, UUID parkingId, String detail) {
         if (!alerts.existsByTypeAndEntityIdAndResolvedAtIsNull(type, entityId)) {
             alerts.save(new AdminAlert(type, entityType, entityId, parkingId, detail));
         }
+    }
+
+    /** L'alerte ouverte de ce type pour cet élément est traitée. */
+    public void resolve(String type, UUID entityId) {
+        alerts.findByTypeAndEntityIdAndResolvedAtIsNull(type, entityId)
+                .ifPresent(alert -> alert.resolve(
+                        sn.parkimarket.common.security.CurrentUser.id().orElse(null), clock.instant()));
     }
 
     @Transactional(readOnly = true)

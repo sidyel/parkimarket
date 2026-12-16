@@ -39,6 +39,9 @@ public record ReservationResponse(
         @Schema(description = "Heure limite de réponse de l'établissement (RG-18)")
         Instant confirmationDeadline,
 
+        @Schema(description = "BLOQUES, LIBERES ou REMBOURSES ; vide sans paiement en ligne (8.7)")
+        String fundsState,
+
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Option> options) {
 
     @Schema(name = "ReservationOption")
@@ -50,6 +53,10 @@ public record ReservationResponse(
             long amount) {}
 
     public static ReservationResponse of(Reservation reservation) {
+        return of(reservation, null);
+    }
+
+    public static ReservationResponse of(Reservation reservation, String fundsState) {
         return new ReservationResponse(
                 reservation.getId(),
                 reservation.getReference(),
@@ -70,6 +77,7 @@ public record ReservationResponse(
                 reservation.getPaymentExpiresAt(),
                 reservation.getOnlineAmount(),
                 reservation.getConfirmationDeadline(),
+                fundsState,
                 reservation.getOptions().stream()
                         .map(option -> new Option(option.name(), option.amount()))
                         .toList());

@@ -190,10 +190,12 @@ public class Payment extends BaseEntity {
         this.status = PaymentStatus.ANNULE;
     }
 
-    public void refunded() {
-        if (status != PaymentStatus.SUCCES) {
-            throw new IllegalStateException("Transition refusée : " + status + " vers " + PaymentStatus.REMBOURSE);
+    /** Un remboursement a abouti : total quand tout est rendu, partiel sinon (9.6). */
+    public void refunded(boolean fully) {
+        if (status != PaymentStatus.SUCCES && status != PaymentStatus.PARTIELLEMENT_REMBOURSE) {
+            throw new IllegalStateException(
+                    "Transition refusée : " + status + " vers " + (fully ? "REMBOURSE" : "PARTIELLEMENT_REMBOURSE"));
         }
-        this.status = PaymentStatus.REMBOURSE;
+        this.status = fully ? PaymentStatus.REMBOURSE : PaymentStatus.PARTIELLEMENT_REMBOURSE;
     }
 }

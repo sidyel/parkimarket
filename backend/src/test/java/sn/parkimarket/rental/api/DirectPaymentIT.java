@@ -259,9 +259,9 @@ class DirectPaymentIT {
 
     @Test
     void rg18_withoutAnAnswerWithin24HoursTheReservationExpiresAndTheDepositIsRefunded() throws Exception {
-        manualConfirmation();
+        policy(false, 30);
         // Mode mixte : acompte payé en ligne, puis l'établissement ne répond pas.
-        String reservation = reserve("MIXTE", 0, 30);
+        String reservation = reserve("MIXTE", 0);
         String reference = pay(token(CLIENT), reservation, "cle-direct-001");
         webhook(gateway.succeed(providerRef(reference)));
         assertThat(statusOf(reservation)).isEqualTo("EN_ATTENTE_CONFIRMATION");
@@ -314,7 +314,8 @@ class DirectPaymentIT {
     @Test
     void f_cli22_inMixedModeTheDepositIsPaidOnlineAndTheBalanceDirectly() throws Exception {
         // 5 % de 75 000 = 3 750 d'acompte ; commission de 7 500 : 3 750 retenus sur l'acompte, 3 750 dus.
-        String reservation = reserve("MIXTE", 0, 5);
+        policy(null, 5);
+        String reservation = reserve("MIXTE", 0);
         long fee = count("SELECT service_fee FROM reservations");
         assertThat(statusOf(reservation)).isEqualTo("EN_ATTENTE_PAIEMENT");
         assertThat(count("SELECT online_amount FROM reservations")).isEqualTo(3_750 + fee);
@@ -345,7 +346,8 @@ class DirectPaymentIT {
 
     @Test
     void f_cli22_aLargeDepositCoversTheWholeCommissionSoNothingIsDue() throws Exception {
-        String reservation = reserve("MIXTE", 0, 40);
+        policy(null, 40);
+        String reservation = reserve("MIXTE", 0);
         webhook(gateway.succeed(providerRef(pay(token(CLIENT), reservation, "cle-direct-003"))));
         cash(token(OWNER), reservation, 45_000).andExpect(status().isOk());
         assertThat(count("SELECT count(*) FROM commissions")).isZero();
@@ -384,8 +386,9 @@ class DirectPaymentIT {
         book(client, "ESPECES", 0, null)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DEPOSIT_REQUIRED"));
-        // Mode mixte : l'acompte ne descend pas sous le minimum (30 %), même si le client en propose moins.
-        book(client, "MIXTE", 0, 10).andExpect(status().isCreated());
+        // Mode mixte : l'acompte est le minimum pour un client absent deux fois (30 %), non choisi par le client.
+        policy(null, null);
+        book(client, "MIXTE", 0, null).andExpect(status().isCreated());
         long base = count("SELECT total_amount - service_fee FROM reservations");
         assertThat(count("SELECT online_amount - service_fee FROM reservations"))
                 .isEqualTo(base * 30 / 100);
@@ -403,22 +406,20 @@ class DirectPaymentIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"directDepositPercent\":60}"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(put("/api/v1/owner/parkings/" + parking + "/rental-policy")
-                        .header(HttpHeaders.AUTHORIZATION, ownerToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"directDepositPercent\":20}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.directDepositPercent").value(20));
-
         String client = token(CLIENT);
+        // Sans acompte exigé, le mode mixte n'est pas proposé.
+        book(client, "MIXTE", 0, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MIXED_NOT_AVAILABLE"));
+
+        policy(null, 20);
         book(client, "ESPECES", 0, null)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DEPOSIT_REQUIRED"));
-        book(client, "MIXTE", 0, 10).andExpect(status().isCreated());
+        book(client, "MIXTE", 0, null).andExpect(status().isCreated());
         long base = count("SELECT total_amount - service_fee FROM reservations");
         assertThat(count("SELECT online_amount - service_fee FROM reservations"))
                 .isEqualTo(base * 20 / 100);
-        book(client, "MIXTE", 10, 100).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -612,10 +613,18 @@ class DirectPaymentIT {
 
     /** Confirmation manuelle : l'établissement répond à chaque réservation (F-PRO-05). */
     private void manualConfirmation() throws Exception {
+        policy(false, null);
+    }
+
+    /** Politique de l'établissement : confirmation manuelle ou non, acompte exigé pour le paiement direct. */
+    private void policy(Boolean autoConfirm, Integer deposit) throws Exception {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("autoConfirm", autoConfirm);
+        body.put("directDepositPercent", deposit);
         mvc.perform(put("/api/v1/owner/parkings/" + parking + "/rental-policy")
                         .header(HttpHeaders.AUTHORIZATION, token(OWNER))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"autoConfirm\":false}"))
+                        .content(json.writeValueAsString(body)))
                 .andExpect(status().isOk());
     }
 

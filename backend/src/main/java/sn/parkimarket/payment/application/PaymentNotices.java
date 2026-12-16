@@ -23,20 +23,21 @@ class PaymentNotices {
     private final MessageSource messages;
 
     void reinstated(Payment payment, String description) {
-        send(payment, "PAYMENT_LATE_REINSTATED", "payment.reinstated", description);
+        send(payment, payment.getAmount(), "PAYMENT_LATE_REINSTATED", "payment.reinstated", description);
     }
 
-    void refunded(Payment payment, sn.parkimarket.payment.domain.RefundReason reason, boolean done) {
+    void refunded(Payment payment, long amount, sn.parkimarket.payment.domain.RefundReason reason, boolean done) {
         send(
                 payment,
+                amount,
                 done ? "PAYMENT_AUTO_REFUNDED" : "PAYMENT_REFUND_PENDING",
                 done ? reason.noticeKey() : "payment.refund_pending",
                 "");
     }
 
-    private void send(Payment payment, String type, String key, String description) {
+    private void send(Payment payment, long value, String type, String key, String description) {
         User payer = users.findById(payment.getPayerId()).orElseThrow();
-        String amount = NumberFormat.getIntegerInstance(Locale.FRANCE).format(payment.getAmount()) + " FCFA";
+        String amount = NumberFormat.getIntegerInstance(Locale.FRANCE).format(value) + " FCFA";
         notifications.send(new Notice(
                 payer.getId(),
                 type,

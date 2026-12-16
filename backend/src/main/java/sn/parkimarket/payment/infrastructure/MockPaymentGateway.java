@@ -31,7 +31,7 @@ public class MockPaymentGateway implements PaymentGateway {
     /** Corps et signature d'un événement, tels que l'agrégateur les enverrait. */
     public record SignedEvent(String eventId, byte[] body, String signature) {}
 
-    private record State(String reference, long amount, Status status, boolean refunded) {}
+    private record State(String reference, long amount, Status status, long refundedTotal) {}
 
     private final Map<String, State> payments = new ConcurrentHashMap<>();
     private final byte[] secret;
@@ -56,7 +56,7 @@ public class MockPaymentGateway implements PaymentGateway {
     @Override
     public Checkout initiate(Request request) {
         String providerRef = "MOCK-" + UUID.randomUUID();
-        payments.put(providerRef, new State(request.reference(), request.amount(), Status.PENDING, false));
+        payments.put(providerRef, new State(request.reference(), request.amount(), Status.PENDING, 0L));
         return new Checkout(providerRef, "/mock-paiement/" + providerRef);
     }
 
@@ -90,10 +90,15 @@ public class MockPaymentGateway implements PaymentGateway {
     @Override
     public RefundResult refund(String providerRef, long amount, String reference) {
         State state = payments.get(providerRef);
-        if (state == null || state.status() != Status.SUCCESS || state.refunded()) {
+        if (state == null
+                || state.status() != Status.SUCCESS
+                || amount <= 0
+                || state.refundedTotal() + amount > state.amount()) {
             return new RefundResult(false, null);
         }
-        payments.put(providerRef, new State(state.reference(), state.amount(), state.status(), true));
+        payments.put(
+                providerRef,
+                new State(state.reference(), state.amount(), state.status(), state.refundedTotal() + amount));
         return new RefundResult(true, "MOCK-RF-" + UUID.randomUUID());
     }
 
@@ -115,7 +120,7 @@ public class MockPaymentGateway implements PaymentGateway {
 
     public boolean refunded(String providerRef) {
         State state = payments.get(providerRef);
-        return state != null && state.refunded();
+        return state != null && state.refundedTotal() > 0;
     }
 
     /** Signe un corps quelconque : pour fabriquer des événements d'essai valides. */
@@ -131,7 +136,7 @@ public class MockPaymentGateway implements PaymentGateway {
 
     private SignedEvent set(String providerRef, Status status) {
         State state = payments.get(providerRef);
-        payments.put(providerRef, new State(state.reference(), state.amount(), status, state.refunded()));
+        payments.put(providerRef, new State(state.reference(), state.amount(), status, state.refundedTotal()));
         return event(state.reference(), providerRef, state.amount(), status);
     }
 

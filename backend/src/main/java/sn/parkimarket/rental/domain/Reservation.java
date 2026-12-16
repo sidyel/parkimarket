@@ -145,9 +145,17 @@ public class Reservation extends BaseEntity {
     /** Heure limite de réponse de l'établissement en confirmation manuelle (RG-18). */
     private Instant confirmationDeadline;
 
+    /** « Véhicule remis » (8.7) et « Véhicule rendu ». */
+    private Instant handedOverAt;
+
+    private Instant returnedAt;
+
     private Instant cancelledAt;
 
     private String cancelReason;
+
+    /** CLIENT ou PARKING (RG-20). */
+    private String cancelledBy;
 
     @Column(nullable = false, updatable = false)
     private boolean createdByCounter;
@@ -217,6 +225,47 @@ public class Reservation extends BaseEntity {
     public void markNoShow() {
         require(ReservationStatus.CONFIRMEE, "confirmée");
         this.status = ReservationStatus.NON_PRESENTE;
+    }
+
+    /** F-PRO-32 : la remise du véhicule commence la location. */
+    public void handOver(Instant when) {
+        require(ReservationStatus.CONFIRMEE, "confirmée");
+        this.status = ReservationStatus.EN_COURS;
+        this.handedOverAt = when;
+    }
+
+    /** « Véhicule rendu », ou terminée d'office quand le délai de libération des fonds est passé. */
+    public void complete(Instant when, boolean automatic) {
+        require(ReservationStatus.EN_COURS, "en cours");
+        this.status = ReservationStatus.TERMINEE;
+        if (!automatic) {
+            this.returnedAt = when;
+        }
+    }
+
+    /** 9.3 : annulation par le client, tant que la location n'a pas commencé. */
+    public void cancelByClient(String reason, Instant when) {
+        if (status != ReservationStatus.EN_ATTENTE_PAIEMENT
+                && status != ReservationStatus.EN_ATTENTE_CONFIRMATION
+                && status != ReservationStatus.CONFIRMEE) {
+            throw new IllegalStateException("Transition refusée : " + status + " ne peut pas être annulée");
+        }
+        cancel(ReservationStatus.ANNULEE_CLIENT, "CLIENT", reason, when);
+    }
+
+    /** RG-20 : annulation par l'établissement d'une réservation confirmée. */
+    public void cancelByParking(String reason, Instant when) {
+        require(ReservationStatus.CONFIRMEE, "confirmée");
+        cancel(ReservationStatus.ANNULEE_PARKING, "PARKING", reason, when);
+    }
+
+    private void cancel(ReservationStatus target, String by, String reason, Instant when) {
+        this.status = target;
+        this.cancelledBy = by;
+        this.cancelReason = reason;
+        this.cancelledAt = when;
+        this.paymentExpiresAt = null;
+        this.confirmationDeadline = null;
     }
 
     /** Base de la commission : le total sans les frais de service (8.1). */

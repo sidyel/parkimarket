@@ -79,6 +79,47 @@ public class Commission extends BaseEntity {
         this.direction = direction;
     }
 
+    /** Commission retenue par la plateforme à la libération des fonds : déjà encaissée, donc réglée (8.7). */
+    public static Commission retained(
+            UUID parkingId,
+            UUID ownerId,
+            String transactionType,
+            UUID transactionId,
+            long baseAmount,
+            int rateBp,
+            long amount) {
+        Commission commission = new Commission(
+                parkingId,
+                ownerId,
+                transactionType,
+                transactionId,
+                null,
+                baseAmount,
+                rateBp,
+                amount,
+                CommissionDirection.RETENUE);
+        commission.status = CommissionStatus.REGLEE;
+        return commission;
+    }
+
+    /** Soldée par un règlement (F-ADM-33) : `A_REGLER` vers `REGLEE`. */
+    public void settle(UUID settlement) {
+        if (status != CommissionStatus.A_REGLER) {
+            throw new IllegalStateException("Transition refusée : " + status + " vers " + CommissionStatus.REGLEE);
+        }
+        this.status = CommissionStatus.REGLEE;
+        this.settlementId = settlement;
+    }
+
+    /** Règlement corrigé par un règlement inverse : la commission redevient due. */
+    public void reopen() {
+        if (status != CommissionStatus.REGLEE || settlementId == null) {
+            throw new IllegalStateException("Transition refusée : " + status + " vers " + CommissionStatus.A_REGLER);
+        }
+        this.status = CommissionStatus.A_REGLER;
+        this.settlementId = null;
+    }
+
     public boolean isBlocked() {
         return blockedAt != null;
     }

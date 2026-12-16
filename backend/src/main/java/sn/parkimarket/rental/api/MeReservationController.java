@@ -4,8 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -39,6 +37,8 @@ import sn.parkimarket.rental.domain.PaymentMode;
 public class MeReservationController {
 
     private final ReservationService reservations;
+    private final sn.parkimarket.rental.application.FundsReleaseService funds;
+    private final sn.parkimarket.rental.application.ReservationCancellationService cancellation;
 
     @Schema(name = "CreateReservationRequest")
     public record CreateRequest(
@@ -64,10 +64,7 @@ public class MeReservationController {
             @Schema(
                     description = "EN_LIGNE, ESPECES (paiement direct) ou MIXTE (acompte en ligne, solde direct) ;"
                             + " en ligne si omis et ouvert")
-            PaymentMode paymentMode,
-
-            @Schema(description = "Mode mixte : part du total payée en ligne, en %") @Min(1) @Max(99)
-            Integer depositPercent) {}
+            PaymentMode paymentMode) {}
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
@@ -83,13 +80,47 @@ public class MeReservationController {
                 request.paymentMode(),
                 request.driverBirthDate(),
                 request.licenseDate(),
-                request.depositPercent())));
+                null)));
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getMyReservation")
     public ReservationResponse get(@PathVariable UUID id) {
-        return ReservationResponse.of(reservations.own(user(), id));
+        var reservation = reservations.own(user(), id);
+        return ReservationResponse.of(reservation, funds.fundsState(reservation));
+    }
+
+    @Schema(name = "CancelRequest")
+    public record CancelRequest(
+            @Schema(description = "Facultatif") @jakarta.validation.constraints.Size(max = 300)
+            String reason) {}
+
+    @Schema(name = "CancellationQuote")
+    public record CancellationQuote(
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "Part remboursée des sommes payées en ligne")
+            int refundPercent,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "FCFA")
+            long refundAmount) {}
+
+    @GetMapping(value = "/{id}/cancellation-quote", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getCancellationQuote", summary = "Ce que vous récupérez si vous annulez maintenant")
+    public CancellationQuote quote(@PathVariable UUID id) {
+        var quote = cancellation.quote(user(), id);
+        return new CancellationQuote(quote.refundPercent(), quote.refundAmount());
+    }
+
+    @org.springframework.web.bind.annotation.PostMapping(
+            value = "/{id}/cancel",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "cancelMyReservation")
+    public ReservationResponse cancel(
+            @PathVariable UUID id,
+            @Valid @org.springframework.web.bind.annotation.RequestBody(required = false) CancelRequest request) {
+        return ReservationResponse.of(
+                cancellation.cancelByClient(user(), id, request == null ? null : request.reason()));
     }
 
     private static UUID user() {

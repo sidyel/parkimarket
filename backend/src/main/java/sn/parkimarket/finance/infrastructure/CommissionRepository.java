@@ -15,6 +15,33 @@ public interface CommissionRepository extends JpaRepository<Commission, UUID> {
 
     List<Commission> findByTransactionId(UUID transactionId);
 
+    List<Commission> findBySettlementId(UUID settlementId);
+
+    /** Commissions dues par un propriétaire et réclamables : non réglées, non contestées. */
+    @Query("""
+            select c from Commission c
+            where c.ownerId = :owner and c.direction = 'DUE_PAR_PROPRIETAIRE'
+              and c.status = 'A_REGLER' and c.blockedAt is null
+            order by c.createdAt
+            """)
+    List<Commission> openDue(@Param("owner") UUID owner);
+
+    @Query(
+            "select coalesce(sum(c.amount), 0) from Commission c where c.transactionId = :tx and c.direction = 'RETENUE'")
+    long totalRetained(@Param("tx") UUID transactionId);
+
+    @Query("""
+            select min(c.createdAt) from Commission c
+            where c.ownerId = :owner and c.direction = 'DUE_PAR_PROPRIETAIRE' and c.status = 'A_REGLER'
+            """)
+    java.time.Instant oldestDue(@Param("owner") UUID owner);
+
+    @Query("""
+            select distinct c.ownerId from Commission c
+            where c.direction = 'DUE_PAR_PROPRIETAIRE' and c.status = 'A_REGLER'
+            """)
+    List<UUID> ownersWithOpenCommissions();
+
     @Query("""
             select coalesce(sum(c.amount), 0) from Commission c
             where c.ownerId = :owner and c.direction = :direction and c.status = :status

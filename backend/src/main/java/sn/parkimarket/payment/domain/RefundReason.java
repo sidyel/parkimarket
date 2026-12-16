@@ -4,7 +4,10 @@ package sn.parkimarket.payment.domain;
 public enum RefundReason {
     LATE_PAYMENT("Paiement reçu après l'expiration : dates plus disponibles", "payment.refunded"),
     NOT_ANSWERED("Sans réponse de l'établissement dans le délai", "payment.refunded_unanswered"),
-    REFUSED("Réservation refusée par l'établissement", "payment.refunded_refused");
+    REFUSED("Réservation refusée par l'établissement", "payment.refunded_refused"),
+    CANCELLED_BY_CLIENT("Annulation par le client", "payment.refunded_cancelled"),
+    CANCELLED_BY_PARKING("Annulation par l'établissement", "payment.refunded_parking"),
+    MANUAL("Remboursement décidé par l'administrateur", "payment.refunded_manual");
 
     private final String label;
     private final String noticeKey;

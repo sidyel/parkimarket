@@ -10,5 +10,7 @@ public interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
 
     boolean existsByTypeAndEntityIdAndResolvedAtIsNull(String type, UUID entityId);
 
+    java.util.Optional<AdminAlert> findByTypeAndEntityIdAndResolvedAtIsNull(String type, UUID entityId);
+
     Page<AdminAlert> findByResolvedAtIsNullOrderByCreatedAtDesc(Pageable pageable);
 }

@@ -65,7 +65,7 @@ public class ReservationService {
     public static final String LICENSE_EXPIRED = "LICENSE_EXPIRED";
     public static final String CASH_NOT_ACCEPTED = "CASH_NOT_ACCEPTED";
     public static final String DEPOSIT_REQUIRED = "DEPOSIT_REQUIRED";
-    public static final String INVALID_DEPOSIT = "INVALID_DEPOSIT";
+    public static final String MIXED_NOT_AVAILABLE = "MIXED_NOT_AVAILABLE";
 
     /**
      * @param start heure saisie à Dakar (RG-02)
@@ -281,6 +281,12 @@ public class ReservationService {
                     DEPOSIT_REQUIRED,
                     "Un acompte de " + required + " % est exigé : choisissez le mode mixte.");
         }
+        if (mode == PaymentMode.MIXTE && required == 0) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    MIXED_NOT_AVAILABLE,
+                    "Le mode mixte n'est proposé que lorsqu'un acompte est exigé.");
+        }
         return mode;
     }
 
@@ -297,14 +303,8 @@ public class ReservationService {
         if (mode != PaymentMode.MIXTE) {
             return 0;
         }
-        int required = requiredDepositPercent(request.clientId(), policy);
-        int chosen = request.depositPercent() != null
-                ? request.depositPercent()
-                : Math.max(required, settings.getInt("payment.default_deposit_percent"));
-        if (chosen < 1 || chosen > 99) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, INVALID_DEPOSIT, "L'acompte doit être entre 1 et 99 %.");
-        }
-        return Math.max(chosen, required);
+        // Le client ne choisit pas : l'acompte est le minimum exigé (établissement, ou client absent deux fois).
+        return requiredDepositPercent(request.clientId(), policy);
     }
 
     /** Le total en ligne ; en mode mixte, l'acompte sur la base de commission plus les frais de service ; sinon rien. */

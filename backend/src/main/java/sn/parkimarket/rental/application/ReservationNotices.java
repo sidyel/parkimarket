@@ -37,6 +37,32 @@ class ReservationNotices {
         toClient(reservation, "RESERVATION_UNANSWERED", "reservation.unanswered", reservation.getReference());
     }
 
+    /** 9.3 : le client annule, l'établissement est prévenu. */
+    void cancelledByClient(Reservation reservation, long refunded) {
+        toClient(
+                reservation,
+                "RESERVATION_CANCELLED",
+                "reservation.cancelled_client",
+                reservation.getReference(),
+                amount(refunded));
+        send(
+                parkings.ownerOf(reservation.getParkingId()),
+                "RESERVATION_CANCELLED",
+                "reservation.cancelled_by_client",
+                "/espace/reservations",
+                reservation.getReference());
+    }
+
+    /** RG-20 : l'établissement annule, le client est remboursé à 100 %. */
+    void cancelledByParking(Reservation reservation, long refunded) {
+        toClient(
+                reservation,
+                "RESERVATION_CANCELLED",
+                "reservation.cancelled_parking",
+                reservation.getReference(),
+                amount(refunded));
+    }
+
     /** Étape 5 de 8.4 : « Avez-vous bien payé X FCFA ? » */
     void cashReceived(Reservation reservation, long amount) {
         toClient(

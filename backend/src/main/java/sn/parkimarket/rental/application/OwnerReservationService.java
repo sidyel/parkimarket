@@ -42,6 +42,8 @@ public class OwnerReservationService {
     private final PaymentService payments;
     private final CommissionService commissions;
     private final UserService users;
+    private final sn.parkimarket.user.application.IdentityService identity;
+    private final FundsReleaseService funds;
     private final SettingService settings;
     private final ReservationNotices notices;
     private final Clock clock;
@@ -104,6 +106,26 @@ public class OwnerReservationService {
         if (due > 0) {
             notices.commissionDue(reservation, due);
         }
+        return ready(reservation);
+    }
+
+    /**
+     * F-PRO-32 : « Véhicule remis ». Sans chauffeur, l'identité du client doit être validée par la plateforme ou au
+     * guichet de cet établissement (RG-14) ; la remise ne se fait pas sans.
+     */
+    public Reservation handOver(UUID ownerId, UUID reservationId) {
+        Reservation reservation = owned(ownerId, reservationId);
+        if (!reservation.isWithChauffeur()) {
+            identity.requireVerified(reservation.getClientId(), reservation.getParkingId());
+        }
+        transition(() -> reservation.handOver(clock.instant()));
+        return ready(reservation);
+    }
+
+    /** F-PRO-33 : « Véhicule rendu » termine la location et libère les fonds payés en ligne (8.7). */
+    public Reservation returned(UUID ownerId, UUID reservationId) {
+        Reservation reservation = owned(ownerId, reservationId);
+        transition(() -> funds.complete(reservation, false));
         return ready(reservation);
     }
 

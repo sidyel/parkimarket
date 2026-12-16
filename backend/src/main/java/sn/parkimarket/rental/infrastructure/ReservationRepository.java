@@ -24,6 +24,33 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             """)
     List<Reservation> dueForPaymentExpiry(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
 
+    /** 8.7 : locations en cours dont la fin prévue est dépassée de plus que le délai de libération. */
+    @Query("""
+            select r from Reservation r
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_COURS and r.endAt <= :cutoff
+            order by r.endAt
+            """)
+    List<Reservation> dueForAutoRelease(@Param("cutoff") Instant cutoff, org.springframework.data.domain.Pageable page);
+
+    /** 8.7 : longues locations remises avant l'heure limite de la première libération. */
+    @Query("""
+            select r from Reservation r
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_COURS
+              and r.days > :minDays and r.handedOverAt <= :cutoff
+            order by r.handedOverAt
+            """)
+    List<Reservation> dueForFirstRelease(
+            @Param("cutoff") Instant cutoff,
+            @Param("minDays") int minDays,
+            org.springframework.data.domain.Pageable page);
+
+    /** RG-20 : annulations par l'établissement depuis une date. */
+    @Query("""
+            select count(r) from Reservation r
+            where r.parkingId = :parking and r.cancelledBy = 'PARKING' and r.cancelledAt >= :since
+            """)
+    long countCancelledByParking(@Param("parking") UUID parking, @Param("since") Instant since);
+
     /** RG-18 : réservations dont l'établissement n'a pas répondu à temps. */
     @Query("""
             select r from Reservation r

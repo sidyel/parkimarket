@@ -64,6 +64,7 @@ public class PaymentService {
     private final sn.parkimarket.finance.application.CommissionService commissions;
     private final sn.parkimarket.admin.application.AdminAlertService alerts;
     private final sn.parkimarket.admin.application.SettingService settings;
+    private final sn.parkimarket.admin.application.AuditService audit;
     private final Clock clock;
 
     /**
@@ -187,23 +188,155 @@ public class PaymentService {
 
     /** Rembourse la totalité d'un paiement reçu quand il n'y a plus rien à acheter, et prévient le client. */
     private void refundInFull(Payment payment, RefundReason reason) {
-        Refund refund = refunds.save(new Refund(payment.getId(), payment.getAmount(), reason.label(), null));
+        refund(payment, payment.getAmount() - refundedSoFar(payment), reason.label(), reason, null);
+    }
+
+    /**
+     * Rembourse une part d'un paiement par l'agrégateur. Un refus est gardé (remboursement `ECHOUE`), le client est
+     * prévenu qu'il est en cours de traitement et l'alerte « À traiter » de l'administrateur s'ouvre (F-ADM-36).
+     */
+    private boolean refund(Payment payment, long amount, String label, RefundReason reason, UUID requestedBy) {
+        if (amount <= 0) {
+            return true;
+        }
+        long already = refundedSoFar(payment);
+        Refund refund = refunds.save(new Refund(payment.getId(), amount, label, requestedBy));
         PaymentGateway gateway = gateways.named(payment.getProvider()).orElse(null);
         boolean done = false;
         if (gateway != null) {
-            var result = gateway.refund(payment.getProviderRef(), payment.getAmount(), payment.getReference());
+            var result = gateway.refund(payment.getProviderRef(), amount, payment.getReference());
             if (result.succeeded()) {
                 refund.succeeded(result.providerRef());
-                payment.refunded();
+                payment.refunded(already + amount >= payment.getAmount());
+                alerts.resolve("REFUND_FAILED", payment.getId());
                 done = true;
             }
         }
         if (!done) {
             refund.failed();
-            log.error(
-                    "Remboursement automatique du paiement {} à traiter par l'administrateur", payment.getReference());
+            log.error("Remboursement du paiement {} à traiter par l'administrateur", payment.getReference());
+            alerts.open(
+                    "REFUND_FAILED",
+                    "PAYMENT",
+                    payment.getId(),
+                    payment.getParkingId(),
+                    "Remboursement de " + amount + " FCFA refusé pour le paiement " + payment.getReference());
         }
-        notices.refunded(payment, reason, done);
+        notices.refunded(payment, amount, reason, done);
+        return done;
+    }
+
+    private long refundedSoFar(Payment payment) {
+        return refunds.findByPaymentId(payment.getId()).stream()
+                .filter(refund -> refund.getStatus() == sn.parkimarket.payment.domain.RefundStatus.REUSSI)
+                .mapToLong(Refund::getAmount)
+                .sum();
+    }
+
+    private static boolean paidOnline(Payment payment) {
+        return payment.getStatus() == PaymentStatus.SUCCES
+                || payment.getStatus() == PaymentStatus.PARTIELLEMENT_REMBOURSE;
+    }
+
+    /** Ce qui reste à rendre pour atteindre `percent` % de ce que le client a payé en ligne. */
+    private long toRefund(Payment payment, int percent) {
+        return Math.max(0, payment.getAmount() * percent / 100 - refundedSoFar(payment));
+    }
+
+    /**
+     * Annulation (9.3) : les paiements en attente sont annulés, y compris le paiement direct à encaisser (RG-22), et
+     * `percent` % de chaque somme payée en ligne est remboursé.
+     *
+     * @return total remboursé, en FCFA
+     */
+    public long cancelTransaction(TransactionType type, UUID transactionId, int percent, RefundReason reason) {
+        long total = 0;
+        for (Payment payment : payments.findByTransactionTypeAndTransactionId(type, transactionId)) {
+            if (payment.getStatus() == PaymentStatus.INITIE) {
+                payment.cancel();
+            } else if (payment.getStatus() == PaymentStatus.EN_ATTENTE_ESPECES) {
+                payment.cancelCash();
+            } else if (paidOnline(payment)) {
+                long due = toRefund(payment, percent);
+                if (refund(payment, due, reason.label(), reason, null)) {
+                    total += due;
+                }
+            }
+        }
+        return total;
+    }
+
+    /** Ce qui serait remboursé si on annulait maintenant (sans rien changer). */
+    @Transactional(readOnly = true)
+    public long refundable(TransactionType type, UUID transactionId, int percent) {
+        return payments.findByTransactionTypeAndTransactionId(type, transactionId).stream()
+                .filter(PaymentService::paidOnline)
+                .mapToLong(payment -> toRefund(payment, percent))
+                .sum();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean hasCollectedCash(TransactionType type, UUID transactionId) {
+        return payments.findByTransactionTypeAndTransactionId(type, transactionId).stream()
+                .anyMatch(payment -> payment.getStatus() == PaymentStatus.ENCAISSE);
+    }
+
+    /** @param paid payé en ligne ; @param refunded déjà rendu ; @param cashReceived encaissé en direct */
+    public record OnlineMoney(long paid, long refunded, long cashReceived) {}
+
+    @Transactional(readOnly = true)
+    public OnlineMoney onlineMoney(TransactionType type, UUID transactionId) {
+        long paid = 0;
+        long refunded = 0;
+        long cash = 0;
+        for (Payment payment : payments.findByTransactionTypeAndTransactionId(type, transactionId)) {
+            if (paidOnline(payment) || payment.getStatus() == PaymentStatus.REMBOURSE) {
+                paid += payment.getAmount();
+                refunded += refundedSoFar(payment);
+            } else if (payment.getStatus() == PaymentStatus.ENCAISSE && payment.getReceivedAmount() != null) {
+                cash += payment.getReceivedAmount();
+            }
+        }
+        return new OnlineMoney(paid, refunded, cash);
+    }
+
+    public record RefundOutcome(PaymentStatus status, boolean succeeded, long refundedTotal) {}
+
+    public static final String NOT_REFUNDABLE = "PAYMENT_NOT_REFUNDABLE";
+    public static final String AMOUNT_TOO_HIGH = "REFUND_AMOUNT_TOO_HIGH";
+
+    /** F-ADM-36 : remboursement manuel, total ou partiel, motif obligatoire, audité. */
+    public RefundOutcome manualRefund(UUID adminId, String reference, Long amount, String reason, String ip) {
+        Payment payment = payments.lockByReference(reference)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
+        if (!paidOnline(payment)) {
+            throw new ApiException(HttpStatus.CONFLICT, NOT_REFUNDABLE, "Ce paiement n'est pas remboursable.");
+        }
+        long before = refundedSoFar(payment);
+        long remaining = payment.getAmount() - before;
+        long value = amount == null ? remaining : amount;
+        if (value <= 0 || value > remaining) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    AMOUNT_TOO_HIGH,
+                    "Le montant dépasse ce qui reste à rembourser (" + remaining + " FCFA).");
+        }
+        String statusBefore = payment.getStatus().name();
+        boolean done = refund(payment, value, reason, RefundReason.MANUAL, adminId);
+        long after = refundedSoFar(payment);
+        audit.record(
+                "PAYMENT_REFUND",
+                "PAYMENT",
+                payment.getId(),
+                java.util.Map.of("status", statusBefore, "refunded", before),
+                java.util.Map.of(
+                        "status", payment.getStatus().name(),
+                        "refunded", after,
+                        "amount", value,
+                        "succeeded", done,
+                        "reason", reason),
+                ip);
+        return new RefundOutcome(payment.getStatus(), done, after);
     }
 
     /** 8.4, étape 1 : le paiement direct attendu à l'établissement, créé avec la réservation. */
@@ -264,16 +397,7 @@ public class PaymentService {
      * en ligne est remboursé en totalité.
      */
     public void closeTransaction(TransactionType type, UUID transactionId, RefundReason reason) {
-        for (Payment payment : payments.findByTransactionTypeAndTransactionId(type, transactionId)) {
-            switch (payment.getStatus()) {
-                case INITIE -> payment.cancel();
-                case EN_ATTENTE_ESPECES -> payment.cancelCash();
-                case SUCCES -> refundInFull(payment, reason);
-                default -> {
-                    // déjà terminé
-                }
-            }
-        }
+        cancelTransaction(type, transactionId, 100, reason);
     }
 
     /** Client absent : l'encaissement direct attendu est annulé. */

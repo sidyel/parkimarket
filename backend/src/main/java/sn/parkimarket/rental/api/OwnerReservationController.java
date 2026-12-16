@@ -32,6 +32,7 @@ import sn.parkimarket.rental.domain.Reservation;
 public class OwnerReservationController {
 
     private final OwnerReservationService service;
+    private final sn.parkimarket.rental.application.ReservationCancellationService cancellation;
 
     @Schema(name = "CashReceivedRequest")
     public record CashRequest(
@@ -62,10 +63,32 @@ public class OwnerReservationController {
         return view(service.cashReceived(user(), id, request.amount(), request.channel()));
     }
 
+    @PostMapping(value = "/handover", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "markVehicleHandedOver",
+            summary = "Véhicule remis (identité validée requise sans chauffeur)")
+    public ReservationResponse handOver(@PathVariable UUID id) {
+        return view(service.handOver(user(), id));
+    }
+
+    @PostMapping(value = "/return", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "markVehicleReturned", summary = "Véhicule rendu : libère les fonds payés en ligne")
+    public ReservationResponse returned(@PathVariable UUID id) {
+        return view(service.returned(user(), id));
+    }
+
     @PostMapping(value = "/no-show", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "markNoShow", summary = "Client non présenté, après le délai de tolérance")
     public ReservationResponse noShow(@PathVariable UUID id) {
         return view(service.noShow(user(), id));
+    }
+
+    @PostMapping(value = "/cancel", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "cancelReservationAsOwner", summary = "Annule : le client est remboursé à 100 % (RG-20)")
+    public ReservationResponse cancel(
+            @PathVariable UUID id,
+            @Valid @RequestBody(required = false) MeReservationController.CancelRequest request) {
+        return view(cancellation.cancelByParking(user(), id, request == null ? null : request.reason()));
     }
 
     private ReservationResponse view(Reservation reservation) {

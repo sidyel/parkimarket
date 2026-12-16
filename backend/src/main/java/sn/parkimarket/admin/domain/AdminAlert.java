@@ -35,6 +35,11 @@ public class AdminAlert extends BaseEntity {
     private Instant resolvedAt;
     private UUID resolvedBy;
 
+    public void resolve(UUID by, Instant when) {
+        this.resolvedAt = when;
+        this.resolvedBy = by;
+    }
+
     public AdminAlert(String type, String entityType, UUID entityId, UUID parkingId, String detail) {
         this.type = type;
         this.entityType = entityType;
