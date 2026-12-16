@@ -7,7 +7,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const api = new URL(process.env.API_INTERNAL_URL || 'http://localhost:8081');
-const { reqHandler } = await import(pathToFileURL(resolve(root, 'dist/frontend/server/server.mjs')).href);
+const { reqHandler } = await import(
+  pathToFileURL(resolve(root, 'dist/frontend/server/server.mjs')).href
+);
 
 const app = express();
 app.use('/api', (req, res) => {

@@ -79,7 +79,7 @@ test.describe('Gestion des utilisateurs (F-ADM-10)', () => {
 test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
   test('un client dépose sa demande, l’administrateur la valide', async ({ browser, page }) => {
     // Long parcours : établissement, véhicule, annonce, modération.
-    test.setTimeout(260_000);
+    test.setTimeout(360_000);
     const stamp = Date.now().toString().slice(-6);
     const email = `etablissement.${stamp}@example.sn`;
     const password = 'Parcours2026';
@@ -168,6 +168,7 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await page.getByLabel('Lundi : fermeture').fill('19:00');
     await page.getByText('Services et paiement').click();
     await page.getByLabel('Lavage').check();
+    await page.getByLabel('J’accepte le paiement direct').check();
     await page.getByRole('button', { name: 'Enregistrer le profil' }).click();
     await expect(page.getByText('Profil enregistré.')).toBeVisible();
     await expect(page.getByText('Vérifié', { exact: true })).toBeHidden();
@@ -352,6 +353,71 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
       visitor.getByText(/Confirmée|En attente de l’établissement/).first(),
     ).toBeVisible();
     await expect(visitor.getByText('Paiement attendu')).toBeHidden();
+
+    // F-CLI-20 : les jours pris par cette réservation sont grisés dans le calendrier.
+    await visitor.goto(address);
+    await visitor.getByRole('link', { name: 'Réserver', exact: true }).click();
+    const taken = visitor.locator(`[data-date="${day(41).slice(0, 10)}"]`);
+    await expect(visitor.locator('[data-date]').first()).toBeVisible();
+    while ((await taken.count()) === 0) {
+      await visitor.getByRole('button', { name: 'Mois suivant' }).click();
+    }
+    await expect(taken).toHaveAttribute('data-state', 'blocked');
+    await expect(taken).toBeDisabled();
+
+    // 8.4, étape 5 : deux réservations en paiement direct, encaissées par l'établissement.
+    const payDirect = async (from: number) => {
+      await visitor.goto(address);
+      await visitor.getByRole('link', { name: 'Réserver', exact: true }).click();
+      await visitor.getByLabel('Début de la location').fill(day(from));
+      await visitor.getByLabel('Fin de la location').fill(day(from + 3));
+      await visitor.getByRole('button', { name: 'Voir le prix' }).click();
+      await visitor.getByText('Paiement direct à l’établissement').click();
+      await visitor.getByRole('button', { name: 'Réserver', exact: true }).click();
+      await expect(visitor).toHaveURL(/\/mes-reservations\/[0-9a-f-]{36}$/);
+      const url = visitor.url();
+      const heading = visitor.getByRole('heading', { level: 1 });
+      await expect(heading).toContainText(/\S/);
+      const reference = (await heading.innerText()).match(/[A-Z0-9]+(?:-[A-Z0-9]+)+/)![0];
+      // Rien n'est demandé tant que l'établissement n'a rien encaissé.
+      await expect(visitor.getByText(/Avez-vous bien payé/)).toHaveCount(0);
+
+      await page.goto('/espace/reservations');
+      const card = page.locator('.resv__item', { hasText: reference });
+      const accept = card.getByRole('button', { name: 'Accepter' });
+      const received = card.getByRole('button', { name: 'Paiement reçu' });
+      await expect(accept.or(received)).toBeVisible();
+      if (await accept.isVisible()) {
+        await accept.click();
+      }
+      await received.click();
+      await card.getByRole('button', { name: 'Confirmer les espèces reçues' }).click();
+      await expect(page.getByText('Paiement enregistré.')).toBeVisible();
+      return url;
+    };
+    const question = visitor.getByText(
+      /Avez-vous bien payé 75[\s\u00a0\u202f]000[\s\u00a0\u202f]FCFA/,
+    );
+
+    // « Non », depuis la page de la réservation.
+    const contested = await payDirect(60);
+    await visitor.goto(contested);
+    await expect(question).toBeVisible();
+    await visitor.getByRole('button', { name: 'Non', exact: true }).click();
+    await expect(visitor.getByText('Merci de nous l’avoir signalé.')).toBeVisible();
+    await visitor.reload();
+    await expect(visitor.getByText(/Réservation|FCFA/).first()).toBeVisible();
+    await expect(question).toHaveCount(0);
+
+    // « Oui », depuis la notification.
+    const confirmed = await payDirect(80);
+    await visitor.goto('/mes-notifications');
+    await expect(question).toHaveCount(1);
+    await visitor.getByRole('button', { name: 'Oui', exact: true }).click();
+    await expect(visitor.getByText('Merci, votre paiement est confirmé.')).toBeVisible();
+    await visitor.goto(confirmed);
+    await expect(visitor.getByText('Paiement direct à l’établissement')).toBeVisible();
+    await expect(question).toHaveCount(0);
     await visitorContext.close();
   });
 });

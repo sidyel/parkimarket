@@ -13,6 +13,7 @@ export * from './availability';
 export * from './blocked-period';
 export * from './cancel-request';
 export * from './cancellation-quote';
+export * from './cash-confirmation';
 export * from './cash-confirmation-request';
 export * from './cash-received-request';
 export * from './change-password-request';

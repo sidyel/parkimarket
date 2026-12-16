@@ -52,6 +52,9 @@ describe('Réservation en trois écrans (F-CLI-20 à F-CLI-23)', () => {
     const fixture = TestBed.createComponent(Booking);
     http.expectOne('/api/v1/public/listings/code/abc123').flush(listing);
     fixture.detectChanges();
+    http
+      .expectOne((request) => request.url === '/api/v1/public/listings/l1/availability')
+      .flush({ unavailable: [] });
 
     const page = fixture.componentInstance as unknown as {
       start: { set(value: string): void };
@@ -87,6 +90,10 @@ describe('Réservation en trois écrans (F-CLI-20 à F-CLI-23)', () => {
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(Booking);
     http.expectOne('/api/v1/public/listings/code/abc123').flush(listing);
+    fixture.detectChanges();
+    http
+      .expectOne((request) => request.url === '/api/v1/public/listings/l1/availability')
+      .flush({ unavailable: [] });
     const page = fixture.componentInstance as unknown as {
       start: { set(value: string): void };
       end: { set(value: string): void };

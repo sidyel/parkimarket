@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.common.security.CurrentUser;
+import sn.parkimarket.payment.domain.TransactionType;
 import sn.parkimarket.rental.application.ReservationService;
 import sn.parkimarket.rental.application.ReservationService.NewReservation;
 import sn.parkimarket.rental.domain.PaymentMode;
@@ -39,6 +40,7 @@ public class MeReservationController {
     private final ReservationService reservations;
     private final sn.parkimarket.rental.application.FundsReleaseService funds;
     private final sn.parkimarket.rental.application.ReservationCancellationService cancellation;
+    private final sn.parkimarket.payment.application.PaymentService payments;
 
     @Schema(name = "CreateReservationRequest")
     public record CreateRequest(
@@ -180,7 +182,10 @@ public class MeReservationController {
     @Operation(operationId = "getMyReservation")
     public ReservationResponse get(@PathVariable UUID id) {
         var reservation = reservations.own(user(), id);
-        return ReservationResponse.of(reservation, funds.fundsState(reservation));
+        var question = payments.pendingCashQuestion(TransactionType.LOCATION, reservation.getId())
+                .map(found -> new ReservationResponse.CashConfirmation(found.reference(), found.amount()))
+                .orElse(null);
+        return ReservationResponse.of(reservation, funds.fundsState(reservation), question);
     }
 
     @Schema(name = "CancelRequest")

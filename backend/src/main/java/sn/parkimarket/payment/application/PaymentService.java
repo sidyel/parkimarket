@@ -360,6 +360,20 @@ public class PaymentService {
         return payment;
     }
 
+    /** Un encaissement déclaré par l'établissement, sur lequel le client n'a pas encore répondu. */
+    public record CashQuestion(String reference, long amount) {}
+
+    /** 8.4, étape 5 : la question « Avez-vous bien payé X FCFA ? » en attente de réponse, s'il y en a une. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<CashQuestion> pendingCashQuestion(TransactionType type, UUID transactionId) {
+        return payments.findByTransactionTypeAndTransactionId(type, transactionId).stream()
+                .filter(payment -> payment.getStatus() == PaymentStatus.ENCAISSE
+                        && payment.getClientConfirmed() == null
+                        && payment.getReceivedAmount() != null)
+                .findFirst()
+                .map(payment -> new CashQuestion(payment.getReference(), payment.getReceivedAmount()));
+    }
+
     /** 8.4, étape 5 : le client confirme ; un « non » alerte l'administrateur et bloque la commission. */
     public View confirmCash(UUID clientId, String reference, boolean paid) {
         Payment payment = payments.lockByReference(reference)

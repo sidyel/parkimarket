@@ -80,7 +80,7 @@ export class OwnerReservations {
   protected run(item: ReservationSummary, action: Action): void {
     this.error.set(null);
     this.notice.set(null);
-    if (action === 'cash') {
+    if (action === 'cash' && this.cashFor() !== item.id) {
       this.cashFor.set(item.id);
       this.amount.set(item.totalAmount - item.onlineAmount);
       return;

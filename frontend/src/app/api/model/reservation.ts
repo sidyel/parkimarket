@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { ReservationOption } from './reservation-option';
+import { CashConfirmation } from './cash-confirmation';
 
 
 export interface Reservation { 
@@ -46,6 +47,10 @@ export interface Reservation {
      * BLOQUES, LIBERES ou REMBOURSES ; vide sans paiement en ligne (8.7)
      */
     fundsState?: string;
+    /**
+     * Encaissement direct en attente de la réponse du client (8.4, étape 5)
+     */
+    cashConfirmation?: CashConfirmation;
     options: Array<ReservationOption>;
 }
 export enum ReservationStatusEnum {

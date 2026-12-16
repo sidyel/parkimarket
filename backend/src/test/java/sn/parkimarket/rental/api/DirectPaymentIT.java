@@ -455,6 +455,30 @@ class DirectPaymentIT {
     }
 
     @Test
+    void r8_4_theQuestionIsOnTheReservationFromTheCollectionUntilTheClientAnswers() throws Exception {
+        String client = token(CLIENT);
+        String reservation = reserve("ESPECES", 0);
+        String path = "/api/v1/me/reservations/" + reservation;
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, client))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cashConfirmation").doesNotExist());
+
+        cash(token(OWNER), reservation, 70_000).andExpect(status().isOk());
+        String reference =
+                jdbc.sql("SELECT reference FROM payments").query(String.class).single();
+        // Le montant demandé est celui que l'établissement déclare avoir reçu, pas le total.
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, client))
+                .andExpect(jsonPath("$.cashConfirmation.reference").value(reference))
+                .andExpect(jsonPath("$.cashConfirmation.amount").value(70_000));
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, token(OTHER_OWNER)))
+                .andExpect(status().isNotFound());
+
+        confirm(client, reference, true).andExpect(status().isOk());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, client))
+                .andExpect(jsonPath("$.cashConfirmation").doesNotExist());
+    }
+
+    @Test
     void r8_4_aYesFromTheClientConfirmsWithoutAnyAlert() throws Exception {
         String reservation = reserve("ESPECES", 0);
         cash(token(OWNER), reservation, 75_000).andExpect(status().isOk());

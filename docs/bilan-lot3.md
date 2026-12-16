@@ -117,6 +117,12 @@ Toutes sont dans `docs/questions-ouvertes.md`, colonne « À valider » ou « À
 6. Sur un téléphone de 360 px : réservation en trois écrans, un seul bouton terracotta par écran.
 
 ### Écarts avec les maquettes et limites connues
-- Pas d'icônes dans le choix du paiement ; pas de calendrier de disponibilités dans l'écran des dates.
-- La réponse « Avez-vous bien payé ? » du client n'a pas d'écran (voir questions ouvertes).
+- Pas d'icônes dans le choix du paiement.
 - Les étapes 3.10 à 3.14 partagent des fichiers (textes, routes, API générée) : elles ont été vérifiées ensemble (un `verify` backend, lint, tests, build et e2e) puis commitées en un seul commit, au lieu d'un par étape.
+
+## Retours avant validation (16/12/2026)
+
+- « Avez-vous bien payé X FCFA ? » (8.4, étape 5) : sur la page de la réservation et dans la notification, « Oui » ou « Non ».
+- F-CLI-20 : calendrier sur l'écran des dates, jours indisponibles grisés ; `RESERVATION_OVERLAP` reste le dernier recours.
+- Deux défauts de la nuit, trouvés par le nouveau parcours e2e et corrigés : « Confirmer les espèces reçues » n'envoyait rien ; les pages connectées du lot 3, ouvertes par lien direct ou rechargées, renvoyaient à l'accueil (rendu serveur sans session).
+- Tests : `DirectPaymentIT` (question exposée puis retirée après la réponse), `availability-calendar.spec.ts`, parcours e2e du lot 2 prolongé (« Non » depuis la réservation, « Oui » depuis la notification, jour grisé).

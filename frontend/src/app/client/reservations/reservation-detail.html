@@ -10,6 +10,8 @@
       }}</pm-badge>
     </p>
 
+    <pm-cash-question [reservationId]="r.id" />
+
     @if (error(); as message) {
       <p class="mine__error" role="alert">{{ message }}</p>
     }

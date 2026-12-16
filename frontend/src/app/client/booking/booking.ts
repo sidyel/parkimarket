@@ -16,6 +16,7 @@ import { problemCode } from '../../core/errors/problem';
 import { Tracking } from '../../core/tracking/tracking';
 import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
 import { Button } from '../../shared/ui/button/button';
+import { AvailabilityCalendar } from './calendar/availability-calendar';
 
 type Step = 'dates' | 'summary';
 
@@ -27,7 +28,7 @@ type Step = 'dates' | 'summary';
  */
 @Component({
   selector: 'pm-booking',
-  imports: [Button, FcfaPipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [AvailabilityCalendar, Button, FcfaPipe, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './booking.html',
   styleUrl: './booking.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +69,12 @@ export class Booking {
       next: (listing) => (listing.rental ? this.listing.set(listing) : this.missing.set(true)),
       error: () => this.missing.set(true),
     });
+  }
+
+  protected pickDates(range: { start: string; end: string }): void {
+    this.error.set(null);
+    this.start.set(range.start);
+    this.end.set(range.end);
   }
 
   protected toggleOption(position: number, checked: boolean): void {

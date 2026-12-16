@@ -976,6 +976,22 @@
       "DEPOSIT_REQUIRED": "Un acompte est exigé : choisissez le paiement direct avec acompte.",
       "MIXED_NOT_AVAILABLE": "Ce mode n’est pas proposé pour cette réservation.",
       "FEATURE_DISABLED": "Ce mode de paiement n’est pas disponible."
+    },
+    "calendar": {
+      "previous": "Mois précédent",
+      "next": "Mois suivant",
+      "blocked": "Indisponible",
+      "partial": "Indisponible une partie de la journée",
+      "past": "Date passée",
+      "weekdays": {
+        "1": "L",
+        "2": "M",
+        "3": "M",
+        "4": "J",
+        "5": "V",
+        "6": "S",
+        "7": "D"
+      }
     }
   },
   "reservations": {
@@ -1227,5 +1243,14 @@
     "acceptAll": "Tout accepter",
     "save": "Enregistrer mon choix",
     "refuseAll": "Tout refuser"
+  },
+  "cashQuestion": {
+    "label": "Confirmation de votre paiement",
+    "title": "Avez-vous bien payé {{amount}} ?",
+    "hint": "L’établissement déclare avoir reçu ce montant. Si ce n’est pas le cas, répondez « Non » : nous serons prévenus.",
+    "yes": "Oui",
+    "no": "Non",
+    "thanksYes": "Merci, votre paiement est confirmé.",
+    "thanksNo": "Merci de nous l’avoir signalé. ParkiMarket va vérifier avec l’établissement."
   }
 }

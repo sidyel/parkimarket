@@ -18,6 +18,12 @@
 
     @if (step() === 'dates') {
       <form class="booking__form" (ngSubmit)="showSummary()">
+        <pm-availability-calendar
+          [listingId]="item.id"
+          [start]="start()"
+          [end]="end()"
+          (rangeChange)="pickDates($event)"
+        />
         <div class="pm-field">
           <label class="pm-field__label" for="booking-start">{{
             'booking.start' | translate

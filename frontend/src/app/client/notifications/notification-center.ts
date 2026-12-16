@@ -4,8 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MeNotificationsService, NotificationCenter } from '../../api';
+import { MeNotificationsService, NotificationCenter, NotificationItem } from '../../api';
 import { Button } from '../../shared/ui/button/button';
+import { CashQuestion } from '../reservations/cash-question/cash-question';
 
 /**
  * F-CLI-55, 13.2 : le centre de notifications (toujours actif) et le choix des canaux SMS et e-mail. Les
@@ -13,7 +14,7 @@ import { Button } from '../../shared/ui/button/button';
  */
 @Component({
   selector: 'pm-notification-center',
-  imports: [Button, DatePipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [Button, CashQuestion, DatePipe, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './notification-center.html',
   styleUrl: './notification-center.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,6 +49,12 @@ export class NotificationCenterPage {
 
   protected readAll(): void {
     this.api.readAllNotifications().subscribe({ next: () => this.load() });
+  }
+
+  /** 8.4, étape 5 : la réservation sur laquelle porte une demande de confirmation d'encaissement. */
+  protected cashReservation(item: NotificationItem): string | null {
+    const match = /^\/mes-reservations\/([0-9a-f-]+)$/.exec(item.link ?? '');
+    return item.type === 'CASH_CONFIRMATION_REQUESTED' && match ? match[1] : null;
   }
 
   protected open(id: string): void {

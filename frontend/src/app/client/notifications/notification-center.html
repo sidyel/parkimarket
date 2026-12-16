@@ -39,6 +39,9 @@
         <li class="notif__item" [class.notif__item--unread]="!item.read">
           <strong>{{ item.title }}</strong>
           <p>{{ item.body }}</p>
+          @if (cashReservation(item); as reservationId) {
+            <pm-cash-question [reservationId]="reservationId" />
+          }
           <span class="notif__muted">{{
             item.createdAt | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar'
           }}</span>

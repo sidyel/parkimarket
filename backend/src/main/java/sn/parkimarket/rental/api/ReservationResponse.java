@@ -42,7 +42,18 @@ public record ReservationResponse(
         @Schema(description = "BLOQUES, LIBERES ou REMBOURSES ; vide sans paiement en ligne (8.7)")
         String fundsState,
 
+        @Schema(description = "Encaissement direct en attente de la réponse du client (8.4, étape 5)")
+        CashConfirmation cashConfirmation,
+
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Option> options) {
+
+    @Schema(name = "CashConfirmation")
+    public record CashConfirmation(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Référence du paiement")
+            String reference,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Montant déclaré reçu, FCFA")
+            long amount) {}
 
     @Schema(name = "ReservationOption")
     public record Option(
@@ -57,6 +68,11 @@ public record ReservationResponse(
     }
 
     public static ReservationResponse of(Reservation reservation, String fundsState) {
+        return of(reservation, fundsState, null);
+    }
+
+    public static ReservationResponse of(
+            Reservation reservation, String fundsState, CashConfirmation cashConfirmation) {
         return new ReservationResponse(
                 reservation.getId(),
                 reservation.getReference(),
@@ -78,6 +94,7 @@ public record ReservationResponse(
                 reservation.getOnlineAmount(),
                 reservation.getConfirmationDeadline(),
                 fundsState,
+                cashConfirmation,
                 reservation.getOptions().stream()
                         .map(option -> new Option(option.name(), option.amount()))
                         .toList());

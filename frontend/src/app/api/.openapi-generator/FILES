@@ -70,6 +70,7 @@ model/blocked-period.ts
 model/cancel-request.ts
 model/cancellation-quote.ts
 model/cash-confirmation-request.ts
+model/cash-confirmation.ts
 model/cash-received-request.ts
 model/change-password-request.ts
 model/commission-rate-request.ts
