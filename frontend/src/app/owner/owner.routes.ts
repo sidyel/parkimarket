@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { ownerOnlyGuard } from './owner-only.guard';
 
 /** Chargées avec le cadre : elles n'alourdissent pas les pages publiques (UX-23). */
 export const ownerRoutes: Routes = [
@@ -8,6 +9,7 @@ export const ownerRoutes: Routes = [
   },
   {
     path: 'profil',
+    canActivate: [ownerOnlyGuard],
     loadComponent: () => import('./owner-space').then((m) => m.OwnerSpace),
   },
   {
@@ -16,7 +18,13 @@ export const ownerRoutes: Routes = [
   },
   {
     path: 'finances',
+    canActivate: [ownerOnlyGuard],
     loadComponent: () => import('./owner-finances').then((m) => m.OwnerFinances),
+  },
+  {
+    path: 'equipe',
+    canActivate: [ownerOnlyGuard],
+    loadComponent: () => import('./owner-team').then((m) => m.OwnerTeam),
   },
   {
     path: 'annonces',

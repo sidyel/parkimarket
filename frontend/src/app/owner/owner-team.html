@@ -1,0 +1,95 @@
+<section class="est" aria-labelledby="team-title">
+  <h1 id="team-title" class="est__title">{{ 'team.title' | translate }}</h1>
+  <p class="team__lead">{{ 'team.lead' | translate }}</p>
+
+  <form class="est__card team__form" (submit)="invite($event)" novalidate>
+    <pm-field [label]="'team.phone' | translate" [hint]="'team.phoneHint' | translate">
+      <input
+        pmInput
+        type="tel"
+        name="phone"
+        autocomplete="off"
+        data-phone
+        [value]="phone()"
+        (input)="phone.set($any($event.target).value)"
+      />
+    </pm-field>
+    @if (others().length) {
+      <fieldset class="team__others">
+        <legend>{{ 'team.also' | translate }}</legend>
+        @for (option of others(); track option.id) {
+          <label class="team__check">
+            <input
+              type="checkbox"
+              [checked]="also().has(option.id)"
+              (change)="toggle(option.id, $any($event.target).checked)"
+            />
+            {{ option.name }}
+          </label>
+        }
+      </fieldset>
+    }
+    <div class="est__row">
+      <button pmButton type="submit" [disabled]="busy()">{{ 'team.invite' | translate }}</button>
+    </div>
+  </form>
+
+  @if (failure()) {
+    <p class="est__alert" role="alert">{{ failure() }}</p>
+  }
+  @if (notice()) {
+    <p class="team__notice" role="status">{{ notice() }}</p>
+  }
+
+  @if (managers(); as list) {
+    @if (!list.length) {
+      <p class="est__card">{{ 'team.empty' | translate }}</p>
+    }
+    @for (manager of list; track manager.id) {
+      <article class="est__card team__person" [attr.data-manager]="manager.status">
+        <div>
+          <strong>{{ manager.name || manager.phone }}</strong>
+          @if (manager.name) {
+            <span class="team__phone">{{ manager.phone }}</span>
+          }
+        </div>
+        <span class="est__badge">{{ 'team.status.' + manager.status | translate }}</span>
+        @if (removing() === manager.id) {
+          <div class="est__row">
+            <button
+              pmButton
+              type="button"
+              variant="secondary"
+              [disabled]="busy()"
+              (click)="remove(manager, false)"
+            >
+              {{ 'team.removeHere' | translate }}
+            </button>
+            @if (others().length) {
+              <button
+                pmButton
+                type="button"
+                variant="secondary"
+                [disabled]="busy()"
+                (click)="remove(manager, true)"
+              >
+                {{ 'team.removeEverywhere' | translate }}
+              </button>
+            }
+            <button pmButton type="button" variant="ghost" (click)="removing.set(null)">
+              {{ 'team.keep' | translate }}
+            </button>
+          </div>
+        } @else {
+          <div class="est__row">
+            <button pmButton type="button" variant="ghost" (click)="removing.set(manager.id)">
+              {{ (manager.status === 'INVITE' ? 'team.cancel' : 'team.remove') | translate }}
+            </button>
+          </div>
+        }
+      </article>
+    }
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

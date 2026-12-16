@@ -1,6 +1,8 @@
 // Démarre l'API des parcours de bout en bout sur une base neuve (jamais la base de développement).
 import { spawn, spawnSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { createWriteStream } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -28,7 +30,7 @@ const child = spawn(
   {
     cwd: resolve(root, 'backend'),
     shell: windows,
-    stdio: 'inherit',
+    stdio: ['inherit', 'pipe', 'inherit'],
     env: {
       ...process.env,
       SERVER_PORT: '8081',
@@ -47,6 +49,12 @@ const child = spawn(
     },
   },
 );
+// Recopiée dans un fichier : les parcours y lisent les SMS du faux fournisseur (support/sms.ts).
+const log = createWriteStream(join(tmpdir(), 'parkimarket-e2e-backend.log'));
+child.stdout.on('data', (chunk) => {
+  process.stdout.write(chunk);
+  log.write(chunk);
+});
 child.on('exit', (code) => process.exit(code ?? 0));
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => child.kill());

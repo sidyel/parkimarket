@@ -96,7 +96,8 @@ public class OwnerReservationService {
         }
         commissions.recordDue(
                 reservation.getParkingId(),
-                ownerId,
+                // Jamais l'appelant : un gestionnaire peut saisir l'encaissement, la dette reste au propriétaire.
+                parkings.ownerOf(reservation.getParkingId()),
                 TransactionType.LOCATION.name(),
                 reservation.getId(),
                 payment.getId(),

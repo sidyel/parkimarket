@@ -35,10 +35,12 @@ api/owner-balance.service.ts
 api/owner-client-identity.service.ts
 api/owner-listings.service.ts
 api/owner-maintenance.service.ts
+api/owner-managers.service.ts
 api/owner-parkings.service.ts
 api/owner-reservations.service.ts
 api/owner-settlements.service.ts
 api/owner-vehicles.service.ts
+api/owner-workspace.service.ts
 api/password-reset.service.ts
 api/payment-webhooks.service.ts
 api/profile.service.ts
@@ -111,6 +113,7 @@ model/listing.ts
 model/login-request.ts
 model/maintenance-period.ts
 model/maintenance-request.ts
+model/manager-invitation.ts
 model/manual-refund-request.ts
 model/manual-refund-result.ts
 model/me.ts
@@ -126,6 +129,7 @@ model/page-response-admin-alert.ts
 model/page-response-admin-parking-summary.ts
 model/page-response-admin-user-summary.ts
 model/page-response-identity.ts
+model/parking-manager.ts
 model/payment-mode-offer.ts
 model/payment.ts
 model/payout-account-input.ts
@@ -180,6 +184,7 @@ model/vehicle-photo.ts
 model/vehicle.ts
 model/verify-otp-request.ts
 model/webhook-result.ts
+model/workspace-parking.ts
 param.ts
 provide-api.ts
 query.params.ts

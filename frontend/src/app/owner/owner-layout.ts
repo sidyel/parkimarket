@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Button } from '../shared/ui/button/button';
 import { Field } from '../shared/ui/field/field';
@@ -16,8 +16,20 @@ import { OwnerContext } from './owner-context';
 })
 export class OwnerLayout {
   protected readonly context = inject(OwnerContext);
+  private readonly router = inject(Router);
 
   constructor() {
-    this.context.load();
+    void this.context.load();
+  }
+
+  /** Passer d'un établissement possédé à un établissement géré ferme les pages du propriétaire. */
+  protected choose(id: string): void {
+    this.context.selectedId.set(id);
+    if (
+      !this.context.current()?.owner &&
+      /\/espace\/(finances|profil|equipe)/.test(this.router.url)
+    ) {
+      void this.router.navigateByUrl('/espace');
+    }
   }
 }

@@ -6,9 +6,9 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | --- | --- | --- |
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
-| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Étapes 2.1 à 2.3 validées ; 2.4 à 2.12 faites (15/12/2026), CI verte, à vérifier par vous : le lot n'est pas marqué validé. Voir `docs/bilan-lot2.md` |
+| 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (16/12/2026) |
-| 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | À faire |
+| 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | En cours : découpage 4.1 à 4.12 validé (16/12/2026) ; 4.1 faite, à vérifier |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
 | 7 | Appels d'offres | À faire |
@@ -61,6 +61,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 16/12/2026 · 3.7 Annulation et remboursements : barème 9.3 par politique (réglages), annulation par le client ou l'établissement, remboursement total ou partiel par l'administrateur, alerte au-delà de 3 annulations en 30 jours, remboursement refusé dans « À traiter » (RG-20, RG-21, RG-22, F-ADM-36)
 - 16/12/2026 · 3.8 Libération des fonds et soldes : « Véhicule remis » (identité validée, RG-14) et « Véhicule rendu », libération au retour ou 48 h après la fin, 50 % après 24 h au-delà de 7 jours, reversements, soldes par propriétaire, coordonnées de reversement facultatives (8.3, 8.7, F-PRO-06, F-ADM-32)
 - 16/12/2026 · 3.9 Règlements : un règlement solde tout ce qui est ouvert, sens et montant imposés par le solde net, règlement inverse pour corriger, jamais de modification (16.4, F-ADM-33, F-ADM-34, F-PRO-63)
+- 16/12/2026 · 4.1 Gestionnaires : invitation par téléphone et SMS, rattachement automatique au numéro prouvé, retrait à effet immédiat, matrice de droits testée sur chaque route de l'espace (F-PRO-04, 2.1, SEC-03, SEC-04)
 - 16/12/2026 · Alertes « À traiter » de l’administrateur : liste avec liens, traitement avec note et journal d’audit, décision sur la commission d’un paiement direct contesté, e-mail aux administrateurs (F-ADM-02, 8.4)
 - 16/12/2026 · Retours avant validation du lot 3 : question « Avez-vous bien payé X FCFA ? » au client (8.4), calendrier des disponibilités à la réservation (F-CLI-20), correction de « Paiement reçu » côté établissement (F-PRO-34) et des liens directs vers les pages connectées du lot 3
 - 16/12/2026 · 3.10 à 3.12 Écrans : réservation en trois écrans (prix exact, choix du paiement), suivi et annulation, réservations et finances de l'établissement, soldes, règlements et remboursements de l'administrateur, exports CSV (F-CLI-20 à F-CLI-27, F-PRO-30 à F-PRO-34, F-PRO-61 à F-PRO-63, F-ADM-30 à F-ADM-36)

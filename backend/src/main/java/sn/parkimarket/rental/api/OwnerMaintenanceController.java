@@ -30,7 +30,7 @@ import sn.parkimarket.rental.domain.MaintenancePeriod;
 /** F-PRO-15 : périodes d'indisponibilité d'un véhicule. Les heures sont celles de Dakar (RG-02). */
 @RestController
 @RequestMapping("/api/v1/owner/vehicles/{vehicleId}/maintenance")
-@PreAuthorize("hasRole('OWNER')")
+@PreAuthorize("hasAnyRole('OWNER', 'MANAGER')")
 @RequiredArgsConstructor
 @Tag(name = "OwnerMaintenance")
 public class OwnerMaintenanceController {

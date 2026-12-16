@@ -1,0 +1,98 @@
+import { expect, Page, test } from '@playwright/test';
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { E2E } from '../playwright.config';
+import { lastSmsTo } from './support/sms';
+
+/** Parcours du lot 4. */
+
+const PASSWORD = 'Parcours2026';
+
+/** Inscription avec un numéro sénégalais : le code arrive par SMS, le numéro est donc prouvé. */
+async function register(page: Page, firstName: string, local: string): Promise<void> {
+  await page.goto('/inscription');
+  await page.locator('[formcontrolname=firstName]').fill(firstName);
+  await page.locator('[formcontrolname=lastName]').fill('Ndiaye');
+  await page.locator('[formcontrolname=phone]').fill(local);
+  await page.locator('[formcontrolname=password]').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  const sms = await lastSmsTo(`+221${local}`, /^(?!.*invité).*\b\d{6}\b/);
+  await page.locator('[formcontrolname=code]').fill(/\b(\d{6})\b/.exec(sms)![1]);
+  await page.getByRole('button', { name: 'Valider mon compte' }).click();
+  await page.getByRole('link', { name: 'Me connecter' }).click();
+  await page.locator('[formcontrolname=identifier]').fill(`+221${local}`);
+  await page.locator('[formcontrolname=password]').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Me connecter' }).click();
+  await expect(page.getByRole('link', { name: firstName })).toBeVisible();
+}
+
+/** Raccourci : la validation d'un établissement a déjà son parcours au lot 2. */
+function giveValidatedParking(phone: string, name: string): void {
+  const sql = `
+    INSERT INTO user_roles (user_id, role) SELECT id, 'OWNER' FROM users WHERE phone = '${phone}';
+    INSERT INTO parkings (owner_id, type, name, slug, phone, city_id, status)
+      SELECT u.id, 'PARKING', '${name}', lower(replace('${name}', ' ', '-')), u.phone, c.id, 'VALIDE'
+      FROM users u, cities c WHERE u.phone = '${phone}' AND c.slug = 'dakar';`;
+  const result = spawnSync(
+    'docker',
+    [
+      ...['compose', 'exec', '-T', 'postgres', 'psql', '-v', 'ON_ERROR_STOP=1'],
+      ...['-U', 'parkimarket', '-d', 'parkimarket_e2e'],
+    ],
+    { cwd: resolve(__dirname, '../..'), encoding: 'utf8', input: sql },
+  );
+  expect(result.status, result.stderr).toBe(0);
+}
+
+test.describe('Gestionnaires (F-PRO-04)', () => {
+  test('invité par SMS, il crée son compte, gère sans voir les finances, puis perd son accès', async ({
+    browser,
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const stamp = Date.now().toString().slice(-6);
+    const owner = `773${stamp}`;
+    const manager = `774${stamp}`;
+    const name = `Parc equipe ${stamp}`;
+
+    await register(page, 'Modou', owner);
+    giveValidatedParking(`+221${owner}`, name);
+
+    await page.goto('/espace/equipe');
+    await expect(page.getByRole('heading', { name: 'Équipe', level: 1 })).toBeVisible();
+    await page.locator('[data-phone]').fill(manager);
+    await page.getByRole('button', { name: 'Inviter' }).click();
+    await expect(page.locator('[data-manager=INVITE]')).toContainText(`+221${manager}`);
+    const invitation = await lastSmsTo(`+221${manager}`, /invité/);
+    expect(invitation).toContain(name);
+    expect(invitation).toContain('/inscription');
+
+    // L'invitation s'applique toute seule à la création du compte.
+    const context = await browser.newContext();
+    const other = await context.newPage();
+    await register(other, 'Aminata', manager);
+    await other.goto('/espace');
+    await expect(other.locator('[data-selector]')).toContainText(name);
+    const menu = other.locator('.space__nav');
+    await expect(menu.getByRole('link', { name: 'Réservations' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Annonces' })).toBeVisible();
+    for (const hidden of ['Finances', 'Équipe', 'Profil']) {
+      await expect(menu.getByRole('link', { name: hidden })).toHaveCount(0);
+    }
+    await other.goto('/espace/finances');
+    await expect(other).toHaveURL(/\/espace$/);
+
+    // Côté propriétaire : la personne apparaît par son nom, et l'accès se retire.
+    await page.reload();
+    const row = page.locator('[data-manager=ACTIF]');
+    await expect(row).toContainText('Aminata Ndiaye');
+    await row.getByRole('button', { name: 'Retirer l’accès' }).click();
+    await row.getByRole('button', { name: 'Retirer de cet établissement' }).click();
+    await expect(page.getByText('Personne d’autre ne gère cet établissement.')).toBeVisible();
+
+    await other.goto('/espace');
+    await expect(other.locator('[data-selector]')).toHaveCount(0);
+    await expect(other.getByText('Aucun établissement validé pour le moment.')).toBeVisible();
+    await context.close();
+  });
+});

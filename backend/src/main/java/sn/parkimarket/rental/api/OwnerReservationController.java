@@ -26,7 +26,7 @@ import sn.parkimarket.rental.domain.Reservation;
  */
 @RestController
 @RequestMapping("/api/v1/owner/reservations/{id}")
-@PreAuthorize("hasRole('OWNER')")
+@PreAuthorize("hasAnyRole('OWNER', 'MANAGER')")
 @RequiredArgsConstructor
 @Tag(name = "OwnerReservations")
 public class OwnerReservationController {

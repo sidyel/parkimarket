@@ -170,6 +170,9 @@
     "LISTING_DUPLICATE": "Ce véhicule a déjà une annonce de ce type.",
     "ALERT_ALREADY_HANDLED": "Cette alerte est déjà traitée.",
     "ALERT_DECISION_REQUIRED": "Choisissez de débloquer ou d’annuler la commission.",
+    "MANAGER_PHONE_NOT_SUPPORTED": "Ce numéro ne peut pas recevoir notre SMS. Vérifiez-le, ou invitez la personne avec un numéro sénégalais.",
+    "MANAGER_SELF": "C’est votre numéro : vous gérez déjà vos établissements.",
+    "MANAGER_INVITATION_LIMIT": "Vous avez atteint le nombre d’invitations pour aujourd’hui. Réessayez demain.",
     "COMMISSION_ALREADY_SETTLED": "Cette commission est déjà réglée. Corrigez d’abord le règlement, puis traitez l’alerte."
   },
   "login": {
@@ -616,7 +619,31 @@
       "profile": "Profil",
       "listings": "Annonces",
       "reservations": "Réservations",
-      "finances": "Finances"
+      "finances": "Finances",
+      "team": "Équipe"
+    }
+  },
+  "team": {
+    "metaTitle": "Équipe – ParkiMarket",
+    "title": "Équipe",
+    "lead": "Un gestionnaire s’occupe des véhicules, des annonces et des réservations. Il ne voit ni vos finances ni vos réglages.",
+    "phone": "Numéro de téléphone",
+    "phoneHint": "Sans indicatif, +221 est ajouté. Si la personne n’a pas de compte, elle reçoit un SMS pour le créer.",
+    "phoneRequired": "Indiquez le numéro de la personne à inviter.",
+    "also": "Lui ouvrir aussi",
+    "invite": "Inviter",
+    "invited": "C’est envoyé.",
+    "removed": "L’accès est retiré.",
+    "empty": "Personne d’autre ne gère cet établissement.",
+    "remove": "Retirer l’accès",
+    "cancel": "Annuler l’invitation",
+    "removeHere": "Retirer de cet établissement",
+    "removeEverywhere": "Retirer de tous mes établissements",
+    "keep": "Ne rien changer",
+    "status": {
+      "INVITE": "Invitation envoyée",
+      "ACTIF": "Actif",
+      "DESACTIVE": "Accès retiré"
     }
   },
   "vehicles": {

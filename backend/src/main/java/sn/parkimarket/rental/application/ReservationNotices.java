@@ -45,12 +45,13 @@ class ReservationNotices {
                 "reservation.cancelled_client",
                 reservation.getReference(),
                 amount(refunded));
-        send(
-                parkings.ownerOf(reservation.getParkingId()),
-                "RESERVATION_CANCELLED",
-                "reservation.cancelled_by_client",
-                "/espace/reservations",
-                reservation.getReference());
+        parkings.staffOf(reservation.getParkingId())
+                .forEach(person -> send(
+                        person,
+                        "RESERVATION_CANCELLED",
+                        "reservation.cancelled_by_client",
+                        "/espace/reservations",
+                        reservation.getReference()));
     }
 
     /** RG-20 : l'établissement annule, le client est remboursé à 100 %. */

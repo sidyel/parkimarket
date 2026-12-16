@@ -1,0 +1,40 @@
+.team__lead {
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.team__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.team__others {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.team__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+}
+
+.team__notice {
+  margin: 0;
+  color: var(--success);
+}
+
+.team__person {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.team__phone {
+  display: block;
+  color: var(--ink-muted);
+}

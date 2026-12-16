@@ -20,7 +20,7 @@ import sn.parkimarket.rental.domain.ReservationStatus;
 /** F-PRO-30 : les réservations d'un établissement (le contrôle d'appartenance est fait par le service). */
 @RestController
 @RequestMapping("/api/v1/owner/parkings/{parkingId}/reservations")
-@PreAuthorize("hasRole('OWNER')")
+@PreAuthorize("hasAnyRole('OWNER', 'MANAGER')")
 @RequiredArgsConstructor
 @Tag(name = "OwnerReservations")
 public class OwnerParkingReservationController {

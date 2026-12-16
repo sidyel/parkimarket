@@ -11,7 +11,7 @@
             pmInput
             data-selector
             [value]="item.id"
-            (change)="context.selectedId.set($any($event.target).value)"
+            (change)="choose($any($event.target).value)"
           >
             @for (option of list; track option.id) {
               <option [value]="option.id" [selected]="option.id === item.id">
@@ -36,18 +36,25 @@
           >
             {{ 'owner.menu.reservations' | translate }}
           </a>
-          <a routerLink="/espace/finances" routerLinkActive="space__link--on" class="space__link">
-            {{ 'owner.menu.finances' | translate }}
-          </a>
+          @if (item.owner) {
+            <a routerLink="/espace/finances" routerLinkActive="space__link--on" class="space__link">
+              {{ 'owner.menu.finances' | translate }}
+            </a>
+          }
           <a routerLink="/espace/annonces" routerLinkActive="space__link--on" class="space__link">
             {{ 'owner.menu.listings' | translate }}
           </a>
-          <a routerLink="/espace/profil" routerLinkActive="space__link--on" class="space__link">
-            {{ 'owner.menu.profile' | translate }}
-          </a>
-          <a [routerLink]="['/mes-etablissements', item.id]" class="space__link">
-            {{ 'owner.dossier' | translate }}
-          </a>
+          @if (item.owner) {
+            <a routerLink="/espace/equipe" routerLinkActive="space__link--on" class="space__link">
+              {{ 'owner.menu.team' | translate }}
+            </a>
+            <a routerLink="/espace/profil" routerLinkActive="space__link--on" class="space__link">
+              {{ 'owner.menu.profile' | translate }}
+            </a>
+            <a [routerLink]="['/mes-etablissements', item.id]" class="space__link">
+              {{ 'owner.dossier' | translate }}
+            </a>
+          }
         </nav>
       </aside>
       <div class="space__main"><router-outlet /></div>

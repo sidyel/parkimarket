@@ -114,6 +114,15 @@ public class User extends BaseEntity {
         roles.add(Role.OWNER);
     }
 
+    /** F-PRO-04 : porté tant que la personne gère au moins un établissement. */
+    public void becomeManager() {
+        roles.add(Role.MANAGER);
+    }
+
+    public void stopManaging() {
+        roles.remove(Role.MANAGER);
+    }
+
     public boolean canSignIn() {
         return status == UserStatus.ACTIF && !isDeleted();
     }

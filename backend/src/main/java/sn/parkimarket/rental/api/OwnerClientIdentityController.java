@@ -23,7 +23,7 @@ import sn.parkimarket.user.api.IdentityResponse;
 /** Identité et photo du client d'une réservation, pour l'établissement concerné seulement (F-CLI-05, SEC-03). */
 @RestController
 @RequestMapping("/api/v1/owner/reservations/{reservationId}/client")
-@PreAuthorize("hasRole('OWNER')")
+@PreAuthorize("hasAnyRole('OWNER', 'MANAGER')")
 @RequiredArgsConstructor
 @Tag(name = "OwnerClientIdentity")
 public class OwnerClientIdentityController {

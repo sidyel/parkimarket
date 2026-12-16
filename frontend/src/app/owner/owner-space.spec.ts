@@ -40,10 +40,14 @@ describe('Profil de l’établissement (F-PRO-02)', () => {
 
   it('prévient du retrait du badge et n’envoie que les jours renseignés', async () => {
     const http = TestBed.inject(HttpTestingController);
-    TestBed.inject(OwnerContext).load();
+    void TestBed.inject(OwnerContext).load();
     const fixture = TestBed.createComponent(OwnerSpace);
     http.expectOne(`${REFERENTIALS}/cities`).flush([{ id: 'c1', name: 'Dakar' }]);
-    http.expectOne(URL).flush([parking]);
+    http
+      .expectOne('/api/v1/owner/workspace')
+      .flush([{ id: 'p1', name: 'Parc Fann', status: 'VALIDE', owner: true }]);
+    fixture.detectChanges();
+    http.expectOne(`${URL}/p1`).flush(parking);
     fixture.detectChanges();
     http.expectOne(`${REFERENTIALS}/districts?parentId=c1`).flush([]);
     await fixture.whenStable();
@@ -77,10 +81,14 @@ describe('Profil de l’établissement (F-PRO-02)', () => {
 
   it('applique « 24 h/24 » à tous les jours', async () => {
     const http = TestBed.inject(HttpTestingController);
-    TestBed.inject(OwnerContext).load();
+    void TestBed.inject(OwnerContext).load();
     const fixture = TestBed.createComponent(OwnerSpace);
     http.expectOne(`${REFERENTIALS}/cities`).flush([{ id: 'c1', name: 'Dakar' }]);
-    http.expectOne(URL).flush([parking]);
+    http
+      .expectOne('/api/v1/owner/workspace')
+      .flush([{ id: 'p1', name: 'Parc Fann', status: 'VALIDE', owner: true }]);
+    fixture.detectChanges();
+    http.expectOne(`${URL}/p1`).flush(parking);
     fixture.detectChanges();
     http.expectOne(`${REFERENTIALS}/districts?parentId=c1`).flush([]);
     await fixture.whenStable();

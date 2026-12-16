@@ -61,7 +61,7 @@ export class OwnerSpace {
   protected readonly serviceTypes = SERVICES;
   protected readonly pictures: readonly Picture[] = ['logo', 'banner'];
   private readonly context = inject(OwnerContext);
-  protected readonly current = this.context.current;
+  protected readonly current = signal<Establishment | null>(null);
   protected readonly cities = signal<readonly ReferentialItem[]>([]);
   protected readonly districts = signal<readonly ReferentialItem[]>([]);
   protected readonly errors = signal<Partial<Record<Required, string>>>({});
@@ -91,19 +91,29 @@ export class OwnerSpace {
     inject(Title).setTitle(this.translate.instant('owner.metaTitle'));
     this.referentials.listReferential('cities').subscribe((list) => this.cities.set(list));
     // Le formulaire n'est rempli que quand on change d'établissement : une saisie en cours reste.
-    const shown = computed(() => this.current()?.id);
+    const shown = computed(() => this.context.selectedId());
     effect(() => {
-      if (shown()) {
-        untracked(() => this.show());
+      const id = shown();
+      if (id) {
+        untracked(() => this.show(id));
       }
     });
   }
 
-  private show(): void {
+  private show(id: string): void {
+    this.current.set(null);
     this.failure.set(null);
     this.notice.set(null);
     this.errors.set({});
-    this.fill(this.current()!);
+    this.api.getOwnerParking(id).subscribe({
+      next: (item) => {
+        if (id === this.context.selectedId()) {
+          this.current.set(item);
+          this.fill(item);
+        }
+      },
+      error: (error: unknown) => this.fail(error),
+    });
   }
 
   protected chooseCity(cityId: string): void {
@@ -228,6 +238,7 @@ export class OwnerSpace {
         this.api.getOwnerParking(id).subscribe({
           next: (updated) => {
             this.busy.set(false);
+            this.current.set(updated);
             this.context.update(updated);
             if (refill) {
               this.fill(updated);

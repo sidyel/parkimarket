@@ -33,7 +33,7 @@ public class RentalPolicyService {
 
     @Transactional(readOnly = true)
     public Terms own(UUID ownerId, UUID parkingId) {
-        parkings.require(ownerId, parkingId, false);
+        parkings.requireOwner(ownerId, parkingId, false);
         return of(parkingId);
     }
 
@@ -84,7 +84,7 @@ public class RentalPolicyService {
             CancellationPolicy cancellation,
             Boolean autoConfirm,
             Integer directDepositPercent) {
-        parkings.require(ownerId, parkingId, true);
+        parkings.requireOwner(ownerId, parkingId, true);
         RentalPolicy policy = policies.findById(parkingId).orElseGet(() -> new RentalPolicy(parkingId));
         policy.change(
                 deposit,

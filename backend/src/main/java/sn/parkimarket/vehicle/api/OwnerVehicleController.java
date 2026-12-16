@@ -41,7 +41,7 @@ import sn.parkimarket.vehicle.domain.VehicleStatus;
 /** F-PRO-10, 11, 12, 14 : les véhicules du propriétaire. */
 @RestController
 @RequestMapping("/api/v1/owner")
-@PreAuthorize("hasRole('OWNER')")
+@PreAuthorize("hasAnyRole('OWNER', 'MANAGER')")
 @RequiredArgsConstructor
 @Tag(name = "OwnerVehicles")
 public class OwnerVehicleController {

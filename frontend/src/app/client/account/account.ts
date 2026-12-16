@@ -20,7 +20,9 @@ import { ProfileSection } from './profile-section';
 export class Account {
   private readonly session = inject(AuthSession);
   protected readonly user = this.session.user;
-  protected readonly isOwner = computed(() => this.session.hasRole('OWNER'));
+  protected readonly isOwner = computed(
+    () => this.session.hasRole('OWNER') || this.session.hasRole('MANAGER'),
+  );
   protected readonly options = signal<ProfileOptions | null>(null);
 
   constructor() {

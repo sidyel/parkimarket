@@ -33,7 +33,7 @@ import sn.parkimarket.listing.domain.ListingType;
 /** F-PRO-20, 21, 24 : les annonces du propriétaire. */
 @RestController
 @RequestMapping("/api/v1/owner")
-@PreAuthorize("hasRole('OWNER')")
+@PreAuthorize("hasAnyRole('OWNER', 'MANAGER')")
 @RequiredArgsConstructor
 @Tag(name = "OwnerListings")
 public class OwnerListingController {
@@ -107,12 +107,14 @@ public class OwnerListingController {
 
     @GetMapping(value = "/parkings/{pid}/rental-policy", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getRentalPolicy")
+    @PreAuthorize("hasRole('OWNER')")
     public RentalPolicyService.Terms policy(@PathVariable UUID pid) {
         return policies.own(user(), pid);
     }
 
     @PutMapping(value = "/parkings/{pid}/rental-policy", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "saveRentalPolicy")
+    @PreAuthorize("hasRole('OWNER')")
     public RentalPolicyService.Terms savePolicy(@PathVariable UUID pid, @Valid @RequestBody PolicyInput input) {
         return policies.save(
                 user(),

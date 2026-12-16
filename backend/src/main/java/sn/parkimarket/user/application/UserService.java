@@ -20,6 +20,7 @@ import sn.parkimarket.user.infrastructure.UserRepository;
 public class UserService {
 
     private final UserRepository users;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
     /** RG-03 : un numéro n'appartient qu'à un compte. */
     @Transactional(readOnly = true)
@@ -57,7 +58,19 @@ public class UserService {
         if (account.emailVerified()) {
             user.confirmEmail();
         }
-        return users.saveAndFlush(user);
+        User saved = users.saveAndFlush(user);
+        if (saved.isPhoneVerified()) {
+            events.publishEvent(new PhoneProven(saved.getId(), saved.getPhone()));
+        }
+        return saved;
+    }
+
+    public void grantManager(UUID id) {
+        users.findById(id).orElseThrow().becomeManager();
+    }
+
+    public void revokeManager(UUID id) {
+        users.findById(id).orElseThrow().stopManaging();
     }
 
     @Transactional(readOnly = true)

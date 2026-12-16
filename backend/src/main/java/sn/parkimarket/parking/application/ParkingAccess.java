@@ -1,5 +1,10 @@
 package sn.parkimarket.parking.application;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -8,8 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.admin.application.ReferentialService;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
+import sn.parkimarket.parking.domain.Parking;
+import sn.parkimarket.parking.domain.ParkingManager;
 import sn.parkimarket.parking.domain.ParkingStatus;
+import sn.parkimarket.parking.infrastructure.ParkingManagerRepository;
 import sn.parkimarket.parking.infrastructure.ParkingRepository;
+import sn.parkimarket.user.application.UserService;
+import sn.parkimarket.user.domain.User;
 
 /** Droits sur un établissement, pour les autres modules (SEC-03). */
 @Service
@@ -19,6 +29,8 @@ public class ParkingAccess {
 
     private final ParkingRepository parkings;
     private final ReferentialService referentials;
+    private final ParkingManagerRepository managers;
+    private final UserService users;
 
     /** @param verified badge « vérifié » : les annonces sont publiées sans modération (F-PRO-24) */
     public record Info(
@@ -55,15 +67,55 @@ public class ParkingAccess {
     }
 
     /**
-     * L'établissement validé ou suspendu de cette personne ; tout autre est « introuvable ».
+     * L'établissement validé ou suspendu que cette personne possède ou gère (matrice 2.1 : opérations) ; tout autre
+     * est « introuvable ».
      *
      * @param write refuse aussi un établissement suspendu, en lecture seule
      */
-    public void require(UUID ownerId, UUID parkingId, boolean write) {
+    public void require(UUID userId, UUID parkingId, boolean write) {
+        check(userId, parkingId, write, true);
+    }
+
+    /** Comme {@link #require}, pour ce qui reste au propriétaire : paramètres et gestionnaires (matrice 2.1). */
+    public void requireOwner(UUID userId, UUID parkingId, boolean write) {
+        check(userId, parkingId, write, false);
+    }
+
+    /** Propriétaire et gestionnaires actifs, pour les messages sur les opérations (13.2). */
+    public List<UUID> staffOf(UUID parkingId) {
+        List<UUID> staff = new ArrayList<>();
+        staff.add(ownerOf(parkingId));
+        managers.findByParkingIdAndActiveTrueOrderByCreatedAt(parkingId).stream()
+                .map(ParkingManager::getUserId)
+                .filter(Objects::nonNull)
+                .forEach(staff::add);
+        return staff;
+    }
+
+    public record Workspace(UUID id, String name, ParkingStatus status, String statusReason, boolean owner) {}
+
+    public List<Workspace> workspace(UUID userId) {
+        List<Workspace> result = new ArrayList<>();
+        parkings.findByOwnerIdAndDeletedAtIsNullOrderByCreatedAtDesc(userId).stream()
+                .filter(parking -> open(parking.getStatus()))
+                .forEach(parking -> result.add(workspaceOf(parking, true)));
+        managers.findByUserIdAndActiveTrue(userId).stream()
+                .map(row -> parkings.findByIdAndDeletedAtIsNull(row.getParkingId()))
+                .flatMap(Optional::stream)
+                .filter(parking -> open(parking.getStatus()) && ownerActive(parking))
+                .sorted(Comparator.comparing(Parking::getName))
+                .forEach(parking -> result.add(workspaceOf(parking, false)));
+        return result;
+    }
+
+    private void check(UUID userId, UUID parkingId, boolean write, boolean managersAllowed) {
         ParkingStatus status = parkings.findByIdAndDeletedAtIsNull(parkingId)
-                .filter(parking -> parking.getOwnerId().equals(ownerId))
-                .map(parking -> parking.getStatus())
-                .filter(found -> found == ParkingStatus.VALIDE || found == ParkingStatus.SUSPENDU)
+                .filter(parking -> parking.getOwnerId().equals(userId)
+                        || (managersAllowed
+                                && managers.existsByParkingIdAndUserIdAndActiveTrue(parkingId, userId)
+                                && ownerActive(parking)))
+                .map(Parking::getStatus)
+                .filter(ParkingAccess::open)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
         if (write && status != ParkingStatus.VALIDE) {
             throw new ApiException(
@@ -71,5 +123,17 @@ public class ParkingAccess {
                     EstablishmentService.LOCKED,
                     "Le statut de l'établissement ne permet pas cette modification.");
         }
+    }
+
+    private boolean ownerActive(Parking parking) {
+        return users.findById(parking.getOwnerId()).filter(User::canSignIn).isPresent();
+    }
+
+    private static boolean open(ParkingStatus status) {
+        return status == ParkingStatus.VALIDE || status == ParkingStatus.SUSPENDU;
+    }
+
+    private static Workspace workspaceOf(Parking parking, boolean owner) {
+        return new Workspace(parking.getId(), parking.getName(), parking.getStatus(), parking.getStatusReason(), owner);
     }
 }
