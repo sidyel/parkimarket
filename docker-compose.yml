@@ -2,7 +2,7 @@
 # Sans profil : PostgreSQL et Mailpit. Avec --profile app : l'application complète sur :4200.
 services:
   postgres:
-    image: postgres:16
+    image: ${POSTGRES_IMAGE:-postgres:16}
     container_name: parkimarket-postgres
     restart: unless-stopped
     environment:
@@ -22,7 +22,7 @@ services:
       retries: 10
 
   mailpit:
-    image: axllent/mailpit
+    image: ${MAILPIT_IMAGE:-axllent/mailpit}
     container_name: parkimarket-mailpit
     restart: unless-stopped
     ports:
@@ -31,7 +31,10 @@ services:
 
   backend:
     profiles: ["app"]
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        BASE: ${BASE_IMAGE_PREFIX:-}
     container_name: parkimarket-backend
     restart: unless-stopped
     environment:
@@ -62,6 +65,8 @@ services:
     build:
       context: ./frontend
       target: ssr
+      args:
+        BASE: ${BASE_IMAGE_PREFIX:-}
     container_name: parkimarket-frontend-ssr
     restart: unless-stopped
     environment:
@@ -78,6 +83,8 @@ services:
     build:
       context: ./frontend
       target: nginx
+      args:
+        BASE: ${BASE_IMAGE_PREFIX:-}
     container_name: parkimarket-frontend
     restart: unless-stopped
     ports:

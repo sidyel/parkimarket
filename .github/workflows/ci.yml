@@ -8,6 +8,16 @@ on:
 permissions:
   contents: read
 
+# Docker Hub limite les téléchargements anonymes des exécuteurs (401, 429) : les images officielles
+# viennent de son miroir public sur Amazon ECR, Mailpit de son registre GitHub. Aucun compte ni secret.
+env:
+  POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:16
+  TEST_POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:16
+  MAILPIT_IMAGE: ghcr.io/axllent/mailpit:latest
+  BASE_IMAGE_PREFIX: public.ecr.aws/docker/library/
+  # Ryuk n'existe que sur Docker Hub, et l'exécuteur est jeté après le job.
+  TESTCONTAINERS_RYUK_DISABLED: 'true'
+
 jobs:
   backend:
     runs-on: ubuntu-latest

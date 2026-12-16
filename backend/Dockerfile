@@ -1,5 +1,6 @@
-# syntax=docker/dockerfile:1
-FROM eclipse-temurin:21-jdk AS build
+# Préfixe du registre des images officielles ; vide = Docker Hub.
+ARG BASE=
+FROM ${BASE}eclipse-temurin:21-jdk AS build
 WORKDIR /app
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
@@ -8,7 +9,7 @@ RUN ./mvnw -B -q dependency:go-offline
 COPY src src
 RUN ./mvnw -B -q package -DskipTests -Dspotless.check.skip=true
 
-FROM eclipse-temurin:21-jre
+FROM ${BASE}eclipse-temurin:21-jre
 WORKDIR /app
 RUN useradd --system --home-dir /app app && mkdir -p /app/data/uploads /app/secrets && chown -R app /app/data /app/secrets
 COPY --from=build /app/target/backend-*.jar app.jar

@@ -13,6 +13,8 @@ public class TestcontainersConfiguration {
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer(DockerImageName.parse("postgres:16"));
+        // La CI prend la même image sur un autre registre (TEST_POSTGRES_IMAGE), sans passer par Docker Hub.
+        String image = System.getenv().getOrDefault("TEST_POSTGRES_IMAGE", "postgres:16");
+        return new PostgreSQLContainer(DockerImageName.parse(image).asCompatibleSubstituteFor("postgres"));
     }
 }
