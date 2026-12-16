@@ -357,11 +357,18 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     // F-CLI-20 : les jours pris par cette réservation sont grisés dans le calendrier.
     await visitor.goto(address);
     await visitor.getByRole('link', { name: 'Réserver', exact: true }).click();
-    const taken = visitor.locator(`[data-date="${day(41).slice(0, 10)}"]`);
+    // Nombre de clics calculé : boucler sur « le jour est-il affiché ? » dépasse le mois avant le rendu.
+    const takenDay = day(41).slice(0, 10);
+    const now = new Date();
+    const months =
+      (Number(takenDay.slice(0, 4)) - now.getUTCFullYear()) * 12 +
+      Number(takenDay.slice(5, 7)) -
+      (now.getUTCMonth() + 1);
     await expect(visitor.locator('[data-date]').first()).toBeVisible();
-    while ((await taken.count()) === 0) {
+    for (let month = 0; month < months; month++) {
       await visitor.getByRole('button', { name: 'Mois suivant' }).click();
     }
+    const taken = visitor.locator(`[data-date="${takenDay}"]`);
     await expect(taken).toHaveAttribute('data-state', 'blocked');
     await expect(taken).toBeDisabled();
 
