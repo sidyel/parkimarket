@@ -1029,6 +1029,13 @@
     "detailTitle": "Ma réservation – ParkiMarket",
     "title": "Mes réservations",
     "empty": "Vous n’avez pas encore de réservation.",
+    "emptyTab": "Aucune réservation ici.",
+    "tabs": {
+      "upcoming": "À venir",
+      "ongoing": "En cours",
+      "finished": "Terminées",
+      "cancelled": "Annulées"
+    },
     "seeCars": "Voir les voitures à louer",
     "back": "Mes réservations",
     "reference": "Réservation {{reference}}",
@@ -1250,7 +1257,17 @@
     "readAll": "Tout marquer comme lu",
     "empty": "Aucune notification pour le moment.",
     "see": "Voir",
-    "markRead": "Marquer comme lu"
+    "markRead": "Marquer comme lu",
+    "invitation": {
+      "title": "Vous êtes invité à gérer {{name}}",
+      "text": "Si vous acceptez, vous verrez ses véhicules, ses annonces et ses réservations.",
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "accepted": "C’est fait : vous gérez maintenant cet établissement.",
+      "open": "Ouvrir l’espace",
+      "refused": "Invitation refusée.",
+      "failed": "Cette invitation n’est plus valable."
+    }
   },
   "adminTracking": {
     "metaTitle": "Mesure – Administration ParkiMarket",

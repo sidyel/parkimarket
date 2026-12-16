@@ -26,6 +26,7 @@ api/email.service.ts
 api/features.service.ts
 api/me-cash-payments.service.ts
 api/me-identity.service.ts
+api/me-manager-invitations.service.ts
 api/me-notifications.service.ts
 api/me-payments.service.ts
 api/me-reservations.service.ts
@@ -113,6 +114,7 @@ model/listing.ts
 model/login-request.ts
 model/maintenance-period.ts
 model/maintenance-request.ts
+model/manager-invitation-to-answer.ts
 model/manager-invitation.ts
 model/manual-refund-request.ts
 model/manual-refund-result.ts

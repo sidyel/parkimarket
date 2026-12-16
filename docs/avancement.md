@@ -8,7 +8,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (16/12/2026) |
-| 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | En cours : découpage 4.1 à 4.12 validé (16/12/2026) ; 4.1 faite, à vérifier |
+| 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | En cours : découpage 4.1 à 4.12 validé (16/12/2026) ; 4.1 validée ; acceptation des invitations et vérification du lot 3 faites (`docs/bilan-lot3.md`), à vérifier avant la 4.2 |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
 | 7 | Appels d'offres | À faire |

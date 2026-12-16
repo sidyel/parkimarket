@@ -55,6 +55,7 @@ export * from './login-request';
 export * from './maintenance-period';
 export * from './maintenance-request';
 export * from './manager-invitation';
+export * from './manager-invitation-to-answer';
 export * from './manual-refund-request';
 export * from './manual-refund-result';
 export * from './me';

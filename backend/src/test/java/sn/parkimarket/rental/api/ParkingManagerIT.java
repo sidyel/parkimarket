@@ -70,6 +70,27 @@ class ParkingManagerIT extends MoneyIT {
         return invite(OWNER, parking, phone, List.of());
     }
 
+    private ResultActions answer(String as, UUID invitation, String answer) throws Exception {
+        return mvc.perform(post("/api/v1/me/manager-invitations/" + invitation + "/" + answer)
+                .header(HttpHeaders.AUTHORIZATION, token(as)));
+    }
+
+    private void acceptAll() throws Exception {
+        for (UUID invitation : jdbc.sql(
+                        "SELECT id FROM parking_managers WHERE phone = :p AND active AND user_id IS NULL")
+                .param("p", MANAGER)
+                .query(UUID.class)
+                .list()) {
+            answer(MANAGER, invitation, "accept").andExpect(status().isNoContent());
+        }
+    }
+
+    /** Invite la personne qui a déjà un compte, puis elle accepte. */
+    private void join() throws Exception {
+        invite(MANAGER).andExpect(status().isOk());
+        acceptAll();
+    }
+
     private UUID rowOf(String phone) {
         return jdbc.sql("SELECT id FROM parking_managers WHERE phone = :p AND parking_id = :id")
                 .param("p", phone)
@@ -105,12 +126,24 @@ class ParkingManagerIT extends MoneyIT {
     }
 
     @Test
-    void f_pro04_anExistingVerifiedAccountIsAttachedAtOnce() throws Exception {
-        reservationsAs(MANAGER, parking).andExpect(status().isForbidden());
-
+    void f_pro04_anExistingAccountIsAttachedOnlyAfterAccepting() throws Exception {
         invite(MANAGER)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].status").value("ACTIF"));
+                .andExpect(jsonPath("$[0].status").value("INVITE"));
+
+        // Les notifications partent en tâche de fond.
+        verify(sms, org.mockito.Mockito.timeout(5_000)).send(eq(MANAGER), contains("/mes-notifications"));
+        assertThat(count("SELECT count(*) FROM notifications WHERE type = 'MANAGER_INVITATION' AND user_id = '"
+                        + id(MANAGER) + "'"))
+                .isEqualTo(1);
+        assertThat(hasManagerRole(MANAGER)).isFalse();
+        reservationsAs(MANAGER, parking).andExpect(status().isForbidden());
+
+        mvc.perform(get("/api/v1/me/manager-invitations").header(HttpHeaders.AUTHORIZATION, token(MANAGER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].establishment").isNotEmpty());
+        acceptAll();
 
         assertThat(hasManagerRole(MANAGER)).isTrue();
         reservationsAs(MANAGER, parking).andExpect(status().isOk());
@@ -119,6 +152,54 @@ class ParkingManagerIT extends MoneyIT {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].owner").value(false))
                 .andExpect(jsonPath("$[0].ninea").doesNotExist());
+    }
+
+    @Test
+    void f_pro04_aRefusedInvitationGivesNoAccessAndLeavesTheTeam() throws Exception {
+        invite(MANAGER).andExpect(status().isOk());
+        UUID invitation = rowOf(MANAGER);
+
+        answer(MANAGER, invitation, "refuse").andExpect(status().isNoContent());
+
+        assertThat(hasManagerRole(MANAGER)).isFalse();
+        answer(MANAGER, invitation, "accept").andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/owner/parkings/" + parking + "/managers")
+                        .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void sec03_onlyTheInvitedPersonAnswersAndOnlyWithAProvenNumber() throws Exception {
+        invite(MANAGER).andExpect(status().isOk());
+        UUID invitation = rowOf(MANAGER);
+
+        answer(CLIENT, invitation, "accept").andExpect(status().isNotFound());
+        answer(CLIENT, invitation, "refuse").andExpect(status().isNotFound());
+
+        jdbc.sql("UPDATE users SET phone_verified = false WHERE phone = :p")
+                .param("p", MANAGER)
+                .update();
+        answer(MANAGER, invitation, "accept").andExpect(status().isNotFound());
+        assertThat(hasManagerRole(MANAGER)).isFalse();
+    }
+
+    @Test
+    void f_pro04_anExpiredInvitationOrASuspendedEstablishmentCannotBeAccepted() throws Exception {
+        invite(MANAGER).andExpect(status().isOk());
+        UUID invitation = rowOf(MANAGER);
+
+        jdbc.sql("UPDATE parkings SET status = 'SUSPENDU' WHERE id = :id")
+                .param("id", parking)
+                .update();
+        answer(MANAGER, invitation, "accept").andExpect(status().isNotFound());
+
+        jdbc.sql("UPDATE parkings SET status = 'VALIDE' WHERE id = :id")
+                .param("id", parking)
+                .update();
+        jdbc.sql("UPDATE parking_managers SET invitation_expires_at = now() - interval '1 minute'")
+                .update();
+        answer(MANAGER, invitation, "accept").andExpect(status().isNotFound());
+        assertThat(hasManagerRole(MANAGER)).isFalse();
     }
 
     @Test
@@ -172,14 +253,14 @@ class ParkingManagerIT extends MoneyIT {
     @Test
     void sec03_aManagerSeesOnlyTheEstablishmentsTheyAreAttachedTo() throws Exception {
         UUID second = secondParking();
-        invite(MANAGER).andExpect(status().isOk());
+        join();
 
         reservationsAs(MANAGER, second).andExpect(status().isNotFound());
     }
 
     @Test
     void f_pro04_removingTheLastAccessTakesEffectAtOnceWithTheSameToken() throws Exception {
-        invite(MANAGER).andExpect(status().isOk());
+        join();
         String session = token(MANAGER);
 
         remove(MANAGER, false).andExpect(status().isNoContent());
@@ -194,12 +275,13 @@ class ParkingManagerIT extends MoneyIT {
     void f_pro04_removingOneEstablishmentKeepsTheOthersAndRemovingEverywhereDoesNot() throws Exception {
         UUID second = secondParking();
         invite(OWNER, parking, MANAGER, List.of(second)).andExpect(status().isOk());
+        acceptAll();
 
         remove(MANAGER, false).andExpect(status().isNoContent());
         reservationsAs(MANAGER, parking).andExpect(status().isNotFound());
         reservationsAs(MANAGER, second).andExpect(status().isOk());
 
-        invite(MANAGER).andExpect(status().isOk());
+        join();
         remove(MANAGER, true).andExpect(status().isNoContent());
         assertThat(hasManagerRole(MANAGER)).isFalse();
     }
@@ -216,7 +298,7 @@ class ParkingManagerIT extends MoneyIT {
 
     @Test
     void sec03_aSuspendedOwnerTakesTheAccessOfTheirManagersWithThem() throws Exception {
-        invite(MANAGER).andExpect(status().isOk());
+        join();
         jdbc.sql("UPDATE users SET status = 'SUSPENDU' WHERE phone = :p")
                 .param("p", OWNER)
                 .update();
@@ -276,7 +358,7 @@ class ParkingManagerIT extends MoneyIT {
 
     @Test
     void r8_4_cashRecordedByAManagerCreatesTheCommissionOnTheOwner() throws Exception {
-        invite(MANAGER).andExpect(status().isOk());
+        join();
 
         cash(token(MANAGER), reserve("ESPECES", 0), 75_000).andExpect(status().isOk());
 
@@ -288,7 +370,7 @@ class ParkingManagerIT extends MoneyIT {
 
     @Test
     void r13_2_managersAreToldWhenAClientCancels() throws Exception {
-        invite(MANAGER).andExpect(status().isOk());
+        join();
         String reservation = reserve("ESPECES", 0);
 
         action(token(CLIENT), "/api/v1/me/reservations/" + reservation + "/cancel")

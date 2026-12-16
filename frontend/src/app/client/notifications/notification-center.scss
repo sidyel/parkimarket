@@ -58,3 +58,22 @@
   border-color: var(--ocean);
   background: var(--ocean-soft);
 }
+
+.notif__invitation {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--ocean);
+  border-radius: var(--radius-lg);
+  background: var(--ocean-soft);
+}
+
+.notif__invitation p {
+  margin: 0;
+}
+
+.notif__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

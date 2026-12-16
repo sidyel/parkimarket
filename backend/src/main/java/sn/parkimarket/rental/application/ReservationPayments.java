@@ -31,6 +31,7 @@ public class ReservationPayments implements PaymentTransactions {
     private final VehicleCalendarLock calendar;
     private final RentalPolicyService policies;
     private final ReservationDeadlines deadlines;
+    private final ReservationNotices notices;
     private final java.time.Clock clock;
 
     @Override
@@ -71,6 +72,8 @@ public class ReservationPayments implements PaymentTransactions {
         boolean autoConfirm = policies.of(reservation.getParkingId()).autoConfirm();
         if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_PAIEMENT) {
             reservation.markPaid(autoConfirm, deadlines.confirmation(clock.instant(), reservation.getStartAt()));
+            notices.paid(reservation);
+            notices.received(reservation);
             return PaidOutcome.PAID;
         }
         if (reservation.getStatus() == ReservationStatus.EXPIREE && reservation.getPaymentExpiresAt() != null) {
@@ -87,6 +90,7 @@ public class ReservationPayments implements PaymentTransactions {
             if (free) {
                 reservation.reinstate(autoConfirm, deadlines.confirmation(clock.instant(), reservation.getStartAt()));
                 reservations.flush();
+                notices.received(reservation);
                 return PaidOutcome.REINSTATED;
             }
         }

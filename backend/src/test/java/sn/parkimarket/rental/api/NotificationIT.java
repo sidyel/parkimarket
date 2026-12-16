@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import sn.parkimarket.TestcontainersConfiguration;
 import sn.parkimarket.rental.application.CommissionReminderService;
+import sn.parkimarket.rental.application.ReservationExpiryService;
 import sn.parkimarket.rental.application.ReservationReminderService;
 
 /** 13.2, F-CLI-55 : centre de notifications, préférences, rappels de location et relance de commission. */
@@ -32,13 +34,140 @@ class NotificationIT extends MoneyIT {
     @Autowired
     private CommissionReminderService commissionReminders;
 
+    @Autowired
+    private ReservationExpiryService expiry;
+
+    private static final String MANAGER = "+221775920021";
+
+    @AfterEach
+    void removeManagers() {
+        jdbc.sql("DELETE FROM parking_managers").update();
+    }
+
     private String channelsOf(String type) {
-        return jdbc.sql("SELECT string_agg(channels, '|') FROM notifications WHERE type = :type"
+        return channelsOf(type, CLIENT);
+    }
+
+    /** Les canaux des messages de ce type reçus par cette personne ; null si elle n'en a reçu aucun. */
+    private String channelsOf(String type, String phone) {
+        return jdbc.sql("SELECT coalesce(string_agg(channels, '|'), '-') FROM notifications WHERE type = :type"
                         + " AND user_id = (SELECT id FROM users WHERE phone = :phone)")
                 .param("type", type)
-                .param("phone", CLIENT)
+                .param("phone", phone)
                 .query(String.class)
                 .single();
+    }
+
+    private void manager(boolean active) {
+        account(MANAGER, "MANAGER");
+        jdbc.sql("INSERT INTO parking_managers (parking_id, phone, user_id, active, invitation_expires_at)"
+                        + " VALUES (:parking, :phone, :user, :active, now() + interval '1 day')")
+                .param("parking", parking)
+                .param("phone", MANAGER)
+                .param("user", id(MANAGER))
+                .param("active", active)
+                .update();
+    }
+
+    private void withEmails() {
+        jdbc.sql("UPDATE users SET email = phone || '@example.sn', email_verified = true")
+                .update();
+    }
+
+    @Test
+    void s13_2_aReservationToConfirmIsAnnouncedToTheOwnerAndActiveManagersByAppAndSms() throws Exception {
+        manager(true);
+        withEmails();
+        policy("SOUPLE", false, null);
+
+        reserve("ESPECES", 0);
+
+        assertThat(channelsOf("RESERVATION_TO_CONFIRM", OWNER)).isEqualTo("APP,SMS");
+        assertThat(channelsOf("RESERVATION_TO_CONFIRM", MANAGER)).isEqualTo("APP,SMS");
+        assertThat(channelsOf("RESERVATION_TO_CONFIRM", CLIENT)).isEqualTo("-");
+        assertThat(channelsOf("RESERVATION_TO_CONFIRM", OTHER_OWNER)).isEqualTo("-");
+    }
+
+    @Test
+    void s13_2_aRemovedManagerIsNotToldOfNewReservations() throws Exception {
+        manager(false);
+        policy("SOUPLE", false, null);
+
+        reserve("ESPECES", 0);
+
+        assertThat(channelsOf("RESERVATION_TO_CONFIRM", MANAGER)).isEqualTo("-");
+    }
+
+    @Test
+    void s13_2_anOnlineReservationIsAnnouncedOnceAfterItsPaymentEvenIfTheWebhookComesTwice() throws Exception {
+        policy("SOUPLE", false, null);
+        String reservation = reserve("EN_LIGNE", 0);
+        assertThat(channelsOf("RESERVATION_TO_CONFIRM", OWNER)).isEqualTo("-");
+
+        var event = gateway.succeed(providerRef(pay(token(CLIENT), reservation, "cle-double")));
+        webhook(event);
+        webhook(event);
+
+        assertThat(channelsOf("RESERVATION_TO_CONFIRM", OWNER)).isEqualTo("APP,SMS");
+    }
+
+    @Test
+    void s13_2_anAutomaticConfirmationIsAnnouncedToTheClientAndTheEstablishment() throws Exception {
+        withEmails();
+        policy("SOUPLE", true, null);
+
+        reserve("ESPECES", 0);
+
+        assertThat(channelsOf("RESERVATION_CONFIRMED", CLIENT)).isEqualTo("APP,SMS,EMAIL");
+        assertThat(channelsOf("RESERVATION_CONFIRMED", OWNER)).isEqualTo("APP,SMS,EMAIL");
+        assertThat(channelsOf("RESERVATION_TO_CONFIRM", OWNER)).isEqualTo("-");
+    }
+
+    @Test
+    void s13_2_acceptedAndRefusedAreAlsoToldToTheEstablishment() throws Exception {
+        policy("SOUPLE", false, null);
+        String accepted = reserve("ESPECES", 0);
+        String refused = reserve("ESPECES", 10);
+
+        action(token(OWNER), "/api/v1/owner/reservations/" + accepted + "/accept")
+                .andExpect(status().isOk());
+        action(token(OWNER), "/api/v1/owner/reservations/" + refused + "/refuse")
+                .andExpect(status().isOk());
+
+        assertThat(channelsOf("RESERVATION_ACCEPTED", OWNER)).isEqualTo("APP,SMS");
+        assertThat(channelsOf("RESERVATION_REFUSED", OWNER)).isEqualTo("APP,SMS");
+    }
+
+    @Test
+    void s13_2_anExpiryWithoutAnswerIsToldToTheClientAndTheEstablishment() throws Exception {
+        policy("SOUPLE", false, null);
+        reserve("ESPECES", 0);
+        jdbc.sql("UPDATE reservations SET confirmation_deadline = now() - interval '1 minute'")
+                .update();
+
+        assertThat(expiry.expireUnanswered()).isEqualTo(1);
+
+        assertThat(channelsOf("RESERVATION_UNANSWERED", CLIENT)).isEqualTo("APP,SMS");
+        assertThat(channelsOf("RESERVATION_UNANSWERED", OWNER)).isEqualTo("APP,SMS");
+    }
+
+    @Test
+    void s13_2_anOnlinePaymentThenItsRefundAreToldToTheClientAndTheEstablishment() throws Exception {
+        withEmails();
+        policy("SOUPLE", true, null);
+        String reservation = paid(0);
+
+        assertThat(channelsOf("PAYMENT_RECEIVED", CLIENT)).isEqualTo("APP,EMAIL");
+        assertThat(channelsOf("PAYMENT_RECEIVED", OWNER)).isEqualTo("APP,EMAIL");
+
+        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/cancel")
+                .andExpect(status().isOk());
+
+        assertThat(channelsOf("RESERVATION_CANCELLED", OWNER)).isEqualTo("APP,SMS,EMAIL");
+        assertThat(channelsOf("PAYMENT_REFUNDED", OWNER)).isEqualTo("APP,EMAIL");
+        assertThat(count("SELECT count(*) FROM notifications WHERE type LIKE 'PAYMENT_%' AND user_id = '" + id(CLIENT)
+                        + "' AND link NOT LIKE '/mes-reservations/%'"))
+                .isZero();
     }
 
     @Test

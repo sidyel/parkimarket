@@ -19,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.admin.application.AuditService;
+import sn.parkimarket.admin.application.SeoService;
 import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.auth.application.ContactChannels;
 import sn.parkimarket.common.error.ApiException;
@@ -51,6 +52,7 @@ public class ManagerService {
     private final UserService users;
     private final ContactChannels contacts;
     private final SettingService settings;
+    private final SeoService seo;
     private final NotificationService notifications;
     private final AuditService audit;
     private final ApplicationEventPublisher events;
@@ -109,17 +111,16 @@ public class ManagerService {
                         .toList());
         User existing = users.findByPhone(phone).orElse(null);
         if (existing != null && existing.isPhoneVerified() && existing.canSignIn()) {
-            invited.forEach(row -> row.attach(existing.getId(), now));
-            users.grantManager(existing.getId());
+            // Une personne qui a déjà un compte choisit : elle n'est rattachée qu'après avoir accepté.
             notifications.send(new Notice(
                     existing.getId(),
-                    "MANAGER_ADDED",
-                    text("manager.added.title"),
-                    text("manager.added.detail", names),
-                    "/espace",
-                    contacts.verifiedEmail(existing).orElse(null),
+                    "MANAGER_INVITATION",
+                    text("manager.invitation.title"),
+                    text("manager.invitation.detail", names),
+                    "/mes-notifications",
+                    null,
                     contacts.smsNumber(existing).orElse(null),
-                    text("manager.added.body", names)));
+                    text("manager.invitation.body", names, seo.config().siteUrl() + "/mes-notifications")));
         } else {
             events.publishEvent(new ManagerInvited(phone, names));
         }
@@ -131,6 +132,61 @@ public class ManagerService {
                 Map.of("managerId", row.getId().toString()),
                 ip));
         return views(parkingId);
+    }
+
+    /** Une invitation à laquelle la personne connectée peut répondre. */
+    public record Pending(UUID id, String establishment) {}
+
+    @Transactional(readOnly = true)
+    public List<Pending> invitationsFor(UUID userId) {
+        return answerable(userId).stream()
+                .map(row -> new Pending(
+                        row.getId(),
+                        parkings.findById(row.getParkingId()).orElseThrow().getName()))
+                .toList();
+    }
+
+    public void accept(UUID userId, UUID id, String ip) {
+        ParkingManager row = mine(userId, id);
+        row.attach(userId, clock.instant());
+        users.grantManager(userId);
+        answered("MANAGER_ACCEPTED", row, ip);
+    }
+
+    public void refuse(UUID userId, UUID id, String ip) {
+        ParkingManager row = mine(userId, id);
+        row.deactivate();
+        answered("MANAGER_REFUSED", row, ip);
+    }
+
+    private void answered(String action, ParkingManager row, String ip) {
+        audit.record(
+                action,
+                "PARKING",
+                row.getParkingId(),
+                null,
+                Map.of("managerId", row.getId().toString()),
+                ip);
+    }
+
+    /** L'invitation d'une autre personne, expirée ou déjà traitée, n'existe pas pour celle-ci (SEC-03). */
+    private ParkingManager mine(UUID userId, UUID id) {
+        return answerable(userId).stream()
+                .filter(row -> row.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
+    }
+
+    private List<ParkingManager> answerable(UUID userId) {
+        User user = users.findById(userId).orElse(null);
+        if (user == null || user.getPhone() == null || !user.isPhoneVerified() || !user.canSignIn()) {
+            return List.of();
+        }
+        Instant now = clock.instant();
+        return managers.findByPhoneAndUserIdIsNullAndActiveTrue(user.getPhone()).stream()
+                .filter(row -> row.state(now) == State.INVITE)
+                .filter(row -> access.open(row.getParkingId()))
+                .toList();
     }
 
     /** @param everywhere sur tous les établissements de ce propriétaire, et pas seulement celui-ci */

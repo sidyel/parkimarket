@@ -229,8 +229,11 @@ class DirectPaymentIT {
         decide(token(OWNER), accepted, "accept")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CONFIRMEE"));
-        assertThat(count("SELECT count(*) FROM notifications WHERE type = 'RESERVATION_ACCEPTED'"))
-                .isEqualTo(1);
+        for (UUID recipient : java.util.List.of(id(CLIENT), owner)) {
+            assertThat(count("SELECT count(*) FROM notifications WHERE type = 'RESERVATION_ACCEPTED' AND user_id = '"
+                            + recipient + "'"))
+                    .isEqualTo(1);
+        }
         decide(token(OWNER), accepted, "accept").andExpect(status().isConflict());
 
         String refused = reserve("ESPECES", 10);
@@ -288,8 +291,11 @@ class DirectPaymentIT {
                         .query(String.class)
                         .single())
                 .isEqualTo("ANNULE");
-        assertThat(count("SELECT count(*) FROM notifications WHERE type = 'RESERVATION_UNANSWERED'"))
-                .isEqualTo(1);
+        for (UUID recipient : java.util.List.of(id(CLIENT), owner)) {
+            assertThat(count("SELECT count(*) FROM notifications WHERE type = 'RESERVATION_UNANSWERED' AND user_id = '"
+                            + recipient + "'"))
+                    .isEqualTo(1);
+        }
         assertThat(count("SELECT count(*) FROM notifications WHERE type = 'PAYMENT_AUTO_REFUNDED'"))
                 .isEqualTo(1);
         assertThat(count("SELECT count(*) FROM commissions")).isZero();

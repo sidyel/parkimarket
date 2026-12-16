@@ -45,6 +45,41 @@ function giveValidatedParking(phone: string, name: string): void {
 }
 
 test.describe('Gestionnaires (F-PRO-04)', () => {
+  test('une personne qui a déjà un compte n’est rattachée qu’après avoir accepté', async ({
+    browser,
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const stamp = Date.now().toString().slice(-6);
+    const owner = `775${stamp}`;
+    const manager = `776${stamp}`;
+    const name = `Parc accord ${stamp}`;
+
+    const context = await browser.newContext();
+    const other = await context.newPage();
+    await register(other, 'Coumba', manager);
+    await register(page, 'Ousmane', owner);
+    giveValidatedParking(`+221${owner}`, name);
+
+    await page.goto('/espace/equipe');
+    await page.locator('[data-phone]').fill(manager);
+    await page.getByRole('button', { name: 'Inviter' }).click();
+    await expect(page.locator('[data-manager=INVITE]')).toContainText(`+221${manager}`);
+    expect(await lastSmsTo(`+221${manager}`, /invité/)).toContain('/mes-notifications');
+
+    await other.goto('/mes-notifications');
+    const invitation = other.locator('[data-manager-invitation]');
+    await expect(invitation).toContainText(name);
+    await invitation.getByRole('button', { name: 'Accepter' }).click();
+    await expect(invitation).toHaveCount(0);
+    await other.getByRole('link', { name: 'Ouvrir l’espace' }).click();
+    await expect(other.locator('[data-selector]')).toContainText(name);
+
+    await page.reload();
+    await expect(page.locator('[data-manager=ACTIF]')).toContainText('Coumba Ndiaye');
+    await context.close();
+  });
+
   test('invité par SMS, il crée son compte, gère sans voir les finances, puis perd son accès', async ({
     browser,
     page,

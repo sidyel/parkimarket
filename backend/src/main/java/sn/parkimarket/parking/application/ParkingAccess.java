@@ -92,6 +92,13 @@ public class ParkingAccess {
         return staff;
     }
 
+    /** Établissement validé, dont le propriétaire est actif : on peut en devenir gestionnaire. */
+    boolean open(UUID parkingId) {
+        return parkings.findByIdAndDeletedAtIsNull(parkingId)
+                .filter(parking -> parking.getStatus() == ParkingStatus.VALIDE && ownerActive(parking))
+                .isPresent();
+    }
+
     public record Workspace(UUID id, String name, ParkingStatus status, String statusReason, boolean owner) {}
 
     public List<Workspace> workspace(UUID userId) {

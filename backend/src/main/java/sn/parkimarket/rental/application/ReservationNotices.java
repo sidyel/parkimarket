@@ -11,6 +11,7 @@ import sn.parkimarket.notification.application.Notice;
 import sn.parkimarket.notification.application.NotificationService;
 import sn.parkimarket.parking.application.ParkingAccess;
 import sn.parkimarket.rental.domain.Reservation;
+import sn.parkimarket.rental.domain.ReservationStatus;
 import sn.parkimarket.user.application.UserService;
 import sn.parkimarket.user.domain.User;
 
@@ -19,22 +20,69 @@ import sn.parkimarket.user.domain.User;
 @RequiredArgsConstructor
 class ReservationNotices {
 
+    private static final String STAFF_LINK = "/espace/reservations";
+
     private final NotificationService notifications;
     private final UserService users;
     private final ParkingAccess parkings;
     private final ContactChannels contacts;
     private final MessageSource messages;
 
+    /**
+     * 13.2 : la réservation arrive chez l'établissement, à la création ou après le paiement en ligne. En
+     * confirmation manuelle il doit répondre (application et SMS) ; en automatique elle est déjà confirmée.
+     */
+    void received(Reservation reservation) {
+        if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_CONFIRMATION) {
+            parkings.staffOf(reservation.getParkingId())
+                    .forEach(person -> send(
+                            person,
+                            "RESERVATION_TO_CONFIRM",
+                            "reservation.to_confirm",
+                            STAFF_LINK,
+                            Channels.SMS_ONLY,
+                            reservation.getReference()));
+        } else if (reservation.getStatus() == ReservationStatus.CONFIRMEE) {
+            toClient(reservation, "RESERVATION_CONFIRMED", "reservation.confirmed", reservation.getReference());
+            toStaff(reservation, "RESERVATION_CONFIRMED", "reservation.confirmed_staff");
+        }
+    }
+
+    /** 13.2 : paiement en ligne reçu, au client et à l'établissement, application et e-mail. */
+    void paid(Reservation reservation) {
+        String paid = amount(reservation.getOnlineAmount());
+        send(
+                reservation.getClientId(),
+                "PAYMENT_RECEIVED",
+                "payment.received",
+                "/mes-reservations/" + reservation.getId(),
+                Channels.EMAIL_ONLY,
+                paid,
+                reservation.getReference());
+        parkings.staffOf(reservation.getParkingId())
+                .forEach(person -> send(
+                        person,
+                        "PAYMENT_RECEIVED",
+                        "payment.received_staff",
+                        STAFF_LINK,
+                        Channels.EMAIL_ONLY,
+                        paid,
+                        reservation.getReference()));
+    }
+
     void accepted(Reservation reservation) {
         toClient(reservation, "RESERVATION_ACCEPTED", "reservation.accepted", reservation.getReference());
+        toStaff(reservation, "RESERVATION_ACCEPTED", "reservation.accepted_staff");
     }
 
     void refused(Reservation reservation) {
         toClient(reservation, "RESERVATION_REFUSED", "reservation.refused", reservation.getReference());
+        toStaff(reservation, "RESERVATION_REFUSED", "reservation.refused_staff");
     }
 
     void unanswered(Reservation reservation) {
         toClient(reservation, "RESERVATION_UNANSWERED", "reservation.unanswered", reservation.getReference());
+        toStaff(reservation, "RESERVATION_UNANSWERED", "reservation.unanswered_staff");
     }
 
     /** 9.3 : le client annule, l'établissement est prévenu. */
@@ -45,13 +93,7 @@ class ReservationNotices {
                 "reservation.cancelled_client",
                 reservation.getReference(),
                 amount(refunded));
-        parkings.staffOf(reservation.getParkingId())
-                .forEach(person -> send(
-                        person,
-                        "RESERVATION_CANCELLED",
-                        "reservation.cancelled_by_client",
-                        "/espace/reservations",
-                        reservation.getReference()));
+        toStaff(reservation, "RESERVATION_CANCELLED", "reservation.cancelled_by_client");
     }
 
     /** RG-20 : l'établissement annule, le client est remboursé à 100 %. */
@@ -62,6 +104,7 @@ class ReservationNotices {
                 "reservation.cancelled_parking",
                 reservation.getReference(),
                 amount(refunded));
+        toStaff(reservation, "RESERVATION_CANCELLED", "reservation.cancelled_parking_staff");
     }
 
     /** Étape 5 de 8.4 : « Avez-vous bien payé X FCFA ? » */
@@ -106,11 +149,27 @@ class ReservationNotices {
                 reservation.getReference());
     }
 
+    private void toStaff(Reservation reservation, String type, String key) {
+        parkings.staffOf(reservation.getParkingId())
+                .forEach(person -> send(person, type, key, STAFF_LINK, reservation.getReference()));
+    }
+
     private void toClient(Reservation reservation, String type, String key, Object... arguments) {
         send(reservation.getClientId(), type, key, "/mes-reservations/" + reservation.getId(), arguments);
     }
 
+    /** Canaux de 13.2 en plus de l'application ; les préférences de la personne s'appliquent ensuite. */
+    private enum Channels {
+        ALL,
+        SMS_ONLY,
+        EMAIL_ONLY
+    }
+
     private void send(UUID userId, String type, String key, String link, Object... arguments) {
+        send(userId, type, key, link, Channels.ALL, arguments);
+    }
+
+    private void send(UUID userId, String type, String key, String link, Channels channels, Object... arguments) {
         User user = users.findById(userId).orElseThrow();
         notifications.send(new Notice(
                 user.getId(),
@@ -118,8 +177,12 @@ class ReservationNotices {
                 text(key + ".title"),
                 text(key + ".detail", arguments),
                 link,
-                contacts.verifiedEmail(user).orElse(null),
-                contacts.smsNumber(user).orElse(null),
+                channels == Channels.SMS_ONLY
+                        ? null
+                        : contacts.verifiedEmail(user).orElse(null),
+                channels == Channels.EMAIL_ONLY
+                        ? null
+                        : contacts.smsNumber(user).orElse(null),
                 text(key + ".body")));
     }
 

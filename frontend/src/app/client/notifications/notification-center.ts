@@ -4,7 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MeNotificationsService, NotificationCenter, NotificationItem } from '../../api';
+import {
+  ManagerInvitationToAnswer,
+  MeManagerInvitationsService,
+  MeNotificationsService,
+  NotificationCenter,
+  NotificationItem,
+} from '../../api';
+import { AuthSession } from '../../core/auth/auth-session';
 import { Button } from '../../shared/ui/button/button';
 import { CashQuestion } from '../reservations/cash-question/cash-question';
 
@@ -21,16 +28,21 @@ import { CashQuestion } from '../reservations/cash-question/cash-question';
 })
 export class NotificationCenterPage {
   private readonly api = inject(MeNotificationsService);
+  private readonly invitationsApi = inject(MeManagerInvitationsService);
+  private readonly session = inject(AuthSession);
   private readonly translate = inject(TranslateService);
 
   protected readonly center = signal<NotificationCenter | null>(null);
   protected readonly sms = signal(true);
   protected readonly email = signal(true);
   protected readonly saved = signal(false);
+  protected readonly invitations = signal<ManagerInvitationToAnswer[]>([]);
+  protected readonly answered = signal<'accepted' | 'refused' | 'failed' | null>(null);
 
   constructor() {
     inject(Title).setTitle(this.translate.instant('notifications.metaTitle'));
     this.load();
+    this.loadInvitations();
     this.api.getNotificationPreferences().subscribe({
       next: (preferences) => {
         this.sms.set(preferences.sms);
@@ -44,6 +56,35 @@ export class NotificationCenterPage {
     this.api.getNotificationCenter().subscribe({
       next: (center) => this.center.set(center),
       error: () => this.center.set({ unread: 0, items: [] }),
+    });
+  }
+
+  private loadInvitations(): void {
+    this.invitationsApi.listMyManagerInvitations().subscribe({
+      next: (invitations) => this.invitations.set(invitations),
+      error: () => this.invitations.set([]),
+    });
+  }
+
+  /** F-PRO-04 : la personne invitée n'est rattachée à l'établissement qu'après avoir accepté. */
+  protected answer(id: string, accept: boolean): void {
+    this.answered.set(null);
+    const call = accept
+      ? this.invitationsApi.acceptManagerInvitation(id)
+      : this.invitationsApi.refuseManagerInvitation(id);
+    call.subscribe({
+      next: () => {
+        this.answered.set(accept ? 'accepted' : 'refused');
+        this.loadInvitations();
+        if (accept) {
+          // Le rôle de gestionnaire vient d'être donné : la session le reprend pour ouvrir l'espace.
+          this.session.refresh().subscribe();
+        }
+      },
+      error: () => {
+        this.answered.set('failed');
+        this.loadInvitations();
+      },
     });
   }
 

@@ -1,6 +1,49 @@
 <div class="notif pm-container">
   <h1 class="heading-1">{{ 'notifications.title' | translate }}</h1>
 
+  @for (invitation of invitations(); track invitation.id) {
+    <section class="notif__invitation" data-manager-invitation>
+      <strong>{{
+        'notifications.invitation.title' | translate: { name: invitation.establishment }
+      }}</strong>
+      <p>{{ 'notifications.invitation.text' | translate }}</p>
+      <div class="notif__actions">
+        <button
+          pmButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          (click)="answer(invitation.id, true)"
+        >
+          {{ 'notifications.invitation.accept' | translate }}
+        </button>
+        <button
+          pmButton
+          variant="ghost"
+          size="sm"
+          type="button"
+          (click)="answer(invitation.id, false)"
+        >
+          {{ 'notifications.invitation.refuse' | translate }}
+        </button>
+      </div>
+    </section>
+  }
+  @switch (answered()) {
+    @case ('accepted') {
+      <p role="status">
+        {{ 'notifications.invitation.accepted' | translate }}
+        <a routerLink="/espace">{{ 'notifications.invitation.open' | translate }}</a>
+      </p>
+    }
+    @case ('refused') {
+      <p role="status">{{ 'notifications.invitation.refused' | translate }}</p>
+    }
+    @case ('failed') {
+      <p role="alert">{{ 'notifications.invitation.failed' | translate }}</p>
+    }
+  }
+
   <section class="notif__prefs" [attr.aria-label]="'notifications.preferences' | translate">
     <h2 class="heading-2">{{ 'notifications.preferences' | translate }}</h2>
     <label class="notif__check">

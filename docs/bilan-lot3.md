@@ -127,3 +127,105 @@ Toutes sont dans `docs/questions-ouvertes.md`, colonne « À valider » ou « À
 - Deux défauts de la nuit, trouvés par le nouveau parcours e2e et corrigés : « Confirmer les espèces reçues » n'envoyait rien ; les pages connectées du lot 3, ouvertes par lien direct ou rechargées, renvoyaient à l'accueil (rendu serveur sans session).
 - Tests : `DirectPaymentIT` (question exposée puis retirée après la réponse), `availability-calendar.spec.ts`, parcours e2e du lot 2 prolongé (« Non » depuis la réservation, « Oui » depuis la notification, jour grisé).
 - Alertes dans « À traiter » (F-ADM-02) : les quatre types existants avec leurs liens, traitement avec note obligatoire, onglet « Traitées », e-mail aux administrateurs. Tests : `AdminAlertIT` (7 tests, dont le cas mixte) et étape e2e dans le parcours du lot 2.
+
+## Vérification du lot 3 entier (16/12/2026)
+
+Établie en relisant le code, les écrans et les tests, pas le journal. **Fait** : utilisable (API et écran quand il en
+faut un) et prouvé. **Partiel** : une partie manque, précisée. **Absent** : rien d'utilisable. « API seule » veut dire
+que le serveur est fait et testé mais qu'aucun écran ne l'appelle. La dernière colonne propose où placer ce qui reste.
+
+### Fonctionnalités (ligne du lot 3, 16.1)
+
+| Réf. | Fonctionnalité | État | Preuve | Ce qui manque, et où le placer |
+| --- | --- | --- | --- | --- |
+| F-CLI-05 | Vérification d'identité | **Partiel** (API seule) | `IdentityIT.f_cli05_*` | Aucun écran pour envoyer CNI et permis, ni pour la validation au guichet. **3.15, avant la 4.2** |
+| F-CLI-20 | Choix des dates | Fait | `MaintenanceApiIT.f_cli20_*`, `availability-calendar.spec.ts`, e2e lot 2 | |
+| F-CLI-21 | Options | Fait | `PricingServiceTest.f_cli21_*` | Le km supplémentaire se facture au retour (RG-16, lot 5) |
+| F-CLI-22 | Récapitulatif | Fait | `ReservationListIT.f_cli22_*`, `PricingServiceTest.f_cli22_*` | |
+| F-CLI-23 | Choix du mode de paiement | Fait avec le faux agrégateur | `ReservationListIT.f_cli23_*`, `DirectPaymentIT` | Agrégateur réel : voir « Contenu » |
+| F-CLI-24 | Confirmation | **Partiel** | `ReservationCalendarIT`, `NotificationIT.s13_2_anAutomaticConfirmation*` | Numéro et notification faits, **reçu PDF absent**. **4.6** (OpenPDF) |
+| F-CLI-25 | Mes réservations | Fait (corrigé ici) | `reservation-list.spec.ts`, `ReservationListIT.f_cli27_*` | Les onglets par statut manquaient |
+| F-CLI-26 | Annulation | Fait | `CancellationIT` (10 tests), `CancellationScaleTest` | |
+| F-CLI-50 | Historique des paiements | **Absent** | aucune | Ni endpoint, ni écran, ni PDF. **4.6**, avec « Mes achats » |
+| F-CLI-55 | Notifications | Fait | `NotificationIT` | Détail par événement dans le second tableau |
+| F-PRO-05 | Politique de location | Fait | `ListingIT`, `DirectPaymentIT.f_pro05_*` | |
+| F-PRO-06 | Coordonnées de reversement | Fait | `FundsReleaseIT.f_pro06_*` | |
+| F-PRO-15 | Maintenance | **Partiel** (API seule) | `MaintenanceApiIT.f_pro15_*` | Aucun écran pour poser une indisponibilité. **Lot 5** (opérations) |
+| F-PRO-30 | Liste des réservations | **Partiel** | `ReservationListIT.f_pro30_*`, `owner-reservations.spec.ts` | Filtre par statut seulement : manquent véhicule, dates, mode et la vue calendrier. **Lot 5** |
+| F-PRO-31 | Accepter ou refuser | Fait | `DirectPaymentIT.f_pro31_*`, `rg18_*` | |
+| F-PRO-34 | Encaissement en espèces | **Partiel** | `DirectPaymentIT.s16_4_*`, `r8_4_*`, e2e lot 2 | Montant et commission faits. La date est celle de la saisie (non modifiable) et le **reçu manque**. **4.6** |
+| F-PRO-60 | Tableau de bord | **Absent** | aucune | Ni indicateurs, ni écran. **Nouvelle étape 4.12 bis** (la clôture devient la suivante) |
+| F-PRO-61 | Relevé des transactions | **Partiel** | `csv.spec.ts` | CSV des réservations affichées, sans commission ni net, pas de PDF. **4.6** |
+| F-PRO-62 | Solde avec la plateforme | Fait | `SettlementIT`, `FundsReleaseIT`, e2e lot 2 | |
+| F-PRO-63 | Règlements | **Partiel** | `SettlementIT` | Historique et export faits, **justificatifs absents**. **4.6** |
+| F-ADM-01 | Indicateurs clés | **Absent** | aucune | **4.12 bis**, avec F-PRO-60 |
+| F-ADM-12 | Vérification d'identité client | **Partiel** (API seule) | `IdentityIT.f_adm12_*` | Aucun écran pour valider ou refuser les pièces. **3.15, avant la 4.2** |
+| F-ADM-30 | Toutes les transactions | **Absent** | aucune | Le bilan de la 3.12 le donnait pour fait : l'écran livré ne liste que les soldes. **4.12 bis** |
+| F-ADM-31 | Taux de commission | **Partiel** (API seule) | `CommissionRateIT.f_adm31_*` | Aucun écran. **4.12 bis** |
+| F-ADM-32 | Soldes par propriétaire | Fait | `FundsReleaseIT.f_adm32_*` | |
+| F-ADM-33 | Enregistrer un règlement | **Partiel** | `SettlementIT.f_adm33_*` | Manquent le justificatif joint ; un règlement solde tout ce qui est ouvert, sans choix des transactions. **4.6** pour le justificatif |
+| F-ADM-34 | Compensation | Fait | `SettlementIT.s16_4_aSingleSettlementCompensates*` | |
+| F-ADM-36 | Remboursements | Fait | `CancellationIT.f_adm36_*` | |
+| F-ADM-50 | Paramètres généraux | **Partiel** (API seule) | `AdminSettingAuditIT.f_adm50_*` | Seuls les réglages de mesure ont un écran. **4.12 bis** |
+| F-ADM-53 | Journal d'audit | **Partiel** (API seule) | `AdminSettingAuditIT.f_adm53_*` | Tout est journalisé, aucun écran pour le lire. **4.12 bis** |
+
+### Contenu et critères (ligne du lot 3, 16.1) et règles
+
+| Réf. | Règle ou critère | État | Preuve | Ce qui manque, et où le placer |
+| --- | --- | --- | --- | --- |
+| Critère | Les 3 cas de 8.3 donnent les soldes attendus | Fait | `FundsReleaseIT.s8_3_*`, `CommissionCalculatorTest.sec8_3_*` | |
+| Critère | Aucune double réservation en concurrence | Fait | `ReservationCalendarIT.rg10_nSimultaneousReservations*` | |
+| Contenu | Paiement en ligne avec agrégateur réel | **Absent** | seul `MockPaymentGateway` existe | Attend votre choix (PayDunya ou CinetPay) et un compte marchand. **Étape dédiée avant la mise en production** |
+| Contenu | Tableaux de bord | **Absent** | aucune | **4.12 bis** (F-PRO-60, F-ADM-01) |
+| RG-10 | Pas de chevauchement, marge comprise | Fait | `ReservationCalendarIT.rg10_*` | |
+| RG-11 | Statuts qui bloquent, maintenance | Fait | `ReservationCalendarIT.rg11_*` | |
+| RG-12 | Durée facturée | Fait | `PricingServiceTest.rg12_*` | |
+| RG-13 | Tarifs semaine et mois | Fait | `PricingServiceTest.rg13_*` | Tarif saisonnier : lot 6, comme prévu |
+| RG-14 | Conditions du conducteur | Fait côté serveur | `ReservationDriverIT.rg14_*`, `FundsReleaseIT.rg14_*` | Sans les écrans de F-CLI-05 et F-ADM-12, **aucune remise sans chauffeur n'est possible depuis l'application**. **3.15** |
+| RG-15 à 17 | Retard, km, frais de retour | Absent | aucune | Appartient au check-out : **lot 5**, comme prévu |
+| RG-18 | Expiration sans réponse | Fait | `DirectPaymentIT.rg18_*` | |
+| RG-20 | Annulation par l'établissement | Fait | `CancellationIT.rg20_*` | |
+| RG-21 | Commission sur ce qui est gardé | Fait | `FundsReleaseIT.rg21_*` | |
+| RG-22 | Espèces annulées, rien de dû | Fait | `CancellationIT.rg22_*` | |
+| 8.4 | Déroulement du paiement direct | **Partiel** | `DirectPaymentIT.r8_4_*`, `AdminAlertIT` | Le reçu au client manque (**4.6**). Un « Non » ouvre une alerte « À traiter » ; le litige formel est au **lot 5** |
+| 8.5 | Terminée sans encaissement sous 24 h : alerte admin | **Absent** | aucune | **4.7** (cas croisés et fraude). Les deux contrôles sur les ventes y sont déjà |
+| 8.6 | Signature, idempotence, expiration à 15 min | Fait | `PaymentIT.sec07_*`, `f_cli26_*`, `r8_6_*` | |
+| 8.7 | Libération des fonds d'une location | Fait | `FundsReleaseIT.s8_7_*` | Vente : 4.6 |
+
+### Notifications (13.2), lignes qui concernent le lot 3
+
+| Événement | Destinataires et canaux demandés | État | Preuve (`NotificationIT` sauf mention) | Ce qui manque, et où le placer |
+| --- | --- | --- | --- | --- |
+| Nouvelle réservation à confirmer | Propriétaire, gestionnaires ; app, SMS | Fait (ajouté ici) | `s13_2_aReservationToConfirmIsAnnounced*`, `s13_2_aRemovedManagerIsNotTold*`, `s13_2_anOnlineReservationIsAnnouncedOnce*` | |
+| Réservation confirmée | Client et parking ; app, SMS, e-mail | Fait (ajouté ici) | `s13_2_anAutomaticConfirmation*`, `s13_2_acceptedAndRefused*` | |
+| Réservation refusée | Client et parking ; app, SMS, e-mail | Fait (parking ajouté ici) | `s13_2_acceptedAndRefused*` | |
+| Réservation expirée sans réponse | Client et parking ; app, SMS, e-mail | Fait (parking ajouté ici) | `s13_2_anExpiryWithoutAnswer*` | Une réservation jamais payée expire sans message : le parking ne l'a jamais vue |
+| Réservation annulée | Client et parking ; app, SMS, e-mail | Fait (parking ajouté ici quand il annule) | `s13_2_anOnlinePaymentThenItsRefund*`, `ParkingManagerIT.r13_2_managersAreToldWhenAClientCancels` | |
+| Rappel la veille et 2 h avant le retour | Client ; app, SMS | Fait | `s13_2_theClientIsRemindedOnce*` | |
+| Paiement en ligne reçu | Client et parking ; app, e-mail | Fait (ajouté ici) | `s13_2_anOnlinePaymentThenItsRefund*` | |
+| Remboursement | Client et parking ; app, e-mail | Fait (parking ajouté ici) | `s13_2_anOnlinePaymentThenItsRefund*` | Le client reçoit aussi un SMS |
+| Espèces : demande de confirmation | Client ; app, SMS | Fait | `DirectPaymentIT` (`CASH_CONFIRMATION_REQUESTED`) | |
+| Nouvelle commission espèces due | Propriétaire ; app, SMS, e-mail | Fait | `DirectPaymentIT` (`COMMISSION_DUE`) | |
+| Relance J+7 | Propriétaire ; app, SMS, e-mail | Fait | `s13_2_aCashCommissionStillDueAfterSevenDays*` | |
+| Blocage des espèces | Propriétaire ; app, SMS, e-mail | Absent | aucune | Le blocage lui-même est au **lot 5** (16.1) |
+| Règlement enregistré | Propriétaire ; app, e-mail | Fait | `SettlementIT` (`SETTLEMENT_RECORDED`) | |
+
+### Corrigé pendant cette vérification
+
+- « Nouvelle réservation à confirmer » n'existait pas.
+- Le parking ne recevait rien pour une réservation confirmée, acceptée, refusée, expirée ou annulée par lui, ni pour
+  un paiement en ligne reçu ou un remboursement ; le client ne recevait rien à la confirmation automatique.
+- Les notifications de paiement envoyaient le client vers `/espace/reservations`, l'espace de l'établissement.
+- « Mes réservations » n'avait pas les onglets par statut de F-CLI-25.
+
+### Placement proposé pour le reste
+
+1. **3.15, avant la 4.2** : écrans d'identité (F-CLI-05, F-ADM-12, validation au guichet). Seul manque qui bloque un
+   parcours : sans eux, aucune location sans chauffeur ne peut être remise.
+2. **4.6** : reçus PDF (F-CLI-24, F-CLI-50, F-PRO-34, 8.4), relevé avec commission et net (F-PRO-61), justificatifs
+   des règlements (F-PRO-63, F-ADM-33). Même outil OpenPDF et mêmes fichiers joints.
+3. **4.7** : alerte « terminée sans encaissement » (8.5).
+4. **4.12 bis, nouvelle étape avant la clôture** : tableaux de bord (F-PRO-60, F-ADM-01) et écrans d'administration
+   manquants (F-ADM-30, 31, 50, 53).
+5. **Lot 5** : écran de maintenance (F-PRO-15), filtres et vue calendrier du parc (F-PRO-30).
+6. **Avant la mise en production** : agrégateur réel.

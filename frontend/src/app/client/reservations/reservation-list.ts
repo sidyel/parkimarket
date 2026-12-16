@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -7,7 +7,26 @@ import { MeReservationsService, ReservationSummary } from '../../api';
 import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
 import { Badge } from '../../shared/ui/badge/badge';
 
-/** F-CLI-27 : mes réservations, les plus récentes d'abord. */
+const TABS = ['upcoming', 'ongoing', 'finished', 'cancelled'] as const;
+type Tab = (typeof TABS)[number];
+
+export function tabOf(status: string): Tab {
+  switch (status) {
+    case 'EN_ATTENTE_PAIEMENT':
+    case 'EN_ATTENTE_CONFIRMATION':
+    case 'CONFIRMEE':
+      return 'upcoming';
+    case 'EN_COURS':
+    case 'EN_LITIGE':
+      return 'ongoing';
+    case 'TERMINEE':
+      return 'finished';
+    default:
+      return 'cancelled';
+  }
+}
+
+/** F-CLI-25 : mes réservations par statut, les plus récentes d'abord. */
 @Component({
   selector: 'pm-reservation-list',
   imports: [Badge, DatePipe, FcfaPipe, RouterLink, TranslatePipe],
@@ -18,9 +37,25 @@ import { Badge } from '../../shared/ui/badge/badge';
         @if (list.length === 0) {
           <p>{{ 'reservations.empty' | translate }}</p>
           <a routerLink="/location-voiture">{{ 'reservations.seeCars' | translate }}</a>
+        } @else {
+          <div class="mine__tabs">
+            @for (option of tabs; track option) {
+              <button
+                type="button"
+                class="mine__tab"
+                [attr.aria-pressed]="tab() === option"
+                (click)="chosen.set(option)"
+              >
+                {{ 'reservations.tabs.' + option | translate }}
+              </button>
+            }
+          </div>
+          @if (shown().length === 0) {
+            <p>{{ 'reservations.emptyTab' | translate }}</p>
+          }
         }
         <ul class="mine__list">
-          @for (item of list; track item.id) {
+          @for (item of shown(); track item.id) {
             <li>
               <a class="mine__item" [routerLink]="['/mes-reservations', item.id]">
                 <span class="mine__title">{{ item.listingTitle }}</span>
@@ -48,6 +83,16 @@ import { Badge } from '../../shared/ui/badge/badge';
 })
 export class ReservationList {
   protected readonly items = signal<ReservationSummary[] | null>(null);
+  protected readonly tabs = TABS;
+  protected readonly chosen = signal<Tab | null>(null);
+  /** Sans choix : le premier onglet qui contient quelque chose. */
+  protected readonly tab = computed<Tab>(() => {
+    const present = new Set((this.items() ?? []).map((item) => tabOf(item.status)));
+    return this.chosen() ?? TABS.find((tab) => present.has(tab)) ?? 'upcoming';
+  });
+  protected readonly shown = computed(() =>
+    (this.items() ?? []).filter((item) => tabOf(item.status) === this.tab()),
+  );
 
   constructor() {
     inject(Title).setTitle(inject(TranslateService).instant('reservations.metaTitle'));

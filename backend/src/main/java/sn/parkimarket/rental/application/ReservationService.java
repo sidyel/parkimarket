@@ -142,6 +142,7 @@ public class ReservationService {
     private final CommissionRateService rates;
     private final VehicleCalendarLock calendar;
     private final ReservationRepository reservations;
+    private final ReservationNotices notices;
     private final MaintenanceRepository maintenance;
     private final IdentityService identity;
     private final SettingService settings;
@@ -256,6 +257,7 @@ public class ReservationService {
                     mode == PaymentMode.MIXTE ? PaymentPurpose.SOLDE : PaymentPurpose.TOTAL,
                     reservation.getTotalAmount() - onlineAmount);
         }
+        notices.received(reservation);
         return reservation;
     }
 
