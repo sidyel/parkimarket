@@ -5,8 +5,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.finance.domain.Commission;
 import sn.parkimarket.finance.domain.CommissionDirection;
 import sn.parkimarket.finance.domain.CommissionStatus;
@@ -69,6 +71,28 @@ public class CommissionService {
         commissions
                 .findByPaymentIdAndStatus(paymentId, CommissionStatus.A_REGLER)
                 .forEach(commission -> commission.block(reason, clock.instant()));
+    }
+
+    /** 8.4 : encaissement confirmé par l'administrateur après contestation. */
+    public void unblock(UUID paymentId) {
+        commissions.findByPaymentIdAndStatus(paymentId, CommissionStatus.A_REGLER).stream()
+                .filter(Commission::isBlocked)
+                .forEach(Commission::unblock);
+    }
+
+    /** 8.4 : encaissement jugé non reçu. Refusé si la commission a déjà été soldée par un règlement. */
+    public void cancel(UUID paymentId) {
+        if (!commissions
+                .findByPaymentIdAndStatus(paymentId, CommissionStatus.REGLEE)
+                .isEmpty()) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "COMMISSION_ALREADY_SETTLED",
+                    "Cette commission est déjà réglée : corrigez d'abord le règlement.");
+        }
+        commissions
+                .findByPaymentIdAndStatus(paymentId, CommissionStatus.A_REGLER)
+                .forEach(Commission::cancel);
     }
 
     /** « Vous devez X FCFA » : commissions dues et non contestées, puis celles qui sont bloquées. */

@@ -34,7 +34,20 @@ public class AdminAlert extends BaseEntity {
 
     private Instant resolvedAt;
     private UUID resolvedBy;
+    private String resolutionNote;
+    private String resolutionDecision;
 
+    /** Traitée par un administrateur, avec sa note et sa décision éventuelle. */
+    public void handle(UUID by, Instant when, String note, String decision) {
+        if (resolvedAt != null) {
+            throw new IllegalStateException("Cette alerte est déjà traitée");
+        }
+        resolve(by, when);
+        this.resolutionNote = note;
+        this.resolutionDecision = decision;
+    }
+
+    /** Levée par le système, quand sa cause a disparu. */
     public void resolve(UUID by, Instant when) {
         this.resolvedAt = when;
         this.resolvedBy = by;

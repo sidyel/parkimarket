@@ -293,7 +293,9 @@ public class PaymentService {
             if (paidOnline(payment) || payment.getStatus() == PaymentStatus.REMBOURSE) {
                 paid += payment.getAmount();
                 refunded += refundedSoFar(payment);
-            } else if (payment.getStatus() == PaymentStatus.ENCAISSE && payment.getReceivedAmount() != null) {
+            } else if (payment.getStatus() == PaymentStatus.ENCAISSE
+                    && payment.getReceivedAmount() != null
+                    && payment.getReceiptRejectedAt() == null) {
                 cash += payment.getReceivedAmount();
             }
         }
@@ -358,6 +360,44 @@ public class PaymentService {
                         new ApiException(HttpStatus.CONFLICT, NOTHING_TO_COLLECT, "Aucun encaissement n'est attendu."));
         payment.collect(received, channel, byUser, clock.instant());
         return payment;
+    }
+
+    /** Un paiement tel que l'administration le montre (F-ADM-02). */
+    public record AdminView(
+            String reference,
+            TransactionType transactionType,
+            UUID transactionId,
+            String purpose,
+            PaymentStatus status,
+            long amount,
+            Long receivedAmount,
+            Boolean clientConfirmed,
+            boolean receiptRejected) {}
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<AdminView> adminView(UUID paymentId) {
+        return payments.findById(paymentId).map(PaymentService::adminView);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminView> adminViews(TransactionType type, UUID transactionId) {
+        return payments.findByTransactionTypeAndTransactionId(type, transactionId).stream()
+                .sorted(java.util.Comparator.comparing(Payment::getCreatedAt))
+                .map(PaymentService::adminView)
+                .toList();
+    }
+
+    private static AdminView adminView(Payment payment) {
+        return new AdminView(
+                payment.getReference(),
+                payment.getTransactionType(),
+                payment.getTransactionId(),
+                payment.getPurpose().name(),
+                payment.getStatus(),
+                payment.getAmount(),
+                payment.getReceivedAmount(),
+                payment.getClientConfirmed(),
+                payment.getReceiptRejectedAt() != null);
     }
 
     /** Un encaissement déclaré par l'établissement, sur lequel le client n'a pas encore répondu. */

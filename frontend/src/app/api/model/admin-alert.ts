@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { AdminAlertLink } from './admin-alert-link';
 
 
 export interface AdminAlert { 
@@ -17,5 +18,15 @@ export interface AdminAlert {
     parkingId?: string;
     detail: string;
     createdAt: string;
+    links: Array<AdminAlertLink>;
+    /**
+     * Vide tant que l\'alerte est ouverte
+     */
+    resolvedAt?: string;
+    /**
+     * Note de l\'administrateur ; vide si le système a levé l\'alerte
+     */
+    note?: string;
+    decision?: string;
 }
 

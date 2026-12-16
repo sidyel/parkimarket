@@ -82,6 +82,9 @@ public class Payment extends BaseEntity {
     @Column(nullable = false)
     private boolean clientConfirmedAutomatically;
 
+    /** Encaissement contesté puis jugé non reçu par l'administrateur : il ne compte plus dans les sommes reçues. */
+    private Instant receiptRejectedAt;
+
     public Payment(
             String reference,
             TransactionType transactionType,
@@ -159,6 +162,14 @@ public class Payment extends BaseEntity {
         this.clientConfirmed = paid;
         this.clientConfirmedAutomatically = automatic;
         this.clientAnsweredAt = when;
+    }
+
+    /** 8.4 : après contestation, l'administrateur juge que rien n'a été reçu. */
+    public void rejectReceipt(Instant when) {
+        if (status != PaymentStatus.ENCAISSE || !Boolean.FALSE.equals(clientConfirmed) || receiptRejectedAt != null) {
+            throw new IllegalStateException("Cet encaissement n'est pas contesté");
+        }
+        this.receiptRejectedAt = when;
     }
 
     public void started(String providerRef, String checkoutUrl) {

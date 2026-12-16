@@ -1,0 +1,127 @@
+<section class="alerts" aria-labelledby="alerts-title">
+  <h2 id="alerts-title" class="alerts__title">{{ 'adminAlerts.title' | translate }}</h2>
+  <div class="alerts__tabs">
+    <button
+      type="button"
+      class="alerts__tab"
+      [attr.aria-pressed]="!resolved()"
+      (click)="show(false)"
+    >
+      {{ 'adminAlerts.open' | translate }}
+    </button>
+    <button type="button" class="alerts__tab" [attr.aria-pressed]="resolved()" (click)="show(true)">
+      {{ 'adminAlerts.handled' | translate }}
+    </button>
+  </div>
+
+  @if (failure(); as message) {
+    <p class="alerts__error" role="alert">{{ message }}</p>
+  }
+
+  @if (items(); as list) {
+    <ul class="alerts__list">
+      @for (alert of list; track alert.id) {
+        <li class="alerts__item" [attr.data-type]="alert.type">
+          <strong>{{ 'adminAlerts.type.' + alert.type | translate }}</strong>
+          <span>{{ alert.detail }}</span>
+          <span class="alerts__muted">{{
+            alert.createdAt | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar'
+          }}</span>
+          @if (alert.links.length) {
+            <span class="alerts__links">
+              @for (link of alert.links; track $index) {
+                <a [routerLink]="link.path">{{
+                  'adminAlerts.link.' + link.kind | translate: { reference: link.reference }
+                }}</a>
+              }
+            </span>
+          }
+
+          @if (alert.resolvedAt) {
+            <div class="alerts__resolution">
+              <span class="alerts__muted">{{
+                'adminAlerts.handledOn'
+                  | translate
+                    : { date: (alert.resolvedAt | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar') }
+              }}</span>
+              @if (alert.decision) {
+                <span>{{ 'adminAlerts.decision.' + alert.decision | translate }}</span>
+              }
+              @if (alert.note) {
+                <span class="alerts__note">{{ alert.note }}</span>
+              } @else {
+                <span class="alerts__muted">{{ 'adminAlerts.bySystem' | translate }}</span>
+              }
+            </div>
+          } @else if (handling() === alert.id) {
+            <form class="alerts__form" (submit)="$event.preventDefault(); submit(alert)">
+              @if (needsDecision(alert)) {
+                <fieldset class="alerts__choices">
+                  <legend>{{ 'adminAlerts.decisionLegend' | translate }}</legend>
+                  @for (choice of decisions; track choice) {
+                    <label class="alerts__choice">
+                      <input
+                        type="radio"
+                        [name]="'decision-' + alert.id"
+                        [value]="choice"
+                        [checked]="decision() === choice"
+                        (change)="decision.set(choice)"
+                      />
+                      <span>{{ 'adminAlerts.choice.' + choice | translate }}</span>
+                    </label>
+                  }
+                  <p class="alerts__muted">{{ 'adminAlerts.provisional' | translate }}</p>
+                </fieldset>
+              }
+              <div class="pm-field">
+                <label class="pm-field__label" [for]="'alert-note-' + alert.id">{{
+                  'adminAlerts.note' | translate
+                }}</label>
+                <textarea
+                  class="pm-input alerts__textarea"
+                  rows="3"
+                  maxlength="1000"
+                  required
+                  [id]="'alert-note-' + alert.id"
+                  [value]="note()"
+                  (input)="note.set(value($event))"
+                ></textarea>
+              </div>
+              <div class="alerts__actions">
+                <button
+                  pmButton
+                  variant="primary"
+                  size="sm"
+                  type="submit"
+                  [disabled]="!ready(alert) || busy()"
+                >
+                  {{ 'adminAlerts.confirm' | translate }}
+                </button>
+                <button pmButton variant="ghost" size="sm" type="button" (click)="close()">
+                  {{ 'adminAlerts.cancel' | translate }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="alerts__actions">
+              <button pmButton variant="secondary" size="sm" type="button" (click)="open(alert)">
+                {{ 'adminAlerts.handle' | translate }}
+              </button>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="alerts__item">
+          {{ (resolved() ? 'adminAlerts.noneHandled' : 'admin.inbox.nothing') | translate }}
+        </li>
+      }
+    </ul>
+    @if (list.length < total()) {
+      <button pmButton variant="ghost" size="sm" type="button" (click)="more()">
+        {{ 'adminAlerts.more' | translate }}
+      </button>
+    }
+  } @else if (!failure()) {
+    <p role="status">{{ 'establishments.loading' | translate }}</p>
+  }
+</section>

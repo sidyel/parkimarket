@@ -131,6 +131,23 @@ public class Commission extends BaseEntity {
         this.remindedAt = when;
     }
 
+    /** 8.4 : l'administrateur confirme l'encaissement contesté ; la commission est de nouveau réclamée. */
+    public void unblock() {
+        if (status != CommissionStatus.A_REGLER || blockedAt == null) {
+            throw new IllegalStateException("Transition refusée : cette commission n'est pas bloquée");
+        }
+        this.blockedAt = null;
+        this.blockedReason = null;
+    }
+
+    /** 9.6 : la transaction est annulée ; une commission réglée se rouvre d'abord par un règlement inverse. */
+    public void cancel() {
+        if (status != CommissionStatus.A_REGLER) {
+            throw new IllegalStateException("Transition refusée : " + status + " vers " + CommissionStatus.ANNULEE);
+        }
+        this.status = CommissionStatus.ANNULEE;
+    }
+
     public void block(String reason, Instant when) {
         if (status != CommissionStatus.A_REGLER) {
             throw new IllegalStateException("Transition refusée : " + status + " ne peut plus être bloquée");

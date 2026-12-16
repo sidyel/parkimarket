@@ -13,11 +13,12 @@ import {
 } from '../../api';
 import { errorMessage } from '../../core/errors/error-message';
 import { problemCode } from '../../core/errors/problem';
+import { AdminAlerts } from './alerts/alerts';
 
 /** F-ADM-02 : ce qui attend une décision. */
 @Component({
   selector: 'pm-admin-inbox',
-  imports: [DatePipe, RouterLink, TranslatePipe],
+  imports: [AdminAlerts, DatePipe, RouterLink, TranslatePipe],
   templateUrl: './inbox.html',
   styleUrl: '../users/users.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -14,6 +14,7 @@ api/admin-listings.service.ts
 api/admin-parkings.service.ts
 api/admin-referentials.service.ts
 api/admin-refunds.service.ts
+api/admin-reservations.service.ts
 api/admin-settings.service.ts
 api/admin-settlements.service.ts
 api/admin-users.service.ts
@@ -54,12 +55,15 @@ configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/admin-alert-link.ts
 model/admin-alert.ts
 model/admin-features.ts
 model/admin-inbox.ts
 model/admin-owner-balance.ts
 model/admin-parking-summary.ts
 model/admin-parking.ts
+model/admin-reservation-payment.ts
+model/admin-reservation.ts
 model/admin-user-detail.ts
 model/admin-user-summary.ts
 model/attach-model-request.ts
@@ -88,6 +92,7 @@ model/establishment.ts
 model/features-update.ts
 model/features.ts
 model/forgot-password-request.ts
+model/handle-alert-request.ts
 model/home-city.ts
 model/home-parking.ts
 model/home.ts

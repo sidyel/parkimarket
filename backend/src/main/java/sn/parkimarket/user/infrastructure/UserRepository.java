@@ -18,6 +18,15 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("select count(u) from User u where :role member of u.roles")
     long countByRole(@Param("role") Role role);
 
+    /** Adresses prouvées des administrateurs actifs. */
+    @Query("""
+            select distinct u.email from User u join u.roles r
+            where r in (sn.parkimarket.user.domain.Role.ADMIN, sn.parkimarket.user.domain.Role.SUPER_ADMIN)
+              and u.emailVerified = true and u.email is not null
+              and u.status = sn.parkimarket.user.domain.UserStatus.ACTIF and u.deletedAt is null
+            """)
+    java.util.List<String> administratorEmails();
+
     Optional<User> findByPhone(String phone);
 
     /**

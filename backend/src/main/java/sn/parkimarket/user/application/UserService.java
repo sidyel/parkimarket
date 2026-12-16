@@ -65,6 +65,12 @@ public class UserService {
         return users.countByRole(Role.SUPER_ADMIN) > 0;
     }
 
+    /** Destinataires des alertes « À traiter » : les administrateurs actifs dont l'adresse est prouvée. */
+    @Transactional(readOnly = true)
+    public java.util.List<String> administratorEmails() {
+        return users.administratorEmails();
+    }
+
     public void grantOwner(UUID id) {
         users.findById(id).orElseThrow().becomeOwner();
     }

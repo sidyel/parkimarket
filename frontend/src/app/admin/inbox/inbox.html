@@ -5,6 +5,8 @@
     <p class="users__alert" role="alert">{{ failure() }}</p>
   }
 
+  <pm-admin-alerts />
+
   @if (inbox(); as current) {
     <h2 class="users__subtitle">
       {{ 'admin.inbox.parkings' | translate: { count: current.pendingParkingCount } }}

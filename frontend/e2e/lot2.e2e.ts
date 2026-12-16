@@ -416,6 +416,36 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(visitor.getByText(/Réservation|FCFA/).first()).toBeVisible();
     await expect(question).toHaveCount(0);
 
+    // F-ADM-02 : l'administrateur voit la contestation dans « À traiter », ouvre la réservation et la traite.
+    const disputeContext = await browser.newContext();
+    const dispute = await disputeContext.newPage();
+    await dispute.goto('/connexion');
+    await dispute.locator('[formcontrolname=identifier]').fill(E2E.adminPhone);
+    await dispute.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
+    await dispute.getByRole('button', { name: 'Me connecter' }).click();
+    await dispute.getByRole('link', { name: 'Administration' }).click();
+    const alert = dispute
+      .locator('[data-type=CASH_PAYMENT_DISPUTED]')
+      .filter({ hasText: 'Paiement direct contesté par le client' });
+    await expect(alert).toHaveCount(1);
+    await expect(alert.getByRole('link', { name: /^Paiement / })).toBeVisible();
+    await alert.getByRole('link', { name: /^Réservation RES-/ }).click();
+    await expect(dispute.getByText('Contesté par le client')).toBeVisible();
+    await dispute.getByRole('link', { name: 'Retour à « À traiter »' }).click();
+
+    await alert.getByRole('button', { name: 'Marquer comme traitée' }).click();
+    const save = alert.getByRole('button', { name: 'Enregistrer' });
+    await expect(save).toBeDisabled();
+    await alert.getByLabel('Annuler : l’établissement n’a rien reçu').check();
+    await expect(save).toBeDisabled();
+    await alert.getByLabel(/^Note/).fill('Aucun reçu fourni par l’établissement');
+    await save.click();
+    await expect(alert).toHaveCount(0);
+    await dispute.getByRole('button', { name: 'Traitées' }).click();
+    await expect(alert.getByText('Aucun reçu fourni par l’établissement')).toBeVisible();
+    await expect(alert.getByText('Commission annulée')).toBeVisible();
+    await disputeContext.close();
+
     // « Oui », depuis la notification.
     const confirmed = await payDirect(80);
     await visitor.goto('/mes-notifications');

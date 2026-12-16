@@ -8,6 +8,10 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./inbox/inbox').then((m) => m.Inbox),
   },
   {
+    path: 'reservations/:id',
+    loadComponent: () => import('./reservations/reservation').then((m) => m.AdminReservationPage),
+  },
+  {
     path: 'etablissements',
     loadComponent: () => import('./parkings/parkings').then((m) => m.AdminParkings),
   },

@@ -167,7 +167,10 @@
     "LISTING_INCOMPLETE": "Complétez la fiche du véhicule avant de publier.",
     "LISTING_LOCKED": "Suspendez l’annonce pour modifier ces informations.",
     "LISTING_REQUIRES": "Une annonce en ligne a besoin de cette information. Suspendez-la d’abord.",
-    "LISTING_DUPLICATE": "Ce véhicule a déjà une annonce de ce type."
+    "LISTING_DUPLICATE": "Ce véhicule a déjà une annonce de ce type.",
+    "ALERT_ALREADY_HANDLED": "Cette alerte est déjà traitée.",
+    "ALERT_DECISION_REQUIRED": "Choisissez de débloquer ou d’annuler la commission.",
+    "COMMISSION_ALREADY_SETTLED": "Cette commission est déjà réglée. Corrigez d’abord le règlement, puis traitez l’alerte."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -1252,5 +1255,59 @@
     "no": "Non",
     "thanksYes": "Merci, votre paiement est confirmé.",
     "thanksNo": "Merci de nous l’avoir signalé. ParkiMarket va vérifier avec l’établissement."
+  },
+  "adminAlerts": {
+    "title": "Alertes",
+    "open": "À traiter",
+    "handled": "Traitées",
+    "noneHandled": "Aucune alerte traitée pour le moment.",
+    "more": "Voir plus",
+    "handle": "Marquer comme traitée",
+    "note": "Note (obligatoire) : ce que vous avez vérifié ou fait",
+    "confirm": "Enregistrer",
+    "cancel": "Fermer",
+    "handledOn": "Traitée le {{date}}",
+    "bySystem": "Levée automatiquement : sa cause a disparu.",
+    "decisionLegend": "Que devient la commission ?",
+    "provisional": "Décision provisoire, en attendant la gestion des litiges.",
+    "choice": {
+      "DEBLOQUER_COMMISSION": "Débloquer : l’encaissement est confirmé",
+      "ANNULER_COMMISSION": "Annuler : l’établissement n’a rien reçu"
+    },
+    "decision": {
+      "DEBLOQUER_COMMISSION": "Commission débloquée : encaissement confirmé",
+      "ANNULER_COMMISSION": "Commission annulée : l’établissement n’a rien reçu"
+    },
+    "type": {
+      "CASH_PAYMENT_DISPUTED": "Paiement direct contesté par le client",
+      "REFUND_FAILED": "Remboursement refusé",
+      "PARKING_CANCELLATIONS": "Annulations répétées par un établissement",
+      "PAYOUT_DETAILS_MISSING": "Coordonnées de reversement manquantes"
+    },
+    "link": {
+      "RESERVATION": "Réservation {{reference}}",
+      "PAYMENT": "Paiement {{reference}}",
+      "PARKING": "Voir l’établissement",
+      "OWNER": "Voir le solde du propriétaire"
+    }
+  },
+  "adminReservation": {
+    "metaTitle": "Réservation – Administration ParkiMarket",
+    "back": "Retour à « À traiter »",
+    "payments": "Paiements",
+    "received": "Déclaré reçu : {{amount}}",
+    "contested": "Contesté par le client",
+    "confirmed": "Confirmé par le client",
+    "rejected": "Jugé non reçu",
+    "status": {
+      "INITIE": "Initié",
+      "SUCCES": "Payé",
+      "ECHOUE": "Échoué",
+      "ANNULE": "Annulé",
+      "EN_ATTENTE_ESPECES": "En attente à l’établissement",
+      "ENCAISSE": "Encaissé",
+      "REMBOURSE": "Remboursé",
+      "PARTIELLEMENT_REMBOURSE": "Partiellement remboursé"
+    }
   }
 }

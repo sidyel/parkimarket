@@ -126,3 +126,4 @@ Toutes sont dans `docs/questions-ouvertes.md`, colonne « À valider » ou « À
 - F-CLI-20 : calendrier sur l'écran des dates, jours indisponibles grisés ; `RESERVATION_OVERLAP` reste le dernier recours.
 - Deux défauts de la nuit, trouvés par le nouveau parcours e2e et corrigés : « Confirmer les espèces reçues » n'envoyait rien ; les pages connectées du lot 3, ouvertes par lien direct ou rechargées, renvoyaient à l'accueil (rendu serveur sans session).
 - Tests : `DirectPaymentIT` (question exposée puis retirée après la réponse), `availability-calendar.spec.ts`, parcours e2e du lot 2 prolongé (« Non » depuis la réservation, « Oui » depuis la notification, jour grisé).
+- Alertes dans « À traiter » (F-ADM-02) : les quatre types existants avec leurs liens, traitement avec note obligatoire, onglet « Traitées », e-mail aux administrateurs. Tests : `AdminAlertIT` (7 tests, dont le cas mixte) et étape e2e dans le parcours du lot 2.
