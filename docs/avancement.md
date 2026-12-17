@@ -7,7 +7,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
-| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : rouvert le 16/12/2026 après vérification (`docs/bilan-lot3.md`). 3.15 et 3.16 validées, 3.17 faite, à vérifier ; reste 3.18 |
+| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : rouvert le 16/12/2026 après vérification (`docs/bilan-lot3.md`). 3.15 à 3.17 validées, 3.18 faite ; tableau de clôture dans `docs/bilan-lot3.md`, à valider |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | En pause jusqu’à la fin du lot 3 ; découpage 4.1 à 4.12 validé, 4.1 faite et validée |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
@@ -68,6 +68,8 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 16/12/2026 · 3.13 Notifications : centre dans l'application, préférences SMS et e-mail, rappels de début et de retour, relance d'une commission espèces à J+7 (13.2, F-CLI-55)
 - 16/12/2026 · 3.14 Mesure : bandeau de consentement, GTM, GA4, Pixel Meta et API Conversions dédoublonnée, source de la visite conservée jusqu'à la réservation (MKT-01, MKT-02, MKT-05, MKT-10, MKT-11, 15.6)
 - 15/12/2026 · 3.6 Paiement direct : choix du mode par module, mode mixte, accepter/refuser, espèces reçues et commission due, non présenté, confirmation du client (72 h), alertes « À traiter », démarrage refusé avec le faux agrégateur hors dev (8.4, RG-18, F-PRO-31, F-PRO-34, SEC-07)
+- 17/12/2026 · Heures limites enregistrées sur la réservation, tâches planifiées lisant ces heures, affichage au client et à l'établissement (RG-18, 8.4, 8.5, 8.7) ; tableau de bord à deux chiffres (F-PRO-60)
+- 17/12/2026 · 3.18 Argent : reçus PDF (OpenPDF), historique des paiements, date d'encaissement, relevé avec commission et net en CSV et PDF, fiche de règlement avec transactions soldées et justificatifs privés, alerte 8.5 (F-CLI-24, F-CLI-50, F-PRO-34, F-PRO-61, F-PRO-63, F-ADM-33)
 
 ## Reporté aux lots suivants
 

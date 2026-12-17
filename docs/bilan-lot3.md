@@ -228,8 +228,8 @@ plus bas.
 | --- | --- | --- |
 | 3.15 Identité | Dépôt des pièces par le client (réservation sans chauffeur et « Mon compte »), validation par l'administrateur, validation au guichet (F-CLI-05, F-ADM-12, RG-14) | Faite, validée le 16/12 |
 | 3.16 Administration | F-ADM-31 (en pourcentage), F-ADM-50, F-ADM-53, F-ADM-30 avec filtres et export CSV, F-ADM-01 | Faite, validée le 16/12 |
-| 3.17 Établissement | F-PRO-15, F-PRO-60, F-PRO-30 (filtres et vue calendrier) | Faite, à vérifier |
-| 3.18 Argent | F-CLI-50, reçus PDF avec OpenPDF (F-CLI-24, F-PRO-34), F-PRO-61 avec commission et net en CSV et PDF, justificatifs de règlement (F-PRO-63, F-ADM-33) avec, sur la fiche d'un règlement, la liste des transactions qu'il a soldées (pas de choix : un règlement solde tout ce qui est ouvert), date de l'encaissement modifiable (F-PRO-34 : aujourd'hui par défaut, ni dans le futur ni avant la création de la réservation), alerte « terminée sans encaissement sous 24 h » (8.5). La 4.6 réutilisera ces PDF | À faire |
+| 3.17 Établissement | F-PRO-15, F-PRO-60, F-PRO-30 (filtres et vue calendrier) | Faite, validée le 17/12 |
+| 3.18 Argent | F-CLI-50, reçus PDF avec OpenPDF (F-CLI-24, F-PRO-34), F-PRO-61 avec commission et net en CSV et PDF, justificatifs de règlement (F-PRO-63, F-ADM-33) avec, sur la fiche d'un règlement, la liste des transactions qu'il a soldées (pas de choix : un règlement solde tout ce qui est ouvert), date de l'encaissement modifiable (F-PRO-34 : aujourd'hui par défaut, ni dans le futur ni avant la création de la réservation), alerte « terminée sans encaissement sous 24 h » (8.5). La 4.6 réutilisera ces PDF | Faite le 17/12, à vérifier |
 
 Preuves de la 3.15 : `IdentityIT` (`f_cli05_anEstablishmentValidatesAtTheCounterEvenWhenTheClientUploadedNothing`,
 `f_adm12_aCounterCheckLeavesTheUploadedPiecesToTheAdministrator`,
@@ -272,7 +272,7 @@ Preuves de la 3.17 :
 | F-PRO-30 filtres, planning semaine et jour sur téléphone (390 px) | `OwnerOverviewIT.fPro30_*`, `planning-days.spec.ts`, même parcours |
 | F-PRO-60 tableau de bord, sans chiffre d'affaires pour le gestionnaire | `OwnerOverviewIT.fPro60_*`, `lot2.e2e.ts` (propriétaire), `lot4.e2e.ts` (gestionnaire) |
 
-F-PRO-60 cite aussi les « avis récents » : les avis arrivent au lot 4, ce bloc n'est pas fait.
+F-PRO-60 cite aussi les « avis récents » : reporté au lot 4, avec les avis, avec accord (17/12).
 
 À noter dans le tableau de clôture :
 
@@ -290,3 +290,125 @@ F-PRO-60 cite aussi les « avis récents » : les avis arrivent au lot 4, ce blo
    manquants (F-ADM-30, 31, 50, 53).
 5. **Lot 5** : écran de maintenance (F-PRO-15), filtres et vue calendrier du parc (F-PRO-30).
 6. **Avant la mise en production** : agrégateur réel.
+
+### Heures limites enregistrées sur la réservation (décision du 17/12/2026)
+
+Chaque compte à rebours enregistre son heure limite sur la réservation quand il démarre (migration V41). Les tâches
+planifiées lisent ces heures, jamais les réglages : un changement de réglage ne vaut que pour la suite. Les
+réservations existantes ont reçu l'heure calculée avec le réglage du jour de la migration. Le client et
+l'établissement voient l'heure limite quand elle les concerne (`pm-deadlines`).
+
+| Délai | Démarre quand | Test (`ReservationDeadlinesIT`) |
+| --- | --- | --- |
+| Réponse de l'établissement (RG-18, `rental.confirmation_hours`) | Au paiement ou à la demande | `rg18_theEstablishmentKeepsTheAnswerDelayItWasGiven` |
+| Non-présentation (8.4, `rental.no_show_delay_minutes`) | À la confirmation, y compris automatique | `r8_4_theNoShowTimeIsTheOneRecordedAtConfirmation`, `r8_4_aReservationConfirmedAtOnceGetsItsNoShowTimeToo` |
+| Confirmation par le client (8.4, `payment.client_confirmation_hours`) | À l'encaissement | `r8_4_theClientKeepsTheAnswerDelayHeWasGiven` |
+| Déblocage des fonds (8.7, `payment.auto_release_hours`) | À « Véhicule remis » | `r8_7_theAutomaticReleaseTimeIsTheOneRecordedAtHandover` |
+| Seuil des locations longues (`payment.long_rental_days`) | À « Véhicule remis » | `r8_7_theThresholdOfALongRentalIsTheOneInForceAtHandover`, `r8_7_loweringTheThresholdDoesNotMakeARunningRentalLong` |
+| Part et heure de la première libération | À « Véhicule remis » | `r8_7_theTimeOfTheFirstReleaseIsTheOneRecordedAtHandover`, `r8_7_theShareOfTheFirstReleaseIsTheOneRecordedAtHandover` |
+| Alerte « terminée sans encaissement » (8.5, `payment.uncollected_alert_hours`) | À « Véhicule rendu » | `r8_5_aRentalFinishedWithoutCashRaisesAnAlertAtTheRecordedTime`, `r8_5_aRentalCollectedInTimeRaisesNothing` |
+| Réservations existantes | Migration | `v41_existingReservationsReceiveTheTimeComputedWithTheCurrentSetting` |
+
+Un ancien test a été retiré : `DirectPaymentIT.r8_4_theWindowOfAutomaticConfirmationComesFromTheSettings` affirmait
+que le réglage lu au moment de la tâche s'applique aux réservations en cours, exactement l'inverse de la décision. Le
+test de remplacement est `r8_4_theClientKeepsTheAnswerDelayHeWasGiven`. Aucun montant attendu n'a été modifié.
+
+### Tableau de bord (F-PRO-60), décision du 17/12/2026
+
+Deux chiffres : « Encaissé ce mois » (espèces reçues plus part conservée des paiements en ligne, hors frais de
+service, avant commission) et « Après commission » (calculé par réservation au taux figé). Propriétaire seulement.
+Tests : `OwnerOverviewIT.fPro60_*` (134 000 après commission, absence pour le gestionnaire), `lot2.e2e.ts`,
+`lot4.e2e.ts`.
+
+Preuves de la 3.18 :
+
+| Fonctionnalité | Test |
+| --- | --- |
+| F-PRO-34 date d'encaissement (aujourd'hui par défaut, ni future ni avant la réservation) | `MoneyDocumentsIT.fPro34_*` (4 tests), `lot2.e2e.ts` |
+| 8.5 encaissement tardif après « Véhicule rendu », commission due ou ajustée en mixte | `MoneyDocumentsIT.r8_5_*`, `owner-reservations.spec.ts` |
+| 8.5 alerte « terminée sans encaissement sous 24 h » | `ReservationDeadlinesIT.r8_5_*`, `AdminAlertIT` |
+| F-CLI-24 reçu PDF du client | `MoneyDocumentsIT.fCli24_*`, `lot2.e2e.ts` (téléchargement) |
+| F-PRO-34 reçu PDF de l'établissement | `MoneyDocumentsIT.fPro34_theEstablishmentDownloadsTheReceiptOfACashPayment` |
+| F-CLI-50 historique | `MoneyDocumentsIT.fCli50_*` (3 tests), `lot2.e2e.ts` |
+| F-PRO-61 relevé avec commission et net, CSV et PDF | `MoneyDocumentsIT.fPro61_*` (3 tests), `lot2.e2e.ts` (PDF) |
+| F-ADM-33 transactions soldées sur la fiche, justificatifs privés | `MoneyDocumentsIT.fAdm33_*`, `lot2.e2e.ts` |
+| F-PRO-63 fiche et justificatifs côté propriétaire, cloisonnement | `MoneyDocumentsIT.fPro63_*`, `OwnerRoutesAccessIT`, `lot2.e2e.ts` |
+
+Écart corrigé en chemin : après « Véhicule rendu », l'établissement ne pouvait plus enregistrer d'espèces, ce qui
+rendait l'alerte 8.5 sans issue. L'encaissement tardif est maintenant possible (commission due, ou ajustée en mixte).
+
+## Tableau de clôture du lot 3 (17/12/2026)
+
+Établi en relisant le code et les tests. **Fait** : utilisable et prouvé. **Reporté** : avec votre accord, daté.
+
+### Fonctionnalités (ligne du lot 3, 16.1)
+
+| Réf. | État | Preuve | Remarque |
+| --- | --- | --- | --- |
+| F-CLI-05 | Fait | `IdentityIT.f_cli05_*`, `lot2.e2e.ts` | 3.15 |
+| F-CLI-20 | Fait | `MaintenanceApiIT.f_cli20_*`, `availability-calendar.spec.ts` | |
+| F-CLI-21 | Fait | `PricingServiceTest.f_cli21_*` | Km supplémentaire facturé au retour : RG-16, lot 5 |
+| F-CLI-22 | Fait | `ReservationListIT.f_cli22_*`, `PricingServiceTest.f_cli22_*` | |
+| F-CLI-23 | Fait avec le faux agrégateur | `ReservationListIT.f_cli23_*`, `DirectPaymentIT` | Agrégateur réel **reporté** (16/12) |
+| F-CLI-24 | Fait | `MoneyDocumentsIT.fCli24_*`, `NotificationIT.s13_2_anAutomaticConfirmation*` | Reçu PDF ajouté en 3.18 |
+| F-CLI-25 | Fait | `reservation-list.spec.ts`, `ReservationListIT.f_cli27_*` | |
+| F-CLI-26 | Fait | `CancellationIT`, `CancellationScaleTest` | |
+| F-CLI-50 | Fait | `MoneyDocumentsIT.fCli50_*` | 3.18 |
+| F-CLI-55 | Fait | `NotificationIT` | |
+| F-PRO-05 | Fait | `ListingIT`, `DirectPaymentIT.f_pro05_*`, `FrozenTermsIT.fPro05_*` | |
+| F-PRO-06 | Fait | `FundsReleaseIT.f_pro06_*` | |
+| F-PRO-15 | Fait | `OwnerOverviewIT.fPro15_*`, `lot2.e2e.ts` | 3.17 |
+| F-PRO-30 | Fait | `OwnerOverviewIT.fPro30_*`, `planning-days.spec.ts` | 3.17 |
+| F-PRO-31 | Fait | `DirectPaymentIT.f_pro31_*`, `rg18_*` | |
+| F-PRO-34 | Fait | `MoneyDocumentsIT.fPro34_*`, `DirectPaymentIT.s16_4_*` | Date et reçu en 3.18 |
+| F-PRO-60 | Fait, sauf « avis récents » **reporté au lot 4** (17/12) | `OwnerOverviewIT.fPro60_*` | |
+| F-PRO-61 | Fait | `MoneyDocumentsIT.fPro61_*` | CSV et PDF |
+| F-PRO-62 | Fait | `SettlementIT`, `FundsReleaseIT` | |
+| F-PRO-63 | Fait | `SettlementIT`, `MoneyDocumentsIT.fPro63_*` | Justificatifs en 3.18 |
+| F-ADM-01 | Fait | `AdminOverviewIT.fAdm01_*`, `lot3.e2e.ts` | 3.16 |
+| F-ADM-12 | Fait | `IdentityIT.f_adm12_*` | 3.15 |
+| F-ADM-30 | Fait, export CSV sans fichier Excel (**accepté** 16/12) | `AdminOverviewIT.fAdm30_*`, `csv.spec.ts` | |
+| F-ADM-31 | Fait | `CommissionRateIT.f_adm31_*`, `percent.spec.ts` | |
+| F-ADM-32 | Fait | `FundsReleaseIT.f_adm32_*` | |
+| F-ADM-33 | Fait | `SettlementIT.f_adm33_*`, `MoneyDocumentsIT.fAdm33_*` | Pas de choix des transactions : un règlement solde tout ce qui est ouvert (décision du 16/12) ; la fiche liste ce qu'il a soldé |
+| F-ADM-34 | Fait | `SettlementIT.s16_4_*` | |
+| F-ADM-36 | Fait | `CancellationIT.f_adm36_*` | |
+| F-ADM-50 | Fait | `AdminOverviewIT.fAdm50_*`, `lot3.e2e.ts` | 3.16 |
+| F-ADM-53 | Fait | `AdminOverviewIT.fAdm53_*`, `lot3.e2e.ts` | 3.16 |
+
+### Contenu, critères et règles
+
+| Réf. | État | Preuve | Remarque |
+| --- | --- | --- | --- |
+| Critère : 3 cas de 8.3 | Fait | `FundsReleaseIT.s8_3_*`, `CommissionCalculatorTest.sec8_3_*` | |
+| Critère : pas de double réservation | Fait | `ReservationCalendarIT.rg10_nSimultaneousReservations*` | |
+| Contenu : agrégateur réel | **Reporté** avant la mise en production (accord 16/12) | `MockPaymentGateway` seulement | Choix du prestataire et compte marchand à fournir |
+| Contenu : tableaux de bord | Fait | F-PRO-60, F-ADM-01 | Avis récents : lot 4 |
+| RG-10, RG-11, RG-12, RG-13 | Fait | `ReservationCalendarIT`, `PricingServiceTest` | Tarif saisonnier : lot 6 |
+| RG-14 | Fait | `ReservationDriverIT.rg14_*`, `FrozenTermsIT.rg14_*` | |
+| RG-18 | Fait | `DirectPaymentIT.rg18_*`, `ReservationDeadlinesIT.rg18_*` | |
+| RG-20, RG-21, RG-22 | Fait | `CancellationIT`, `FundsReleaseIT.rg21_*` | |
+| RG-15 à 17 | Hors lot 3 | | Check-out : lot 5 (16.1) |
+| 8.4 | Fait | `DirectPaymentIT.r8_4_*`, `ReservationDeadlinesIT`, `AdminAlertIT` | Litige formel : lot 5 |
+| 8.5 | Fait | `ReservationDeadlinesIT.r8_5_*`, `MoneyDocumentsIT.r8_5_*` | Cas croisés et fraude sur les ventes : 4.7 |
+| 8.6 | Fait | `PaymentIT.sec07_*`, `r8_6_*` | |
+| 8.7 | Fait | `FundsReleaseIT.s8_7_*`, `ReservationDeadlinesIT.r8_7_*` | Vente : 4.6 |
+
+### Notifications (13.2)
+
+| Événement | État | Preuve |
+| --- | --- | --- |
+| Nouvelle réservation à confirmer | Fait | `NotificationIT.s13_2_aReservationToConfirmIsAnnounced*` |
+| Confirmée, refusée, expirée, annulée | Fait | `NotificationIT.s13_2_*` |
+| Rappel la veille et 2 h avant le retour | Fait | `NotificationIT.s13_2_theClientIsRemindedOnce*` |
+| Paiement en ligne reçu, remboursement | Fait | `NotificationIT.s13_2_anOnlinePaymentThenItsRefund*` |
+| Espèces : demande de confirmation | Fait | `DirectPaymentIT` |
+| Nouvelle commission espèces due, relance J+7 | Fait | `DirectPaymentIT`, `NotificationIT.s13_2_aCashCommission*` |
+| Blocage des espèces | **Absent** : le blocage lui-même est au lot 5 (ligne 16.1 du lot 5) | aucune |
+| Règlement enregistré | Fait | `SettlementIT` |
+
+### Ce qui n'est pas « Fait » et qui demande votre accord
+
+1. Agrégateur réel, F-ADM-30 sans Excel, avis récents : déjà acceptés.
+2. **Blocage des espèces** (13.2) : le cahier le place au lot 5. À confirmer.
+3. RG-15 à 17 : au check-out, lot 5.
