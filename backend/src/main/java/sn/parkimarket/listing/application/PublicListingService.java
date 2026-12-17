@@ -32,6 +32,28 @@ public class PublicListingService {
             String categorySlug,
             List<String> equipments) {}
 
+    /** Annonce citée par un message (F-CLI-52) : son établissement et son titre. */
+    public record Context(UUID id, UUID parkingId, String title) {}
+
+    /** Annonce visible : on peut écrire à l'établissement à son sujet. */
+    public Context visibleContext(UUID id) {
+        Listing listing = listings.findByIdAndDeletedAtIsNull(id).orElseThrow(ListingErrors::notFound);
+        if (!listings.isVisible(id)) {
+            throw ListingErrors.notFound();
+        }
+        return new Context(id, listing.getParkingId(), listing.getTitle());
+    }
+
+    public Context context(UUID id) {
+        Listing listing = listings.findByIdAndDeletedAtIsNull(id).orElseThrow(ListingErrors::notFound);
+        return new Context(id, listing.getParkingId(), listing.getTitle());
+    }
+
+    public java.util.Map<UUID, String> titles(java.util.Collection<UUID> ids) {
+        return listings.findAllById(ids).stream()
+                .collect(java.util.stream.Collectors.toMap(Listing::getId, Listing::getTitle));
+    }
+
     public Fiche byId(UUID id) {
         return fiche(listings.findByIdAndDeletedAtIsNull(id).orElseThrow(ListingErrors::notFound));
     }

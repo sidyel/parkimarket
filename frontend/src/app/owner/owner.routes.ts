@@ -21,6 +21,18 @@ export const ownerRoutes: Routes = [
     loadComponent: () => import('./owner-reservations').then((m) => m.OwnerReservations),
   },
   {
+    path: 'messages',
+    loadComponent: () => import('./owner-messages').then((m) => m.OwnerMessages),
+  },
+  {
+    path: 'messages/nouveau',
+    loadComponent: () => import('./owner-new-conversation').then((m) => m.OwnerNewConversation),
+  },
+  {
+    path: 'messages/:id',
+    loadComponent: () => import('./owner-messages').then((m) => m.OwnerMessages),
+  },
+  {
     path: 'finances',
     canActivate: [ownerOnlyGuard],
     loadComponent: () => import('./owner-finances').then((m) => m.OwnerFinances),

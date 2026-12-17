@@ -1,0 +1,130 @@
+<section class="msg pm-container" [class.msg--thread]="selectedId()" aria-labelledby="msg-title">
+  <h1 id="msg-title" class="msg__title">{{ 'messages.title' | translate }}</h1>
+
+  <div class="msg__layout">
+    <nav class="msg__inbox" [attr.aria-label]="'messages.title' | translate">
+      @if (inbox(); as list) {
+        @if (!list.items.length) {
+          <p class="msg__empty">{{ 'messages.empty' | translate }}</p>
+        }
+        @for (item of list.items; track item.id) {
+          <a
+            class="msg__conversation"
+            [class.msg__conversation--on]="item.id === selectedId()"
+            [routerLink]="[basePath(), item.id]"
+            [attr.data-conversation]="item.id"
+          >
+            <span class="msg__who">
+              <strong>{{ item.title }}</strong>
+              @if (item.unread) {
+                <span class="msg__unread" data-unread>{{ item.unread }}</span>
+              }
+            </span>
+            <span class="msg__preview">{{ item.preview }}</span>
+            @if (item.lastMessageAt) {
+              <time class="msg__time">{{
+                item.lastMessageAt | date: 'dd/MM HH:mm' : 'Africa/Dakar'
+              }}</time>
+            }
+          </a>
+        }
+      }
+    </nav>
+
+    <div class="msg__thread">
+      @if (!selectedId()) {
+        <p class="msg__empty msg__empty--wide">{{ 'messages.choose' | translate }}</p>
+      } @else if (thread(); as current) {
+        <a class="msg__back" [routerLink]="basePath()">{{ 'messages.back' | translate }}</a>
+        <h2 class="msg__with">{{ current.conversation.title }}</h2>
+        @if (current.contactsHidden) {
+          <p class="msg__notice" data-contacts-hidden>
+            {{ 'messages.contactsHidden' | translate }}
+          </p>
+        }
+
+        <ol class="msg__list" aria-live="polite">
+          @for (message of current.messages; track message.id) {
+            <li
+              class="msg__bubble"
+              [class.msg__bubble--mine]="message.mine"
+              [attr.data-message]="message.mine ? 'mine' : 'theirs'"
+            >
+              @if (message.listing) {
+                <span class="msg__tag">{{
+                  'messages.aboutListing' | translate: { title: message.listing.title }
+                }}</span>
+              }
+              @if (message.reservation) {
+                <span class="msg__tag">{{
+                  'messages.aboutReservation'
+                    | translate: { reference: message.reservation.reference }
+                }}</span>
+              }
+              @if (message.body) {
+                <p class="msg__text">{{ message.body }}</p>
+              }
+              @if (message.attachment) {
+                <button
+                  pmButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  (click)="open(message.id)"
+                >
+                  {{ 'messages.attachment' | translate }}
+                </button>
+              }
+              <time class="msg__time">{{
+                message.createdAt | date: 'dd/MM HH:mm' : 'Africa/Dakar'
+              }}</time>
+            </li>
+          }
+        </ol>
+
+        <form class="msg__form" (submit)="send($event)" novalidate>
+          @if (context(); as about) {
+            <p class="msg__tag msg__tag--draft">
+              {{ 'messages.about.' + about.kind | translate }}
+              <button type="button" class="msg__drop" (click)="dropContext()">
+                {{ 'messages.dropContext' | translate }}
+              </button>
+            </p>
+          }
+          <label class="msg__label" for="msg-text">{{ 'messages.write' | translate }}</label>
+          <textarea
+            id="msg-text"
+            class="pm-input msg__input"
+            rows="3"
+            name="body"
+            maxlength="2000"
+            data-message-input
+            [value]="text()"
+            (input)="text.set($any($event.target).value)"
+          ></textarea>
+          <div class="msg__actions">
+            <label class="msg__file">
+              <span>{{ 'messages.attach' | translate }}</span>
+              <input
+                type="file"
+                name="file"
+                accept="image/png,image/jpeg,application/pdf"
+                data-message-file
+                (change)="pick($event)"
+              />
+            </label>
+            @if (file(); as chosen) {
+              <span class="msg__chosen">{{ chosen.name }}</span>
+            }
+            <button pmButton type="submit" variant="accent" [disabled]="!canSend()" data-send>
+              {{ 'messages.send' | translate }}
+            </button>
+          </div>
+        </form>
+      }
+      @if (failure()) {
+        <p class="msg__alert" role="alert">{{ failure() }}</p>
+      }
+    </div>
+  </div>
+</section>

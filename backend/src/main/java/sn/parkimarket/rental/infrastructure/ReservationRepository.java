@@ -36,6 +36,9 @@ public interface ReservationRepository
 
     List<Reservation> findTop50ByClientIdOrderByCreatedAtDesc(UUID clientId);
 
+    boolean existsByClientIdAndParkingIdAndStatusIn(
+            UUID clientId, UUID parkingId, java.util.Collection<ReservationStatus> statuses);
+
     List<Reservation> findTop100ByParkingIdOrderByStartAtDesc(UUID parkingId);
 
     List<Reservation> findTop100ByParkingIdAndStatusOrderByStartAtDesc(UUID parkingId, ReservationStatus status);

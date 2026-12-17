@@ -173,7 +173,9 @@
     "MANAGER_PHONE_NOT_SUPPORTED": "Ce numéro ne peut pas recevoir notre SMS. Vérifiez-le, ou invitez la personne avec un numéro sénégalais.",
     "MANAGER_SELF": "C’est votre numéro : vous gérez déjà vos établissements.",
     "MANAGER_INVITATION_LIMIT": "Vous avez atteint le nombre d’invitations pour aujourd’hui. Réessayez demain.",
-    "COMMISSION_ALREADY_SETTLED": "Cette commission est déjà réglée. Corrigez d’abord le règlement, puis traitez l’alerte."
+    "COMMISSION_ALREADY_SETTLED": "Cette commission est déjà réglée. Corrigez d’abord le règlement, puis traitez l’alerte.",
+    "MESSAGE_RATE_LIMIT": "Trop de messages envoyés. Patientez une minute.",
+    "MESSAGE_OWN_ESTABLISHMENT": "Vous ne pouvez pas écrire à votre propre établissement."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -627,7 +629,8 @@
       "reservations": "Réservations",
       "finances": "Finances",
       "team": "Équipe",
-      "dashboard": "Tableau de bord"
+      "dashboard": "Tableau de bord",
+      "messages": "Messages"
     }
   },
   "team": {
@@ -1756,5 +1759,28 @@
     "download": "Télécharger",
     "add": "Ajouter un justificatif (photo ou PDF)",
     "downloadError": "Le justificatif n’a pas pu être téléchargé. Réessayez."
+  },
+  "messages": {
+    "metaTitle": "Messages | ParkiMarket",
+    "title": "Messages",
+    "empty": "Aucune conversation pour le moment.",
+    "choose": "Choisissez une conversation.",
+    "back": "Retour aux messages",
+    "opening": "Ouverture de la conversation…",
+    "contact": "Contacter",
+    "contactAgency": "Contacter l'établissement",
+    "contactClient": "Écrire au client",
+    "write": "Votre message",
+    "send": "Envoyer",
+    "attach": "Joindre une photo ou un PDF",
+    "attachment": "Voir la pièce jointe",
+    "dropContext": "Retirer",
+    "about": {
+      "listing": "À propos de l'annonce",
+      "reservation": "À propos de la réservation"
+    },
+    "aboutListing": "À propos de : {{title}}",
+    "aboutReservation": "À propos de la réservation {{reference}}",
+    "contactsHidden": "Les numéros de téléphone et les adresses e-mail sont masqués. Ils s'affichent dès qu'un essai est confirmé, qu'un achat est bloqué ou qu'une location est confirmée entre vous."
   }
 }

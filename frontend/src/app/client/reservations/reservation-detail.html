@@ -12,6 +12,17 @@
 
     <pm-cash-question [reservationId]="r.id" />
 
+    <p>
+      <a
+        pmButton
+        variant="secondary"
+        routerLink="/mes-messages/nouveau"
+        [queryParams]="{ reservation: r.id }"
+      >
+        {{ 'messages.contactAgency' | translate }}
+      </a>
+    </p>
+
     @if (error(); as message) {
       <p class="mine__error" role="alert">{{ message }}</p>
     }

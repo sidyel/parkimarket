@@ -6,7 +6,7 @@ Terminé quand : une vente complète avec acompte, et une autre en espèces, abo
 
 Le lot 4 avance en 12 étapes, avec un arrêt après chacune. Chaque étape finit par ses tests, la CI verte, un commit et
 la mise à jour de `docs/avancement.md`. Le lot 4 a été mis en pause pendant que le lot 3 se terminait (3.15 à 3.18) ;
-il reprend à la 4.2.
+il a repris à la 4.2.
 
 ## Plan (4.1 à 4.12)
 
@@ -78,9 +78,33 @@ Toutes sont aussi dans `docs/questions-ouvertes.md`.
   échoue si une route manque), `lot4.e2e.ts` (deux parcours : compte existant puis acceptation ; invitation par SMS,
   inscription, retrait de l'accès).
 
-### Étapes 4.2 à 4.12 : à faire
+### 4.2 Messagerie : faite (17/12/2026), en attente de validation
 
-Reprise à la 4.2 (messagerie), dans l'ordre du tableau.
+- Migration `V43__messaging.sql` : `conversations` (une par client et établissement), `messages` (contexte
+  `listing_id`, `reservation_id`, pièce jointe privée, `read_at`), réglages `messaging.*`.
+- Backend `sn.parkimarket.messaging` : `MessagingService`, `ContactMasking`, `ContactUnlockSource`
+  (implémentée par `RentalContactUnlock` : location confirmée ; essai 4.3 et achat 4.4 s'y inscriront), `MessagingSmsJob`.
+  Routes : `/api/v1/me/conversations…` (client) et `/api/v1/owner/parkings/{parkingId}/conversations…` (propriétaire et
+  gestionnaires, une ligne par route dans `OwnerRoutesAccessIT`).
+- Écrans : `pm-messages-view` partagé (client `/mes-messages`, établissement `/espace/messages`), « Contacter » sur la
+  fiche annonce, sur le détail d'une réservation, « Écrire au client » sur les réservations de l'établissement.
+- Preuves : `MessagingIT` (XSS, pièce jointe d'autrui refusée, gestionnaire retiré, masquage avant et après location
+  confirmée, SMS à 59 puis 61 minutes, une fois par série, préférences SMS, limite d'envoi), `ContactMaskingTest`
+  (formats +221, 77, 78, 76, 70, 75 avec ou sans espaces, internationaux, e-mails, montants et dates épargnés),
+  `OwnerRoutesAccessIT`, `messages-view.spec.ts`, parcours `lot4.e2e.ts` (« Messagerie »).
+- Limites connues : pas de pastille de non-lus dans l'en-tête (le centre de notifications alerte déjà ; non-lus affichés
+  dans la liste) ; un numéro écrit dans une pièce jointe n'est pas masqué.
+
+### Étapes 4.3 à 4.12 : à faire
+
+Reprise à la 4.3 (essais et offres), dans l'ordre du tableau. La 4.3 et la 4.4 ajoutent chacune leur
+`ContactUnlockSource` (essai confirmé, achat bloqué) : sans cela, l'option C ne s'ouvre que par la location.
+
+## Notes ajoutées le 17/12/2026
+
+- **4.9** : le signalement vise aussi un message ou un utilisateur (en plus de l'annonce, de l'établissement et de l'avis).
+- **Avant la mise en production** (CGU, CDP) : lecture des conversations par l'admin en cas de litige ou de signalement
+  (F-ADM-41, lot 5) et durée de conservation des messages.
 
 ## Déplacé vers le lot 3 (fait)
 

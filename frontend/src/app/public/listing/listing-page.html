@@ -195,8 +195,26 @@
           >
             {{ 'booking.reserve' | translate }}
           </a>
+          <a
+            pmButton
+            variant="secondary"
+            block
+            routerLink="/mes-messages/nouveau"
+            [queryParams]="{ annonce: item.id }"
+          >
+            {{ 'messages.contact' | translate }}
+          </a>
         } @else {
-          <p class="fiche__muted">{{ 'listing.soon' | translate }}</p>
+          <a
+            pmButton
+            variant="accent"
+            size="lg"
+            block
+            routerLink="/mes-messages/nouveau"
+            [queryParams]="{ annonce: item.id }"
+          >
+            {{ 'messages.contact' | translate }}
+          </a>
         }
       </aside>
     </div>
@@ -214,11 +232,27 @@
         >
       }
       @if (rental) {
+        <a
+          pmButton
+          variant="secondary"
+          routerLink="/mes-messages/nouveau"
+          [queryParams]="{ annonce: item.id }"
+        >
+          {{ 'messages.contact' | translate }}
+        </a>
         <a pmButton variant="accent" [routerLink]="['/reserver', code()]">
           {{ 'booking.reserve' | translate }}
         </a>
       } @else {
         <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>
+        <a
+          pmButton
+          variant="accent"
+          routerLink="/mes-messages/nouveau"
+          [queryParams]="{ annonce: item.id }"
+        >
+          {{ 'messages.contact' | translate }}
+        </a>
       }
     </div>
   } @else if (missing()) {

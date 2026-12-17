@@ -127,6 +127,14 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry("DELETE /parkings/{pid}/banner", own(null)),
             Map.entry("GET /parkings/{pid}/rental-policy", own(null)),
             Map.entry("PUT /parkings/{pid}/rental-policy", own(JSON_EMPTY)),
+            // Messagerie (F-CLI-52)
+            Map.entry("GET /parkings/{parkingId}/conversations", ops(null)),
+            Map.entry(
+                    "POST /parkings/{parkingId}/conversations",
+                    ops("{\"reservationId\":\"00000000-0000-0000-0000-000000000001\"}")),
+            Map.entry("GET /parkings/{parkingId}/conversations/{id}", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/conversations/{id}/messages", ops(MULTIPART)),
+            Map.entry("GET /parkings/{parkingId}/conversations/{id}/messages/{messageId}/attachment", ops(null)),
             // Gestionnaires
             Map.entry("GET /parkings/{pid}/managers", own(null)),
             Map.entry("POST /parkings/{pid}/managers", own("{\"phone\":\"+221775920099\"}")),
@@ -249,6 +257,7 @@ class OwnerRoutesAccessIT extends MoneyIT {
                     "GET /vehicles/{vid}",
                     "GET /vehicles/{vehicleId}/maintenance",
                     "GET /parkings/{parkingId}/reservations",
+                    "GET /parkings/{parkingId}/conversations",
                     "GET /reservations/{reservationId}/client",
                     "GET /workspace")) {
                 assertThat(call(session, key, ROUTES.get(key)))
@@ -287,6 +296,7 @@ class OwnerRoutesAccessIT extends MoneyIT {
                         .replace("/listings/{id}", "/listings/" + listing)
                         .replace("{id}", UUID.randomUUID().toString())
                         .replace("{photoId}", UUID.randomUUID().toString())
+                        .replace("{messageId}", UUID.randomUUID().toString())
                         .replace("{documentId}", UUID.randomUUID().toString());
         var builder = MULTIPART.equals(route.body())
                 ? multipart(path)

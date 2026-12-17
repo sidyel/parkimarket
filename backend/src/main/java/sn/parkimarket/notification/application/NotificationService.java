@@ -58,6 +58,14 @@ public class NotificationService {
         events.publishEvent(delivered);
     }
 
+    /** SMS seul, sans nouvelle ligne dans le centre : l'alerte a déjà été faite dans l'application (13.2). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void sendSmsOnly(UUID userId, String phone, String text) {
+        if (phone != null && preferences.of(userId).sms()) {
+            events.publishEvent(new Notice(userId, "SMS", "", "", null, null, phone, text));
+        }
+    }
+
     /** F-CLI-55 : le centre de notifications d'un utilisateur, les plus récentes d'abord. */
     @Transactional(readOnly = true)
     public List<Notification> latest(UUID userId) {

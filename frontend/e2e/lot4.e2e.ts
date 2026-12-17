@@ -44,6 +44,75 @@ function giveValidatedParking(phone: string, name: string): void {
   expect(result.status, result.stderr).toBe(0);
 }
 
+/** Raccourci : une annonce de vente publiée chez cet établissement (la création a son parcours au lot 2). */
+function givePublishedSale(parkingName: string, title: string, code: string): void {
+  const sql = `
+    INSERT INTO vehicles (parking_id, model_id, year, plate_number, unregistered, fuel, gearbox,
+                          air_conditioning, seats, status)
+      SELECT p.id, (SELECT id FROM models ORDER BY name LIMIT 1), 2020, upper('${code}'), false,
+             'DIESEL', 'MANUELLE', true, 5, 'DISPONIBLE'
+      FROM parkings p WHERE p.name = '${parkingName}';
+    INSERT INTO listings (vehicle_id, parking_id, type, status, title, short_code, published_at)
+      SELECT v.id, v.parking_id, 'VENTE', 'PUBLIEE', '${title}', '${code}', now()
+      FROM vehicles v WHERE v.plate_number = upper('${code}');
+    INSERT INTO sale_terms (listing_id, price) SELECT id, 8000000 FROM listings WHERE short_code = '${code}';`;
+  const result = spawnSync(
+    'docker',
+    [
+      ...['compose', 'exec', '-T', 'postgres', 'psql', '-v', 'ON_ERROR_STOP=1'],
+      ...['-U', 'parkimarket', '-d', 'parkimarket_e2e'],
+    ],
+    { cwd: resolve(__dirname, '../..'), encoding: 'utf8', input: sql },
+  );
+  expect(result.status, result.stderr).toBe(0);
+}
+
+test.describe('Messagerie (F-CLI-30, F-CLI-52)', () => {
+  test('le client écrit depuis une annonce, l’établissement répond, les coordonnées restent masquées', async ({
+    browser,
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const stamp = Date.now().toString().slice(-6);
+    const owner = `777${stamp}`;
+    const client = `778${stamp}`;
+    const name = `Parc messages ${stamp}`;
+    const code = `m${stamp}`;
+
+    const context = await browser.newContext();
+    const staff = await context.newPage();
+    await register(staff, 'Fatou', owner);
+    await register(page, 'Ibrahima', client);
+    giveValidatedParking(`+221${owner}`, name);
+    givePublishedSale(name, `Peugeot 308 ${stamp}`, code);
+
+    await page.goto(`/vehicule/peugeot-308-${stamp}-${code}`);
+    await page.getByRole('link', { name: 'Contacter' }).click();
+    await expect(page).toHaveURL(/\/mes-messages\/[0-9a-f-]+/);
+    await page
+      .locator('[data-message-input]')
+      .fill('Bonjour, il est disponible ? Mon numéro : 77 123 45 67');
+    await page.locator('[data-send]').click();
+    const mine = page.locator('[data-message=mine]');
+    await expect(mine).toContainText('77 ••• •• ••');
+    await expect(mine).toContainText(`Peugeot 308 ${stamp}`);
+    await expect(mine).not.toContainText('123 45 67');
+    await expect(page.locator('[data-contacts-hidden]')).toBeVisible();
+
+    await staff.goto('/espace/messages');
+    await expect(staff.locator('[data-unread]')).toHaveText('1');
+    await staff.locator('[data-conversation]').click();
+    await expect(staff.locator('[data-message=theirs]')).toContainText('77 ••• •• ••');
+    await staff.locator('[data-message-input]').fill('Oui, vous pouvez venir demain.');
+    await staff.locator('[data-send]').click();
+    await expect(staff.locator('[data-message=mine]')).toContainText('vous pouvez venir demain');
+
+    await page.reload();
+    await expect(page.locator('[data-message=theirs]')).toContainText('vous pouvez venir demain');
+    await context.close();
+  });
+});
+
 test.describe('Gestionnaires (F-PRO-04)', () => {
   test('une personne qui a déjà un compte n’est rattachée qu’après avoir accepté', async ({
     browser,

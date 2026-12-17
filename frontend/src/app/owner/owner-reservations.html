@@ -143,6 +143,18 @@
           </p>
           <pm-deadlines audience="owner" [deadlines]="item.deadlines" />
 
+          <div>
+            <a
+              pmButton
+              variant="secondary"
+              size="sm"
+              routerLink="/espace/messages/nouveau"
+              [queryParams]="{ reservation: item.id }"
+            >
+              {{ 'messages.contactClient' | translate }}
+            </a>
+          </div>
+
           @if (item.status === 'CONFIRMEE' && item.withChauffeur === false) {
             <div>
               <button

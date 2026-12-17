@@ -35,6 +35,22 @@ export const routes: Routes = [
       import('./client/notifications/notification-center').then((m) => m.NotificationCenterPage),
   },
   {
+    path: 'mes-messages',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/messages/client-messages').then((m) => m.ClientMessages),
+  },
+  {
+    path: 'mes-messages/nouveau',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/messages/new-conversation').then((m) => m.NewConversation),
+  },
+  {
+    path: 'mes-messages/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/messages/client-messages').then((m) => m.ClientMessages),
+  },
+  {
     path: 'mes-reservations',
     canActivate: [authGuard],
     loadComponent: () =>

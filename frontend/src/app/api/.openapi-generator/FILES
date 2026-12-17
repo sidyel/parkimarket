@@ -27,6 +27,7 @@ api/dev-payments.service.ts
 api/email.service.ts
 api/features.service.ts
 api/me-cash-payments.service.ts
+api/me-conversations.service.ts
 api/me-identity.service.ts
 api/me-manager-invitations.service.ts
 api/me-notifications.service.ts
@@ -38,6 +39,7 @@ api/me.service.ts
 api/my-establishments.service.ts
 api/owner-balance.service.ts
 api/owner-client-identity.service.ts
+api/owner-conversations.service.ts
 api/owner-listings.service.ts
 api/owner-maintenance.service.ts
 api/owner-managers.service.ts
@@ -89,8 +91,12 @@ model/cash-confirmation-request.ts
 model/cash-confirmation.ts
 model/cash-received-request.ts
 model/change-password-request.ts
+model/chat-message.ts
 model/commission-rate-request.ts
 model/commission-rate.ts
+model/conversation-item.ts
+model/conversation-list.ts
+model/conversation-thread.ts
 model/counter-check.ts
 model/create-reservation-request.ts
 model/decision-request.ts
@@ -129,12 +135,18 @@ model/manager-invitation.ts
 model/manual-refund-request.ts
 model/manual-refund-result.ts
 model/me.ts
+model/message-attachment.ts
+model/message-listing-tag.ts
+model/message-reservation-tag.ts
 model/models.ts
 model/new-listing.ts
 model/new-model-request.ts
 model/notification-center.ts
 model/notification-item.ts
 model/notification-preferences.ts
+model/open-client-conversation.ts
+model/open-conversation.ts
+model/opened-conversation.ts
 model/opening-day.ts
 model/owner-balance.ts
 model/owner-dashboard.ts

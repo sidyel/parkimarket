@@ -432,6 +432,24 @@ public class ReservationService {
         return listings.byId(listingId).view().listing().getTitle();
     }
 
+    /** Réservation citée par un message (F-CLI-52) : qui, où, laquelle. */
+    public record Context(UUID id, UUID clientId, UUID parkingId, String reference) {}
+
+    @Transactional(readOnly = true)
+    public Context contextOf(UUID id) {
+        return reservations
+                .findById(id)
+                .map(found ->
+                        new Context(found.getId(), found.getClientId(), found.getParkingId(), found.getReference()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Introuvable."));
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<UUID, String> references(java.util.Collection<UUID> ids) {
+        return reservations.findAllById(ids).stream()
+                .collect(java.util.stream.Collectors.toMap(Reservation::getId, Reservation::getReference));
+    }
+
     @Transactional(readOnly = true)
     public Reservation own(UUID clientId, UUID id) {
         Reservation reservation = reservations
