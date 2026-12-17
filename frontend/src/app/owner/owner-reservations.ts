@@ -20,6 +20,7 @@ import { Button } from '../shared/ui/button/button';
 import { CounterIdentity } from './counter-identity';
 import { OwnerContext } from './owner-context';
 import { OwnerPlanning } from './owner-planning';
+import { Deadlines } from '../shared/ui/deadlines/deadlines';
 
 type Action = 'accept' | 'refuse' | 'cash' | 'handover' | 'return' | 'noShow' | 'cancel';
 type Mode = `${ReservationSummary['paymentMode']}`;
@@ -35,6 +36,7 @@ type Mode = `${ReservationSummary['paymentMode']}`;
     Button,
     CounterIdentity,
     DatePipe,
+    Deadlines,
     FcfaPipe,
     FormsModule,
     OwnerPlanning,

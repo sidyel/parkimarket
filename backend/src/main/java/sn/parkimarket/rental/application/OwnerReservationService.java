@@ -1,14 +1,12 @@
 package sn.parkimarket.rental.application;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
 import sn.parkimarket.finance.application.CommissionService;
@@ -47,7 +45,7 @@ public class OwnerReservationService {
     private final UserService users;
     private final sn.parkimarket.user.application.IdentityService identity;
     private final FundsReleaseService funds;
-    private final SettingService settings;
+    private final ReservationDeadlines deadlines;
     private final ReservationNotices notices;
     private final Clock clock;
 
@@ -55,6 +53,7 @@ public class OwnerReservationService {
     public Reservation accept(UUID ownerId, UUID reservationId) {
         Reservation reservation = owned(ownerId, reservationId);
         transition(reservation::accept);
+        deadlines.confirmed(reservation);
         notices.accepted(reservation);
         return ready(reservation);
     }
@@ -106,6 +105,7 @@ public class OwnerReservationService {
                 base,
                 reservation.getCommissionRateBp(),
                 due);
+        deadlines.cashRecorded(reservation, clock.instant());
         notices.cashReceived(reservation, amount);
         if (due > 0) {
             notices.commissionDue(reservation, due);
@@ -123,6 +123,7 @@ public class OwnerReservationService {
             identity.requireVerified(reservation.getClientId(), reservation.getParkingId());
         }
         transition(() -> reservation.handOver(clock.instant()));
+        deadlines.handedOver(reservation);
         return ready(reservation);
     }
 
@@ -139,9 +140,9 @@ public class OwnerReservationService {
      */
     public Reservation noShow(UUID ownerId, UUID reservationId) {
         Reservation reservation = owned(ownerId, reservationId);
-        Duration delay = Duration.ofMinutes(settings.getInt("rental.no_show_delay_minutes"));
+        deadlines.confirmed(reservation); // sans effet quand l'heure est déjà enregistrée
         if (reservation.getStatus() == ReservationStatus.CONFIRMEE
-                && clock.instant().isBefore(reservation.getStartAt().plus(delay))) {
+                && clock.instant().isBefore(reservation.getNoShowAt())) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     TOO_EARLY,
@@ -219,6 +220,13 @@ public class OwnerReservationService {
                                 org.springframework.data.domain.Sort.by(
                                         org.springframework.data.domain.Sort.Direction.DESC, "startAt")))
                 .getContent();
+    }
+
+    /** 8.4, étape 5 : le client n'a pas encore dit s'il a bien payé. */
+    @Transactional(readOnly = true)
+    public boolean awaitsClientAnswer(UUID reservationId) {
+        return payments.pendingCashQuestion(TransactionType.LOCATION, reservationId)
+                .isPresent();
     }
 
     @Transactional(readOnly = true)

@@ -51,6 +51,9 @@ class DirectPaymentIT {
     private static final LocalDate DAY = LocalDate.now(BusinessTime.ZONE).plusDays(30);
 
     @Autowired
+    sn.parkimarket.rental.application.CashFollowUpService followUp;
+
+    @Autowired
     private MockMvc mvc;
 
     @Autowired
@@ -368,7 +371,8 @@ class DirectPaymentIT {
                 .andExpect(jsonPath("$.code").value("TOO_EARLY"));
 
         // Début il y a 3 h : le délai de 2 h (réglage) est passé.
-        jdbc.sql("UPDATE reservations SET start_at = now() - interval '3 hours', end_at = now() + interval '2 days'")
+        jdbc.sql("UPDATE reservations SET start_at = now() - interval '3 hours', end_at = now() + interval '2 days',"
+                        + " no_show_at = now() - interval '1 hour'")
                 .update();
         decide(token(OWNER), reservation, "no-show")
                 .andExpect(status().isOk())
@@ -509,15 +513,15 @@ class DirectPaymentIT {
     void r8_4_withoutAnAnswerFrom72HoursThePaymentIsConsideredConfirmed() throws Exception {
         String reservation = reserve("ESPECES", 0);
         cash(token(OWNER), reservation, 75_000).andExpect(status().isOk());
-        assertThat(payments.autoConfirmCash()).isZero();
+        assertThat(followUp.confirmSilentClients()).isZero();
 
-        jdbc.sql("UPDATE payments SET received_at = now() - interval '71 hours'")
+        jdbc.sql("UPDATE reservations SET client_confirmation_deadline = now() + interval '1 hour'")
                 .update();
-        assertThat(payments.autoConfirmCash()).isZero();
-        jdbc.sql("UPDATE payments SET received_at = now() - interval '73 hours'")
+        assertThat(followUp.confirmSilentClients()).isZero();
+        jdbc.sql("UPDATE reservations SET client_confirmation_deadline = now() - interval '1 hour'")
                 .update();
-        assertThat(payments.autoConfirmCash()).isEqualTo(1);
-        assertThat(payments.autoConfirmCash()).isZero();
+        assertThat(followUp.confirmSilentClients()).isEqualTo(1);
+        assertThat(followUp.confirmSilentClients()).isZero();
 
         assertThat(jdbc.sql("SELECT client_confirmed AND client_confirmed_automatically FROM payments")
                         .query(Boolean.class)
@@ -537,28 +541,13 @@ class DirectPaymentIT {
                                 .single(),
                         false)
                 .andExpect(status().isOk());
-        jdbc.sql("UPDATE payments SET received_at = now() - interval '100 hours'")
+        jdbc.sql("UPDATE reservations SET client_confirmation_deadline = now() - interval '28 hours'")
                 .update();
-        assertThat(payments.autoConfirmCash()).isZero();
+        assertThat(followUp.confirmSilentClients()).isZero();
         assertThat(jdbc.sql("SELECT client_confirmed FROM payments")
                         .query(Boolean.class)
                         .single())
                 .isFalse();
-    }
-
-    @Test
-    void r8_4_theWindowOfAutomaticConfirmationComesFromTheSettings() throws Exception {
-        String reservation = reserve("ESPECES", 0);
-        cash(token(OWNER), reservation, 75_000).andExpect(status().isOk());
-        jdbc.sql("UPDATE payments SET received_at = now() - interval '5 hours'").update();
-        jdbc.sql("UPDATE settings SET value = '4' WHERE key = 'payment.client_confirmation_hours'")
-                .update();
-        try {
-            assertThat(payments.autoConfirmCash()).isEqualTo(1);
-        } finally {
-            jdbc.sql("UPDATE settings SET value = '72' WHERE key = 'payment.client_confirmation_hours'")
-                    .update();
-        }
     }
 
     // ----- aides -----

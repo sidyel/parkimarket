@@ -1,13 +1,11 @@
 package sn.parkimarket.rental.application;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.finance.application.PayoutService;
 import sn.parkimarket.finance.domain.CommissionCalculator;
 import sn.parkimarket.payment.application.PaymentService;
@@ -33,7 +31,7 @@ public class FundsReleaseService {
     private final PaymentService payments;
     private final PayoutService payouts;
     private final sn.parkimarket.parking.application.ParkingAccess parkings;
-    private final SettingService settings;
+    private final ReservationDeadlines deadlines;
     private final Clock clock;
 
     /** Montants du paiement en ligne gardés par l'établissement, avant puis après la commission. */
@@ -93,30 +91,31 @@ public class FundsReleaseService {
     /** « Véhicule rendu » ou délai dépassé : tout le reste est libéré et la location est terminée. */
     public void complete(Reservation reservation, boolean automatic) {
         reservation.complete(clock.instant(), automatic);
+        deadlines.completed(reservation, clock.instant());
         release(reservation, 100);
     }
 
     /** Longue location : la moitié des fonds, 24 h après « Véhicule remis » (réglable). */
     public int releaseFirstHalves() {
-        var cutoff =
-                clock.instant().minus(Duration.ofHours(settings.getInt("payment.long_rental_first_release_hours")));
-        int percent = settings.getInt("payment.long_rental_first_release_percent");
         int done = 0;
-        for (Reservation due : reservations.dueForFirstRelease(
-                cutoff, settings.getInt("payment.long_rental_days"), PageRequest.of(0, BATCH))) {
-            if (!payouts.hasPayouts(due.getId())) {
-                release(due, percent);
+        for (Reservation due : reservations.dueForFirstRelease(clock.instant(), PageRequest.of(0, BATCH))) {
+            Reservation reservation = reservations.lockById(due.getId()).orElseThrow();
+            if (reservation.getStatus() != ReservationStatus.EN_COURS || reservation.getFirstReleaseAt() == null) {
+                continue;
+            }
+            if (!payouts.hasPayouts(reservation.getId())) {
+                release(reservation, reservation.getFirstReleasePercent());
                 done++;
             }
+            reservation.firstReleaseDone();
         }
         return done;
     }
 
     /** 48 h (réglable) après la fin prévue sans « Véhicule rendu » : fonds libérés, location terminée. */
     public int releaseOverdue() {
-        var cutoff = clock.instant().minus(Duration.ofHours(settings.getInt("payment.auto_release_hours")));
         int done = 0;
-        for (Reservation due : reservations.dueForAutoRelease(cutoff, PageRequest.of(0, BATCH))) {
+        for (Reservation due : reservations.dueForAutoRelease(clock.instant(), PageRequest.of(0, BATCH))) {
             Reservation reservation = reservations.lockById(due.getId()).orElseThrow();
             if (reservation.getStatus() == ReservationStatus.EN_COURS) {
                 complete(reservation, true);

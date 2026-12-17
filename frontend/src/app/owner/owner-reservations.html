@@ -141,6 +141,7 @@
             {{ item.reference }} · {{ 'booking.mode.' + item.paymentMode + '.title' | translate }} ·
             <strong>{{ item.totalAmount | fcfa }}</strong>
           </p>
+          <pm-deadlines audience="owner" [deadlines]="item.deadlines" />
 
           @if (item.status === 'CONFIRMEE' && item.withChauffeur === false) {
             <div>

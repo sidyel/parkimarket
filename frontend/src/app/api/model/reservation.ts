@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { ReservationOption } from './reservation-option';
+import { ReservationDeadlines } from './reservation-deadlines';
 import { CashConfirmation } from './cash-confirmation';
 
 
@@ -43,6 +44,10 @@ export interface Reservation {
      * Heure limite de réponse de l\'établissement (RG-18)
      */
     confirmationDeadline?: string;
+    /**
+     * Heures limites en cours sur cette réservation
+     */
+    deadlines?: ReservationDeadlines;
     /**
      * BLOQUES, LIBERES ou REMBOURSES ; vide sans paiement en ligne (8.7)
      */

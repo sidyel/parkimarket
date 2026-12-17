@@ -16,6 +16,8 @@ public class ParkingCollections {
 
     public record Online(UUID transactionId, long paid, long refunded) {}
 
+    public record Cash(UUID transactionId, long received) {}
+
     private final TransactionQueries transactions;
 
     public List<Online> online(UUID parkingId, Instant from, Instant to) {
@@ -24,7 +26,9 @@ public class ParkingCollections {
                 .toList();
     }
 
-    public long cash(UUID parkingId, Instant from, Instant to) {
-        return transactions.cashCollected(parkingId, from, to);
+    public List<Cash> cash(UUID parkingId, Instant from, Instant to) {
+        return transactions.cashCollections(parkingId, from, to).stream()
+                .map(row -> new Cash(row.transactionId(), row.received()))
+                .toList();
     }
 }

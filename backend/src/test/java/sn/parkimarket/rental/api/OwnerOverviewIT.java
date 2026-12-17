@@ -128,6 +128,22 @@ class OwnerOverviewIT extends MoneyIT {
     }
 
     @Test
+    void fPro60_theSecondFigureIsTheCollectedAmountLessTheCommissionAtTheFrozenRate() throws Exception {
+        paid(0);
+        cash(token(OWNER), reserve("ESPECES", 10), 70_000).andExpect(status().isOk());
+        jdbc.sql("ALTER TABLE reservations DISABLE TRIGGER USER").update();
+        jdbc.sql(
+                        "UPDATE reservations SET commission_rate_bp = CASE payment_mode WHEN 'EN_LIGNE' THEN 1000 ELSE 500 END")
+                .update();
+        jdbc.sql("ALTER TABLE reservations ENABLE TRIGGER USER").update();
+
+        // 75 000 à 10 % et 70 000 à 5 % : 7 500 + 3 500 de commission.
+        as(OWNER, "/dashboard")
+                .andExpect(jsonPath("$.revenue").value(145_000))
+                .andExpect(jsonPath("$.revenueAfterCommission").value(134_000));
+    }
+
+    @Test
     void fPro60_theRevenueIsWhatWasCollectedThisMonthWithoutTheServiceFee() throws Exception {
         paid(0); // 75 000 en ligne, frais de service à 0 dans les données de départ
         cash(token(OWNER), reserve("ESPECES", 10), 70_000).andExpect(status().isOk());
@@ -161,7 +177,8 @@ class OwnerOverviewIT extends MoneyIT {
         as(MANAGER, "/dashboard")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.vehicles").value(1))
-                .andExpect(jsonPath("$.revenue").doesNotHaveJsonPath());
+                .andExpect(jsonPath("$.revenue").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.revenueAfterCommission").doesNotHaveJsonPath());
     }
 
     @Test

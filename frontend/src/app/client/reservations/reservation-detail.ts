@@ -9,6 +9,7 @@ import {
   MePaymentsService,
   MeReservationsService,
   Reservation,
+  ReservationDeadlines,
 } from '../../api';
 import { errorMessage } from '../../core/errors/error-message';
 import { problemCode } from '../../core/errors/problem';
@@ -23,9 +24,12 @@ import { IdentityDocuments } from '../identity/identity-documents';
  * F-CLI-24 à F-CLI-27 : suivi d'une réservation, paiement en ligne, annulation avec ce qu'on récupère
  * (9.3, RG-20 à RG-22). Un seul bouton terracotta : payer tant que le paiement est attendu.
  */
+import { Deadlines } from '../../shared/ui/deadlines/deadlines';
+
 @Component({
   selector: 'pm-reservation-detail',
   imports: [
+    Deadlines,
     IdentityDocuments,
     Badge,
     Button,
@@ -173,5 +177,10 @@ export class ReservationDetail {
         ? this.translate.instant(own)
         : errorMessage(this.translate, code),
     );
+  }
+
+  /** Le délai de réponse sur un paiement direct ne concerne plus le client dès qu'il a répondu. */
+  protected clientDeadlines(r: { deadlines?: ReservationDeadlines; cashConfirmation?: unknown }) {
+    return r.cashConfirmation ? r.deadlines : { ...r.deadlines, clientConfirmation: undefined };
   }
 }

@@ -89,22 +89,36 @@ public interface ReservationRepository
     /** 8.7 : locations en cours dont la fin prévue est dépassée de plus que le délai de libération. */
     @Query("""
             select r from Reservation r
-            where r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_COURS and r.endAt <= :cutoff
-            order by r.endAt
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_COURS and r.autoReleaseAt <= :now
+            order by r.autoReleaseAt
             """)
-    List<Reservation> dueForAutoRelease(@Param("cutoff") Instant cutoff, org.springframework.data.domain.Pageable page);
+    List<Reservation> dueForAutoRelease(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
 
     /** 8.7 : longues locations remises avant l'heure limite de la première libération. */
     @Query("""
             select r from Reservation r
             where r.status = sn.parkimarket.rental.domain.ReservationStatus.EN_COURS
-              and r.days > :minDays and r.handedOverAt <= :cutoff
-            order by r.handedOverAt
+              and r.firstReleaseAt <= :now
+            order by r.firstReleaseAt
             """)
-    List<Reservation> dueForFirstRelease(
-            @Param("cutoff") Instant cutoff,
-            @Param("minDays") int minDays,
-            org.springframework.data.domain.Pageable page);
+    List<Reservation> dueForFirstRelease(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
+
+    /** 8.4, étape 5 : encaissements directs dont le délai de réponse du client est passé. */
+    @Query("""
+            select r from Reservation r
+            where r.clientConfirmationDeadline <= :now
+            order by r.clientConfirmationDeadline
+            """)
+    List<Reservation> dueForClientConfirmation(
+            @Param("now") Instant now, org.springframework.data.domain.Pageable page);
+
+    /** 8.5 : locations terminées dont l'encaissement est à contrôler. */
+    @Query("""
+            select r from Reservation r
+            where r.uncollectedAlertAt <= :now
+            order by r.uncollectedAlertAt
+            """)
+    List<Reservation> dueForCollectionCheck(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
 
     /** RG-20 : annulations par l'établissement depuis une date. */
     @Query("""

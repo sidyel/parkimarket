@@ -65,6 +65,10 @@ public class OwnerOverviewController {
             @Schema(description = "Encaissé ce mois-ci, hors frais de service. Absent pour un gestionnaire")
             Long revenue,
 
+            @JsonInclude(JsonInclude.Include.NON_NULL)
+            @Schema(description = "FCFA : encaissé ce mois moins la commission ; absent pour un gestionnaire")
+            Long revenueAfterCommission,
+
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
             int occupancyPercent,
 
@@ -142,6 +146,7 @@ public class OwnerOverviewController {
         var found = overview.dashboard(user(), parkingId);
         return new Dashboard(
                 found.revenue(),
+                found.revenueAfterCommission(),
                 found.occupancyPercent(),
                 found.vehicles(),
                 found.availableVehicles(),

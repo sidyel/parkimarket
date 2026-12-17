@@ -103,6 +103,7 @@ export * from './rental-policy-input';
 export * from './resend-otp-request';
 export * from './reservation';
 export * from './reservation-client';
+export * from './reservation-deadlines';
 export * from './reservation-option';
 export * from './reservation-quote';
 export * from './reservation-summary';

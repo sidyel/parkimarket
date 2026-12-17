@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ReservationDeadlines } from './reservation-deadlines';
 
 
 export interface ReservationSummary { 
@@ -25,6 +26,10 @@ export interface ReservationSummary {
     totalAmount: number;
     onlineAmount: number;
     withChauffeur: boolean;
+    /**
+     * Heures limites en cours sur cette réservation
+     */
+    deadlines?: ReservationDeadlines;
 }
 export enum ReservationSummaryStatusEnum {
     EnAttentePaiement = 'EN_ATTENTE_PAIEMENT',

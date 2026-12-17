@@ -540,6 +540,7 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
       page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
     await page.goto('/espace/tableau-de-bord');
     await expect(page.locator('[data-tile=revenue]')).toContainText('FCFA');
+    await expect(page.locator('[data-tile=after-commission]')).toContainText('FCFA');
     await expect(page.locator('[data-tile=occupancy]')).toContainText('%');
     await expect(page.locator('[data-tile=available]')).toContainText('sur 1');
 

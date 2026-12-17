@@ -55,15 +55,7 @@
       }
     </dl>
 
-    @if (r.status === 'EN_ATTENTE_CONFIRMATION' && r.confirmationDeadline) {
-      <p>
-        {{
-          'reservations.waitingOwner'
-            | translate
-              : { date: (r.confirmationDeadline | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar') }
-        }}
-      </p>
-    }
+    <pm-deadlines audience="client" [deadlines]="clientDeadlines(r)" />
 
     @if (
       !r.withChauffeur &&

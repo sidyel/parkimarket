@@ -50,6 +50,11 @@ public class OwnerParkingReservationController {
                         reservation,
                         reservations.titleOf(reservation.getListingId()),
                         service.clientName(reservation.getClientId())))
+                // Le délai de réponse du client ne se montre plus une fois qu'il a répondu.
+                .map(summary ->
+                        summary.deadlines().clientConfirmation() == null || service.awaitsClientAnswer(summary.id())
+                                ? summary
+                                : summary.clientAnswered())
                 .toList();
     }
 }

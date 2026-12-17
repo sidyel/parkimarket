@@ -159,6 +159,25 @@ public class Reservation extends BaseEntity {
     /** Heure limite de réponse de l'établissement en confirmation manuelle (RG-18). */
     private Instant confirmationDeadline;
 
+    // Heures limites, chacune enregistrée quand son compte à rebours démarre : les réglages ne sont plus relus ensuite.
+
+    /** 8.4 : à partir de cette heure, l'établissement peut déclarer le client non présenté. */
+    private Instant noShowAt;
+
+    /** 8.4, étape 5 : sans réponse du client à cette heure, l'encaissement direct est considéré comme confirmé. */
+    private Instant clientConfirmationDeadline;
+
+    /** 8.7 : à cette heure, une location toujours en cours est terminée et ses fonds libérés. */
+    private Instant autoReleaseAt;
+
+    /** 8.7 : première libération d'une longue location ; vide pour une location courte ou une fois faite. */
+    private Instant firstReleaseAt;
+
+    private Integer firstReleasePercent;
+
+    /** 8.5 : heure à laquelle vérifier qu'une location terminée a bien été encaissée. */
+    private Instant uncollectedAlertAt;
+
     /** « Véhicule remis » (8.7) et « Véhicule rendu ». */
     private Instant handedOverAt;
 
@@ -227,6 +246,48 @@ public class Reservation extends BaseEntity {
     /** F-PRO-05 : fige le mode de confirmation, avant le premier enregistrement. */
     public void freezeConfirmation(boolean autoConfirm) {
         this.autoConfirm = autoConfirm;
+    }
+
+    /** 8.4 : démarre le délai de non-présentation d'une réservation confirmée. Sans effet s'il court déjà. */
+    public void startNoShowCountdown(Instant at) {
+        if (status == ReservationStatus.CONFIRMEE && noShowAt == null) {
+            this.noShowAt = at;
+        }
+    }
+
+    /**
+     * 8.7 : démarre les délais de libération des fonds, à la remise du véhicule.
+     *
+     * @param firstRelease {@code null} pour une location qui n'est pas « longue »
+     */
+    public void startReleaseCountdowns(Instant autoRelease, Instant firstRelease, int firstPercent) {
+        require(ReservationStatus.EN_COURS, "en cours");
+        this.autoReleaseAt = autoRelease;
+        this.firstReleaseAt = firstRelease;
+        this.firstReleasePercent = firstRelease == null ? null : firstPercent;
+    }
+
+    public void firstReleaseDone() {
+        this.firstReleaseAt = null;
+    }
+
+    /** 8.4, étape 5 : démarre le délai de réponse du client, à la saisie de l'encaissement. */
+    public void startClientConfirmationCountdown(Instant deadline) {
+        this.clientConfirmationDeadline = deadline;
+    }
+
+    public void clientConfirmationClosed() {
+        this.clientConfirmationDeadline = null;
+    }
+
+    /** 8.5 : démarre le délai de contrôle de l'encaissement, quand la location se termine. */
+    public void startUncollectedCountdown(Instant at) {
+        require(ReservationStatus.TERMINEE, "terminée");
+        this.uncollectedAlertAt = at;
+    }
+
+    public void uncollectedChecked() {
+        this.uncollectedAlertAt = null;
     }
 
     /** 9.6 : paiement confirmé ; la confirmation est automatique ou attend l'établissement. */

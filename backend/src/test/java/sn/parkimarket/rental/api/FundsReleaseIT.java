@@ -152,10 +152,12 @@ class FundsReleaseIT extends MoneyIT {
     void s8_7_fundsAreReleasedAutomatically48HoursAfterTheScheduledEnd() throws Exception {
         verifyIdentity();
         String reservation = handOver(paid(0));
-        jdbc.sql("UPDATE reservations SET start_at = now() - interval '5 days', end_at = now() - interval '47 hours'")
+        jdbc.sql(
+                        "UPDATE reservations SET start_at = now() - interval '5 days', end_at = now() - interval '47 hours', auto_release_at = now() + interval '1 hour'")
                 .update();
         assertThat(funds.releaseOverdue()).isZero();
-        jdbc.sql("UPDATE reservations SET end_at = now() - interval '49 hours'").update();
+        jdbc.sql("UPDATE reservations SET auto_release_at = now() - interval '1 hour'")
+                .update();
         assertThat(funds.releaseOverdue()).isEqualTo(1);
         assertThat(statusOf(reservation)).isEqualTo("TERMINEE");
         assertThat(count("SELECT amount FROM payouts")).isEqualTo(67_500);
@@ -168,7 +170,7 @@ class FundsReleaseIT extends MoneyIT {
         verifyIdentity();
         handOver(paid(0));
         jdbc.sql("UPDATE reservations SET status = 'EN_LITIGE', start_at = now() - interval '9 days',"
-                        + " end_at = now() - interval '5 days'")
+                        + " end_at = now() - interval '5 days', auto_release_at = now() - interval '3 days'")
                 .update();
         assertThat(funds.releaseOverdue()).isZero();
         assertThat(count("SELECT count(*) FROM payouts")).isZero();
@@ -185,7 +187,7 @@ class FundsReleaseIT extends MoneyIT {
         handOver(reservation);
         assertThat(funds.releaseFirstHalves()).isZero();
 
-        jdbc.sql("UPDATE reservations SET handed_over_at = now() - interval '25 hours'")
+        jdbc.sql("UPDATE reservations SET first_release_at = now() - interval '1 hour'")
                 .update();
         long total = count("SELECT total_amount FROM reservations");
         assertThat(funds.releaseFirstHalves()).isEqualTo(1);

@@ -1602,8 +1602,8 @@
   "ownerDashboard": {
     "metaTitle": "Tableau de bord – ParkiMarket",
     "title": "Tableau de bord",
-    "revenue": "Chiffre d’affaires du mois",
-    "revenueNote": "Encaissé ce mois-ci, hors frais de service, avant commission",
+    "revenue": "Encaissé ce mois",
+    "revenueNote": "Espèces et paiements en ligne, hors frais de service",
     "occupancy": "Taux d’occupation du parc",
     "occupancyNote": "Jours loués ce mois-ci",
     "available": "Véhicules disponibles maintenant",
@@ -1613,7 +1613,9 @@
     "none": {
       "departures": "Aucun départ aujourd’hui.",
       "returns": "Aucun retour aujourd’hui."
-    }
+    },
+    "afterCommission": "Après commission",
+    "afterCommissionNote": "Au taux fixé sur chaque réservation"
   },
   "ownerPlanning": {
     "week": "Semaine",
@@ -1662,6 +1664,22 @@
     "errors": {
       "MAINTENANCE_OVERLAP": "Une autre maintenance occupe déjà ces dates.",
       "VALIDATION_ERROR": "La fin doit suivre le début et ne pas être passée."
+    }
+  },
+  "deadlines": {
+    "client": {
+      "confirmation": "L’établissement doit vous répondre avant le {{date}}. Sans réponse, la réservation est annulée et ce que vous avez payé en ligne est remboursé.",
+      "noShow": "Vous êtes attendu jusqu’au {{date}}. Passé cette heure, l’établissement peut vous déclarer absent.",
+      "clientConfirmation": "Répondez avant le {{date}}. Sans réponse, le paiement sera considéré comme confirmé.",
+      "firstRelease": "{{percent}} % de votre paiement sera versé à l’établissement le {{date}}.",
+      "release": "Votre paiement sera versé à l’établissement au retour du véhicule, au plus tard le {{date}}."
+    },
+    "owner": {
+      "confirmation": "À accepter ou refuser avant le {{date}}. Sans réponse, la réservation expire.",
+      "noShow": "Si le client ne vient pas, vous pourrez le déclarer absent à partir du {{date}}.",
+      "clientConfirmation": "Le client a jusqu’au {{date}} pour confirmer ou contester ce paiement.",
+      "firstRelease": "{{percent}} % des fonds seront débloqués le {{date}}.",
+      "release": "Fonds débloqués au retour du véhicule, au plus tard le {{date}}."
     }
   }
 }

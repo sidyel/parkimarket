@@ -75,6 +75,7 @@ public class ReservationPayments implements PaymentTransactions {
                 : policies.of(reservation.getParkingId()).autoConfirm();
         if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_PAIEMENT) {
             reservation.markPaid(autoConfirm, deadlines.confirmation(clock.instant(), reservation.getStartAt()));
+            deadlines.confirmed(reservation);
             notices.paid(reservation);
             notices.received(reservation);
             return PaidOutcome.PAID;
@@ -92,6 +93,7 @@ public class ReservationPayments implements PaymentTransactions {
                             .isEmpty();
             if (free) {
                 reservation.reinstate(autoConfirm, deadlines.confirmation(clock.instant(), reservation.getStartAt()));
+                deadlines.confirmed(reservation);
                 reservations.flush();
                 notices.received(reservation);
                 return PaidOutcome.REINSTATED;

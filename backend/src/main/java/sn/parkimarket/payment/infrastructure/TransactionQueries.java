@@ -123,19 +123,22 @@ public class TransactionQueries {
                 .list();
     }
 
-    public long cashCollected(UUID parkingId, Instant from, Instant to) {
+    public record CashCollection(UUID transactionId, long received) {}
+
+    public List<CashCollection> cashCollections(UUID parkingId, Instant from, Instant to) {
         return jdbc.sql("""
-                        SELECT coalesce(sum(p.received_amount), 0)
+                        SELECT p.transaction_id, sum(p.received_amount) AS received
                         FROM payments p
                         WHERE p.parking_id = :parking AND p.status = 'ENCAISSE' AND p.transaction_type = 'LOCATION'
                           AND p.receipt_rejected_at IS NULL
                           AND p.received_at >= :from AND p.received_at < :to
+                        GROUP BY p.transaction_id
                         """)
                 .param("parking", parkingId)
                 .param("from", utc(from))
                 .param("to", utc(to))
-                .query(Long.class)
-                .single();
+                .query(CashCollection.class)
+                .list();
     }
 
     private static String where(Criteria criteria, Map<String, Object> params) {

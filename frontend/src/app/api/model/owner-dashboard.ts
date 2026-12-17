@@ -15,6 +15,10 @@ export interface OwnerDashboard {
      * Encaissé ce mois-ci, hors frais de service. Absent pour un gestionnaire
      */
     revenue?: number;
+    /**
+     * FCFA : encaissé ce mois moins la commission ; absent pour un gestionnaire
+     */
+    revenueAfterCommission?: number;
     occupancyPercent: number;
     vehicles: number;
     availableVehicles: number;

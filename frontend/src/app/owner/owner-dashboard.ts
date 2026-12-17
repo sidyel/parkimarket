@@ -30,6 +30,15 @@ import { OwnerContext } from './owner-context';
               </dd>
             </div>
           }
+          @if (d.revenueAfterCommission !== undefined) {
+            <div class="ov__tile" data-tile="after-commission">
+              <dt>{{ 'ownerDashboard.afterCommission' | translate }}</dt>
+              <dd>{{ d.revenueAfterCommission | fcfa }}</dd>
+              <dd>
+                <small>{{ 'ownerDashboard.afterCommissionNote' | translate }}</small>
+              </dd>
+            </div>
+          }
           <div class="ov__tile" data-tile="occupancy">
             <dt>{{ 'ownerDashboard.occupancy' | translate }}</dt>
             <dd>{{ d.occupancyPercent }}&nbsp;%</dd>

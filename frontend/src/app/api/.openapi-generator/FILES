@@ -166,6 +166,7 @@ model/rental-policy-input.ts
 model/rental.ts
 model/resend-otp-request.ts
 model/reservation-client.ts
+model/reservation-deadlines.ts
 model/reservation-option.ts
 model/reservation-quote.ts
 model/reservation-summary.ts

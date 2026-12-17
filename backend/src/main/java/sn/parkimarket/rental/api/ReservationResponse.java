@@ -39,6 +39,9 @@ public record ReservationResponse(
         @Schema(description = "Heure limite de réponse de l'établissement (RG-18)")
         Instant confirmationDeadline,
 
+        @Schema(description = "Heures limites en cours sur cette réservation")
+        ReservationDeadlinesView deadlines,
+
         @Schema(description = "BLOQUES, LIBERES ou REMBOURSES ; vide sans paiement en ligne (8.7)")
         String fundsState,
 
@@ -93,6 +96,7 @@ public record ReservationResponse(
                 reservation.getPaymentExpiresAt(),
                 reservation.getOnlineAmount(),
                 reservation.getConfirmationDeadline(),
+                ReservationDeadlinesView.of(reservation),
                 fundsState,
                 cashConfirmation,
                 reservation.getOptions().stream()

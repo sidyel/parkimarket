@@ -28,16 +28,6 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
             """)
     java.util.Optional<Payment> lockCash(@Param("type") TransactionType type, @Param("id") UUID id);
 
-    /** Encaissements que le client n'a pas confirmés ni contestés avant l'heure donnée. */
-    @Query("""
-            select p from Payment p
-            where p.status = sn.parkimarket.payment.domain.PaymentStatus.ENCAISSE
-              and p.clientConfirmed is null and p.receivedAt <= :before
-            order by p.receivedAt
-            """)
-    java.util.List<Payment> dueForAutoConfirmation(
-            @Param("before") java.time.Instant before, org.springframework.data.domain.Pageable page);
-
     @Query(value = "select nextval('payment_number_seq')", nativeQuery = true)
     long nextNumber();
 

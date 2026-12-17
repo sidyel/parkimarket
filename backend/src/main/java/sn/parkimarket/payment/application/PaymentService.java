@@ -436,14 +436,27 @@ public class PaymentService {
         return view(payment, null);
     }
 
-    /** Sans réponse du client sous le délai des réglages (72 h), l'encaissement est considéré comme confirmé. */
-    public int autoConfirmCash() {
+    /**
+     * 8.4, étape 5 : le délai de réponse du client est passé, l'encaissement est considéré comme confirmé. L'appelant
+     * connaît l'heure limite, enregistrée sur la transaction.
+     *
+     * @return nombre d'encaissements confirmés ; 0 si le client a déjà répondu
+     */
+    public int autoConfirmCash(TransactionType type, UUID transactionId) {
         Instant now = clock.instant();
-        var due = payments.dueForAutoConfirmation(
-                now.minus(java.time.Duration.ofHours(settings.getInt("payment.client_confirmation_hours"))),
-                org.springframework.data.domain.PageRequest.of(0, 200));
-        due.forEach(payment -> payment.clientAnswered(true, true, now));
-        return due.size();
+        var waiting = payments.findByTransactionTypeAndTransactionId(type, transactionId).stream()
+                .filter(payment ->
+                        payment.getStatus() == PaymentStatus.ENCAISSE && payment.getClientConfirmed() == null)
+                .toList();
+        waiting.forEach(payment -> payment.clientAnswered(true, true, now));
+        return waiting.size();
+    }
+
+    /** 8.5 : un paiement direct est-il encore attendu pour cette transaction ? */
+    @Transactional(readOnly = true)
+    public boolean cashAwaited(TransactionType type, UUID transactionId) {
+        return payments.findByTransactionTypeAndTransactionId(type, transactionId).stream()
+                .anyMatch(payment -> payment.getStatus() == PaymentStatus.EN_ATTENTE_ESPECES);
     }
 
     /**

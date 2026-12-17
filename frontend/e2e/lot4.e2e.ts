@@ -118,6 +118,7 @@ test.describe('Gestionnaires (F-PRO-04)', () => {
     await menu.getByRole('link', { name: 'Tableau de bord' }).click();
     await expect(other.locator('[data-tile=occupancy]')).toBeVisible();
     await expect(other.locator('[data-tile=revenue]')).toHaveCount(0);
+    await expect(other.locator('[data-tile=after-commission]')).toHaveCount(0);
     await other.goto('/espace/finances');
     await expect(other).toHaveURL(/\/espace$/);
 

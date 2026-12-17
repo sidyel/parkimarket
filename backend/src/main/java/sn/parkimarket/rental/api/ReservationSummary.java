@@ -24,7 +24,29 @@ public record ReservationSummary(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) PaymentMode paymentMode,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long totalAmount,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long onlineAmount,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean withChauffeur) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean withChauffeur,
+
+        @Schema(description = "Heures limites en cours sur cette réservation")
+        ReservationDeadlinesView deadlines) {
+
+    ReservationSummary clientAnswered() {
+        var d = deadlines;
+        return new ReservationSummary(
+                id,
+                reference,
+                status,
+                listingId,
+                listingTitle,
+                clientName,
+                start,
+                end,
+                paymentMode,
+                totalAmount,
+                onlineAmount,
+                withChauffeur,
+                new ReservationDeadlinesView(
+                        d.confirmation(), d.noShow(), null, d.firstRelease(), d.firstReleasePercent(), d.release()));
+    }
 
     static ReservationSummary of(Reservation reservation, String listingTitle, String clientName) {
         return new ReservationSummary(
@@ -39,6 +61,7 @@ public record ReservationSummary(
                 reservation.getPaymentMode(),
                 reservation.getTotalAmount(),
                 reservation.getOnlineAmount(),
-                reservation.isWithChauffeur());
+                reservation.isWithChauffeur(),
+                ReservationDeadlinesView.of(reservation));
     }
 }

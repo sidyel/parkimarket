@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
 import sn.parkimarket.common.time.BusinessTime;
+import sn.parkimarket.finance.domain.CommissionCalculator;
 import sn.parkimarket.parking.application.ParkingAccess;
 import sn.parkimarket.payment.application.ParkingCollections;
 import sn.parkimarket.rental.domain.MaintenancePeriod;
@@ -61,11 +62,13 @@ public class OwnerOverviewService {
     public record Movement(Reservation reservation, Instant at, String clientName, String vehicle) {}
 
     /**
-     * @param revenue {@code null} pour un gestionnaire : il n'a pas accès aux finances (matrice 2.1)
+     * @param revenue encaissé ce mois ; {@code null} pour un gestionnaire : il n'a pas accès aux finances (matrice 2.1)
+     * @param revenueAfterCommission le même, moins la commission au taux figé sur chaque réservation
      * @param occupancyPercent jours de location du mois, sur les jours offerts par le parc
      */
     public record Dashboard(
             Long revenue,
+            Long revenueAfterCommission,
             int occupancyPercent,
             int vehicles,
             int availableVehicles,
@@ -144,8 +147,10 @@ public class OwnerOverviewService {
                 .toList();
 
         boolean owner = parkings.ownerOf(parkingId).equals(userId);
+        Revenue revenue = owner ? revenue(parkingId, monthStart, monthEnd) : null;
         return new Dashboard(
-                owner ? revenue(parkingId, monthStart, monthEnd) : null,
+                revenue == null ? null : revenue.collected(),
+                revenue == null ? null : revenue.afterCommission(),
                 occupancy(parkingId, ids, month),
                 fleet.size(),
                 available(parkingId, ids),
@@ -153,25 +158,37 @@ public class OwnerOverviewService {
                 returns);
     }
 
+    private record Revenue(long collected, long afterCommission) {}
+
     /** Encaissé sur la période, en ligne et en direct, hors frais de service (ils reviennent à la plateforme). */
-    private long revenue(UUID parkingId, Instant from, Instant to) {
+    private Revenue revenue(UUID parkingId, Instant from, Instant to) {
         List<ParkingCollections.Online> online = collections.online(parkingId, from, to);
-        Map<UUID, Reservation> paidFor =
-                reservations
-                        .findAllById(online.stream()
-                                .map(ParkingCollections.Online::transactionId)
-                                .toList())
-                        .stream()
-                        .collect(Collectors.toMap(Reservation::getId, Function.identity()));
-        long total = collections.cash(parkingId, from, to);
+        List<ParkingCollections.Cash> cash = collections.cash(parkingId, from, to);
+        Set<UUID> ids = new HashSet<>();
+        online.forEach(payment -> ids.add(payment.transactionId()));
+        cash.forEach(payment -> ids.add(payment.transactionId()));
+        Map<UUID, Reservation> paidFor = reservations.findAllById(ids).stream()
+                .collect(Collectors.toMap(Reservation::getId, Function.identity()));
+
+        Map<UUID, Long> perReservation = new java.util.HashMap<>();
+        cash.forEach(payment -> perReservation.merge(payment.transactionId(), payment.received(), Long::sum));
         for (ParkingCollections.Online payment : online) {
             Reservation reservation = paidFor.get(payment.transactionId());
             long kept = payment.paid() - payment.refunded();
             long fee = reservation == null ? 0 : reservation.getServiceFee();
             // Après un remboursement partiel, la part de frais suit la part gardée, comme à la libération (8.7).
-            total += kept * (payment.paid() - fee) / payment.paid();
+            perReservation.merge(payment.transactionId(), kept * (payment.paid() - fee) / payment.paid(), Long::sum);
         }
-        return total;
+        long collected = 0;
+        long commission = 0;
+        for (var line : perReservation.entrySet()) {
+            collected += line.getValue();
+            Reservation reservation = paidFor.get(line.getKey());
+            if (reservation != null) {
+                commission += CommissionCalculator.commission(line.getValue(), reservation.getCommissionRateBp(), null);
+            }
+        }
+        return new Revenue(collected, collected - commission);
     }
 
     private int occupancy(UUID parkingId, Set<UUID> fleet, YearMonth month) {
