@@ -13,6 +13,10 @@ export const ownerRoutes: Routes = [
     loadComponent: () => import('./owner-space').then((m) => m.OwnerSpace),
   },
   {
+    path: 'tableau-de-bord',
+    loadComponent: () => import('./owner-dashboard').then((m) => m.OwnerDashboard),
+  },
+  {
     path: 'reservations',
     loadComponent: () => import('./owner-reservations').then((m) => m.OwnerReservations),
   },
@@ -41,6 +45,10 @@ export const ownerRoutes: Routes = [
   {
     path: 'vehicules/nouveau',
     loadComponent: () => import('./vehicle-editor').then((m) => m.VehicleEditor),
+  },
+  {
+    path: 'vehicules/:id/maintenance',
+    loadComponent: () => import('./vehicle-maintenance').then((m) => m.VehicleMaintenance),
   },
   {
     path: 'vehicules/:id',

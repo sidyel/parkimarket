@@ -103,6 +103,41 @@ public class TransactionQueries {
                 .single();
     }
 
+    /** Paiement en ligne d'une transaction, encaissé sur la période. */
+    public record OnlineCollection(UUID transactionId, long paid, long refunded) {}
+
+    public List<OnlineCollection> onlineCollections(UUID parkingId, Instant from, Instant to) {
+        return jdbc.sql("""
+                        SELECT p.transaction_id, p.amount AS paid,
+                               coalesce((SELECT sum(r.amount) FROM refunds r
+                                         WHERE r.payment_id = p.id AND r.status = 'REUSSI'), 0) AS refunded
+                        FROM payments p
+                        WHERE p.parking_id = :parking AND p.mode = 'EN_LIGNE' AND p.transaction_type = 'LOCATION'
+                          AND p.status IN ('SUCCES', 'PARTIELLEMENT_REMBOURSE', 'REMBOURSE')
+                          AND p.confirmed_at >= :from AND p.confirmed_at < :to
+                        """)
+                .param("parking", parkingId)
+                .param("from", utc(from))
+                .param("to", utc(to))
+                .query(OnlineCollection.class)
+                .list();
+    }
+
+    public long cashCollected(UUID parkingId, Instant from, Instant to) {
+        return jdbc.sql("""
+                        SELECT coalesce(sum(p.received_amount), 0)
+                        FROM payments p
+                        WHERE p.parking_id = :parking AND p.status = 'ENCAISSE' AND p.transaction_type = 'LOCATION'
+                          AND p.receipt_rejected_at IS NULL
+                          AND p.received_at >= :from AND p.received_at < :to
+                        """)
+                .param("parking", parkingId)
+                .param("from", utc(from))
+                .param("to", utc(to))
+                .query(Long.class)
+                .single();
+    }
+
     private static String where(Criteria criteria, Map<String, Object> params) {
         StringBuilder where = new StringBuilder(" WHERE true");
         if (criteria.parkingId() != null) {

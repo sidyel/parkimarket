@@ -39,6 +39,7 @@ api/owner-client-identity.service.ts
 api/owner-listings.service.ts
 api/owner-maintenance.service.ts
 api/owner-managers.service.ts
+api/owner-overview.service.ts
 api/owner-parkings.service.ts
 api/owner-reservations.service.ts
 api/owner-settlements.service.ts
@@ -133,6 +134,8 @@ model/notification-item.ts
 model/notification-preferences.ts
 model/opening-day.ts
 model/owner-balance.ts
+model/owner-dashboard.ts
+model/owner-movement.ts
 model/page-response-admin-alert.ts
 model/page-response-admin-parking-summary.ts
 model/page-response-admin-user-summary.ts
@@ -143,6 +146,9 @@ model/payment.ts
 model/payout-account-input.ts
 model/payout-account.ts
 model/photo-order-request.ts
+model/planning-event.ts
+model/planning-vehicle.ts
+model/planning.ts
 model/profile-input.ts
 model/profile-options.ts
 model/public-listing.ts

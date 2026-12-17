@@ -1,0 +1,102 @@
+.ov {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.ov p,
+.ov h2,
+.ov h3 {
+  margin: 0;
+}
+
+.ov__muted {
+  color: var(--ink-muted);
+}
+
+.ov__error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ov__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.ov__tile,
+.ov__card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.ov__tile dt {
+  color: var(--ink-muted);
+}
+
+.ov__tile dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov__tile small {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.ov__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov__link {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 44px;
+  align-content: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.ov__link:hover,
+.ov__link:focus-visible {
+  border-color: var(--ink-muted);
+}
+
+.ov__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ov__field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ov__form {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 420px;
+}

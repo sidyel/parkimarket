@@ -533,5 +533,42 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(second.getByRole('button', { name: 'Véhicule rendu' })).toBeVisible();
 
     await visitorContext.close();
+
+    // Étape 3.17 (F-PRO-15, F-PRO-30, F-PRO-60), sur un écran de téléphone.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const fits = () =>
+      page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    await page.goto('/espace/tableau-de-bord');
+    await expect(page.locator('[data-tile=revenue]')).toContainText('FCFA');
+    await expect(page.locator('[data-tile=occupancy]')).toContainText('%');
+    await expect(page.locator('[data-tile=available]')).toContainText('sur 1');
+
+    await page.goto('/espace/reservations');
+    await page.locator('[data-filter-mode]').selectOption('EN_LIGNE');
+    await expect(page.locator('.resv__item')).toHaveCount(1);
+    await page.locator('[data-view=planning]').click();
+    const planned = page.locator(`[data-planning-vehicle="Marque ${stamp} Essai"]`);
+    await expect(planned.locator('[data-state]')).toHaveCount(7);
+    await page.locator('[data-planning-date]').fill(day(41).slice(0, 10));
+    await expect(planned.locator('[data-state=booked]').first()).toBeVisible();
+    expect(await fits()).toBe(true);
+    await page.locator('[data-scale=day]').click();
+    const booked = planned.getByRole('link', { name: /Awa Ndiaye/ });
+    await expect(booked).toBeVisible();
+    await booked.click();
+    await expect(page).toHaveURL(/reference=RES-/);
+    await expect(page.locator('.resv__item')).toHaveCount(1);
+
+    await page.goto('/espace');
+    await page.getByRole('link', { name: `Marque ${stamp} Essai · 2020` }).click();
+    await page.getByRole('link', { name: 'Maintenance de ce véhicule' }).click();
+    await page.locator('input[name=start]').fill(day(39));
+    await page.locator('input[name=end]').fill(day(44));
+    await page.getByRole('button', { name: 'Bloquer ces dates' }).click();
+    const conflict = page.locator('[data-conflicts]').getByRole('link', { name: /Awa Ndiaye/ });
+    await expect(conflict).toHaveCount(1);
+    expect(await fits()).toBe(true);
+    await conflict.click();
+    await expect(page.locator('.resv__item', { hasText: 'Awa Ndiaye' })).toHaveCount(1);
   });
 });

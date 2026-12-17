@@ -8,6 +8,14 @@
     }
   </h1>
 
+  @if (vehicle(); as current) {
+    <p>
+      <a class="est__back" [routerLink]="['/espace/vehicules', current.id, 'maintenance']">{{
+        'ownerMaintenance.open' | translate
+      }}</a>
+    </p>
+  }
+
   <div class="editor__steps">
     @for (entry of steps; track entry; let index = $index) {
       <button

@@ -1,36 +1,113 @@
 <div class="resv">
   <h1 class="heading-1">{{ 'ownerReservations.title' | translate }}</h1>
 
-  <div class="resv__bar">
-    <label class="resv__filter">
-      <span>{{ 'ownerReservations.filter' | translate }}</span>
-      <select class="pm-input" [ngModel]="filter()" (ngModelChange)="filter.set($event)">
-        <option value="">{{ 'ownerReservations.all' | translate }}</option>
-        @for (
-          status of [
-            'EN_ATTENTE_CONFIRMATION',
-            'CONFIRMEE',
-            'EN_COURS',
-            'TERMINEE',
-            'ANNULEE_CLIENT',
-            'ANNULEE_PARKING',
-          ];
-          track status
-        ) {
-          <option [value]="status">{{ 'reservations.status.' + status | translate }}</option>
-        }
-      </select>
-    </label>
-    <button
-      pmButton
-      variant="secondary"
-      type="button"
-      [disabled]="!items()?.length"
-      (click)="exportCsv()"
-    >
-      {{ 'ownerReservations.export' | translate }}
-    </button>
-  </div>
+  @if (reference()) {
+    <div class="resv__bar">
+      <p>{{ 'ownerReservations.only' | translate: { reference: reference() } }}</p>
+      <a pmButton variant="secondary" routerLink="/espace/reservations">{{
+        'ownerReservations.showAll' | translate
+      }}</a>
+    </div>
+  } @else {
+    <div class="resv__views">
+      @for (option of ['list', 'planning']; track option) {
+        <button
+          pmButton
+          type="button"
+          [variant]="view() === option ? 'secondary' : 'ghost'"
+          [attr.aria-pressed]="view() === option"
+          [attr.data-view]="option"
+          (click)="view.set($any(option))"
+        >
+          {{ 'ownerReservations.view.' + option | translate }}
+        </button>
+      }
+    </div>
+    @if (view() === 'list') {
+      <div class="resv__filters">
+        <label class="resv__filter">
+          <span>{{ 'ownerReservations.filter' | translate }}</span>
+          <select class="pm-input" [ngModel]="filter()" (ngModelChange)="filter.set($event)">
+            <option value="">{{ 'ownerReservations.all' | translate }}</option>
+            @for (
+              status of [
+                'EN_ATTENTE_PAIEMENT',
+                'EN_ATTENTE_CONFIRMATION',
+                'CONFIRMEE',
+                'EN_COURS',
+                'TERMINEE',
+                'EXPIREE',
+                'REFUSEE',
+                'ANNULEE_CLIENT',
+                'ANNULEE_PARKING',
+                'NON_PRESENTE',
+                'EN_LITIGE',
+              ];
+              track status
+            ) {
+              <option [value]="status">{{ 'reservations.status.' + status | translate }}</option>
+            }
+          </select>
+        </label>
+        <label class="resv__filter">
+          <span>{{ 'ownerReservations.vehicle' | translate }}</span>
+          <select
+            class="pm-input"
+            data-filter-vehicle
+            [ngModel]="vehicle()"
+            (ngModelChange)="vehicle.set($event)"
+          >
+            <option value="">{{ 'ownerReservations.all' | translate }}</option>
+            @for (option of vehicles(); track option.id) {
+              <option [value]="option.id">
+                {{ option.brandName }} {{ option.modelName }} {{ option.plateNumber }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="resv__filter">
+          <span>{{ 'ownerReservations.mode' | translate }}</span>
+          <select
+            class="pm-input"
+            data-filter-mode
+            [ngModel]="mode()"
+            (ngModelChange)="mode.set($event)"
+          >
+            <option value="">{{ 'ownerReservations.all' | translate }}</option>
+            @for (option of ['EN_LIGNE', 'ESPECES', 'MIXTE']; track option) {
+              <option [value]="option">
+                {{ 'booking.mode.' + option + '.title' | translate }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="resv__filter">
+          <span>{{ 'ownerReservations.from' | translate }}</span>
+          <input
+            class="pm-input"
+            type="date"
+            [ngModel]="from()"
+            (ngModelChange)="from.set($event)"
+          />
+        </label>
+        <label class="resv__filter">
+          <span>{{ 'ownerReservations.to' | translate }}</span>
+          <input class="pm-input" type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" />
+        </label>
+      </div>
+      <div>
+        <button
+          pmButton
+          variant="secondary"
+          type="button"
+          [disabled]="!items()?.length"
+          (click)="exportCsv()"
+        >
+          {{ 'ownerReservations.export' | translate }}
+        </button>
+      </div>
+    }
+  }
 
   @if (error(); as message) {
     <p class="resv__error" role="alert">{{ message }}</p>
@@ -39,7 +116,11 @@
     <p class="resv__notice" role="status">{{ message }}</p>
   }
 
-  @if (items(); as list) {
+  @if (view() === 'planning' && !reference()) {
+    @if (context.selectedId(); as parkingId) {
+      <pm-owner-planning [parkingId]="parkingId" />
+    }
+  } @else if (items(); as list) {
     @if (list.length === 0) {
       <p>{{ 'ownerReservations.empty' | translate }}</p>
     }

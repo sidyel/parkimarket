@@ -10,7 +10,29 @@ import org.springframework.data.repository.query.Param;
 import sn.parkimarket.rental.domain.Reservation;
 import sn.parkimarket.rental.domain.ReservationStatus;
 
-public interface ReservationRepository extends JpaRepository<Reservation, UUID> {
+public interface ReservationRepository
+        extends JpaRepository<Reservation, UUID>,
+                org.springframework.data.jpa.repository.JpaSpecificationExecutor<Reservation> {
+
+    /** Comme {@link #blockingReferences}, avec les réservations entières (F-PRO-15). */
+    @Query(value = """
+            select r.* from reservations r
+            where r.vehicle_id = :vehicle and r.status in (:statuses)
+              and r.period && tstzrange(cast(:from as timestamptz), cast(:to as timestamptz))
+            order by r.start_at
+            """, nativeQuery = true)
+    List<Reservation> blockingReservations(
+            @Param("vehicle") UUID vehicle,
+            @Param("from") Instant from,
+            @Param("to") Instant to,
+            @Param("statuses") Collection<String> statuses);
+
+    /** Réservations d'un établissement qui touchent la période [from, to[ (F-PRO-30, F-PRO-60). */
+    List<Reservation> findByParkingIdAndStatusInAndStartAtLessThanAndEndAtGreaterThanOrderByStartAt(
+            UUID parkingId, Collection<ReservationStatus> statuses, Instant to, Instant from);
+
+    /** Locations en cours d'un établissement, même au-delà de leur fin prévue : le véhicule n'est pas rentré. */
+    List<Reservation> findByParkingIdAndStatus(UUID parkingId, ReservationStatus status);
 
     List<Reservation> findTop50ByClientIdOrderByCreatedAtDesc(UUID clientId);
 

@@ -16,6 +16,23 @@
   gap: var(--space-1);
 }
 
+.resv__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.resv__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.resv__filter .pm-input {
+  min-width: 0;
+  width: 100%;
+}
+
 .resv__list {
   display: grid;
   gap: var(--space-3);

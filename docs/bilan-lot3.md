@@ -227,8 +227,8 @@ plus bas.
 | Étape | Contenu | État |
 | --- | --- | --- |
 | 3.15 Identité | Dépôt des pièces par le client (réservation sans chauffeur et « Mon compte »), validation par l'administrateur, validation au guichet (F-CLI-05, F-ADM-12, RG-14) | Faite, validée le 16/12 |
-| 3.16 Administration | F-ADM-31 (en pourcentage), F-ADM-50, F-ADM-53, F-ADM-30 avec filtres et export CSV, F-ADM-01 | Faite, à vérifier |
-| 3.17 Établissement | F-PRO-15, F-PRO-60, F-PRO-30 (filtres et vue calendrier) | À faire |
+| 3.16 Administration | F-ADM-31 (en pourcentage), F-ADM-50, F-ADM-53, F-ADM-30 avec filtres et export CSV, F-ADM-01 | Faite, validée le 16/12 |
+| 3.17 Établissement | F-PRO-15, F-PRO-60, F-PRO-30 (filtres et vue calendrier) | Faite, à vérifier |
 | 3.18 Argent | F-CLI-50, reçus PDF avec OpenPDF (F-CLI-24, F-PRO-34), F-PRO-61 avec commission et net en CSV et PDF, justificatifs de règlement (F-PRO-63, F-ADM-33) avec, sur la fiche d'un règlement, la liste des transactions qu'il a soldées (pas de choix : un règlement solde tout ce qui est ouvert), date de l'encaissement modifiable (F-PRO-34 : aujourd'hui par défaut, ni dans le futur ni avant la création de la réservation), alerte « terminée sans encaissement sous 24 h » (8.5). La 4.6 réutilisera ces PDF | À faire |
 
 Preuves de la 3.15 : `IdentityIT` (`f_cli05_anEstablishmentValidatesAtTheCounterEvenWhenTheClientUploadedNothing`,
@@ -247,8 +247,37 @@ Preuves de la 3.16 :
 | F-ADM-53 journal d'audit | `AdminOverviewIT.fAdm53_aSettingChangeShowsWhoBeforeAndAfter`, même parcours |
 | 9.3 barème d'annulation figé à la réservation | `CancellationIT.r9_3_anEstablishmentChangingItsPolicyDoesNotChangeTheTermsOfAPaidReservation`, `CancellationIT.fAdm50_changingACancellationSettingDoesNotChangeTheTermsOfAPaidReservation` |
 
-Reporté avec accord (16/12), à reprendre dans le tableau de clôture : **agrégateur de paiement réel**, avant la mise
-en production.
+### Ce qui est figé à la réservation (vérifié avant la 3.17)
+
+Chaque test crée la réservation, change la valeur ensuite, puis contrôle que la réservation n'a pas bougé.
+
+| Valeur | Avant vérification | Test (`FrozenTermsIT`) |
+| --- | --- | --- |
+| Acompte exigé en mode mixte | Déjà figé | `r8_1_theDepositOfAMixedReservationDoesNotFollowThePolicy` |
+| Prix | Déjà figé | `r8_2_thePriceOfAReservationDoesNotFollowTheListing` |
+| Options | Déjà figées | `fCli21_theOptionsOfAReservationDoNotFollowTheListing` |
+| Frais de service | Déjà figés | `r8_2_theServiceFeeOfAReservationDoesNotFollowTheRate` |
+| Âge minimum (RG-14) | Contrôlé à la création, jamais rejoué | `rg14_raisingTheMinimumAgeDoesNotTouchAnExistingReservation` |
+| Ancienneté du permis (RG-14) | Contrôlée à la création, jamais rejouée | `rg14_raisingTheLicenseSeniorityDoesNotTouchAnExistingReservation` |
+| Confirmation automatique ou manuelle | **Non figée** : lue au moment du paiement. Corrigé (colonne `auto_confirm`, migration V40) | `fPro05_*` (automatique, manuelle, réglage par défaut, paiement arrivé après expiration) |
+
+La V40 remplit les réservations existantes avec la valeur en vigueur le jour de la migration : l'ancienne n'a jamais
+été enregistrée.
+
+Preuves de la 3.17 :
+
+| Fonctionnalité | Test |
+| --- | --- |
+| F-PRO-15 maintenance, conflit avec liens vers les réservations | `OwnerOverviewIT.fPro15_*`, fin du parcours `lot2.e2e.ts` |
+| F-PRO-30 filtres, planning semaine et jour sur téléphone (390 px) | `OwnerOverviewIT.fPro30_*`, `planning-days.spec.ts`, même parcours |
+| F-PRO-60 tableau de bord, sans chiffre d'affaires pour le gestionnaire | `OwnerOverviewIT.fPro60_*`, `lot2.e2e.ts` (propriétaire), `lot4.e2e.ts` (gestionnaire) |
+
+F-PRO-60 cite aussi les « avis récents » : les avis arrivent au lot 4, ce bloc n'est pas fait.
+
+À noter dans le tableau de clôture :
+
+- **Agrégateur de paiement réel** : reporté avec accord (16/12), avant la mise en production.
+- **F-ADM-30** : export en CSV sans fichier Excel, accepté (16/12).
 
 ### Placement proposé pour le reste (remplacé par la décision ci-dessus)
 

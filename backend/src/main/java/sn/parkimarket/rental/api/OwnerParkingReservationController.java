@@ -31,8 +31,21 @@ public class OwnerParkingReservationController {
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "listParkingReservations", summary = "Réservations de l'établissement")
     public List<ReservationSummary> list(
-            @PathVariable UUID parkingId, @RequestParam(required = false) ReservationStatus status) {
-        return service.ofParking(CurrentUser.id().orElseThrow(), parkingId, status).stream()
+            @PathVariable UUID parkingId,
+            @RequestParam(required = false) ReservationStatus status,
+            @RequestParam(required = false) UUID vehicleId,
+            @RequestParam(required = false) sn.parkimarket.rental.domain.PaymentMode paymentMode,
+            @RequestParam(required = false)
+                    @org.springframework.format.annotation.DateTimeFormat(
+                            iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+                    java.time.LocalDate from,
+            @RequestParam(required = false)
+                    @org.springframework.format.annotation.DateTimeFormat(
+                            iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+                    java.time.LocalDate to,
+            @RequestParam(required = false) String reference) {
+        var filter = new OwnerReservationService.Filter(status, vehicleId, paymentMode, from, to, reference);
+        return service.ofParking(CurrentUser.id().orElseThrow(), parkingId, filter).stream()
                 .map(reservation -> ReservationSummary.of(
                         reservation,
                         reservations.titleOf(reservation.getListingId()),

@@ -32,7 +32,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ProblemDetail> handleApiException(ApiException ex) {
-        return problem(ex.getStatus(), ex.getCode(), ex.getMessage());
+        ResponseEntity<ProblemDetail> response = problem(ex.getStatus(), ex.getCode(), ex.getMessage());
+        ex.getProperties().forEach(response.getBody()::setProperty);
+        return response;
     }
 
     /** Deux écritures simultanées sur la même fiche : la seconde est refusée. */

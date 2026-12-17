@@ -1,9 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { OwnerReservationsService, ReservationSummary } from '../api';
+import {
+  OwnerReservationsService,
+  OwnerVehiclesService,
+  ReservationSummary,
+  Vehicle,
+} from '../api';
 import { errorMessage } from '../core/errors/error-message';
 import { problemCode } from '../core/errors/problem';
 import { downloadCsv, toCsv } from '../shared/csv/csv';
@@ -12,8 +19,10 @@ import { Badge } from '../shared/ui/badge/badge';
 import { Button } from '../shared/ui/button/button';
 import { CounterIdentity } from './counter-identity';
 import { OwnerContext } from './owner-context';
+import { OwnerPlanning } from './owner-planning';
 
 type Action = 'accept' | 'refuse' | 'cash' | 'handover' | 'return' | 'noShow' | 'cancel';
+type Mode = `${ReservationSummary['paymentMode']}`;
 
 /**
  * F-PRO-30 à F-PRO-34, F-PRO-61 : les réservations de l'établissement et leurs actions. Le serveur refuse
@@ -21,7 +30,17 @@ type Action = 'accept' | 'refuse' | 'cash' | 'handover' | 'return' | 'noShow' | 
  */
 @Component({
   selector: 'pm-owner-reservations',
-  imports: [Badge, Button, CounterIdentity, DatePipe, FcfaPipe, FormsModule, TranslatePipe],
+  imports: [
+    Badge,
+    Button,
+    CounterIdentity,
+    DatePipe,
+    FcfaPipe,
+    FormsModule,
+    OwnerPlanning,
+    RouterLink,
+    TranslatePipe,
+  ],
   templateUrl: './owner-reservations.html',
   styleUrl: './owner-reservations.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,10 +48,21 @@ type Action = 'accept' | 'refuse' | 'cash' | 'handover' | 'return' | 'noShow' | 
 export class OwnerReservations {
   private readonly api = inject(OwnerReservationsService);
   private readonly translate = inject(TranslateService);
-  private readonly context = inject(OwnerContext);
+  protected readonly context = inject(OwnerContext);
+  private readonly vehiclesApi = inject(OwnerVehiclesService);
+  private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
+  /** Une seule réservation, quand on arrive du planning, du tableau de bord ou d'un conflit de maintenance. */
+  protected readonly reference = () => this.params()?.get('reference') ?? '';
 
+  protected readonly view = signal<'list' | 'planning'>('list');
   protected readonly items = signal<ReservationSummary[] | null>(null);
+  protected readonly vehicles = signal<Vehicle[]>([]);
   protected readonly filter = signal('');
+  protected readonly vehicle = signal('');
+  protected readonly mode = signal<Mode | ''>('');
+  protected readonly from = signal('');
+  protected readonly to = signal('');
+  private request = 0;
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
@@ -45,10 +75,19 @@ export class OwnerReservations {
 
   constructor() {
     inject(Title).setTitle(this.translate.instant('ownerReservations.metaTitle'));
-    effect(() => {
-      this.filter();
-      this.context.selectedId();
-      this.load();
+    effect(() => this.load());
+    effect((onCleanup) => {
+      const parkingId = this.context.selectedId();
+      // Le véhicule choisi appartient à l'établissement précédent.
+      this.vehicle.set('');
+      this.vehicles.set([]);
+      if (!parkingId) {
+        return;
+      }
+      const call = this.vehiclesApi
+        .listVehicles(parkingId)
+        .subscribe({ next: (list) => this.vehicles.set(list), error: () => this.vehicles.set([]) });
+      onCleanup(() => call.unsubscribe());
     });
   }
 
@@ -57,10 +96,32 @@ export class OwnerReservations {
     if (!parkingId) {
       return;
     }
+    const reference = this.reference();
     const status = this.filter() || undefined;
-    this.api
-      .listParkingReservations(parkingId, status as never)
-      .subscribe({ next: (list) => this.items.set(list), error: (failure) => this.fail(failure) });
+    const vehicle = this.vehicle() || undefined;
+    const mode = this.mode() || undefined;
+    const from = this.from() || undefined;
+    const to = this.to() || undefined;
+    const mine = ++this.request;
+    const call = reference
+      ? this.api.listParkingReservations(
+          parkingId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          reference,
+        )
+      : this.api.listParkingReservations(parkingId, status as never, vehicle, mode, from, to);
+    call.subscribe({
+      next: (list) => {
+        if (mine === this.request) {
+          this.items.set(list);
+        }
+      },
+      error: (failure) => this.fail(failure),
+    });
   }
 
   protected actions(item: ReservationSummary): Action[] {

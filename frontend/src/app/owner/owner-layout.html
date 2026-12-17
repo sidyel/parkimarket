@@ -22,6 +22,13 @@
         </pm-field>
         <nav class="space__nav" [attr.aria-label]="'owner.title' | translate">
           <a
+            routerLink="/espace/tableau-de-bord"
+            routerLinkActive="space__link--on"
+            class="space__link"
+          >
+            {{ 'owner.menu.dashboard' | translate }}
+          </a>
+          <a
             routerLink="/espace"
             routerLinkActive="space__link--on"
             [routerLinkActiveOptions]="{ exact: true }"

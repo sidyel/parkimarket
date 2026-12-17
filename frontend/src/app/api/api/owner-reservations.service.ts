@@ -168,14 +168,19 @@ export class OwnerReservationsService extends BaseService {
      * @endpoint get /api/v1/owner/parkings/{parkingId}/reservations
      * @param parkingId 
      * @param status 
+     * @param vehicleId 
+     * @param paymentMode 
+     * @param from 
+     * @param to 
+     * @param reference 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public listParkingReservations(parkingId: string, status?: 'EN_ATTENTE_PAIEMENT' | 'EN_ATTENTE_CONFIRMATION' | 'CONFIRMEE' | 'EN_COURS' | 'TERMINEE' | 'EXPIREE' | 'REFUSEE' | 'ANNULEE_CLIENT' | 'ANNULEE_PARKING' | 'NON_PRESENTE' | 'EN_LITIGE', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<ReservationSummary>>;
-    public listParkingReservations(parkingId: string, status?: 'EN_ATTENTE_PAIEMENT' | 'EN_ATTENTE_CONFIRMATION' | 'CONFIRMEE' | 'EN_COURS' | 'TERMINEE' | 'EXPIREE' | 'REFUSEE' | 'ANNULEE_CLIENT' | 'ANNULEE_PARKING' | 'NON_PRESENTE' | 'EN_LITIGE', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<ReservationSummary>>>;
-    public listParkingReservations(parkingId: string, status?: 'EN_ATTENTE_PAIEMENT' | 'EN_ATTENTE_CONFIRMATION' | 'CONFIRMEE' | 'EN_COURS' | 'TERMINEE' | 'EXPIREE' | 'REFUSEE' | 'ANNULEE_CLIENT' | 'ANNULEE_PARKING' | 'NON_PRESENTE' | 'EN_LITIGE', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<ReservationSummary>>>;
-    public listParkingReservations(parkingId: string, status?: 'EN_ATTENTE_PAIEMENT' | 'EN_ATTENTE_CONFIRMATION' | 'CONFIRMEE' | 'EN_COURS' | 'TERMINEE' | 'EXPIREE' | 'REFUSEE' | 'ANNULEE_CLIENT' | 'ANNULEE_PARKING' | 'NON_PRESENTE' | 'EN_LITIGE', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public listParkingReservations(parkingId: string, status?: 'EN_ATTENTE_PAIEMENT' | 'EN_ATTENTE_CONFIRMATION' | 'CONFIRMEE' | 'EN_COURS' | 'TERMINEE' | 'EXPIREE' | 'REFUSEE' | 'ANNULEE_CLIENT' | 'ANNULEE_PARKING' | 'NON_PRESENTE' | 'EN_LITIGE', vehicleId?: string, paymentMode?: 'EN_LIGNE' | 'ESPECES' | 'MIXTE', from?: string, to?: string, reference?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<ReservationSummary>>;
+    public listParkingReservations(parkingId: string, status?: 'EN_ATTENTE_PAIEMENT' | 'EN_ATTENTE_CONFIRMATION' | 'CONFIRMEE' | 'EN_COURS' | 'TERMINEE' | 'EXPIREE' | 'REFUSEE' | 'ANNULEE_CLIENT' | 'ANNULEE_PARKING' | 'NON_PRESENTE' | 'EN_LITIGE', vehicleId?: string, paymentMode?: 'EN_LIGNE' | 'ESPECES' | 'MIXTE', from?: string, to?: string, reference?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<ReservationSummary>>>;
+    public listParkingReservations(parkingId: string, status?: 'EN_ATTENTE_PAIEMENT' | 'EN_ATTENTE_CONFIRMATION' | 'CONFIRMEE' | 'EN_COURS' | 'TERMINEE' | 'EXPIREE' | 'REFUSEE' | 'ANNULEE_CLIENT' | 'ANNULEE_PARKING' | 'NON_PRESENTE' | 'EN_LITIGE', vehicleId?: string, paymentMode?: 'EN_LIGNE' | 'ESPECES' | 'MIXTE', from?: string, to?: string, reference?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<ReservationSummary>>>;
+    public listParkingReservations(parkingId: string, status?: 'EN_ATTENTE_PAIEMENT' | 'EN_ATTENTE_CONFIRMATION' | 'CONFIRMEE' | 'EN_COURS' | 'TERMINEE' | 'EXPIREE' | 'REFUSEE' | 'ANNULEE_CLIENT' | 'ANNULEE_PARKING' | 'NON_PRESENTE' | 'EN_LITIGE', vehicleId?: string, paymentMode?: 'EN_LIGNE' | 'ESPECES' | 'MIXTE', from?: string, to?: string, reference?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (parkingId === null || parkingId === undefined) {
             throw new Error('Required parameter parkingId was null or undefined when calling listParkingReservations.');
         }
@@ -186,6 +191,51 @@ export class OwnerReservationsService extends BaseService {
             localVarQueryParameters,
             'status',
             <any>status,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'vehicleId',
+            <any>vehicleId,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'paymentMode',
+            <any>paymentMode,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'from',
+            <any>from,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'to',
+            <any>to,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'reference',
+            <any>reference,
             QueryParamStyle.Form,
             true,
         );

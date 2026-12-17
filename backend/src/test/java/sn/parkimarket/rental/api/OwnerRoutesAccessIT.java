@@ -102,6 +102,8 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry("DELETE /vehicles/{vehicleId}/maintenance/{id}", ops(null)),
             // Réservations
             Map.entry("GET /parkings/{parkingId}/reservations", ops(null)),
+            Map.entry("GET /parkings/{parkingId}/dashboard", ops(null)),
+            Map.entry("GET /parkings/{parkingId}/planning", ops(null)),
             Map.entry("POST /reservations/{id}/accept", ops(null)),
             Map.entry("POST /reservations/{id}/refuse", ops(null)),
             Map.entry("POST /reservations/{id}/cash-received", ops("{\"amount\":75000}")),

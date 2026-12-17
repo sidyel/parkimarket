@@ -626,7 +626,8 @@
       "listings": "Annonces",
       "reservations": "Réservations",
       "finances": "Finances",
-      "team": "Équipe"
+      "team": "Équipe",
+      "dashboard": "Tableau de bord"
     }
   },
   "team": {
@@ -1144,7 +1145,17 @@
       "CANCEL_AFTER_COLLECTION": "Vous avez déjà encaissé : une annulation n’est plus possible ici.",
       "NOTHING_TO_COLLECT": "Rien à encaisser sur cette réservation.",
       "RESERVATION_NOT_CANCELLABLE": "Cette réservation ne peut plus être annulée."
-    }
+    },
+    "view": {
+      "list": "Liste",
+      "planning": "Planning"
+    },
+    "vehicle": "Véhicule",
+    "mode": "Mode de paiement",
+    "from": "Du",
+    "to": "Au",
+    "only": "Réservation {{reference}}",
+    "showAll": "Voir toutes les réservations"
   },
   "finances": {
     "metaTitle": "Finances – ParkiMarket",
@@ -1587,5 +1598,70 @@
     "previous": "Précédent",
     "next": "Suivant",
     "page": "Page {{page}} sur {{pages}}"
+  },
+  "ownerDashboard": {
+    "metaTitle": "Tableau de bord – ParkiMarket",
+    "title": "Tableau de bord",
+    "revenue": "Chiffre d’affaires du mois",
+    "revenueNote": "Encaissé ce mois-ci, hors frais de service, avant commission",
+    "occupancy": "Taux d’occupation du parc",
+    "occupancyNote": "Jours loués ce mois-ci",
+    "available": "Véhicules disponibles maintenant",
+    "availableOf": "{{count}} sur {{total}}",
+    "departures": "Départs du jour",
+    "returns": "Retours du jour",
+    "none": {
+      "departures": "Aucun départ aujourd’hui.",
+      "returns": "Aucun retour aujourd’hui."
+    }
+  },
+  "ownerPlanning": {
+    "week": "Semaine",
+    "day": "Jour",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "date": "Date affichée",
+    "noVehicle": "Aucun véhicule en service dans cet établissement.",
+    "legend": "R : réservé · M : maintenance. Touchez un jour pour voir le détail.",
+    "state": {
+      "free": "Libre",
+      "booked": "Réservé",
+      "maintenance": "Maintenance"
+    },
+    "mark": {
+      "free": "",
+      "booked": "R",
+      "maintenance": "M"
+    },
+    "weekday": {
+      "0": "lun",
+      "1": "mar",
+      "2": "mer",
+      "3": "jeu",
+      "4": "ven",
+      "5": "sam",
+      "6": "dim"
+    }
+  },
+  "ownerMaintenance": {
+    "metaTitle": "Maintenance – ParkiMarket",
+    "title": "Maintenance",
+    "open": "Maintenance de ce véhicule",
+    "back": "Retour au véhicule",
+    "intro": "Pendant une maintenance, le véhicule ne peut pas être réservé.",
+    "start": "Début",
+    "end": "Fin",
+    "reason": "Motif (facultatif)",
+    "add": "Bloquer ces dates",
+    "empty": "Aucune maintenance prévue.",
+    "remove": "Supprimer",
+    "confirm": "Confirmer la suppression",
+    "keep": "Ne rien changer",
+    "conflictTitle": "Ces dates sont déjà réservées",
+    "conflictHint": "Ouvrez chaque réservation pour la déplacer avec le client ou l’annuler, ou choisissez d’autres dates.",
+    "errors": {
+      "MAINTENANCE_OVERLAP": "Une autre maintenance occupe déjà ces dates.",
+      "VALIDATION_ERROR": "La fin doit suivre le début et ne pas être passée."
+    }
   }
 }

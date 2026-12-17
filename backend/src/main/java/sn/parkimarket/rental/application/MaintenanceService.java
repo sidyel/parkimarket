@@ -36,6 +36,10 @@ public class MaintenanceService {
     private final VehicleCalendarLock calendar;
     private final ParkingAccess parkings;
     private final Clock clock;
+    private final sn.parkimarket.user.application.UserService users;
+
+    /** Une réservation qui empêche une maintenance, pour que l'écran y mène. */
+    public record Conflict(UUID id, String reference, Instant start, Instant end, String clientName) {}
 
     @Transactional(readOnly = true)
     public List<MaintenancePeriod> list(UUID ownerId, UUID vehicleId) {
@@ -97,10 +101,28 @@ public class MaintenanceService {
 
     /** Une réservation qui bloque le calendrier (marge comprise) empêche la maintenance : le parking l'annule d'abord. */
     private void checkReservations(UUID vehicleId, Instant from, Instant to) {
-        List<String> blocking = reservations.blockingReferences(vehicleId, from, to, ReservationStatus.blockingNames());
-        if (!blocking.isEmpty()) {
-            throw overlap("Des réservations occupent ces dates : " + String.join(", ", blocking) + ".");
+        var blocking = reservations.blockingReservations(vehicleId, from, to, ReservationStatus.blockingNames());
+        if (blocking.isEmpty()) {
+            return;
         }
+        var names = users.displayNames(blocking.stream()
+                .map(reservation -> reservation.getClientId())
+                .distinct()
+                .toList());
+        List<Conflict> conflicts = blocking.stream()
+                .map(reservation -> new Conflict(
+                        reservation.getId(),
+                        reservation.getReference(),
+                        reservation.getStartAt(),
+                        reservation.getEndAt(),
+                        names.get(reservation.getClientId())))
+                .toList();
+        throw overlap("Des réservations occupent ces dates : "
+                        + String.join(
+                                ", ",
+                                conflicts.stream().map(Conflict::reference).toList())
+                        + ".")
+                .with("reservations", conflicts);
     }
 
     private MaintenancePeriod save(MaintenancePeriod period) {

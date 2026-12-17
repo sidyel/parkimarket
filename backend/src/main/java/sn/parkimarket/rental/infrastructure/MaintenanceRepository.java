@@ -12,6 +12,10 @@ public interface MaintenanceRepository extends JpaRepository<MaintenancePeriod, 
 
     List<MaintenancePeriod> findByVehicleIdOrderByStartAt(UUID vehicleId);
 
+    /** Maintenances de ces véhicules qui touchent la période [from, to[ (F-PRO-30, F-PRO-60). */
+    List<MaintenancePeriod> findByVehicleIdInAndStartAtLessThanAndEndAtGreaterThanOrderByStartAt(
+            java.util.Collection<UUID> vehicleIds, Instant to, Instant from);
+
     @Query(value = """
             select exists (
                 select 1 from maintenance_periods m

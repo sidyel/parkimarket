@@ -114,6 +114,10 @@ test.describe('Gestionnaires (F-PRO-04)', () => {
     for (const hidden of ['Finances', 'Équipe', 'Profil']) {
       await expect(menu.getByRole('link', { name: hidden })).toHaveCount(0);
     }
+    // F-PRO-60 : le tableau de bord, sans chiffre d'affaires.
+    await menu.getByRole('link', { name: 'Tableau de bord' }).click();
+    await expect(other.locator('[data-tile=occupancy]')).toBeVisible();
+    await expect(other.locator('[data-tile=revenue]')).toHaveCount(0);
     await other.goto('/espace/finances');
     await expect(other).toHaveURL(/\/espace$/);
 

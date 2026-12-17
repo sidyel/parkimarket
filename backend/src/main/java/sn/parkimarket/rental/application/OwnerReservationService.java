@@ -34,6 +34,8 @@ import sn.parkimarket.user.application.UserService;
 @Transactional
 public class OwnerReservationService {
 
+    private static final int LIST_LIMIT = 100;
+
     public static final String NOT_COLLECTABLE = "RESERVATION_NOT_COLLECTABLE";
     public static final String TOO_EARLY = "TOO_EARLY";
     public static final String INVALID_TRANSITION = "INVALID_STATUS_TRANSITION";
@@ -157,13 +159,66 @@ public class OwnerReservationService {
         return reservation;
     }
 
-    /** F-PRO-30 : les réservations d'un établissement, les plus récentes d'abord, avec le nom du client. */
+    /**
+     * Filtres de la liste, tous facultatifs (F-PRO-30).
+     *
+     * @param from premier jour inclus, à Dakar : la location se termine après
+     * @param to dernier jour inclus, à Dakar : la location commence avant
+     */
+    public record Filter(
+            ReservationStatus status,
+            UUID vehicleId,
+            sn.parkimarket.rental.domain.PaymentMode paymentMode,
+            java.time.LocalDate from,
+            java.time.LocalDate to,
+            String reference) {}
+
+    /** F-PRO-30 : les réservations d'un établissement, les plus récentes d'abord. */
     @Transactional(readOnly = true)
-    public List<Reservation> ofParking(UUID ownerId, UUID parkingId, ReservationStatus status) {
+    public List<Reservation> ofParking(UUID ownerId, UUID parkingId, Filter filter) {
         parkings.require(ownerId, parkingId, false);
-        return status == null
-                ? reservations.findTop100ByParkingIdOrderByStartAtDesc(parkingId)
-                : reservations.findTop100ByParkingIdAndStatusOrderByStartAtDesc(parkingId, status);
+        if (filter.from() != null && filter.to() != null && filter.to().isBefore(filter.from())) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, "La fin de la période précède son début.");
+        }
+        org.springframework.data.jpa.domain.Specification<Reservation> wanted = (root, query, cb) -> {
+            List<jakarta.persistence.criteria.Predicate> all = new java.util.ArrayList<>();
+            all.add(cb.equal(root.get("parkingId"), parkingId));
+            if (filter.status() != null) {
+                all.add(cb.equal(root.get("status"), filter.status()));
+            }
+            if (filter.vehicleId() != null) {
+                all.add(cb.equal(root.get("vehicleId"), filter.vehicleId()));
+            }
+            if (filter.paymentMode() != null) {
+                all.add(cb.equal(root.get("paymentMode"), filter.paymentMode()));
+            }
+            if (filter.reference() != null && !filter.reference().isBlank()) {
+                all.add(cb.equal(root.get("reference"), filter.reference().strip()));
+            }
+            if (filter.from() != null) {
+                all.add(cb.greaterThan(
+                        root.<java.time.Instant>get("endAt"),
+                        sn.parkimarket.common.time.BusinessTime.toInstant(
+                                filter.from().atStartOfDay())));
+            }
+            if (filter.to() != null) {
+                all.add(cb.lessThan(
+                        root.<java.time.Instant>get("startAt"),
+                        sn.parkimarket.common.time.BusinessTime.toInstant(
+                                filter.to().plusDays(1).atStartOfDay())));
+            }
+            return cb.and(all.toArray(jakarta.persistence.criteria.Predicate[]::new));
+        };
+        return reservations
+                .findAll(
+                        wanted,
+                        org.springframework.data.domain.PageRequest.of(
+                                0,
+                                LIST_LIMIT,
+                                org.springframework.data.domain.Sort.by(
+                                        org.springframework.data.domain.Sort.Direction.DESC, "startAt")))
+                .getContent();
     }
 
     @Transactional(readOnly = true)
