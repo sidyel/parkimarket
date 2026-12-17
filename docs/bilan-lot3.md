@@ -407,7 +407,7 @@ rendait l'alerte 8.5 sans issue. L'encaissement tardif est maintenant possible (
 | Blocage des espèces | **Absent** : le blocage lui-même est au lot 5 (ligne 16.1 du lot 5) | aucune |
 | Règlement enregistré | Fait | `SettlementIT` |
 
-### Ce qui n'est pas « Fait » et qui demande votre accord
+### Ce qui n'est pas « Fait » (reports validés le 17/12/2026)
 
 1. Agrégateur réel, F-ADM-30 sans Excel, avis récents : déjà acceptés.
 2. **Blocage des espèces** (13.2) : le cahier le place au lot 5. À confirmer.

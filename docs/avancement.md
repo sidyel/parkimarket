@@ -7,8 +7,8 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 0 | Socle : projets, Docker, CI, erreurs, drapeaux de fonctionnalités | Terminé et validé (05/12/2026), CI verte |
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
-| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | En cours : rouvert le 16/12/2026 après vérification (`docs/bilan-lot3.md`). 3.15 à 3.17 validées, 3.18 faite ; tableau de clôture dans `docs/bilan-lot3.md`, à valider |
-| 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | En pause jusqu’à la fin du lot 3 ; découpage 4.1 à 4.12 validé, 4.1 faite et validée |
+| 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (17/12/2026). Reports validés : agrégateur de paiement réel (avant la mise en production), notification « Blocage des espèces » et RG-15 à 17 (lot 5), avis récents de F-PRO-60 (lot 4). Voir `docs/bilan-lot3.md` |
+| 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | En cours : plan, décisions et état dans `docs/bilan-lot4.md` ; 4.1 faite et validée, reprise à la 4.2 |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
 | 7 | Appels d'offres | À faire |
