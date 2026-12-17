@@ -69,7 +69,10 @@ public class ReservationPayments implements PaymentTransactions {
     @Override
     public PaidOutcome onPaid(UUID transactionId) {
         Reservation reservation = reservations.lockById(transactionId).orElseThrow();
-        boolean autoConfirm = policies.of(reservation.getParkingId()).autoConfirm();
+        // Figé à la réservation ; une ligne sans valeur (antérieure à V40) prend la politique du moment.
+        boolean autoConfirm = reservation.getAutoConfirm() != null
+                ? reservation.getAutoConfirm()
+                : policies.of(reservation.getParkingId()).autoConfirm();
         if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_PAIEMENT) {
             reservation.markPaid(autoConfirm, deadlines.confirmation(clock.instant(), reservation.getStartAt()));
             notices.paid(reservation);

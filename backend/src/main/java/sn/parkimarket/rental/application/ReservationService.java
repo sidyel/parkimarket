@@ -238,6 +238,7 @@ public class ReservationService {
                 options,
                 false));
         reservation.freezeCancellation(cancellationScales.current(listing.getParkingId()));
+        reservation.freezeConfirmation(policy.autoConfirm());
         if (request.attribution() != null) {
             reservation.attribution(
                     request.attribution().utmSource(),

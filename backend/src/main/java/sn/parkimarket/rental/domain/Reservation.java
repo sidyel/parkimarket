@@ -140,6 +140,10 @@ public class Reservation extends BaseEntity {
     @Column(updatable = false)
     private Integer cancellationAfterPercent;
 
+    /** F-PRO-05 : confirmation automatique ou manuelle, telle qu'elle était quand le client a réservé. */
+    @Column(updatable = false)
+    private Boolean autoConfirm;
+
     @ElementCollection
     @CollectionTable(name = "reservation_options", joinColumns = @JoinColumn(name = "reservation_id"))
     @OrderColumn(name = "position")
@@ -218,6 +222,11 @@ public class Reservation extends BaseEntity {
         this.cancellationWindowHours = scale.windowHours();
         this.cancellationBeforePercent = scale.beforePercent();
         this.cancellationAfterPercent = scale.afterPercent();
+    }
+
+    /** F-PRO-05 : fige le mode de confirmation, avant le premier enregistrement. */
+    public void freezeConfirmation(boolean autoConfirm) {
+        this.autoConfirm = autoConfirm;
     }
 
     /** 9.6 : paiement confirmé ; la confirmation est automatique ou attend l'établissement. */
