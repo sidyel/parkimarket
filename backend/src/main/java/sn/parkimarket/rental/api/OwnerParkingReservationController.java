@@ -55,6 +55,7 @@ public class OwnerParkingReservationController {
                         summary.deadlines().clientConfirmation() == null || service.awaitsClientAnswer(summary.id())
                                 ? summary
                                 : summary.clientAnswered())
+                .map(summary -> summary.withCashAwaited(service.awaitsCash(summary.id())))
                 .toList();
     }
 }

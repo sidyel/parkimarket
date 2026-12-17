@@ -7,6 +7,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   OwnerReservationsService,
+  OwnerStatementsService,
   OwnerVehiclesService,
   ReservationSummary,
   Vehicle,
@@ -19,6 +20,7 @@ import { Badge } from '../shared/ui/badge/badge';
 import { Button } from '../shared/ui/button/button';
 import { CounterIdentity } from './counter-identity';
 import { OwnerContext } from './owner-context';
+import { saveFile } from '../shared/utils/save-file';
 import { OwnerPlanning } from './owner-planning';
 import { Deadlines } from '../shared/ui/deadlines/deadlines';
 
@@ -52,6 +54,7 @@ export class OwnerReservations {
   private readonly translate = inject(TranslateService);
   protected readonly context = inject(OwnerContext);
   private readonly vehiclesApi = inject(OwnerVehiclesService);
+  private readonly documents = inject(OwnerStatementsService);
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
   /** Une seule réservation, quand on arrive du planning, du tableau de bord ou d'un conflit de maintenance. */
   protected readonly reference = () => this.params()?.get('reference') ?? '';
@@ -74,6 +77,8 @@ export class OwnerReservations {
   /** Réservation dont on regarde l'identité du client. */
   protected readonly identityFor = signal<string | null>(null);
   protected readonly amount = signal<number | null>(null);
+  /** F-PRO-34 : jour de l'encaissement, aujourd'hui par défaut. Dakar est en UTC (RG-02). */
+  protected readonly cashDate = signal('');
 
   constructor() {
     inject(Title).setTitle(this.translate.instant('ownerReservations.metaTitle'));
@@ -138,9 +143,28 @@ export class OwnerReservations {
         return item.paymentMode === 'EN_LIGNE' ? ['return'] : ['cash', 'return'];
       case 'EN_ATTENTE_PAIEMENT':
         return ['cancel'];
+      case 'TERMINEE':
+        return item.cashAwaited ? ['cash'] : [];
       default:
         return [];
     }
+  }
+
+  protected today(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  protected dayOf(instant: string): string {
+    return instant.slice(0, 10);
+  }
+
+  /** F-PRO-34 : le reçu en PDF. */
+  protected receipt(item: ReservationSummary): void {
+    this.error.set(null);
+    this.documents.downloadReservationReceipt(item.id).subscribe({
+      next: (pdf) => saveFile(pdf, `recu-${item.reference}.pdf`),
+      error: () => this.error.set(this.translate.instant('reservations.receiptError')),
+    });
   }
 
   protected run(item: ReservationSummary, action: Action): void {
@@ -149,6 +173,7 @@ export class OwnerReservations {
     if (action === 'cash' && this.cashFor() !== item.id) {
       this.cashFor.set(item.id);
       this.amount.set(item.totalAmount - item.onlineAmount);
+      this.cashDate.set(this.today());
       return;
     }
     if (action === 'cancel' && this.cancelFor() !== item.id) {
@@ -162,7 +187,11 @@ export class OwnerReservations {
       return: () => this.api.markVehicleReturned(item.id),
       noShow: () => this.api.markNoShow(item.id),
       cancel: () => this.api.cancelReservationAsOwner(item.id, {}),
-      cash: () => this.api.markCashReceived(item.id, { amount: this.amount() ?? 0 }),
+      cash: () =>
+        this.api.markCashReceived(item.id, {
+          amount: this.amount() ?? 0,
+          date: this.cashDate() || undefined,
+        }),
     }[action]();
     this.busy.set(true);
     call.subscribe({

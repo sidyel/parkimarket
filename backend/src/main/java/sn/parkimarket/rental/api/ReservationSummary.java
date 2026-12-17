@@ -27,7 +27,12 @@ public record ReservationSummary(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean withChauffeur,
 
         @Schema(description = "Heures limites en cours sur cette réservation")
-        ReservationDeadlinesView deadlines) {
+        ReservationDeadlinesView deadlines,
+
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt,
+
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Paiement direct encore à saisir (F-PRO-34)")
+        boolean cashAwaited) {
 
     ReservationSummary clientAnswered() {
         var d = deadlines;
@@ -45,7 +50,28 @@ public record ReservationSummary(
                 onlineAmount,
                 withChauffeur,
                 new ReservationDeadlinesView(
-                        d.confirmation(), d.noShow(), null, d.firstRelease(), d.firstReleasePercent(), d.release()));
+                        d.confirmation(), d.noShow(), null, d.firstRelease(), d.firstReleasePercent(), d.release()),
+                createdAt,
+                cashAwaited);
+    }
+
+    ReservationSummary withCashAwaited(boolean awaited) {
+        return new ReservationSummary(
+                id,
+                reference,
+                status,
+                listingId,
+                listingTitle,
+                clientName,
+                start,
+                end,
+                paymentMode,
+                totalAmount,
+                onlineAmount,
+                withChauffeur,
+                deadlines,
+                createdAt,
+                awaited);
     }
 
     static ReservationSummary of(Reservation reservation, String listingTitle, String clientName) {
@@ -62,6 +88,8 @@ public record ReservationSummary(
                 reservation.getTotalAmount(),
                 reservation.getOnlineAmount(),
                 reservation.isWithChauffeur(),
-                ReservationDeadlinesView.of(reservation));
+                ReservationDeadlinesView.of(reservation),
+                reservation.getCreatedAt(),
+                false);
     }
 }

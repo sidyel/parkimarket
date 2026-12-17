@@ -30,6 +30,11 @@ export interface ReservationSummary {
      * Heures limites en cours sur cette réservation
      */
     deadlines?: ReservationDeadlines;
+    createdAt: string;
+    /**
+     * Paiement direct encore à saisir (F-PRO-34)
+     */
+    cashAwaited: boolean;
 }
 export enum ReservationSummaryStatusEnum {
     EnAttentePaiement = 'EN_ATTENTE_PAIEMENT',

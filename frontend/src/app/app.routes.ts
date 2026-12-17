@@ -52,6 +52,12 @@ export const routes: Routes = [
     loadComponent: () => import('./client/mock-payment/mock-payment').then((m) => m.MockPayment),
   },
   {
+    path: 'mes-paiements',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./client/payments/payment-history').then((m) => m.PaymentHistoryPage),
+  },
+  {
     path: 'mon-compte',
     canActivate: [authGuard],
     loadComponent: () => import('./client/account/account').then((m) => m.Account),

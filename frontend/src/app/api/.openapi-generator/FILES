@@ -30,7 +30,9 @@ api/me-cash-payments.service.ts
 api/me-identity.service.ts
 api/me-manager-invitations.service.ts
 api/me-notifications.service.ts
+api/me-payment-history.service.ts
 api/me-payments.service.ts
+api/me-receipts.service.ts
 api/me-reservations.service.ts
 api/me.service.ts
 api/my-establishments.service.ts
@@ -43,6 +45,7 @@ api/owner-overview.service.ts
 api/owner-parkings.service.ts
 api/owner-reservations.service.ts
 api/owner-settlements.service.ts
+api/owner-statements.service.ts
 api/owner-vehicles.service.ts
 api/owner-workspace.service.ts
 api/password-reset.service.ts
@@ -141,6 +144,8 @@ model/page-response-admin-parking-summary.ts
 model/page-response-admin-user-summary.ts
 model/page-response-identity.ts
 model/parking-manager.ts
+model/payment-history-line.ts
+model/payment-history.ts
 model/payment-mode-offer.ts
 model/payment.ts
 model/payout-account-input.ts
@@ -179,11 +184,16 @@ model/seo-config.ts
 model/seo-update.ts
 model/session.ts
 model/setting.ts
+model/settlement-document.ts
 model/settlement-input.ts
+model/settlement-line.ts
 model/settlement-preview.ts
 model/settlement-reversal-input.ts
+model/settlement-sheet.ts
 model/settlement.ts
 model/simulate-payment-request.ts
+model/statement-line.ts
+model/statement.ts
 model/status-request.ts
 model/suspension-input.ts
 model/terms.ts

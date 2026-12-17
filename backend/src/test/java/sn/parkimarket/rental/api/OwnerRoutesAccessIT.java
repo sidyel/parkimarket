@@ -138,6 +138,11 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry(
                     "PUT /payout-account",
                     new Route(Kind.OWNER_SELF, "{\"method\":\"WAVE\",\"account\":\"771234567\"}")),
+            Map.entry("GET /reservations/{id}/receipt", ops(null)),
+            Map.entry("GET /parkings/{parkingId}/statement", own(null)),
+            Map.entry("GET /parkings/{parkingId}/statement.pdf", own(null)),
+            Map.entry("GET /settlements/{id}", SELF),
+            Map.entry("GET /settlements/{id}/documents/{documentId}", SELF),
             Map.entry("GET /settlements", SELF));
 
     @Autowired

@@ -26,6 +26,9 @@ import { IdentityDocuments } from '../identity/identity-documents';
  */
 import { Deadlines } from '../../shared/ui/deadlines/deadlines';
 
+import { MeReceiptsService } from '../../api';
+import { saveFile } from '../../shared/utils/save-file';
+
 @Component({
   selector: 'pm-reservation-detail',
   imports: [
@@ -44,6 +47,8 @@ import { Deadlines } from '../../shared/ui/deadlines/deadlines';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReservationDetail {
+  private readonly receipts = inject(MeReceiptsService);
+
   private readonly reservations = inject(MeReservationsService);
   private readonly payments = inject(MePaymentsService);
   private readonly router = inject(Router);
@@ -182,5 +187,14 @@ export class ReservationDetail {
   /** Le délai de réponse sur un paiement direct ne concerne plus le client dès qu'il a répondu. */
   protected clientDeadlines(r: { deadlines?: ReservationDeadlines; cashConfirmation?: unknown }) {
     return r.cashConfirmation ? r.deadlines : { ...r.deadlines, clientConfirmation: undefined };
+  }
+
+  /** F-CLI-24 : le reçu en PDF. */
+  protected receipt(r: { id: string; reference: string }): void {
+    this.error.set(null);
+    this.receipts.downloadMyReceipt(r.id).subscribe({
+      next: (pdf) => saveFile(pdf, `recu-${r.reference}.pdf`),
+      error: () => this.error.set(this.translate.instant('reservations.receiptError')),
+    });
   }
 }

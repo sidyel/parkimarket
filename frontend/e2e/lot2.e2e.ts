@@ -400,6 +400,10 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
         await accept.click();
       }
       await received.click();
+      // F-PRO-34 : la date de l'encaissement est proposée à aujourd'hui.
+      await expect(card.locator('[data-cash-date]')).toHaveValue(
+        new Date().toISOString().slice(0, 10),
+      );
       await card.getByRole('button', { name: 'Confirmer les espèces reçues' }).click();
       await expect(page.getByText('Paiement enregistré.')).toBeVisible();
       return url;
@@ -532,6 +536,15 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await second.getByRole('button', { name: 'Véhicule remis' }).click();
     await expect(second.getByRole('button', { name: 'Véhicule rendu' })).toBeVisible();
 
+    // Étape 3.18 : reçu et historique (F-CLI-24, F-CLI-50), depuis le navigateur du client.
+    await visitor.goto(confirmed);
+    const receipt = visitor.waitForEvent('download');
+    await visitor.locator('[data-receipt]').click();
+    expect((await receipt).suggestedFilename()).toMatch(/^recu-RES-.*\.pdf$/);
+    await visitor.goto('/mon-compte');
+    await visitor.getByRole('link', { name: 'Mes paiements' }).click();
+    await expect(visitor.locator('[data-history=payments]')).toContainText('Espèces');
+
     await visitorContext.close();
 
     // Étape 3.17 (F-PRO-15, F-PRO-30, F-PRO-60), sur un écran de téléphone.
@@ -571,5 +584,13 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     expect(await fits()).toBe(true);
     await conflict.click();
     await expect(page.locator('.resv__item', { hasText: 'Awa Ndiaye' })).toHaveCount(1);
+
+    // Étape 3.18 : relevé du propriétaire (F-PRO-61).
+    await page.goto('/espace/finances');
+    await expect(page.locator('[data-statement-totals]')).toContainText('FCFA');
+    const statement = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Télécharger en PDF' }).click();
+    expect((await statement).suggestedFilename()).toBe('releve.pdf');
+    expect(await fits()).toBe(true);
   });
 });

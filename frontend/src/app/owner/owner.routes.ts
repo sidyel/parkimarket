@@ -26,6 +26,13 @@ export const ownerRoutes: Routes = [
     loadComponent: () => import('./owner-finances').then((m) => m.OwnerFinances),
   },
   {
+    path: 'finances/reglements/:id',
+    data: { audience: 'owner' },
+    canActivate: [ownerOnlyGuard],
+    loadComponent: () =>
+      import('../shared/settlement-sheet/settlement-sheet').then((m) => m.SettlementSheetPage),
+  },
+  {
     path: 'equipe',
     canActivate: [ownerOnlyGuard],
     loadComponent: () => import('./owner-team').then((m) => m.OwnerTeam),

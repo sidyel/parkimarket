@@ -53,6 +53,7 @@ public class SettlementService {
             int commissions) {}
 
     private final SettlementRepository settlements;
+    private final sn.parkimarket.finance.infrastructure.SettlementDetails details;
     private final PayoutRepository payouts;
     private final CommissionRepository commissions;
     private final AuditService audit;
@@ -116,9 +117,24 @@ public class SettlementService {
                 preview.platformOwes(),
                 preview.ownerOwes(),
                 null));
-        payouts.findByOwnerIdAndStatus(ownerId, PayoutStatus.A_REVERSER)
-                .forEach(payout -> payout.settle(settlement.getId()));
-        commissions.openDue(ownerId).forEach(commission -> commission.settle(settlement.getId()));
+        payouts.findByOwnerIdAndStatus(ownerId, PayoutStatus.A_REVERSER).forEach(payout -> {
+            payout.settle(settlement.getId());
+            details.addLine(
+                    settlement.getId(),
+                    "REVERSEMENT",
+                    payout.getTransactionType(),
+                    payout.getTransactionId(),
+                    payout.getAmount());
+        });
+        commissions.openDue(ownerId).forEach(commission -> {
+            commission.settle(settlement.getId());
+            details.addLine(
+                    settlement.getId(),
+                    "COMMISSION",
+                    commission.getTransactionType(),
+                    commission.getTransactionId(),
+                    commission.getAmount());
+        });
         audit.record(
                 "SETTLEMENT_RECORDED",
                 "SETTLEMENT",

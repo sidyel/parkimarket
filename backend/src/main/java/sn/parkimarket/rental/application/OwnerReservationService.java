@@ -36,6 +36,7 @@ public class OwnerReservationService {
 
     public static final String NOT_COLLECTABLE = "RESERVATION_NOT_COLLECTABLE";
     public static final String TOO_EARLY = "TOO_EARLY";
+    public static final String INVALID_CASH_DATE = "INVALID_CASH_DATE";
     public static final String INVALID_TRANSITION = "INVALID_STATUS_TRANSITION";
 
     private final ReservationRepository reservations;
@@ -71,10 +72,14 @@ public class OwnerReservationService {
      * F-PRO-34 : « Espèces reçues ». Le montant reçu fait foi (prix négocié compris) ; la commission est créée à ce
      * moment, au taux figé sur la réservation (8.4). En mode mixte, le solde est connu d'avance.
      */
-    public Reservation cashReceived(UUID ownerId, UUID reservationId, long amount, PaymentChannel channel) {
+    public Reservation cashReceived(
+            UUID ownerId, UUID reservationId, long amount, PaymentChannel channel, java.time.LocalDate date) {
         Reservation reservation = owned(ownerId, reservationId);
+        // Une location déjà terminée s'encaisse encore : sinon l'alerte des 24 h (8.5) serait sans issue.
+        boolean finished = reservation.getStatus() == ReservationStatus.TERMINEE;
         if (reservation.getStatus() != ReservationStatus.CONFIRMEE
-                && reservation.getStatus() != ReservationStatus.EN_COURS) {
+                && reservation.getStatus() != ReservationStatus.EN_COURS
+                && !finished) {
             throw new ApiException(
                     HttpStatus.CONFLICT, NOT_COLLECTABLE, "Cette réservation n'attend pas d'encaissement.");
         }
@@ -83,14 +88,22 @@ public class OwnerReservationService {
                 reservation.getId(),
                 amount,
                 channel == null ? PaymentChannel.ESPECES : channel,
-                ownerId);
+                ownerId,
+                receivedAt(reservation, date));
         long base;
         long due;
         if (reservation.getPaymentMode() == PaymentMode.MIXTE) {
             // La commission porte sur l'acompte et le solde reçus ; l'acompte en couvre d'abord une partie (8.1).
             base = reservation.depositPart() + amount;
-            due = CommissionCalculator.mixed(base, reservation.depositPart(), reservation.getCommissionRateBp(), null)
-                    .dueByOwner();
+            // Après la libération des fonds, l'acompte n'a couvert que ce qui a été effectivement retenu.
+            due = finished
+                    ? Math.max(
+                            0,
+                            CommissionCalculator.commission(base, reservation.getCommissionRateBp(), null)
+                                    - commissions.retainedFor(reservation.getId()))
+                    : CommissionCalculator.mixed(
+                                    base, reservation.depositPart(), reservation.getCommissionRateBp(), null)
+                            .dueByOwner();
         } else {
             base = amount;
             due = CommissionCalculator.commission(amount, reservation.getCommissionRateBp(), null);
@@ -111,6 +124,25 @@ public class OwnerReservationService {
             notices.commissionDue(reservation, due);
         }
         return ready(reservation);
+    }
+
+    /** F-PRO-34 : le jour déclaré, ni dans le futur ni avant le jour de la réservation. */
+    private java.time.Instant receivedAt(Reservation reservation, java.time.LocalDate date) {
+        java.time.Instant now = clock.instant();
+        java.time.LocalDate today = java.time.LocalDate.ofInstant(now, sn.parkimarket.common.time.BusinessTime.ZONE);
+        if (date == null || date.equals(today)) {
+            return now;
+        }
+        java.time.LocalDate booked =
+                java.time.LocalDate.ofInstant(reservation.getCreatedAt(), sn.parkimarket.common.time.BusinessTime.ZONE);
+        if (date.isAfter(today) || date.isBefore(booked)) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    INVALID_CASH_DATE,
+                    "La date de l'encaissement va du jour de la réservation à aujourd'hui.");
+        }
+        java.time.Instant noon = sn.parkimarket.common.time.BusinessTime.toInstant(date.atTime(12, 0));
+        return noon.isBefore(reservation.getCreatedAt()) ? reservation.getCreatedAt() : noon;
     }
 
     /**
@@ -227,6 +259,12 @@ public class OwnerReservationService {
     public boolean awaitsClientAnswer(UUID reservationId) {
         return payments.pendingCashQuestion(TransactionType.LOCATION, reservationId)
                 .isPresent();
+    }
+
+    /** F-PRO-34, 8.5 : un paiement direct est encore à saisir. */
+    @Transactional(readOnly = true)
+    public boolean awaitsCash(UUID reservationId) {
+        return payments.cashAwaited(TransactionType.LOCATION, reservationId);
     }
 
     @Transactional(readOnly = true)

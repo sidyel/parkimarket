@@ -10,13 +10,16 @@ import { downloadCsv, toCsv } from '../shared/csv/csv';
 import { FcfaPipe } from '../shared/pipes/fcfa.pipe';
 import { Button } from '../shared/ui/button/button';
 
+import { RouterLink } from '@angular/router';
+import { OwnerStatement } from './owner-statement';
+
 /**
  * F-PRO-06, F-PRO-62, F-PRO-63 : ce que la plateforme me doit, ce que je lui dois, mes coordonnées de
  * reversement (facultatives : leur absence ne bloque jamais, 8.7) et l'historique des règlements.
  */
 @Component({
   selector: 'pm-owner-finances',
-  imports: [Button, DatePipe, FcfaPipe, FormsModule, TranslatePipe],
+  imports: [Button, DatePipe, FcfaPipe, FormsModule, OwnerStatement, RouterLink, TranslatePipe],
   templateUrl: './owner-finances.html',
   styleUrl: './owner-finances.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

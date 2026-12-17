@@ -118,7 +118,10 @@ abstract class MoneyIT {
                             .single()
                     > 0) {
                 // Les règlements ne se suppriment pas (déclencheur) : on vide la table d'essai d'un coup.
-                jdbc.sql((table.equals("settlements") ? "TRUNCATE TABLE " : "DELETE FROM ") + table)
+                jdbc.sql((table.equals("settlements")
+                                        ? "TRUNCATE TABLE settlement_lines, settlement_documents, "
+                                        : "DELETE FROM ")
+                                + table)
                         .update();
             }
         }

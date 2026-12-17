@@ -173,6 +173,18 @@
                   (ngModelChange)="amount.set($event)"
                 />
               </label>
+              <label>
+                <span>{{ 'ownerReservations.cashDate' | translate }}</span>
+                <input
+                  class="pm-input"
+                  type="date"
+                  data-cash-date
+                  [min]="dayOf(item.createdAt)"
+                  [max]="today()"
+                  [ngModel]="cashDate()"
+                  (ngModelChange)="cashDate.set($event)"
+                />
+              </label>
               <button
                 pmButton
                 variant="primary"
@@ -216,6 +228,13 @@
                   {{ 'ownerReservations.action.' + action | translate }}
                 </button>
               }
+            </div>
+          }
+          @if (item.status !== 'EN_ATTENTE_PAIEMENT') {
+            <div class="resv__document">
+              <button pmButton variant="ghost" size="sm" type="button" (click)="receipt(item)">
+                {{ 'reservations.receipt' | translate }}
+              </button>
             </div>
           }
         </li>

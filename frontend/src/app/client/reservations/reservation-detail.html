@@ -57,6 +57,14 @@
 
     <pm-deadlines audience="client" [deadlines]="clientDeadlines(r)" />
 
+    @if (r.status !== 'EN_ATTENTE_PAIEMENT') {
+      <div>
+        <button pmButton variant="secondary" type="button" data-receipt (click)="receipt(r)">
+          {{ 'reservations.receipt' | translate }}
+        </button>
+      </div>
+    }
+
     @if (
       !r.withChauffeur &&
       ['EN_ATTENTE_PAIEMENT', 'EN_ATTENTE_CONFIRMATION', 'CONFIRMEE'].includes(r.status)

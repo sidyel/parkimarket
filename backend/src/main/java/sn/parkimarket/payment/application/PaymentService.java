@@ -354,11 +354,16 @@ public class PaymentService {
 
     /** F-PRO-34, 8.4 étape 3 : « Espèces reçues ». Le montant reçu fait foi. */
     public Payment collectCash(
-            TransactionType type, UUID transactionId, long received, PaymentChannel channel, UUID byUser) {
+            TransactionType type,
+            UUID transactionId,
+            long received,
+            PaymentChannel channel,
+            UUID byUser,
+            Instant receivedAt) {
         Payment payment = payments.lockCash(type, transactionId)
                 .orElseThrow(() ->
                         new ApiException(HttpStatus.CONFLICT, NOTHING_TO_COLLECT, "Aucun encaissement n'est attendu."));
-        payment.collect(received, channel, byUser, clock.instant());
+        payment.collect(received, channel, byUser, receivedAt);
         return payment;
     }
 

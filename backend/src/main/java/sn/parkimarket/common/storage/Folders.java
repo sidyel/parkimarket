@@ -14,7 +14,8 @@ public final class Folders {
             + "|vehicules/" + UUID_PATTERN
             + "|documents/etablissements/" + UUID_PATTERN
             + "|documents/vehicules/" + UUID_PATTERN
-            + "|documents/identite/" + UUID_PATTERN + ")/" + UUID_PATTERN);
+            + "|documents/identite/" + UUID_PATTERN
+            + "|documents/reglements/" + UUID_PATTERN + ")/" + UUID_PATTERN);
 
     public static final String AVATARS = "avatars";
 
@@ -31,6 +32,11 @@ public final class Folders {
     /** Pièces d'identité et permis d'un client (F-CLI-05) : privées. */
     public static String identity(UUID userId) {
         return "documents/identite/" + userId;
+    }
+
+    /** Justificatifs des règlements avec un propriétaire (F-ADM-33) : privés. */
+    public static String settlementDocuments(UUID ownerId) {
+        return "documents/reglements/" + ownerId;
     }
 
     public static String vehicle(UUID vehicleId) {

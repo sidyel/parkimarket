@@ -47,6 +47,11 @@ public class ReservationAlertLinks implements AlertLinks {
                         .forEach(reservation -> links.add(
                                 new Link("RESERVATION", reservation.getReference(), path(reservation.getId()))));
             }
+            case "RESERVATION" ->
+                reservations
+                        .findById(alert.getEntityId())
+                        .ifPresent(reservation -> links.add(
+                                new Link("RESERVATION", reservation.getReference(), path(reservation.getId()))));
             case "USER" -> links.add(new Link("OWNER", null, "/admin/finances/" + alert.getEntityId()));
             default -> {
                 // Un type sans page dédiée reste affiché avec son texte.

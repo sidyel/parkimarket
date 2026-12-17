@@ -33,6 +33,12 @@
     </properties>
 
     <dependencies>
+		<!-- Reçus et relevés en PDF (F-CLI-24, F-PRO-34, F-PRO-61). LGPL / MPL. -->
+		<dependency>
+			<groupId>com.github.librepdf</groupId>
+			<artifactId>openpdf</artifactId>
+			<version>2.0.3</version>
+		</dependency>
         <dependency>
             <groupId>com.cloudinary</groupId>
             <artifactId>cloudinary-http5</artifactId>

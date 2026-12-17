@@ -36,6 +36,44 @@ import sn.parkimarket.finance.domain.SettlementMethod;
 public class AdminSettlementController {
 
     private final SettlementService settlements;
+    private final sn.parkimarket.finance.application.SettlementSheetService sheets;
+
+    @GetMapping(value = "/settlements/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "getSettlementSheet",
+            summary = "Fiche d'un règlement : transactions soldées, justificatifs")
+    public SettlementSheetResponse sheet(@PathVariable UUID id) {
+        return SettlementSheetResponse.of(sheets.sheet(null, id));
+    }
+
+    @PostMapping(
+            value = "/settlements/{id}/documents",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(operationId = "addSettlementDocument", summary = "Ajoute un justificatif, en stockage privé")
+    public SettlementSheetResponse addDocument(
+            @PathVariable UUID id,
+            @org.springframework.web.bind.annotation.RequestPart("file")
+                    org.springframework.web.multipart.MultipartFile file,
+            HttpServletRequest http)
+            throws java.io.IOException {
+        sheets.addDocument(CurrentUser.id().orElseThrow(), id, file.getBytes(), http.getRemoteAddr());
+        return SettlementSheetResponse.of(sheets.sheet(null, id));
+    }
+
+    @GetMapping(value = "/settlements/{id}/documents/{documentId}")
+    @Operation(operationId = "downloadSettlementDocument")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            content =
+                    @io.swagger.v3.oas.annotations.media.Content(
+                            mediaType = "application/octet-stream",
+                            schema = @Schema(type = "string", format = "binary")))
+    public org.springframework.http.ResponseEntity<byte[]> document(
+            @PathVariable UUID id, @PathVariable UUID documentId) {
+        return SettlementSheetResponse.file(sheets.document(null, id, documentId));
+    }
 
     @Schema(name = "SettlementPreview")
     public record PreviewResponse(

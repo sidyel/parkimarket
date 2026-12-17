@@ -48,6 +48,12 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./finances/balances').then((m) => m.AdminBalances),
   },
   {
+    path: 'finances/reglements/:id',
+    data: { audience: 'admin' },
+    loadComponent: () =>
+      import('../shared/settlement-sheet/settlement-sheet').then((m) => m.SettlementSheetPage),
+  },
+  {
     path: 'finances/:ownerId',
     loadComponent: () => import('./finances/owner-settlement').then((m) => m.AdminOwnerSettlement),
   },

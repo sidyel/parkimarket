@@ -40,7 +40,12 @@ public class OwnerReservationController {
             Long amount,
 
             @Schema(description = "Moyen réel : espèces par défaut, Wave, virement…")
-            PaymentChannel channel) {}
+            PaymentChannel channel,
+
+            @Schema(
+                    description =
+                            "Jour de l'encaissement, à Dakar. Aujourd'hui par défaut ; ni futur, ni avant la réservation")
+            java.time.LocalDate date) {}
 
     @PostMapping(value = "/accept", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "acceptReservation")
@@ -60,7 +65,7 @@ public class OwnerReservationController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "markCashReceived", summary = "Espèces reçues, avec le montant (F-PRO-34)")
     public ReservationResponse cashReceived(@PathVariable UUID id, @Valid @RequestBody CashRequest request) {
-        return view(service.cashReceived(user(), id, request.amount(), request.channel()));
+        return view(service.cashReceived(user(), id, request.amount(), request.channel(), request.date()));
     }
 
     @PostMapping(value = "/handover", produces = MediaType.APPLICATION_JSON_VALUE)

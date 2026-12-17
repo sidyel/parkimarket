@@ -76,6 +76,8 @@
     </form>
   </section>
 
+  <pm-owner-statement />
+
   <section>
     <div class="fin__head">
       <h2 class="heading-2">{{ 'finances.history' | translate }}</h2>
@@ -106,6 +108,9 @@
             @if (item.reversesSettlementId) {
               <span class="fin__note">{{ 'finances.correction' | translate }}</span>
             }
+            <a [routerLink]="['/espace/finances/reglements', item.id]">{{
+              'settlementSheet.open' | translate
+            }}</a>
           </li>
         }
       </ul>

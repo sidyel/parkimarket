@@ -88,6 +88,9 @@
           <span>{{ 'adminFinances.direction.' + item.direction | translate }}</span>
           <strong>{{ item.amount | fcfa }}</strong>
           <span>{{ 'adminFinances.methods.' + item.method | translate }}</span>
+          <a [routerLink]="['/admin/finances/reglements', item.id]" data-settlement-sheet>{{
+            'settlementSheet.open' | translate
+          }}</a>
           @if (item.reversed) {
             <span class="bal__note">{{ 'adminFinances.reversedTag' | translate }}</span>
           } @else if (item.reversesSettlementId) {

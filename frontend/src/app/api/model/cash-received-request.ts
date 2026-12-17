@@ -18,6 +18,10 @@ export interface CashReceivedRequest {
      * Moyen réel : espèces par défaut, Wave, virement…
      */
     channel?: CashReceivedRequestChannelEnum;
+    /**
+     * Jour de l\'encaissement, à Dakar. Aujourd\'hui par défaut ; ni futur, ni avant la réservation
+     */
+    date?: string;
 }
 export enum CashReceivedRequestChannelEnum {
     Wave = 'WAVE',

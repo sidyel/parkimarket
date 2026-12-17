@@ -1095,7 +1095,9 @@
       "CANCEL_AFTER_COLLECTION": "L’établissement a déjà encaissé : contactez-le pour annuler.",
       "RESERVATION_NOT_PAYABLE": "Cette réservation n’attend plus de paiement.",
       "PAYMENT_PROVIDER_UNAVAILABLE": "Le paiement est momentanément indisponible. Réessayez dans un instant."
-    }
+    },
+    "receipt": "Télécharger le reçu",
+    "receiptError": "Le reçu n’a pas pu être téléchargé. Réessayez."
   },
   "ownerReservations": {
     "metaTitle": "Réservations – ParkiMarket",
@@ -1155,7 +1157,8 @@
     "from": "Du",
     "to": "Au",
     "only": "Réservation {{reference}}",
-    "showAll": "Voir toutes les réservations"
+    "showAll": "Voir toutes les réservations",
+    "cashDate": "Date de l’encaissement"
   },
   "finances": {
     "metaTitle": "Finances – ParkiMarket",
@@ -1404,7 +1407,8 @@
       "CASH_PAYMENT_DISPUTED": "Paiement direct contesté par le client",
       "REFUND_FAILED": "Remboursement refusé",
       "PARKING_CANCELLATIONS": "Annulations répétées par un établissement",
-      "PAYOUT_DETAILS_MISSING": "Coordonnées de reversement manquantes"
+      "PAYOUT_DETAILS_MISSING": "Coordonnées de reversement manquantes",
+      "RENTAL_NOT_COLLECTED": "Location terminée sans encaissement confirmé"
     },
     "link": {
       "RESERVATION": "Réservation {{reference}}",
@@ -1681,5 +1685,76 @@
       "firstRelease": "{{percent}} % des fonds seront débloqués le {{date}}.",
       "release": "Fonds débloqués au retour du véhicule, au plus tard le {{date}}."
     }
+  },
+  "paymentHistory": {
+    "metaTitle": "Mes paiements – ParkiMarket",
+    "title": "Mes paiements",
+    "back": "Retour à mon compte",
+    "payments": "Paiements",
+    "refunds": "Remboursements",
+    "deposits": "Cautions",
+    "none": {
+      "payments": "Aucun paiement pour le moment.",
+      "refunds": "Aucun remboursement.",
+      "deposits": "Aucune caution."
+    },
+    "channel": {
+      "WAVE": "Wave",
+      "ORANGE_MONEY": "Orange Money",
+      "FREE_MONEY": "Free Money",
+      "CARTE": "Carte",
+      "ESPECES": "Espèces",
+      "VIREMENT": "Virement"
+    },
+    "status": {
+      "SUCCES": "Payé",
+      "ENCAISSE": "Payé à l’établissement",
+      "PARTIELLEMENT_REMBOURSE": "Remboursé en partie",
+      "REMBOURSE": "Remboursé",
+      "DEMANDE": "Remboursement en cours",
+      "EN_COURS": "Remboursement en cours",
+      "REUSSI": "Remboursement effectué",
+      "ECHOUE": "Remboursement à reprendre",
+      "NON_PERCUE": "Caution non perçue",
+      "PERCUE": "Caution perçue",
+      "RESTITUEE": "Caution restituée",
+      "RETENUE": "Caution retenue",
+      "PARTIELLEMENT_RETENUE": "Caution retenue en partie"
+    }
+  },
+  "statement": {
+    "title": "Relevé des transactions",
+    "from": "Du",
+    "to": "Au",
+    "gross": "Montant brut",
+    "commission": "Commission",
+    "net": "Montant net",
+    "empty": "Aucun encaissement sur cette période.",
+    "line": "Brut {{gross}} · commission {{commission}} · net {{net}}",
+    "csv": "Exporter en CSV",
+    "pdf": "Télécharger en PDF",
+    "pdfError": "Le relevé n’a pas pu être téléchargé. Réessayez.",
+    "date": "Date",
+    "reservation": "Réservation",
+    "payment": "Paiement",
+    "channel": "Moyen"
+  },
+  "settlementSheet": {
+    "metaTitle": "Règlement – ParkiMarket",
+    "title": "Règlement",
+    "open": "Voir la fiche",
+    "back": "Retour aux finances",
+    "lines": "Transactions soldées",
+    "noLines": "Aucune transaction n’est rattachée à ce règlement.",
+    "reopened": "Ce règlement en corrige un autre : les transactions ci-dessous sont de nouveau à régler.",
+    "kind": {
+      "REVERSEMENT": "Reversement à l’établissement",
+      "COMMISSION": "Commission due"
+    },
+    "documents": "Justificatifs",
+    "noDocuments": "Aucun justificatif.",
+    "download": "Télécharger",
+    "add": "Ajouter un justificatif (photo ou PDF)",
+    "downloadError": "Le justificatif n’a pas pu être téléchargé. Réessayez."
   }
 }

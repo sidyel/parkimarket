@@ -50,7 +50,9 @@ describe('Réservations de l’établissement (F-PRO-30 à F-PRO-34)', () => {
     fixture.detectChanges();
     const items = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.resv__item')];
     const buttons = (index: number) =>
-      [...items[index].querySelectorAll('button')].map((button) => button.textContent?.trim());
+      [...items[index].querySelectorAll('.resv__actions button')].map((button) =>
+        button.textContent?.trim(),
+      );
     expect(buttons(0)).toEqual(['Accepter', 'Refuser']);
     expect(buttons(1)).toEqual([
       'Paiement reçu',
@@ -60,6 +62,21 @@ describe('Réservations de l’établissement (F-PRO-30 à F-PRO-34)', () => {
     ]);
     expect(buttons(2)).toEqual(['Véhicule rendu']);
     expect(buttons(3)).toEqual([]);
+  });
+
+  it('propose encore « Paiement reçu » sur une location terminée non encaissée (8.5)', () => {
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(OwnerContext).selectedId.set('p1');
+    const fixture = TestBed.createComponent(OwnerReservations);
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/owner/parkings/p1/reservations')
+      .flush([{ ...row('1', 'TERMINEE', 'ESPECES'), cashAwaited: true }]);
+    fixture.detectChanges();
+    const buttons = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('.resv__actions button'),
+    ].map((button) => button.textContent?.trim());
+    expect(buttons).toEqual(['Paiement reçu']);
   });
 
   it('explique le refus de remise quand l’identité n’est pas validée (RG-14)', () => {

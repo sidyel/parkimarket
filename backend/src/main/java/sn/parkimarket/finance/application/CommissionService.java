@@ -26,6 +26,12 @@ public class CommissionService {
     /** @param due ce que l'établissement doit à la plateforme ; @param blocked contesté par un client, non réclamé */
     public record Balance(long due, long blocked) {}
 
+    /** Ce que la plateforme a déjà retenu sur les fonds de cette transaction (8.7). */
+    @Transactional(readOnly = true)
+    public long retainedFor(java.util.UUID transactionId) {
+        return commissions.totalRetained(transactionId);
+    }
+
     private final CommissionRepository commissions;
     private final Clock clock;
 

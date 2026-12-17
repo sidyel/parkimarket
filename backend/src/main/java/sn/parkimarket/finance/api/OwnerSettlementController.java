@@ -21,6 +21,27 @@ import sn.parkimarket.finance.application.SettlementService;
 public class OwnerSettlementController {
 
     private final SettlementService settlements;
+    private final sn.parkimarket.finance.application.SettlementSheetService sheets;
+
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @io.swagger.v3.oas.annotations.Operation(operationId = "getMySettlementSheet")
+    public SettlementSheetResponse sheet(@org.springframework.web.bind.annotation.PathVariable java.util.UUID id) {
+        return SettlementSheetResponse.of(sheets.sheet(CurrentUser.id().orElseThrow(), id));
+    }
+
+    @GetMapping(value = "/{id}/documents/{documentId}")
+    @io.swagger.v3.oas.annotations.Operation(operationId = "downloadMySettlementDocument")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            content =
+                    @io.swagger.v3.oas.annotations.media.Content(
+                            mediaType = "application/octet-stream",
+                            schema = @io.swagger.v3.oas.annotations.media.Schema(type = "string", format = "binary")))
+    public org.springframework.http.ResponseEntity<byte[]> document(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID id,
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID documentId) {
+        return SettlementSheetResponse.file(sheets.document(CurrentUser.id().orElseThrow(), id, documentId));
+    }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "listMySettlements")
