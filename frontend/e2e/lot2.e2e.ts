@@ -592,5 +592,31 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await page.getByRole('button', { name: 'Télécharger en PDF' }).click();
     expect((await statement).suggestedFilename()).toBe('releve.pdf');
     expect(await fits()).toBe(true);
+
+    // F-ADM-33, F-PRO-63 : un règlement, sa fiche, un justificatif ajouté par l'administrateur et relu par le propriétaire.
+    const settleContext = await browser.newContext();
+    const settle = await settleContext.newPage();
+    await settle.goto('/connexion');
+    await settle.locator('[formcontrolname=identifier]').fill(E2E.adminPhone);
+    await settle.locator('[formcontrolname=password]').fill(E2E.adminNewPassword);
+    await settle.getByRole('button', { name: 'Me connecter' }).click();
+    await settle.getByRole('link', { name: 'Administration' }).click();
+    await settle.getByRole('link', { name: 'Finances' }).click();
+    await settle.locator('a[href^="/admin/finances/"]:not([href*=remboursements])').first().click();
+    await settle.locator('.bal__form button[type=submit]').click();
+    await settle.locator('[data-settlement-sheet]').first().click();
+    await expect(settle.locator('[data-settled-lines]')).toContainText(/Commission due\s+· RES-/);
+    await settle.locator('input[type=file]').setInputFiles(pdf);
+    await expect(settle.locator('[data-settlement-documents] li')).toHaveCount(1);
+    await settleContext.close();
+
+    await page.goto('/espace/finances');
+    await page.getByRole('link', { name: 'Voir la fiche' }).first().click();
+    await expect(page.locator('[data-settled-lines]')).toContainText(/RES-/);
+    await expect(page.locator('input[type=file]')).toHaveCount(0);
+    const proof = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Télécharger' }).click();
+    expect((await proof).suggestedFilename()).toBe('justificatif.pdf');
+    expect(await fits()).toBe(true);
   });
 });
