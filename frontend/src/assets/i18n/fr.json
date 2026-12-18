@@ -672,6 +672,16 @@
     }
   },
   "vehicles": {
+    "soldElsewhere": {
+      "title": "Vendu hors de ParkiMarket",
+      "help": "Vous avez vendu ce véhicule ailleurs : ses annonces se ferment, sans commission.",
+      "ask": "Déclarer vendu ailleurs",
+      "note": "Note (facultatif)",
+      "confirm": "Confirmer : ce véhicule est vendu",
+      "cancel": "Annuler",
+      "done": "Véhicule marqué comme vendu ; ses annonces sont fermées.",
+      "reviewed": "Véhicule marqué comme vendu. Un client avait demandé un essai ou fait une offre : l’équipe ParkiMarket va vérifier."
+    },
     "metaTitle": "Véhicule – ParkiMarket",
     "add": "Ajouter un véhicule",
     "back": "Retour aux véhicules",
@@ -1415,21 +1425,29 @@
     "handledOn": "Traitée le {{date}}",
     "bySystem": "Levée automatiquement : sa cause a disparu.",
     "decisionLegend": "Que devient la commission ?",
+    "amount": "Montant à rembourser en FCFA (vide : tout ce qui est bloqué)",
     "provisional": "Décision provisoire, en attendant la gestion des litiges.",
     "choice": {
       "DEBLOQUER_COMMISSION": "Débloquer : l’encaissement est confirmé",
-      "ANNULER_COMMISSION": "Annuler : l’établissement n’a rien reçu"
+      "ANNULER_COMMISSION": "Annuler : l’établissement n’a rien reçu",
+      "LIBERER": "Libérer : l’établissement reçoit les fonds, moins sa commission",
+      "REMBOURSER": "Rembourser le client (en tout ou en partie)"
     },
     "decision": {
       "DEBLOQUER_COMMISSION": "Commission débloquée : encaissement confirmé",
-      "ANNULER_COMMISSION": "Commission annulée : l’établissement n’a rien reçu"
+      "ANNULER_COMMISSION": "Commission annulée : l’établissement n’a rien reçu",
+      "LIBERER": "Fonds libérés à l’établissement",
+      "REMBOURSER": "Client remboursé"
     },
     "type": {
       "CASH_PAYMENT_DISPUTED": "Paiement direct contesté par le client",
       "REFUND_FAILED": "Remboursement refusé",
       "PARKING_CANCELLATIONS": "Annulations répétées par un établissement",
       "PAYOUT_DETAILS_MISSING": "Coordonnées de reversement manquantes",
-      "RENTAL_NOT_COLLECTED": "Location terminée sans encaissement confirmé"
+      "RENTAL_NOT_COLLECTED": "Location terminée sans encaissement confirmé",
+      "PURCHASE_DISPUTED": "Remise du véhicule contestée par le client",
+      "PURCHASE_DESIST_CONTESTED": "Désistement contesté par l’établissement",
+      "SALE_OFF_PLATFORM": "Véhicule vendu hors plateforme après un essai ou une offre"
     },
     "link": {
       "RESERVATION": "Réservation {{reference}}",
@@ -1635,7 +1653,9 @@
     "availableOf": "{{count}} sur {{total}}",
     "departures": "Départs du jour",
     "returns": "Retours du jour",
+    "reviews": "Avis récents",
     "none": {
+      "reviews": "Aucun avis pour le moment.",
       "departures": "Aucun départ aujourd’hui.",
       "returns": "Aucun retour aujourd’hui."
     },
@@ -1803,6 +1823,7 @@
     "whatsapp": "Contacter sur WhatsApp"
   },
   "sales": {
+    "voucher": "Bon de vente (PDF)",
     "status": {
       "ACOMPTE_EN_ATTENTE": "Acompte à payer",
       "BLOQUEE": "Véhicule bloqué",
@@ -1975,7 +1996,11 @@
     "adminTitle": "Signalements",
     "adminEmpty": "Aucun signalement à traiter.",
     "note": "Décision et note",
-    "handle": "Marquer comme traité"
+    "handle": "Marquer comme traité",
+    "close": "Classer sans suite",
+    "warn": "Avertir",
+    "suspend": "Suspendre",
+    "warningText": "Texte de l’avertissement envoyé à la personne visée"
   },
   "map": {
     "metaTitle": "Carte des établissements | ParkiMarket",
@@ -1983,6 +2008,9 @@
     "unavailable": "La carte n’est pas disponible pour le moment. Vous pouvez parcourir la liste des annonces.",
     "seeList": "Voir la liste",
     "nearMe": "Autour de moi",
+    "nearbyTitle": "Les annonces les plus proches",
+    "nearbyEmpty": "Aucune annonce pour le moment.",
+    "distance": "À {{km}} km de vous",
     "nearMeFailed": "Votre position n’a pas pu être déterminée."
   }
 }
