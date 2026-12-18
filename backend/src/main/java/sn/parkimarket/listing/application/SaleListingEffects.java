@@ -43,6 +43,12 @@ public class SaleListingEffects {
         vehicles.markSold(vehicleId);
     }
 
+    /** Les annonces non archivées du véhicule : ce que la vente hors plateforme va fermer. */
+    @Transactional(readOnly = true)
+    public List<UUID> currentListingIds(UUID vehicleId) {
+        return current(vehicleId).stream().map(Listing::getId).toList();
+    }
+
     private List<Listing> current(UUID vehicleId) {
         return listings.findByVehicleIdAndStatusNot(vehicleId, ListingStatus.ARCHIVEE);
     }

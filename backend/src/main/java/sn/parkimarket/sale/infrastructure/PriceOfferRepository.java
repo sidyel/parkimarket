@@ -13,6 +13,8 @@ import sn.parkimarket.sale.domain.PriceOffer;
 
 public interface PriceOfferRepository extends JpaRepository<PriceOffer, UUID> {
 
+    boolean existsByListingIdIn(java.util.Collection<UUID> listingIds);
+
     List<PriceOffer> findTop100ByParkingIdOrderByCreatedAtDesc(UUID parkingId);
 
     List<PriceOffer> findTop100ByClientIdOrderByCreatedAtDesc(UUID clientId);

@@ -8,6 +8,8 @@ import sn.parkimarket.sale.domain.TestDriveStatus;
 
 public interface TestDriveRepository extends JpaRepository<TestDrive, UUID> {
 
+    boolean existsByListingIdIn(java.util.Collection<UUID> listingIds);
+
     List<TestDrive> findTop100ByParkingIdOrderByCreatedAtDesc(UUID parkingId);
 
     List<TestDrive> findTop100ByClientIdOrderByCreatedAtDesc(UUID clientId);

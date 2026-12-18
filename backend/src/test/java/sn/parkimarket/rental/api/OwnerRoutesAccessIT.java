@@ -150,6 +150,7 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry("GET /parkings/{parkingId}/purchases", ops(null)),
             Map.entry("GET /parkings/{parkingId}/purchases/{id}/upcoming-rentals", ops(null)),
             Map.entry("GET /parkings/{parkingId}/purchases/{id}/voucher", ops(null)),
+            Map.entry("POST /vehicles/{vid}/sold-elsewhere", ops("{\"note\":\"x\"}")),
             Map.entry(
                     "POST /parkings/{parkingId}/purchases/{id}/conclude",
                     ops("{\"online\":false,\"cancelRentals\":false}")),
