@@ -57,6 +57,7 @@ api/owner-reservations.service.ts
 api/owner-reviews.service.ts
 api/owner-sale.service.ts
 api/owner-settlements.service.ts
+api/owner-sold-elsewhere.service.ts
 api/owner-statements.service.ts
 api/owner-vehicles.service.ts
 api/owner-workspace.service.ts
@@ -71,6 +72,7 @@ api/public-parkings.service.ts
 api/public-reviews.service.ts
 api/public-seo-files.service.ts
 api/public-tracking.service.ts
+api/purchase-voucher.service.ts
 api/referentials.service.ts
 api/registration.service.ts
 api/seo.service.ts
@@ -240,6 +242,8 @@ model/settlement-reversal-input.ts
 model/settlement-sheet.ts
 model/settlement.ts
 model/simulate-payment-request.ts
+model/sold-elsewhere-request.ts
+model/sold-elsewhere-result.ts
 model/statement-line.ts
 model/statement.ts
 model/status-request.ts

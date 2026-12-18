@@ -25,5 +25,9 @@ export interface PaymentHistoryLine {
      * Vide pour une caution
      */
     date?: string;
+    /**
+     * LOCATION ou VENTE ; pour une vente, reservationId est l\'achat
+     */
+    kind: string;
 }
 

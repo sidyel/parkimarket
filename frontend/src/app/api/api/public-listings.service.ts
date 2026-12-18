@@ -168,14 +168,16 @@ export class PublicListingsService extends BaseService {
      * @param sort 
      * @param page 
      * @param parking 
+     * @param lat 
+     * @param lng 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, parking?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<SearchResult>;
-    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, parking?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<SearchResult>>;
-    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, parking?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<SearchResult>>;
-    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC', page?: number, parking?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC' | 'DISTANCE', page?: number, parking?: string, lat?: number, lng?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<SearchResult>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC' | 'DISTANCE', page?: number, parking?: string, lat?: number, lng?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<SearchResult>>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC' | 'DISTANCE', page?: number, parking?: string, lat?: number, lng?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<SearchResult>>;
+    public searchListings(type?: 'LOCATION' | 'VENTE', city?: string, district?: string, brand?: string, model?: string, category?: Array<string>, yearMin?: number, yearMax?: number, priceMin?: number, priceMax?: number, fuel?: 'ESSENCE' | 'DIESEL' | 'HYBRIDE' | 'ELECTRIQUE', gearbox?: 'MANUELLE' | 'AUTOMATIQUE', seats?: number, chauffeur?: boolean, airConditioning?: boolean, q?: string, sort?: 'RECENT' | 'PRICE_ASC' | 'PRICE_DESC' | 'DISTANCE', page?: number, parking?: string, lat?: number, lng?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -345,6 +347,24 @@ export class PublicListingsService extends BaseService {
             localVarQueryParameters,
             'parking',
             <any>parking,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'lat',
+            <any>lat,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'lng',
+            <any>lng,
             QueryParamStyle.Form,
             true,
         );

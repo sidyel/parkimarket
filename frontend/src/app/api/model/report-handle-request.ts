@@ -10,6 +10,14 @@
 
 
 export interface ReportHandleRequest { 
+    /**
+     * CLASSER, AVERTIR ou SUSPENDRE
+     */
+    decision: string;
     note?: string;
+    /**
+     * AVERTIR : le texte envoyé à la personne visée
+     */
+    warning?: string;
 }
 

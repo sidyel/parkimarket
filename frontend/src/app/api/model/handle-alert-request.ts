@@ -15,5 +15,9 @@ export interface HandleAlertRequest {
      * CASH_PAYMENT_DISPUTED : DEBLOQUER_COMMISSION ou ANNULER_COMMISSION ; vide sinon
      */
     decision?: string;
+    /**
+     * PURCHASE_* : montant à rembourser au client (vide = tout ce qui est bloqué)
+     */
+    amount?: number;
 }
 

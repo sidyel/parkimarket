@@ -30,6 +30,10 @@ export interface ListingCard {
     fuel?: ListingCardFuelEnum;
     gearbox?: ListingCardGearboxEnum;
     airConditioning?: boolean;
+    /**
+     * Kilomètres depuis la position du visiteur ; seulement avec sort=DISTANCE
+     */
+    distanceKm?: number;
 }
 export enum ListingCardTypeEnum {
     Location = 'LOCATION',

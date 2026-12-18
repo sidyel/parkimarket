@@ -159,6 +159,8 @@ export * from './settlement-preview';
 export * from './settlement-reversal-input';
 export * from './settlement-sheet';
 export * from './simulate-payment-request';
+export * from './sold-elsewhere-request';
+export * from './sold-elsewhere-result';
 export * from './statement';
 export * from './statement-line';
 export * from './status-request';

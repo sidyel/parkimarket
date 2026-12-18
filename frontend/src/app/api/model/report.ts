@@ -20,6 +20,11 @@ export interface Report {
      */
     status: string;
     handledNote?: string;
+    decision?: string;
+    /**
+     * La personne visée (propriétaire, auteur…), pour suspendre son compte
+     */
+    subjectUserId?: string;
     createdAt: string;
 }
 export enum ReportTargetTypeEnum {

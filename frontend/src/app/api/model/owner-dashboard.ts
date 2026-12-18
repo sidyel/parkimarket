@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { OwnerMovement } from './owner-movement';
+import { Review } from './review';
 
 
 export interface OwnerDashboard { 
@@ -24,5 +25,17 @@ export interface OwnerDashboard {
     availableVehicles: number;
     departures: Array<OwnerMovement>;
     returns: Array<OwnerMovement>;
+    /**
+     * Nombre d\'avis visibles (RG-41)
+     */
+    reviewCount: number;
+    /**
+     * Note moyenne des avis visibles
+     */
+    reviewAverage: number;
+    /**
+     * Les derniers avis reçus (RG-41)
+     */
+    recentReviews: Array<Review>;
 }
 
