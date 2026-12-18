@@ -44,7 +44,12 @@ public class MePaymentHistoryController {
             @Schema(description = "Moyen de paiement ; vide pour un remboursement ou une caution")
             String channel,
 
-            @Schema(description = "Vide pour une caution") Instant date) {}
+            @Schema(description = "Vide pour une caution") Instant date,
+
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "LOCATION ou VENTE ; pour une vente, reservationId est l'achat")
+            String kind) {}
 
     @Schema(name = "PaymentHistory")
     public record History(
@@ -72,7 +77,8 @@ public class MePaymentHistoryController {
                         line.amount(),
                         line.status(),
                         line.channel(),
-                        line.date()))
+                        line.date(),
+                        line.kind()))
                 .toList();
     }
 }

@@ -600,6 +600,19 @@ public class PurchaseService implements ContactUnlockSource {
         notices.toStaff(hold.getParkingId(), TYPE + "_DECISION", "sale.decision", title, label, note);
     }
 
+    /** F-CLI-50 : libellés des achats, pour l'historique des paiements du client. */
+    @Transactional(readOnly = true)
+    public java.util.Map<UUID, String> references(java.util.Collection<UUID> ids) {
+        var found = holds.findAllById(ids);
+        var titles =
+                listings.titles(found.stream().map(PurchaseHold::getListingId).toList());
+        java.util.Map<UUID, String> result = new java.util.HashMap<>();
+        found.forEach(hold -> result.put(
+                hold.getId(),
+                PurchaseVoucherService.reference(hold.getId()) + " · " + titles.getOrDefault(hold.getListingId(), "")));
+        return result;
+    }
+
     // ----- lectures -----
 
     @Transactional(readOnly = true)

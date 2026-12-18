@@ -26,12 +26,14 @@ public class PaymentHistoryService {
             long amount,
             String status,
             String channel,
-            Instant date) {}
+            Instant date,
+            String kind) {}
 
     public record History(List<Line> payments, List<Line> refunds, List<Line> deposits) {}
 
     private final ReservationRepository reservations;
     private final PaymentLedger ledger;
+    private final sn.parkimarket.sale.application.PurchaseService purchases;
 
     public History of(UUID clientId) {
         List<PaymentLedger.Entry> paid = ledger.ofPayer(clientId).stream()
@@ -48,26 +50,37 @@ public class PaymentHistoryService {
                         .toList())
                 .stream()
                 .collect(Collectors.toMap(Reservation::getId, Function.identity()));
+        // F-CLI-35 : les achats payés en ligne apparaissent avec les locations.
+        Map<UUID, String> sales = purchases.references(Stream.concat(
+                        paid.stream().map(PaymentLedger.Entry::transactionId),
+                        refunded.stream().map(PaymentLedger.RefundEntry::transactionId))
+                .filter(id -> !byId.containsKey(id))
+                .distinct()
+                .toList());
         return new History(
                 paid.stream()
-                        .filter(entry -> byId.containsKey(entry.transactionId()))
+                        .filter(entry ->
+                                byId.containsKey(entry.transactionId()) || sales.containsKey(entry.transactionId()))
                         .map(entry -> new Line(
                                 entry.transactionId(),
-                                byId.get(entry.transactionId()).getReference(),
+                                label(byId, sales, entry.transactionId()),
                                 entry.amount(),
                                 entry.status(),
                                 entry.channel(),
-                                entry.date()))
+                                entry.date(),
+                                byId.containsKey(entry.transactionId()) ? "LOCATION" : "VENTE"))
                         .toList(),
                 refunded.stream()
-                        .filter(entry -> byId.containsKey(entry.transactionId()))
+                        .filter(entry ->
+                                byId.containsKey(entry.transactionId()) || sales.containsKey(entry.transactionId()))
                         .map(entry -> new Line(
                                 entry.transactionId(),
-                                byId.get(entry.transactionId()).getReference(),
+                                label(byId, sales, entry.transactionId()),
                                 entry.amount(),
                                 entry.status(),
                                 null,
-                                entry.date()))
+                                entry.date(),
+                                byId.containsKey(entry.transactionId()) ? "LOCATION" : "VENTE"))
                         .toList(),
                 reservations.findTop50ByClientIdOrderByCreatedAtDesc(clientId).stream()
                         .filter(reservation -> reservation.getDepositAmount() > 0)
@@ -77,7 +90,12 @@ public class PaymentHistoryService {
                                 reservation.getDepositAmount(),
                                 reservation.getDepositStatus().name(),
                                 null,
-                                null))
+                                null,
+                                "LOCATION"))
                         .toList());
+    }
+
+    private static String label(Map<UUID, Reservation> rentals, Map<UUID, String> sales, UUID id) {
+        return rentals.containsKey(id) ? rentals.get(id).getReference() : sales.get(id);
     }
 }

@@ -149,6 +149,7 @@ class OwnerRoutesAccessIT extends MoneyIT {
             // Achats (F-PRO-41, F-PRO-42)
             Map.entry("GET /parkings/{parkingId}/purchases", ops(null)),
             Map.entry("GET /parkings/{parkingId}/purchases/{id}/upcoming-rentals", ops(null)),
+            Map.entry("GET /parkings/{parkingId}/purchases/{id}/voucher", ops(null)),
             Map.entry(
                     "POST /parkings/{parkingId}/purchases/{id}/conclude",
                     ops("{\"online\":false,\"cancelRentals\":false}")),

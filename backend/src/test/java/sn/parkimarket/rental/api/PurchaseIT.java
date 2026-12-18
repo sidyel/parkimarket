@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -593,5 +595,55 @@ class PurchaseIT extends SaleSupport {
                 403);
         // Rien n'a été décidé : l'alerte reste ouverte.
         assertThat(alert("PURCHASE_DISPUTED")).isEqualTo(alert);
+    }
+
+    // ----- bon de vente PDF et paiements (F-CLI-34, F-CLI-35) -----
+
+    byte[] pdf(String token, String path, int expected) throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1" + path)
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status()
+                        .is(expected))
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+    }
+
+    static String text(byte[] pdf) throws Exception {
+        PdfReader reader = new PdfReader(pdf);
+        StringBuilder text = new StringBuilder();
+        for (int page = 1; page <= reader.getNumberOfPages(); page++) {
+            text.append(new PdfTextExtractor(reader).getTextFromPage(page));
+        }
+        return text.toString().replaceAll("[\\s\u00a0]+", " ");
+    }
+
+    @Test
+    void fCli34_theSaleVoucherExistsOnlyOnceTheSaleIsConcludedAndShowsThePrices() throws Exception {
+        String id = blockedWithDeposit();
+        pdf(token(CLIENT), "/me/purchases/" + id + "/voucher", 409);
+        conclude(id, null, false, false, 200);
+
+        byte[] voucher = pdf(token(CLIENT), "/me/purchases/" + id + "/voucher", 200);
+        assertThat(new String(voucher, 0, 4)).isEqualTo("%PDF");
+        String text = text(voucher);
+        assertThat(text).contains("Bon de vente").contains("ACH-").contains("Acompte");
+        assertThat(text).containsPattern("500\\s?000");
+        // L'établissement a le même bon ; un autre client ou un autre établissement ne le voit pas.
+        pdf(token(OWNER), "/owner/parkings/" + parking + "/purchases/" + id + "/voucher", 200);
+        pdf(token(OTHER_OWNER), "/me/purchases/" + id + "/voucher", 404);
+        pdf(token(OTHER_OWNER), "/owner/parkings/" + parking + "/purchases/" + id + "/voucher", 404);
+    }
+
+    @Test
+    void fCli35_anOnlineDepositAppearsInMyPaymentsAsASale() throws Exception {
+        String id = blockedWithDeposit();
+        JsonNode history = getJson("/api/v1/me/payment-history", token(CLIENT));
+        assertThat(history.get("payments")).hasSize(1);
+        JsonNode line = history.get("payments").get(0);
+        assertThat(line.get("kind").asString()).isEqualTo("VENTE");
+        assertThat(line.get("reservationId").asString()).isEqualTo(id);
+        assertThat(line.get("reservationReference").asString()).startsWith("ACH-");
+        assertThat(line.get("amount").asLong()).isEqualTo(500_000);
     }
 }

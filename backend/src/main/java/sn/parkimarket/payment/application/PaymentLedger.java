@@ -31,7 +31,8 @@ public class PaymentLedger {
             long amount,
             long refunded,
             boolean receiptRejected,
-            Instant date) {
+            Instant date,
+            String type) {
 
         /** L'argent a réellement changé de mains. */
         public boolean settledMoney() {
@@ -51,38 +52,46 @@ public class PaymentLedger {
                    coalesce((SELECT sum(r.amount) FROM refunds r WHERE r.payment_id = p.id AND r.status = 'REUSSI'), 0)
                        AS refunded,
                    p.receipt_rejected_at IS NOT NULL AS receipt_rejected,
-                   coalesce(p.received_at, p.confirmed_at, p.created_at) AS date
+                   coalesce(p.received_at, p.confirmed_at, p.created_at) AS date,
+                   p.transaction_type AS type
             FROM payments p
-            WHERE p.transaction_type = 'LOCATION' AND\s""";
+            WHERE p.transaction_type IN (:types) AND\s""";
 
     private static final String ORDER = " ORDER BY coalesce(p.received_at, p.confirmed_at, p.created_at), p.reference";
 
     private final JdbcClient jdbc;
 
+    private static final List<String> RENTALS = List.of("LOCATION");
+    private static final List<String> RENTALS_AND_SALES = List.of("LOCATION", "VENTE");
+
+    /** Les paiements d'une transaction, location ou vente : l'identifiant suffit à la distinguer. */
     public List<Entry> ofTransaction(UUID transactionId) {
-        return query("p.transaction_id = :id", transactionId);
+        return query("p.transaction_id = :id", transactionId, RENTALS_AND_SALES);
     }
 
+    /** F-CLI-50 : ce que le client a payé, locations et achats. */
     public List<Entry> ofPayer(UUID payerId) {
-        return query("p.payer_id = :id", payerId);
+        return query("p.payer_id = :id", payerId, RENTALS_AND_SALES);
     }
 
+    /** F-PRO-61 : le relevé reste celui des locations. */
     public List<Entry> ofParking(UUID parkingId) {
-        return query("p.parking_id = :id", parkingId);
+        return query("p.parking_id = :id", parkingId, RENTALS);
     }
 
     public List<RefundEntry> refundsOfPayer(UUID payerId) {
         return jdbc.sql("""
                         SELECT p.transaction_id, r.amount, r.status, r.created_at AS date
                         FROM refunds r JOIN payments p ON p.id = r.payment_id
-                        WHERE p.payer_id = :id AND p.transaction_type = 'LOCATION'
+                        WHERE p.payer_id = :id AND p.transaction_type IN ('LOCATION', 'VENTE')
                         ORDER BY r.created_at DESC
                         """).param("id", payerId).query(RefundEntry.class).list();
     }
 
-    private List<Entry> query(String condition, UUID id) {
+    private List<Entry> query(String condition, UUID id, List<String> types) {
         return jdbc.sql(SELECT + condition + ORDER)
                 .param("id", id)
+                .param("types", types)
                 .query(Entry.class)
                 .list();
     }
