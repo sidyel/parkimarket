@@ -174,4 +174,32 @@ class ReviewIT extends MoneyIT {
                         .content("{}"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void fPro60_theDashboardShowsTheRecentReviewsAndTheAverageWithoutHiddenOnes() throws Exception {
+        String first = review(token(CLIENT), "LOCATION", finishedRental(1), 5, 201)
+                .get("id")
+                .asString();
+        review(token(CLIENT), "LOCATION", finishedRental(3), 3, 201);
+
+        var dashboard = json.readTree(mvc.perform(get("/api/v1/owner/parkings/" + parking + "/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+        assertThat(dashboard.get("reviewCount").asInt()).isEqualTo(2);
+        assertThat(dashboard.get("reviewAverage").asDouble()).isEqualTo(4.0);
+        assertThat(dashboard.get("recentReviews")).hasSize(2);
+
+        admin().hide(first, "Propos injurieux", 200);
+        var after = json.readTree(mvc.perform(get("/api/v1/owner/parkings/" + parking + "/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+        assertThat(after.get("reviewCount").asInt()).isEqualTo(1);
+        assertThat(after.get("reviewAverage").asDouble()).isEqualTo(3.0);
+    }
 }

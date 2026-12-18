@@ -82,7 +82,16 @@ public class OwnerOverviewController {
             List<Movement> departures,
 
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-            List<Movement> returns) {}
+            List<Movement> returns,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Nombre d'avis visibles (RG-41)")
+            long reviewCount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Note moyenne des avis visibles")
+            double reviewAverage,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Les derniers avis reçus (RG-41)")
+            List<sn.parkimarket.review.api.ReviewResponse> recentReviews) {}
 
     @Schema(name = "PlanningVehicle")
     public record Vehicle(
@@ -151,7 +160,12 @@ public class OwnerOverviewController {
                 found.vehicles(),
                 found.availableVehicles(),
                 found.departures().stream().map(Movement::of).toList(),
-                found.returns().stream().map(Movement::of).toList());
+                found.returns().stream().map(Movement::of).toList(),
+                found.reviews().count(),
+                found.reviews().average(),
+                found.recentReviews().stream()
+                        .map(sn.parkimarket.review.api.ReviewResponse::of)
+                        .toList());
     }
 
     @GetMapping(value = "/planning", produces = MediaType.APPLICATION_JSON_VALUE)

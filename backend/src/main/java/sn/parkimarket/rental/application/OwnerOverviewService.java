@@ -38,6 +38,7 @@ import sn.parkimarket.vehicle.domain.VehicleStatus;
 public class OwnerOverviewService {
 
     static final int MAX_PLANNING_DAYS = 31;
+    static final int RECENT_REVIEWS = 3;
 
     /** Une location qui occupe, ou a occupé, le véhicule. */
     private static final Set<ReservationStatus> OCCUPYING =
@@ -73,7 +74,9 @@ public class OwnerOverviewService {
             int vehicles,
             int availableVehicles,
             List<Movement> departures,
-            List<Movement> returns) {}
+            List<Movement> returns,
+            sn.parkimarket.review.application.ReviewService.Summary reviews,
+            List<sn.parkimarket.review.application.ReviewService.Item> recentReviews) {}
 
     private final ParkingAccess parkings;
     private final VehicleService vehicleService;
@@ -81,6 +84,7 @@ public class OwnerOverviewService {
     private final MaintenanceRepository maintenance;
     private final ParkingCollections collections;
     private final UserService users;
+    private final sn.parkimarket.review.application.ReviewService reviews;
     private final Clock clock;
 
     public Planning planning(UUID userId, UUID parkingId, LocalDate from, int days) {
@@ -155,7 +159,9 @@ public class OwnerOverviewService {
                 fleet.size(),
                 available(parkingId, ids),
                 departures,
-                returns);
+                returns,
+                reviews.summary(parkingId),
+                reviews.recent(userId, parkingId, RECENT_REVIEWS));
     }
 
     private record Revenue(long collected, long afterCommission) {}

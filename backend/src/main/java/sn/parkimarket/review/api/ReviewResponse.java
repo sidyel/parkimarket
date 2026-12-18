@@ -37,7 +37,7 @@ public record ReviewResponse(
 
         String hiddenReason) {
 
-    static ReviewResponse of(ReviewService.Item item) {
+    public static ReviewResponse of(ReviewService.Item item) {
         return new ReviewResponse(
                 item.id(),
                 item.parkingId(),
