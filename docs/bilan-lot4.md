@@ -123,14 +123,15 @@ Les quatre étapes partagent le module `sale`, la même migration de données et
   l'annulation des locations futures seulement s'il y en a (RG-32).
 - Désistement déclaré par l'établissement : motif facultatif.
 
-**Choix pris sans l'utilisateur (« À valider »)**
+**Choix pris sans l'utilisateur : validés par l'utilisateur le 18/12/2026 (4.3 à 4.11), sauf le choix 3, modifié**
 
 1. Acompte non payé en ligne parce que le paiement sécurisé est désactivé : le blocage commence tout de suite et
    l'acompte se règle au parking (rien n'est enregistré côté plateforme).
 2. Durée du blocage : réglage de l'établissement sinon `sales.hold_hours` (72 h), plafonnée à `sales.hold_max_hours`
    (168 h).
-3. Un acompte payé après l'expiration du délai de paiement est remboursé (pas de rétablissement du blocage : le
-   véhicule a pu être bloqué par un autre client).
+3. **Modifié par l'utilisateur (18/12/2026)** : un acompte payé après l'expiration du délai de paiement rétablit le
+   blocage si aucun autre client n'a bloqué le véhicule entre-temps ; sinon il est remboursé (`PurchaseIT.rg30_*`, un test
+   par cas).
 4. Désistement du client : acompte conservé sur-le-champ ; la commission de vente (taux figé, plafond RG-33) est
    prélevée sur l'acompte conservé, le reste est à reverser.
 5. Désistement déclaré par l'établissement : le client a 48 h pour contester (`sales.desist_contest_hours`) ; une
@@ -178,10 +179,7 @@ est ouverte, la décision d'argent reste à faire côté admin) ; pas de bon de 
 (4.6, voir « À faire ») ; `PaymentLedger` n'affiche pas encore les paiements de vente dans « Mes paiements » ;
 F-PRO-43 (vente hors plateforme) reste à faire.
 
-### Étapes 4.3 à 4.12 : à faire
-
-Reprise à la 4.3 (essais et offres), dans l'ordre du tableau. La 4.3 et la 4.4 ajoutent chacune leur
-`ContactUnlockSource` (essai confirmé, achat bloqué) : sans cela, l'option C ne s'ouvre que par la location.
+### Étapes 4.3 à 4.12 : faites (voir ci-dessous), complétées par la 4.13
 
 ## 4.7 à 4.9 : cas croisés, avis, signalements, favoris, pastille (18/12/2026)
 
@@ -207,8 +205,8 @@ Reprise à la 4.3 (essais et offres), dans l'ordre du tableau. La 4.3 et la 4.4 
 - **Preuves** : `ReviewIT` (6 tests : éligibilité, délai, modification 48 h, réponse, masquage et moyenne, accès) ; e2e
   `Vente` (avis 4/5, JSON-LD `AggregateRating`, réponse de l'établissement).
 - **Partiel** : les « avis récents » ne sont pas dans le tableau de bord F-PRO-60 ; l'établissement les voit sur sa page
-  `/espace/avis` (le dernier en premier). À valider.
-- **À valider** : un avis masqué reste visible de son auteur et de l'établissement, avec la mention « masqué ».
+  `/espace/avis` (le dernier en premier). Validé ; en plus, les trois derniers avis sont au tableau de bord (4.13).
+- **Validé** : un avis masqué reste visible de son auteur et de l'établissement, avec la mention « masqué ».
 
 ### 4.9 Signalements, favoris, pastille de messages (F-CLI-53, F-ADM-22, F-CLI-16, MKT-02)
 
@@ -247,7 +245,7 @@ Les deux étapes sont dans le même commit (les fichiers `fr.json`, le client d'
   message et un lien vers la liste ; aucune requête vers Geoapify n'est faite.
 - **Preuves** : `MapIT` (2 tests : sans clé rien n'est exposé ; avec clé, seuls les établissements validés qui ont une
   position) ; `map-page.spec.ts` ; e2e `Carte` (aucune requête `geoapify`).
-- **À valider** : la clé Geoapify est une clé de navigateur : elle est lue en base (réglage `map.api_key`) et envoyée au
+- **Validé** : la clé Geoapify est une clé de navigateur : elle est lue en base (réglage `map.api_key`) et envoyée au
   navigateur ; elle doit être limitée aux domaines du site chez Geoapify. Les points sont limités à 500.
 - **Partiel** : « Autour de moi » centre la carte sur la position ; il ne filtre pas encore la liste par distance.
 - **À tester à la main** : saisir une vraie clé dans `settings` (`map.api_key`), ouvrir `/carte`, vérifier les tuiles,
@@ -276,51 +274,103 @@ Les deux étapes sont dans le même commit (les fichiers `fr.json`, le client d'
 - **À tester à la main** : ouvrir `/feeds/meta-vehicles.xml` dans le navigateur ; archiver une annonce et voir « Plus
   disponible » ; cliquer « Contacter sur WhatsApp » après un blocage d'achat ; lire `/espace/visibilite`.
 
-## 4.12 Clôture du lot 4 : tableau de vérification (18/12/2026)
+## 4.13 Compléments demandés avant la validation (18/12/2026)
 
-« Fait » = le code existe et un test le prouve. « Partiel » = une partie manque ou n'a pas de preuve automatique.
-« Absent » = non construit. Le lot **n'est pas présenté comme terminé** : il reste des lignes « Partiel » et « Absent »,
-à reporter ou à compléter avec l'accord de l'utilisateur.
+Étape unique, plusieurs commits. Les choix « À valider » de 4.3 à 4.11 sont validés, sauf le choix 3 (rétablissement ou
+remboursement d'un acompte tardif), appliqué comme demandé.
+
+| # | Demande | Commit | Preuve |
+| --- | --- | --- | --- |
+| 0 | Acompte tardif : blocage rétabli si personne d'autre n'a bloqué le véhicule, sinon remboursement | `921ddd6` | `PurchaseIT.rg30_aDepositPaidAfterTheDelay*` (2 tests) |
+| 1 | Décision de l'admin sur un achat contesté (remise ou désistement) : libérer les fonds ou rembourser en tout ou en partie, motif obligatoire, journal d'audit, deux parties prévenues, alerte close. Réutilisable au lot 5 (`AlertDecision`) | `3f4ab02` | `PurchaseIT.fAdm_*` (5 tests), `alerts.spec.ts` |
+| 2 | Bon de vente PDF (OpenPDF) côté client et côté établissement ; achats dans « Mes paiements » (`kind` = VENTE) | `494328b` | `PurchaseIT.fCli34_*`, `fCli35_*`, `OwnerRoutesAccessIT` |
+| 3 | F-PRO-43 vente hors plateforme : annonces fermées, véhicule vendu, aucune commission, alerte `SALE_OFF_PLATFORM` après un essai ou une offre | `efa9aff` | `SoldElsewhereIT` (5 tests) |
+| 4 | « Signaler » sur un message reçu et un avis ; décisions « Classer », « Avertir » (texte de l'admin envoyé à la personne visée), « Suspendre » (décision enregistrée, puis fiche de la personne où la suspension existe) | `2984f77` | `ReportFavoriteIT.fAdm22_*`, `admin-reports.spec.ts`, `messages-view.spec.ts` |
+| 5 | Avis récents (3) et note moyenne au tableau de bord (F-PRO-60) | `268b86f` | `ReviewIT.fPro60_*` |
+| 6 | « Autour de moi » : la liste est triée par distance (`sort=DISTANCE&lat&lng`), distance affichée | `f06804d` | `DistanceSearchIT` (3 tests), `map-page.spec.ts` |
+| 7 | Tests manquants : `add_to_wishlist` et `generate_lead` avec `event_id`, message WhatsApp avec l'annonce, page `/espace/visibilite` | `15e83ee` | `tracking.spec.ts`, `PurchaseIT.mkt14_*`, `owner-visibility.spec.ts` |
+
+**Choix pris sans l'utilisateur (à valider)**
+
+1. Décision sur un achat contesté : `LIBERER` verse les fonds à l'établissement moins la commission (taux figé) ;
+   `REMBOURSER` rembourse le montant saisi (tout si vide, jamais plus que ce qui est bloqué) puis libère le reste. Pour
+   un désistement contesté, un remboursement total rend l'acompte (`REMBOURSE`), sinon il est conservé.
+2. « Suspendre » sur un signalement ne suspend pas seul : il enregistre la décision et ouvre la fiche de la personne,
+   où la suspension (avec motif) existe déjà (F-ADM-10). « Avertir » exige un texte. Sans personne identifiée (cible
+   disparue), seul « Classer » est possible.
+3. Signaler **une personne** : le client ne connaît jamais l'identifiant d'une autre personne (confidentialité). Le
+   signalement part donc d'un message reçu ; l'admin voit la personne visée (`subjectUserId`) et peut l'avertir ou la
+   suspendre. L'API accepte aussi la cible `UTILISATEUR` (testée).
+4. Vente hors plateforme : refusée (409) si un blocage d'achat est actif ou si le véhicule est déjà vendu ; la note est
+   facultative. L'alerte s'ouvre seulement si un essai ou une offre existe sur les annonces en cours du véhicule.
+5. `generate_lead` est maintenant relié à `Lead` chez Meta (MKT-11) : il manquait dans la table de correspondance, ce
+   que le nouveau test a révélé. Chaque événement porte un `event_id` (`lead-<identifiant>`, `wishlist-<annonce>`).
+6. Tri par distance : formule de haversine en SQL sur les coordonnées de l'établissement ; sans position, ou pour un
+   établissement sans coordonnées, il retombe sur « plus récentes ». Migration `V50` : colonne `reports.decision`.
+
+**Limites connues, à signaler**
+
+- **API Conversions côté serveur** : seul `Purchase` est envoyé par le serveur (MKT-10). `AddToWishlist` et `Lead` ne le
+  sont pas encore : le navigateur envoie bien un `event_id`, mais il n'y a pas de pendant serveur à dédupliquer. Le test
+  prouve le côté navigateur seulement ; l'envoi serveur reste à construire (à décider avec vous).
+- Test de la carte avec une vraie clé Geoapify : à faire à la main par vous (convenu).
+- Lecture des conversations par l'admin (F-ADM-41) : lot 5 (convenu).
+
+**À essayer à la main**
+
+1. Admin, « À traiter » : contester une remise (client), puis choisir « Rembourser » avec un montant partiel ; les deux
+   parties reçoivent la notification.
+2. « Mes achats » et « Ventes » : télécharger le bon de vente d'une vente conclue ; « Mes paiements » : l'acompte en
+   ligne apparaît avec un lien vers « Mes achats ».
+3. Fiche d'un véhicule en vente : « Déclarer vendu ailleurs » ; si un client avait demandé un essai, une alerte
+   apparaît chez l'admin.
+4. Signaler un message reçu, puis chez l'admin : « Avertir » (texte) et « Suspendre ».
+5. Tableau de bord de l'établissement : bloc « Avis récents ».
+6. Carte, « Autour de moi » : la liste des annonces sous la carte, du plus proche au plus lointain.
+
+## 4.12 Clôture du lot 4 : tableau de vérification (refait le 18/12/2026, après la 4.13)
+
+« Fait » = le code existe et un test le prouve. Le lot **n'est pas présenté comme validé** : il attend votre accord.
 
 ### Ligne du lot 4 (16.1)
 
 | Fonctionnalité ou règle | État | Preuve |
 | --- | --- | --- |
-| F-CLI-13 Carte, recherche autour de moi | **Partiel** : carte, points, message sans clé ; « Autour de moi » centre la carte sans filtrer la liste ; non vérifiée avec une vraie clé Geoapify | `MapIT`, `map-page.spec.ts`, e2e `Carte` |
+| F-CLI-13 Carte, recherche autour de moi | Fait ; seul le test avec une vraie clé Geoapify est reporté (vous le ferez à la main) | `MapIT`, `DistanceSearchIT`, `map-page.spec.ts`, e2e `Carte` |
 | F-CLI-16 Favoris | Fait | `ReportFavoriteIT.fCli16_*`, e2e `Favoris et signalements` |
 | F-CLI-30 Demande d'information | Fait | `MessagingIT`, e2e `Messagerie` |
 | F-CLI-31 Demande d'essai | Fait | `SaleIT.fCli31_*` |
 | F-CLI-32 Offre de prix | Fait | `SaleIT.fCli32_*` |
-| F-CLI-33 Réservation d'achat (72 h réglables, avec ou sans acompte) | Fait | `PurchaseIT.fCli33_*`, `rg30_*`, e2e `Vente` |
-| F-CLI-34 Finalisation : solde en ligne ou en espèces, remise | **Partiel** : le bon de vente PDF n'existe pas | `PurchaseIT.f_cli35_*`, `referenceSale*` ; PDF : aucun |
-| F-CLI-35 Mes achats : historique et documents | **Partiel** : l'historique existe, pas les documents ni le bon de vente ; les paiements de vente n'apparaissent pas dans « Mes paiements » (`PaymentLedger` ne lit que les locations) | `PurchaseIT`, e2e `Vente` |
+| F-CLI-33 Réservation d'achat (72 h réglables, avec ou sans acompte) | Fait (acompte tardif : blocage rétabli ou remboursement) | `PurchaseIT.fCli33_*`, `rg30_*`, e2e `Vente` |
+| F-CLI-34 Finalisation : solde en ligne ou en espèces, remise, bon de vente | Fait | `PurchaseIT.fCli34_*`, `referenceSale*` |
+| F-CLI-35 Mes achats : historique, documents, paiements | Fait | `PurchaseIT.fCli35_*`, e2e `Vente` |
 | F-CLI-51 Avis | Fait | `ReviewIT`, e2e `Vente` (avis 4/5) |
 | F-CLI-52 Messagerie | Fait | `MessagingIT`, `ContactMaskingTest`, `messages-view.spec.ts` |
-| F-CLI-53 Signalement : annonce, établissement (et avis, message, personne) | **Partiel** : l'API couvre les cinq cibles ; les écrans n'ont le bouton que sur l'annonce et l'établissement | `ReportFavoriteIT.fCli53_*`, e2e `Favoris et signalements` |
+| F-CLI-53 Signalement : annonce, établissement, avis, message, personne | Fait : boutons sur l'annonce, l'établissement, un avis et un message ; la personne est signalée via son message (voir choix 3) | `ReportFavoriteIT.fCli53_*`, `messages-view.spec.ts`, e2e `Favoris et signalements` |
 | F-PRO-04 Gestionnaires | Fait (validé en 4.1) | `ParkingManagerIT`, e2e `Gestionnaires` |
 | F-PRO-22 Location et vente à la fois | Fait | `PurchaseIT.fPro22_*`, `rg32_*` |
 | F-PRO-40 Essais et offres : accepter, refuser, proposer | Fait | `SaleIT.fPro40_*` |
 | F-PRO-41 Suivi des véhicules bloqués, acompte, date limite | Fait | `PurchaseIT`, e2e `Vente` |
 | F-PRO-42 Conclure une vente | Fait | `PurchaseIT.referenceSaleA_*`, `referenceSaleB_*`, `f_pro42_*` |
-| F-PRO-43 Vente hors plateforme | **Absent** | aucune |
-| F-PRO-60 Avis récents au tableau de bord | **Partiel** : les avis sont dans `/espace/avis`, pas dans le tableau de bord | `ReviewIT` |
+| F-PRO-43 Vente hors plateforme | Fait | `SoldElsewhereIT` |
+| F-PRO-60 Avis récents au tableau de bord | Fait | `ReviewIT.fPro60_*` |
 | F-ADM-21 Modération des avis | Fait | `ReviewIT` (masquage, motif, moyenne) |
-| F-ADM-22 Signalements : classer, avertir, suspendre | **Partiel** : l'administrateur traite avec une note ; les décisions « avertir » et « suspendre » ne sont pas des actions de l'écran (il utilise les écrans existants) | `ReportFavoriteIT.fCli53_aListingCanBeReportedOnceUntilTheAdminHandlesIt` |
+| F-ADM-22 Signalements : classer, avertir, suspendre | Fait | `ReportFavoriteIT.fAdm22_*`, `admin-reports.spec.ts` |
 | RG-30 Blocage d'achat (72 h, acompte) | Fait | `PurchaseIT.rg30_*` |
 | RG-31 Désistement : acompte conservé moins la commission | Fait | `PurchaseIT.rg31_*`, `referenceSaleA_*` |
 | RG-32 Vente conclue : véhicule vendu, annonces fermées, locations futures annulées après avertissement | Fait | `PurchaseIT.rg32_*` |
 | RG-33 Commission sur le prix final | Fait | `PurchaseIT.rg33_*`, `referenceSaleB_*` |
 | RG-40, RG-41 Avis | Fait | `ReviewIT` |
 | Cas croisés et fraude (8.5) : location en cours, alerte de prix | Fait | `PurchaseIT.fPro22_*`, `f_pro42_*` |
-| Cas croisés (8.5) : vente hors plateforme après un essai ou une offre | **Absent** (F-PRO-43 n'existe pas) | aucune |
-| Événements `add_to_wishlist` et `generate_lead` (MKT-02) | **Partiel** : envoyés, pas de test dédié | code : `favorite-button.ts`, `buy.ts` |
+| Cas croisés (8.5) : vente hors plateforme après un essai ou une offre | Fait | `SoldElsewhereIT.s8_5_*` |
+| Événements `add_to_wishlist` et `generate_lead` (MKT-02) avec `event_id` | **Partiel** : côté navigateur prouvé ; pas d'envoi serveur (voir limites) | `tracking.spec.ts` |
 | Pastille de messages non lus dans l'en-tête | Fait | `layout.spec.ts`, e2e `Messagerie` |
 | SEO-06 Annonce retirée : 90 jours puis 410 | Fait | `RemovedListingIT`, e2e `Annonce retirée` |
 | MKT-12 Flux catalogue Meta | Fait | `MetaFeedIT`, e2e `Annonce retirée` |
-| MKT-14 WhatsApp, option C | Fait (message prérempli avec l'annonce sans test d'intégration) | `PurchaseIT.fCli33_*`, `messages-view.spec.ts` |
-| SEO-23 Aide Google Business Profile | Fait (page statique, sans test dédié) | page `/espace/visibilite` |
+| MKT-14 WhatsApp, option C, message prérempli avec l'annonce | Fait | `PurchaseIT.fCli33_*`, `mkt14_*`, `messages-view.spec.ts` |
+| SEO-23 Aide Google Business Profile | Fait | `owner-visibility.spec.ts` |
 | Exemples 8.3 (location) et 16.4 (ventes de référence) | Fait, sans changement des montants attendus | `PricingServiceTest`, `PurchaseIT.referenceSale*`, e2e `Vente` |
-| Écran d'administration des litiges et contestations d'achat (SEC-10, 13.2 « décision rendue ») | **Absent** | aucune |
+| Décision de l'admin sur litiges et contestations d'achat (SEC-10, 13.2 « décision rendue ») | Fait ; l'écran complet des litiges de location reste au lot 5 | `PurchaseIT.fAdm_*`, `alerts.spec.ts` |
 
 ### Lignes de 13.2 concernées par le lot 4
 
@@ -329,7 +379,8 @@ Les deux étapes sont dans le même commit (les fichiers `fr.json`, le client d'
 | Demande d'essai, offre, contre-offre : client et parking, app et SMS | Fait | `SaleIT` (notifications), `NotificationIT` |
 | Blocage d'achat qui expire dans 12 h : client et parking | Fait | `PurchaseIT.s13_2_aHoldExpiringWithinTheReminderDelayIsAnnouncedOnlyOnce` |
 | Nouveau message : destinataire, app, SMS si non lu après 1 h | Fait | `MessagingIT.s13_2_*` |
-| Litige ouvert, décision rendue : les deux parties | **Partiel** : l'ouverture alerte l'administrateur ; la décision n'a pas d'écran | `PurchaseIT.f_cli35_aDisputeBlocksTheFundsAndAlertsTheAdmin` |
+| Litige ouvert, décision rendue : les deux parties | Fait (achats) : ouverture alerte l'admin, la décision prévient les deux parties | `PurchaseIT.f_cli35_aDisputeBlocksTheFundsAndAlertsTheAdmin`, `fAdm_*` |
+| Avertissement après signalement : la personne visée | Fait | `ReportFavoriteIT.fAdm22_aWarningReaches*` |
 
 ### Écarts de méthode à connaître
 

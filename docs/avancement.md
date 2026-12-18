@@ -106,3 +106,4 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 18/12/2026 · 4.7 à 4.9 : cas croisés (partiel), avis, signalements, favoris, pastille de messages (F-CLI-51, F-CLI-53, F-CLI-16, F-PRO-60, F-ADM-21, F-ADM-22, RG-40, RG-41) · `7f7aed8`
 - 18/12/2026 · 4.10 et 4.11 : carte Geoapify, annonce retirée 90 jours puis 410, flux Meta, WhatsApp option C, aide Google Business Profile (F-CLI-13, SEO-06, MKT-12, MKT-14, SEO-23) · voir le commit suivant
 - 18/12/2026 · 4.12 : tableau de clôture du lot 4 dans `docs/bilan-lot4.md` ; lot non validé
+- 18/12/2026 · 4.13 : décision admin sur achats contestés, bon de vente PDF, vente hors plateforme (F-PRO-43), signalements (avertir, suspendre), avis au tableau de bord, tri par distance, tests manquants ; tableau de clôture refait dans `docs/bilan-lot4.md` ; lot 4 non validé, en attente de votre accord
