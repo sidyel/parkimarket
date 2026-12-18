@@ -34,6 +34,58 @@ export class PublicSeoFilesService extends BaseService {
     }
 
     /**
+     * MKT-12 : flux catalogue des véhicules pour Meta
+     * @endpoint get /api/v1/public/feeds/meta-vehicles.xml
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getMetaFeed(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/xml;charset=UTF-8', context?: HttpContext, transferCache?: boolean}): Observable<string>;
+    public getMetaFeed(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/xml;charset=UTF-8', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
+    public getMetaFeed(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/xml;charset=UTF-8', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public getMetaFeed(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/xml;charset=UTF-8', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/xml;charset=UTF-8'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/public/feeds/meta-vehicles.xml`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<string>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * @endpoint get /api/v1/public/robots.txt
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

@@ -84,7 +84,8 @@ public class MessagingService {
     public record ConversationView(
             UUID id, UUID parkingId, String title, String preview, long unread, Instant lastMessageAt) {}
 
-    public record ThreadView(ConversationView conversation, boolean contactsHidden, List<MessageView> messages) {}
+    public record ThreadView(
+            ConversationView conversation, boolean contactsHidden, List<MessageView> messages, String whatsappUrl) {}
 
     public record ListView(long unread, List<ConversationView> items) {}
 
@@ -355,7 +356,32 @@ public class MessagingService {
                 .toList();
         Map<UUID, String> names =
                 viewer == Side.STAFF ? users.displayNames(List.of(conversation.getClientId())) : Map.of();
-        return new ThreadView(view(conversation, viewer, names), !unlocked, views);
+        return new ThreadView(
+                view(conversation, viewer, names),
+                !unlocked,
+                views,
+                viewer == Side.CLIENT && unlocked ? whatsapp(conversation, all, listingTitles) : null);
+    }
+
+    /**
+     * MKT-14, option C : le lien {@code wa.me} vers le numéro professionnel n'est donné qu'une fois les coordonnées
+     * débloquées (essai confirmé, achat bloqué ou location confirmée), avec la référence de l'annonce dans le message.
+     */
+    private String whatsapp(Conversation conversation, List<Message> all, Map<UUID, String> titles) {
+        String digits = parkings.phoneOf(conversation.getParkingId()).replaceAll("\\D", "");
+        if (digits.isEmpty()) {
+            return null;
+        }
+        UUID listingId = all.stream()
+                .map(Message::getListingId)
+                .filter(java.util.Objects::nonNull)
+                .reduce((first, second) -> second)
+                .orElse(null);
+        String message = listingId == null
+                ? text("messaging.whatsapp.generic")
+                : text("messaging.whatsapp.listing", titles.get(listingId), listings.pathOf(listingId));
+        return "https://wa.me/" + digits + "?text="
+                + java.net.URLEncoder.encode(message, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     private AttachmentFile attachment(Conversation conversation, UUID messageId) {

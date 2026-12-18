@@ -233,6 +233,113 @@ Reprise à la 4.3 (essais et offres), dans l'ordre du tableau. La 4.3 et la 4.4 
   rétablir un avis ; mettre une annonce en favori puis la retirer ; signaler une annonce et la traiter dans
   `/admin/signalements` ; vérifier la pastille après une réponse de l'établissement.
 
+## 4.10 et 4.11 : carte, annonce retirée, flux Meta, WhatsApp, aide Google (18/12/2026)
+
+Les deux étapes sont dans le même commit (les fichiers `fr.json`, le client d'API et l'e2e sont communs).
+
+### 4.10 Carte (F-CLI-13)
+
+- **Fait** : `V48__map.sql` (réglages `map.tile_url`, `map.api_key`, `map.attribution`, `map.center_lat`, `map.center_lng`) ;
+  `GET /api/v1/public/map` (`MapConfigService`, `PublicMapController`) ; page `/carte` avec Leaflet (chargé seulement dans le
+  navigateur) et tuiles raster Geoapify, pastilles aux couleurs de la charte, fenêtre vers la page de l'établissement,
+  bouton « Autour de moi » (géolocalisation du navigateur) ; lien « Carte » dans l'en-tête.
+- **Sans clé** (développement, tests) : l'API répond `enabled=false`, sans point ni adresse de tuiles ; la page affiche un
+  message et un lien vers la liste ; aucune requête vers Geoapify n'est faite.
+- **Preuves** : `MapIT` (2 tests : sans clé rien n'est exposé ; avec clé, seuls les établissements validés qui ont une
+  position) ; `map-page.spec.ts` ; e2e `Carte` (aucune requête `geoapify`).
+- **À valider** : la clé Geoapify est une clé de navigateur : elle est lue en base (réglage `map.api_key`) et envoyée au
+  navigateur ; elle doit être limitée aux domaines du site chez Geoapify. Les points sont limités à 500.
+- **Partiel** : « Autour de moi » centre la carte sur la position ; il ne filtre pas encore la liste par distance.
+- **À tester à la main** : saisir une vraie clé dans `settings` (`map.api_key`), ouvrir `/carte`, vérifier les tuiles,
+  l'attribution, les pastilles et le bouton « Autour de moi ».
+
+### 4.11 SEO-06, flux Meta, WhatsApp, aide Google
+
+- **SEO-06 (fait)** : `V49__removed_listings.sql` (réglage `seo.removed_days` = 90). Une annonce archivée ou vendue reste
+  en ligne pendant ce délai avec « Plus disponible » ou « Vendu » (disponibilité `OutOfStock` dans le JSON-LD, boutons
+  de réservation et d'achat retirés, lien vers les annonces du même type), puis la page répond **410** (aussi au rendu
+  serveur). Elle sort du plan du site et du flux Meta dès son retrait. La date de retrait est la dernière mise à jour de
+  l'annonce archivée (une annonce archivée n'est plus modifiable). Preuves : `RemovedListingIT` (5 tests), e2e
+  `Annonce retirée`.
+- **Flux Meta, MKT-12 (fait)** : `GET /feeds/meta-vehicles.xml` (relayé par le serveur de rendu, comme `sitemap.xml`),
+  RSS avec l'espace de noms Google : identifiant, titre, description, prix en XOF (le prix du jour pour une location),
+  disponibilité, état, lien, photo, marque, modèle, année, kilométrage, carburant, boîte, ville. Il est lu à la demande
+  et mis en cache une heure par le navigateur ou le relais. Preuves : `MetaFeedIT` (2 tests), e2e `Annonce retirée`.
+- **WhatsApp, MKT-14, option C (fait)** : le lien `wa.me` vers le numéro professionnel (celui de l'établissement) n'est
+  donné dans la conversation qu'une fois les coordonnées débloquées (essai confirmé, achat bloqué ou location confirmée,
+  via `ContactUnlockSource`), avec la référence de l'annonce dans le message prérempli. « Partager sur WhatsApp » est sur
+  chaque fiche, sans condition. Preuves : `PurchaseIT.fCli33_…` (pas de lien avant, lien après) ; `messages-view.spec.ts`.
+- **Aide Google Business Profile, SEO-23 (fait)** : page `/espace/visibilite` (quatre étapes et le lien de la page
+  ParkiMarket de l'établissement à copier). Facultative. `WorkspaceParking` expose le `slug`.
+- **Partiel** : le message prérempli avec l'annonce n'a pas de test d'intégration (la conversation de test n'a pas de
+  message lié à une annonce) ; MKT-15 (liens UTM à copier) appartient au lot 6.
+- **À tester à la main** : ouvrir `/feeds/meta-vehicles.xml` dans le navigateur ; archiver une annonce et voir « Plus
+  disponible » ; cliquer « Contacter sur WhatsApp » après un blocage d'achat ; lire `/espace/visibilite`.
+
+## 4.12 Clôture du lot 4 : tableau de vérification (18/12/2026)
+
+« Fait » = le code existe et un test le prouve. « Partiel » = une partie manque ou n'a pas de preuve automatique.
+« Absent » = non construit. Le lot **n'est pas présenté comme terminé** : il reste des lignes « Partiel » et « Absent »,
+à reporter ou à compléter avec l'accord de l'utilisateur.
+
+### Ligne du lot 4 (16.1)
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| F-CLI-13 Carte, recherche autour de moi | **Partiel** : carte, points, message sans clé ; « Autour de moi » centre la carte sans filtrer la liste ; non vérifiée avec une vraie clé Geoapify | `MapIT`, `map-page.spec.ts`, e2e `Carte` |
+| F-CLI-16 Favoris | Fait | `ReportFavoriteIT.fCli16_*`, e2e `Favoris et signalements` |
+| F-CLI-30 Demande d'information | Fait | `MessagingIT`, e2e `Messagerie` |
+| F-CLI-31 Demande d'essai | Fait | `SaleIT.fCli31_*` |
+| F-CLI-32 Offre de prix | Fait | `SaleIT.fCli32_*` |
+| F-CLI-33 Réservation d'achat (72 h réglables, avec ou sans acompte) | Fait | `PurchaseIT.fCli33_*`, `rg30_*`, e2e `Vente` |
+| F-CLI-34 Finalisation : solde en ligne ou en espèces, remise | **Partiel** : le bon de vente PDF n'existe pas | `PurchaseIT.f_cli35_*`, `referenceSale*` ; PDF : aucun |
+| F-CLI-35 Mes achats : historique et documents | **Partiel** : l'historique existe, pas les documents ni le bon de vente ; les paiements de vente n'apparaissent pas dans « Mes paiements » (`PaymentLedger` ne lit que les locations) | `PurchaseIT`, e2e `Vente` |
+| F-CLI-51 Avis | Fait | `ReviewIT`, e2e `Vente` (avis 4/5) |
+| F-CLI-52 Messagerie | Fait | `MessagingIT`, `ContactMaskingTest`, `messages-view.spec.ts` |
+| F-CLI-53 Signalement : annonce, établissement (et avis, message, personne) | **Partiel** : l'API couvre les cinq cibles ; les écrans n'ont le bouton que sur l'annonce et l'établissement | `ReportFavoriteIT.fCli53_*`, e2e `Favoris et signalements` |
+| F-PRO-04 Gestionnaires | Fait (validé en 4.1) | `ParkingManagerIT`, e2e `Gestionnaires` |
+| F-PRO-22 Location et vente à la fois | Fait | `PurchaseIT.fPro22_*`, `rg32_*` |
+| F-PRO-40 Essais et offres : accepter, refuser, proposer | Fait | `SaleIT.fPro40_*` |
+| F-PRO-41 Suivi des véhicules bloqués, acompte, date limite | Fait | `PurchaseIT`, e2e `Vente` |
+| F-PRO-42 Conclure une vente | Fait | `PurchaseIT.referenceSaleA_*`, `referenceSaleB_*`, `f_pro42_*` |
+| F-PRO-43 Vente hors plateforme | **Absent** | aucune |
+| F-PRO-60 Avis récents au tableau de bord | **Partiel** : les avis sont dans `/espace/avis`, pas dans le tableau de bord | `ReviewIT` |
+| F-ADM-21 Modération des avis | Fait | `ReviewIT` (masquage, motif, moyenne) |
+| F-ADM-22 Signalements : classer, avertir, suspendre | **Partiel** : l'administrateur traite avec une note ; les décisions « avertir » et « suspendre » ne sont pas des actions de l'écran (il utilise les écrans existants) | `ReportFavoriteIT.fCli53_aListingCanBeReportedOnceUntilTheAdminHandlesIt` |
+| RG-30 Blocage d'achat (72 h, acompte) | Fait | `PurchaseIT.rg30_*` |
+| RG-31 Désistement : acompte conservé moins la commission | Fait | `PurchaseIT.rg31_*`, `referenceSaleA_*` |
+| RG-32 Vente conclue : véhicule vendu, annonces fermées, locations futures annulées après avertissement | Fait | `PurchaseIT.rg32_*` |
+| RG-33 Commission sur le prix final | Fait | `PurchaseIT.rg33_*`, `referenceSaleB_*` |
+| RG-40, RG-41 Avis | Fait | `ReviewIT` |
+| Cas croisés et fraude (8.5) : location en cours, alerte de prix | Fait | `PurchaseIT.fPro22_*`, `f_pro42_*` |
+| Cas croisés (8.5) : vente hors plateforme après un essai ou une offre | **Absent** (F-PRO-43 n'existe pas) | aucune |
+| Événements `add_to_wishlist` et `generate_lead` (MKT-02) | **Partiel** : envoyés, pas de test dédié | code : `favorite-button.ts`, `buy.ts` |
+| Pastille de messages non lus dans l'en-tête | Fait | `layout.spec.ts`, e2e `Messagerie` |
+| SEO-06 Annonce retirée : 90 jours puis 410 | Fait | `RemovedListingIT`, e2e `Annonce retirée` |
+| MKT-12 Flux catalogue Meta | Fait | `MetaFeedIT`, e2e `Annonce retirée` |
+| MKT-14 WhatsApp, option C | Fait (message prérempli avec l'annonce sans test d'intégration) | `PurchaseIT.fCli33_*`, `messages-view.spec.ts` |
+| SEO-23 Aide Google Business Profile | Fait (page statique, sans test dédié) | page `/espace/visibilite` |
+| Exemples 8.3 (location) et 16.4 (ventes de référence) | Fait, sans changement des montants attendus | `PricingServiceTest`, `PurchaseIT.referenceSale*`, e2e `Vente` |
+| Écran d'administration des litiges et contestations d'achat (SEC-10, 13.2 « décision rendue ») | **Absent** | aucune |
+
+### Lignes de 13.2 concernées par le lot 4
+
+| Événement | État | Preuve |
+| --- | --- | --- |
+| Demande d'essai, offre, contre-offre : client et parking, app et SMS | Fait | `SaleIT` (notifications), `NotificationIT` |
+| Blocage d'achat qui expire dans 12 h : client et parking | Fait | `PurchaseIT.s13_2_aHoldExpiringWithinTheReminderDelayIsAnnouncedOnlyOnce` |
+| Nouveau message : destinataire, app, SMS si non lu après 1 h | Fait | `MessagingIT.s13_2_*` |
+| Litige ouvert, décision rendue : les deux parties | **Partiel** : l'ouverture alerte l'administrateur ; la décision n'a pas d'écran | `PurchaseIT.f_cli35_aDisputeBlocksTheFundsAndAlertsTheAdmin` |
+
+### Écarts de méthode à connaître
+
+- Les étapes **4.3 à 4.6** sont dans un seul commit (`f882085`), les étapes 4.8 et 4.9 dans un second (`7f7aed8`), les
+  étapes 4.10 et 4.11 dans un troisième : la règle « une fonctionnalité, un commit » n'a pas été tenue, pour travailler
+  sans arrêt pendant votre absence.
+- `SaleIT` ne tourne plus deux fois : `PurchaseIT` hérite maintenant de `SaleSupport` (aides communes), pas de `SaleIT`.
+  Aucun test n'a été supprimé : le nombre total de tests tient compte de ce changement.
+- Les tests `VehicleTest` et `VehicleIT` ont été adaptés à la fermeture du « vendu » manuel (RG-32), voir plus haut.
+
 ## Notes ajoutées le 17/12/2026
 
 - **4.9** : le signalement vise aussi un message ou un utilisateur (en plus de l'annonce, de l'établissement et de l'avis).

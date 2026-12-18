@@ -18,5 +18,9 @@ export interface ConversationThread {
      */
     contactsHidden: boolean;
     messages: Array<ChatMessage>;
+    /**
+     * Lien wa.me vers l\'établissement ; absent tant que les coordonnées sont masquées
+     */
+    whatsappUrl?: string;
 }
 

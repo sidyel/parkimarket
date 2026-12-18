@@ -28,6 +28,12 @@ public record PublicListingResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ImageSet> photos,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Car vehicle,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) PublicParkingResponse parking,
+
+        @Schema(
+                requiredMode = Schema.RequiredMode.REQUIRED,
+                description = "AVAILABLE, REMOVED (plus disponible) ou SOLD (vendu)")
+        String availability,
+
         Instant publishedAt) {
 
     @Schema(name = "PublicVehicle")
@@ -89,6 +95,7 @@ public record PublicListingResponse(
                         fiche.equipments(),
                         view.vehicle().verified()),
                 PublicParkingResponse.of(fiche.parking(), images),
+                fiche.availability().name(),
                 listing.getPublishedAt());
     }
 

@@ -63,8 +63,12 @@ export class ListingPage {
             }
           }),
           map((listing): State => ({ listing, missing: false })),
-          catchError(() => {
-            this.status.notFound();
+          catchError((failure) => {
+            if (failure?.status === 410) {
+              this.status.gone();
+            } else {
+              this.status.notFound();
+            }
             return of<State>({ listing: null, missing: true });
           }),
           startWith<State>({ listing: null, missing: false }),
@@ -87,6 +91,12 @@ export class ListingPage {
     return path.slice(path.lastIndexOf('-') + 1);
   });
   protected readonly showPlan = signal(false);
+
+  /** MKT-14 : partage de l'annonce par WhatsApp, avec son adresse publique. */
+  protected shareOnWhatsapp(path: string, title: string): void {
+    const text = `${title} ${window.location.origin}${path}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  }
 
   /** SEO-01, SEO-03, 15.2 : titre, description, partage et fiche `Car` avec son offre. */
   private describe(listing: PublicListing): void {
@@ -131,7 +141,10 @@ export class ListingPage {
                   '@type': 'Offer',
                   price,
                   priceCurrency: 'XOF',
-                  availability: 'https://schema.org/InStock',
+                  availability:
+                    listing.availability === 'AVAILABLE'
+                      ? 'https://schema.org/InStock'
+                      : 'https://schema.org/OutOfStock',
                   itemCondition:
                     listing.sale?.condition === 'NEUF'
                       ? 'https://schema.org/NewCondition'

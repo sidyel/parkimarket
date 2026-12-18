@@ -65,6 +65,13 @@ public class ListingSearchRepository {
     /** @param slug adresse, ou titre pour une annonce (le code court la complète) */
     public record SitemapRow(String type, String slug, String code, java.time.Instant updatedAt) {}
 
+    /** MKT-12 : les annonces visibles, les plus récentes d'abord. */
+    public List<java.util.UUID> visibleIds() {
+        return jdbc.sql("SELECT s.id FROM listing_search s JOIN listings l ON l.id = s.id ORDER BY l.updated_at DESC")
+                .query(java.util.UUID.class)
+                .list();
+    }
+
     public List<SitemapRow> sitemapListings() {
         return jdbc.sql("""
                         SELECT s.type, s.title AS slug, s.short_code AS code, l.updated_at

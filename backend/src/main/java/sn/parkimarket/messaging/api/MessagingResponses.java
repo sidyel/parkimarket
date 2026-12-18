@@ -135,13 +135,17 @@ final class MessagingResponses {
             boolean contactsHidden,
 
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-            List<Message> messages) {
+            List<Message> messages,
+
+            @Schema(description = "Lien wa.me vers l'établissement ; absent tant que les coordonnées sont masquées")
+            String whatsappUrl) {
 
         static Thread of(MessagingService.ThreadView view) {
             return new Thread(
                     Conversation.of(view.conversation()),
                     view.contactsHidden(),
-                    view.messages().stream().map(Message::of).toList());
+                    view.messages().stream().map(Message::of).toList(),
+                    view.whatsappUrl());
         }
     }
 

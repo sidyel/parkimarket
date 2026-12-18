@@ -51,7 +51,7 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
   }
 
   it('masque les liens des modules désactivés au lancement', async () => {
-    expect(await texts(Header, 'nav a')).toEqual(['Louer', 'Acheter']);
+    expect(await texts(Header, 'nav a')).toEqual(['Louer', 'Acheter', 'Carte']);
 
     const footer = await texts(Footer, 'a');
     expect(footer).toEqual(['Louer un véhicule', 'Acheter un véhicule', 'Ouvrir mon espace']);
@@ -81,7 +81,7 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
   it('ne montre jamais un lien sans page, même si son module est activé', async () => {
     features.set({ ...LAUNCH_FEATURES, imports: true, tenders: true });
 
-    expect(await texts(Header, 'nav a')).toEqual(['Louer', 'Acheter']);
+    expect(await texts(Header, 'nav a')).toEqual(['Louer', 'Acheter', 'Carte']);
     expect(await texts(Header, '.header__actions a')).toEqual([
       'Se connecter',
       'Publier mon véhicule',

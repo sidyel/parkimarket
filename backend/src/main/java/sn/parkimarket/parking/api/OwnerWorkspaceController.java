@@ -34,6 +34,11 @@ public class OwnerWorkspaceController {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
             String name,
 
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "Adresse publique : /etablissement/{slug}")
+            String slug,
+
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
             ParkingStatus status,
 
@@ -46,7 +51,8 @@ public class OwnerWorkspaceController {
     @Operation(operationId = "listWorkspaceParkings")
     public List<Response> list() {
         return access.workspace(CurrentUser.id().orElseThrow()).stream()
-                .map(item -> new Response(item.id(), item.name(), item.status(), item.statusReason(), item.owner()))
+                .map(item -> new Response(
+                        item.id(), item.name(), item.slug(), item.status(), item.statusReason(), item.owner()))
                 .toList();
     }
 }

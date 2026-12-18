@@ -110,6 +110,14 @@ class PurchaseIT extends SaleSupport {
                         .get("contactsHidden")
                         .asBoolean())
                 .isTrue();
+        // MKT-14, option C : pas de lien WhatsApp tant que les coordonnées sont masquées.
+        assertThat(getJson("/api/v1/me/conversations/" + conversation, token(CLIENT))
+                                .path("whatsappUrl")
+                                .isMissingNode()
+                        || getJson("/api/v1/me/conversations/" + conversation, token(CLIENT))
+                                .get("whatsappUrl")
+                                .isNull())
+                .isTrue();
 
         webhook(gateway.succeed(providerRef(payPurchase(token(CLIENT), id, "cle-bloc-1"))));
 
@@ -121,6 +129,11 @@ class PurchaseIT extends SaleSupport {
                         .get("contactsHidden")
                         .asBoolean())
                 .isFalse();
+        // MKT-14 : le lien wa.me vers le numéro professionnel apparaît une fois les coordonnées débloquées.
+        String whatsapp = getJson("/api/v1/me/conversations/" + conversation, token(CLIENT))
+                .get("whatsappUrl")
+                .asString();
+        assertThat(whatsapp).startsWith("https://wa.me/").contains("?text=");
     }
 
     @Test
@@ -147,6 +160,18 @@ class PurchaseIT extends SaleSupport {
                 .isEqualTo("REMBOURSES");
         // Le véhicule est libre : un autre client peut le bloquer.
         assertThat(block(token(OTHER_OWNER), true, 201)).isNotBlank();
+    }
+
+    @Test
+    void s13_2_aHoldExpiringWithinTheReminderDelayIsAnnouncedOnlyOnce() throws Exception {
+        blockedWithDeposit();
+        assertThat(purchases.remind()).isZero();
+        jdbc.sql("UPDATE purchase_holds SET expires_at = now() + interval '6 hours'")
+                .update();
+        assertThat(purchases.remind()).isEqualTo(1);
+        assertThat(purchases.remind()).isZero();
+        assertThat(count("SELECT count(*) FROM notifications WHERE type = 'SALE_HOLD_REMINDER'"))
+                .isGreaterThanOrEqualTo(2);
     }
 
     @Test

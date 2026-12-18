@@ -38,4 +38,13 @@ public interface ParkingRepository extends JpaRepository<Parking, UUID> {
             value = "select count(*) from parkings where status = 'VALIDE' and deleted_at is null",
             nativeQuery = true)
     long countActive();
+
+    /** F-CLI-13 : les établissements validés qui ont une position. */
+    @Query("""
+            SELECT p FROM Parking p
+            WHERE p.deletedAt IS NULL AND p.status = sn.parkimarket.parking.domain.ParkingStatus.VALIDE
+              AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL
+            ORDER BY p.name
+            """)
+    java.util.List<Parking> findOnMap(Pageable page);
 }

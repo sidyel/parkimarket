@@ -29,6 +29,10 @@ export const ownerRoutes: Routes = [
     loadComponent: () => import('./owner-sales').then((m) => m.OwnerSales),
   },
   {
+    path: 'visibilite',
+    loadComponent: () => import('./owner-visibility').then((m) => m.OwnerVisibility),
+  },
+  {
     path: 'messages',
     loadComponent: () => import('./owner-messages').then((m) => m.OwnerMessages),
   },

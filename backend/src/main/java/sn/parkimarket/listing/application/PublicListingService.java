@@ -1,16 +1,24 @@
 package sn.parkimarket.listing.application;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.admin.application.ReferentialService;
+import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.admin.domain.ReferentialType;
+import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.listing.application.ListingViews.View;
 import sn.parkimarket.listing.domain.Listing;
+import sn.parkimarket.listing.domain.ListingStatus;
 import sn.parkimarket.listing.infrastructure.ListingRepository;
 import sn.parkimarket.parking.application.PublicParkingService;
+import sn.parkimarket.vehicle.domain.VehicleStatus;
 
 /** Consultation publique : seules les annonces visibles existent (RG-04). */
 @Service
@@ -23,6 +31,8 @@ public class PublicListingService {
     private final PublicParkingService parkings;
     private final RentalPolicyService policies;
     private final ReferentialService referentials;
+    private final SettingService settings;
+    private final Clock clock;
 
     public record Fiche(
             View view,
@@ -30,7 +40,15 @@ public class PublicListingService {
             RentalPolicyService.Terms conditions,
             String categoryName,
             String categorySlug,
-            List<String> equipments) {}
+            List<String> equipments,
+            Availability availability) {}
+
+    /** SEO-06 : une annonce retirée reste consultable un temps, avec « Plus disponible » ou « Vendu ». */
+    public enum Availability {
+        AVAILABLE,
+        REMOVED,
+        SOLD
+    }
 
     /** Annonce citée par un message (F-CLI-52) : son établissement et son titre. */
     public record Context(UUID id, UUID parkingId, String title) {}
@@ -99,13 +117,30 @@ public class PublicListingService {
 
     /** Le code court identifie l'annonce même si son titre, donc son adresse, a changé (SEO-02). */
     public Fiche byCode(String code) {
-        return fiche(listings.findByShortCodeAndDeletedAtIsNull(code).orElseThrow(ListingErrors::notFound));
+        Listing listing = listings.findByShortCodeAndDeletedAtIsNull(code).orElseThrow(ListingErrors::notFound);
+        if (listings.isVisible(listing.getId())) {
+            return fiche(listing, Availability.AVAILABLE);
+        }
+        // SEO-06 : seule une annonce fermée par son établissement ou par une vente est conservée, 90 jours.
+        if (listing.getStatus() != ListingStatus.ARCHIVEE) {
+            throw ListingErrors.notFound();
+        }
+        Instant retiredAt = listing.getUpdatedAt();
+        if (retiredAt.plus(Duration.ofDays(settings.getInt("seo.removed_days"))).isBefore(clock.instant())) {
+            throw new ApiException(HttpStatus.GONE, ListingErrors.GONE, "Cette annonce n'existe plus.");
+        }
+        boolean sold = views.of(listing).vehicle().vehicle().getStatus() == VehicleStatus.VENDU;
+        return fiche(listing, sold ? Availability.SOLD : Availability.REMOVED);
     }
 
     private Fiche fiche(Listing listing) {
         if (!listings.isVisible(listing.getId())) {
             throw ListingErrors.notFound();
         }
+        return fiche(listing, Availability.AVAILABLE);
+    }
+
+    private Fiche fiche(Listing listing, Availability availability) {
         View view = views.of(listing);
         var vehicle = view.vehicle().vehicle();
         UUID categoryId = vehicle.getCategoryId() != null
@@ -129,6 +164,7 @@ public class PublicListingService {
                 referentials.list(ReferentialType.EQUIPMENTS, null).stream()
                         .filter(item -> vehicle.getEquipmentIds().contains(item.getId()))
                         .map(item -> item.getName())
-                        .toList());
+                        .toList(),
+                availability);
     }
 }

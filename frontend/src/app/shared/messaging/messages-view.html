@@ -42,6 +42,19 @@
             {{ 'messages.contactsHidden' | translate }}
           </p>
         }
+        <!-- MKT-14 : le lien WhatsApp n'existe qu'une fois les coordonnées débloquées. -->
+        @if (current.whatsappUrl; as whatsapp) {
+          <a
+            pmButton
+            variant="secondary"
+            [href]="whatsapp"
+            target="_blank"
+            rel="noopener"
+            data-whatsapp
+          >
+            {{ 'messages.whatsapp' | translate }}
+          </a>
+        }
 
         <ol class="msg__list" aria-live="polite">
           @for (message of current.messages; track message.id) {

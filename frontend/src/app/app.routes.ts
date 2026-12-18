@@ -12,6 +12,7 @@ function searchRoutes(base: string, type: 'LOCATION' | 'VENTE', category?: strin
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./public/home/home').then((m) => m.Home) },
+  { path: 'carte', loadComponent: () => import('./public/map/map-page').then((m) => m.MapPage) },
   {
     path: 'connexion',
     canActivate: [guestGuard],

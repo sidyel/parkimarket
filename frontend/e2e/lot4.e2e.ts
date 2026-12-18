@@ -382,3 +382,53 @@ test.describe('Vente (F-CLI-33 à F-CLI-35, F-PRO-41, F-PRO-42, RG-30 à RG-33)'
     await context.close();
   });
 });
+
+test.describe('Carte (F-CLI-13)', () => {
+  test('sans clé de carte, un message remplace la carte et aucune tuile n’est demandée', async ({
+    page,
+  }) => {
+    const tiles: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('geoapify')) {
+        tiles.push(request.url());
+      }
+    });
+    await page.goto('/carte');
+    await expect(page.locator('[data-map-off]')).toBeVisible();
+    expect(tiles).toEqual([]);
+  });
+});
+
+test.describe('Annonce retirée (SEO-06) et flux Meta (MKT-12)', () => {
+  test('la page reste en ligne avec « Plus disponible », puis répond 410 ; le flux Meta suit', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const stamp = Date.now().toString().slice(-6);
+    const owner = `773${stamp}`;
+    const name = `Parc retrait ${stamp}`;
+    const code = `r${stamp}`;
+    await register(page, 'Fatou', owner);
+    giveValidatedParking(`+221${owner}`, name);
+    givePublishedSale(name, `Seat Ibiza ${stamp}`, code);
+    const url = `/vehicule/seat-ibiza-${stamp}-${code}`;
+
+    const feed = await page.request.get('/feeds/meta-vehicles.xml');
+    expect(feed.status()).toBe(200);
+    expect(await feed.text()).toContain(`<g:id>${code}</g:id>`);
+
+    scalar(`UPDATE listings SET status = 'ARCHIVEE' WHERE short_code = '${code}'`);
+    expect((await page.request.get(url)).status()).toBe(200);
+    await page.goto(url);
+    await expect(page.locator('[data-unavailable]')).toContainText('Plus disponible');
+    await expect(page.locator('[data-favorite]')).toHaveCount(1);
+    expect(await (await page.request.get('/feeds/meta-vehicles.xml')).text()).not.toContain(
+      `<g:id>${code}</g:id>`,
+    );
+
+    scalar(
+      `UPDATE listings SET updated_at = now() - interval '91 days' WHERE short_code = '${code}'`,
+    );
+    expect((await page.request.get(url)).status()).toBe(410);
+  });
+});

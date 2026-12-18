@@ -43,6 +43,21 @@ public class PublicParkingService {
             List<ServiceType> services,
             List<String> photoIds) {}
 
+    /** F-CLI-13 : un point de la carte. */
+    public record MapPoint(String slug, String name, double latitude, double longitude, String address) {}
+
+    @Transactional(readOnly = true)
+    public List<MapPoint> onMap() {
+        return parkings.findOnMap(org.springframework.data.domain.PageRequest.of(0, 500)).stream()
+                .map(parking -> new MapPoint(
+                        parking.getSlug(),
+                        parking.getName(),
+                        parking.getLatitude().doubleValue(),
+                        parking.getLongitude().doubleValue(),
+                        parking.getAddress()))
+                .toList();
+    }
+
     public Page bySlug(String slug) {
         return parkings.findBySlugAndDeletedAtIsNull(slug)
                 .filter(this::visible)

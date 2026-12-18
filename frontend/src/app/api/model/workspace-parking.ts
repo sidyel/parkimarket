@@ -12,6 +12,10 @@
 export interface WorkspaceParking { 
     id: string;
     name: string;
+    /**
+     * Adresse publique : /etablissement/{slug}
+     */
+    slug: string;
     status: WorkspaceParkingStatusEnum;
     statusReason?: string;
     /**

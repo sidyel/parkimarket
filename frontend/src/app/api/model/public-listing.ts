@@ -30,6 +30,10 @@ export interface PublicListing {
     photos: Array<ImageSet>;
     vehicle: PublicVehicle;
     parking: PublicParking;
+    /**
+     * AVAILABLE, REMOVED (plus disponible) ou SOLD (vendu)
+     */
+    availability: string;
     publishedAt?: string;
 }
 export enum PublicListingTypeEnum {

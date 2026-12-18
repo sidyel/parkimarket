@@ -21,6 +21,7 @@ const LINKS: readonly SiteLink[] = [
   { label: 'header.rent', path: '/location-voiture' },
   { label: 'header.buy', path: '/voiture-a-vendre' },
   { label: 'header.import', path: '/', feature: 'imports', soon: true },
+  { label: 'header.map', path: '/carte' },
   { label: 'header.spots', path: '/', soon: true },
   { label: 'header.tenders', path: '/', feature: 'tenders', soon: true },
 ];

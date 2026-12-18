@@ -28,6 +28,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'mes-favoris', renderMode: RenderMode.Client },
   { path: 'espace/ventes', renderMode: RenderMode.Client },
   { path: 'espace/avis', renderMode: RenderMode.Client },
+  { path: 'espace/visibilite', renderMode: RenderMode.Client },
   { path: 'mes-messages', renderMode: RenderMode.Client },
   { path: 'mes-messages/nouveau', renderMode: RenderMode.Client },
   { path: 'mes-messages/:id', renderMode: RenderMode.Client },
@@ -46,5 +47,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'inscription', renderMode: RenderMode.Client },
   { path: 'verification', renderMode: RenderMode.Client },
   // Rendu à la demande : les drapeaux de fonctionnalités changent sans redéploiement (9.7).
+  { path: 'carte', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server },
 ];

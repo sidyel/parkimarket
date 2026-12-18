@@ -12,7 +12,8 @@
     "signIn": "Se connecter",
     "publish": "Publier mon véhicule",
     "signOut": "Se déconnecter",
-    "admin": "Administration"
+    "admin": "Administration",
+    "map": "Carte"
   },
   "footer": {
     "tagline": "Véhicules et parkings de confiance au Sénégal.",
@@ -634,7 +635,17 @@
       "dashboard": "Tableau de bord",
       "messages": "Messages",
       "sales": "Ventes",
-      "reviews": "Avis"
+      "reviews": "Avis",
+      "visibility": "Visibilité"
+    },
+    "visibility": {
+      "title": "Être trouvé sur Google",
+      "intro": "Une fiche Google Business Profile aide vos clients à vous trouver sur Google et Google Maps. C’est gratuit et facultatif.",
+      "step1": "Rendez-vous sur business.google.com et créez la fiche de votre établissement (nom, adresse, téléphone, horaires).",
+      "step2": "Choisissez la catégorie qui vous correspond, par exemple « Agence de location de voitures » ou « Concessionnaire automobile ».",
+      "step3": "Dans le champ « Site Web », collez le lien de votre page ParkiMarket ci-dessous.",
+      "step4": "Validez votre fiche avec le code reçu par courrier, appel ou SMS, puis ajoutez quelques photos.",
+      "yourLink": "Le lien de votre page :"
     }
   },
   "team": {
@@ -925,7 +936,10 @@
     "soon": "La réservation en ligne arrive bientôt.",
     "goneTitle": "Cette annonce n’est plus disponible",
     "goneText": "Elle a été retirée ou n’existe pas.",
-    "seeOthers": "Voir d’autres véhicules"
+    "seeOthers": "Voir d’autres véhicules",
+    "unavailable": "Plus disponible",
+    "sold": "Vendu",
+    "shareWhatsapp": "Partager sur WhatsApp"
   },
   "parkingPage": {
     "practical": "Informations pratiques",
@@ -1785,7 +1799,8 @@
     },
     "aboutListing": "À propos de : {{title}}",
     "aboutReservation": "À propos de la réservation {{reference}}",
-    "contactsHidden": "Les numéros de téléphone et les adresses e-mail sont masqués. Ils s'affichent dès qu'un essai est confirmé, qu'un achat est bloqué ou qu'une location est confirmée entre vous."
+    "contactsHidden": "Les numéros de téléphone et les adresses e-mail sont masqués. Ils s'affichent dès qu'un essai est confirmé, qu'un achat est bloqué ou qu'une location est confirmée entre vous.",
+    "whatsapp": "Contacter sur WhatsApp"
   },
   "sales": {
     "status": {
@@ -1961,5 +1976,13 @@
     "adminEmpty": "Aucun signalement à traiter.",
     "note": "Décision et note",
     "handle": "Marquer comme traité"
+  },
+  "map": {
+    "metaTitle": "Carte des établissements | ParkiMarket",
+    "title": "Carte des établissements",
+    "unavailable": "La carte n’est pas disponible pour le moment. Vous pouvez parcourir la liste des annonces.",
+    "seeList": "Voir la liste",
+    "nearMe": "Autour de moi",
+    "nearMeFailed": "Votre position n’a pas pu être déterminée."
   }
 }

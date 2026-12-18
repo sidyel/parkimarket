@@ -16,11 +16,18 @@ import sn.parkimarket.listing.application.SitemapService;
 public class SeoFilesController {
 
     private final SitemapService sitemap;
+    private final sn.parkimarket.listing.application.MetaFeedService metaFeed;
 
     @GetMapping(value = "/sitemap.xml", produces = "application/xml;charset=UTF-8")
     @Operation(operationId = "getSitemap")
     public String sitemap() {
         return sitemap.sitemap();
+    }
+
+    @GetMapping(value = "/feeds/meta-vehicles.xml", produces = "application/xml;charset=UTF-8")
+    @Operation(operationId = "getMetaFeed", summary = "MKT-12 : flux catalogue des véhicules pour Meta")
+    public String metaFeed() {
+        return metaFeed.feed();
     }
 
     @GetMapping(value = "/robots.txt", produces = "text/plain;charset=UTF-8")

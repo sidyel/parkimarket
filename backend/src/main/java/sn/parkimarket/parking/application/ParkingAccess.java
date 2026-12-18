@@ -45,6 +45,11 @@ public class ParkingAccess {
             boolean verified,
             boolean acceptsCash) {}
 
+    /** MKT-14 : numéro professionnel de l'établissement, pour le lien WhatsApp. */
+    public String phoneOf(UUID parkingId) {
+        return parkings.findById(parkingId).orElseThrow().getPhone();
+    }
+
     public Info info(UUID parkingId) {
         var parking = parkings.findById(parkingId).orElseThrow();
         var city = referentials.city(parking.getCityId());
@@ -109,7 +114,8 @@ public class ParkingAccess {
                 .isPresent();
     }
 
-    public record Workspace(UUID id, String name, ParkingStatus status, String statusReason, boolean owner) {}
+    public record Workspace(
+            UUID id, String name, String slug, ParkingStatus status, String statusReason, boolean owner) {}
 
     public List<Workspace> workspace(UUID userId) {
         List<Workspace> result = new ArrayList<>();
@@ -151,6 +157,12 @@ public class ParkingAccess {
     }
 
     private static Workspace workspaceOf(Parking parking, boolean owner) {
-        return new Workspace(parking.getId(), parking.getName(), parking.getStatus(), parking.getStatusReason(), owner);
+        return new Workspace(
+                parking.getId(),
+                parking.getName(),
+                parking.getSlug(),
+                parking.getStatus(),
+                parking.getStatusReason(),
+                owner);
     }
 }

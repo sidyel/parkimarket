@@ -26,9 +26,9 @@ app.use(
   }),
 );
 
-/** SEO-05 : plan du site et robots.txt viennent de l'API, servis à la racine. */
+/** SEO-05 : plan du site et robots.txt viennent de l'API, servis à la racine ; MKT-12 : le flux catalogue de Meta aussi. */
 const apiInternal = process.env['API_INTERNAL_URL'] || 'http://localhost:8080';
-for (const file of ['sitemap.xml', 'robots.txt']) {
+for (const file of ['sitemap.xml', 'robots.txt', 'feeds/meta-vehicles.xml']) {
   app.get(`/${file}`, (_req, res, next) => {
     fetch(`${apiInternal}/api/v1/public/${file}`)
       .then(async (upstream) => {

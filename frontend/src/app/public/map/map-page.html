@@ -1,0 +1,19 @@
+<section class="map pm-container">
+  <h1 class="heading-1">{{ 'map.title' | translate }}</h1>
+  @if (data(); as map) {
+    @if (!map.enabled) {
+      <p class="map__off" data-map-off>{{ 'map.unavailable' | translate }}</p>
+      <a pmButton variant="secondary" routerLink="/location-voiture">{{
+        'map.seeList' | translate
+      }}</a>
+    } @else {
+      <button pmButton variant="secondary" type="button" data-near-me (click)="nearMe()">
+        {{ 'map.nearMe' | translate }}
+      </button>
+      @if (nearMeFailed()) {
+        <p role="alert" class="map__off">{{ 'map.nearMeFailed' | translate }}</p>
+      }
+    }
+  }
+  <div #canvas class="map__canvas" data-map [hidden]="!data()?.enabled"></div>
+</section>

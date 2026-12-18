@@ -70,6 +70,8 @@ export * from './manager-invitation';
 export * from './manager-invitation-to-answer';
 export * from './manual-refund-request';
 export * from './manual-refund-result';
+export * from './map-data';
+export * from './map-point';
 export * from './me';
 export * from './message-attachment';
 export * from './message-listing-tag';

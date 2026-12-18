@@ -2,6 +2,17 @@
   @if (listing(); as item) {
     @let rental = item.rental;
     @let sale = item.sale;
+    <!-- SEO-06 : annonce retirée, la page reste en ligne avec un message et des véhicules proches. -->
+    @if (item.availability !== 'AVAILABLE') {
+      <div class="fiche__gone" role="status" data-unavailable>
+        <h2 class="heading-2">
+          {{ (item.availability === 'SOLD' ? 'listing.sold' : 'listing.unavailable') | translate }}
+        </h2>
+        <a [routerLink]="item.type === 'VENTE' ? '/voiture-a-vendre' : '/location-voiture'">{{
+          'listing.seeOthers' | translate
+        }}</a>
+      </div>
+    }
     <a
       class="fiche__back"
       [routerLink]="[
@@ -184,84 +195,97 @@
             }
           </dl>
         }
-        @if (rental) {
-          <a
-            pmButton
-            variant="accent"
-            size="lg"
-            block
-            class="fiche__reserve"
-            [routerLink]="['/reserver', code()]"
-          >
-            {{ 'booking.reserve' | translate }}
-          </a>
-          <a
-            pmButton
-            variant="secondary"
-            block
-            routerLink="/mes-messages/nouveau"
-            [queryParams]="{ annonce: item.id }"
-          >
-            {{ 'messages.contact' | translate }}
-          </a>
-        } @else {
-          <a pmButton variant="accent" size="lg" block [routerLink]="['/acheter', code()]">
-            {{ 'sales.buy.cta' | translate }}
-          </a>
-          <a
-            pmButton
-            variant="secondary"
-            block
-            routerLink="/mes-messages/nouveau"
-            [queryParams]="{ annonce: item.id }"
-          >
-            {{ 'messages.contact' | translate }}
-          </a>
+        @if (item.availability === 'AVAILABLE') {
+          @if (rental) {
+            <a
+              pmButton
+              variant="accent"
+              size="lg"
+              block
+              class="fiche__reserve"
+              [routerLink]="['/reserver', code()]"
+            >
+              {{ 'booking.reserve' | translate }}
+            </a>
+            <a
+              pmButton
+              variant="secondary"
+              block
+              routerLink="/mes-messages/nouveau"
+              [queryParams]="{ annonce: item.id }"
+            >
+              {{ 'messages.contact' | translate }}
+            </a>
+          } @else {
+            <a pmButton variant="accent" size="lg" block [routerLink]="['/acheter', code()]">
+              {{ 'sales.buy.cta' | translate }}
+            </a>
+            <a
+              pmButton
+              variant="secondary"
+              block
+              routerLink="/mes-messages/nouveau"
+              [queryParams]="{ annonce: item.id }"
+            >
+              {{ 'messages.contact' | translate }}
+            </a>
+          }
         }
         <pm-favorite-button [listingId]="item.id" />
+        <button
+          pmButton
+          variant="ghost"
+          type="button"
+          data-share-whatsapp
+          (click)="shareOnWhatsapp(item.path, item.title)"
+        >
+          {{ 'listing.shareWhatsapp' | translate }}
+        </button>
         <pm-report-button targetType="ANNONCE" [targetId]="item.id" />
       </aside>
     </div>
 
     <!-- UX-06 : le prix reste sous le pouce sur téléphone. -->
-    <div class="fiche__bar">
-      @if (rental) {
-        <span
-          ><strong>{{ rental.pricePerDay | fcfa }}</strong> {{ 'card.perDay' | translate }}</span
-        >
-      }
-      @if (sale) {
-        <span
-          ><strong>{{ sale.price | fcfa }}</strong></span
-        >
-      }
-      @if (rental) {
-        <a
-          pmButton
-          variant="secondary"
-          routerLink="/mes-messages/nouveau"
-          [queryParams]="{ annonce: item.id }"
-        >
-          {{ 'messages.contact' | translate }}
-        </a>
-        <a pmButton variant="accent" [routerLink]="['/reserver', code()]">
-          {{ 'booking.reserve' | translate }}
-        </a>
-      } @else {
-        <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>
-        <a
-          pmButton
-          variant="secondary"
-          routerLink="/mes-messages/nouveau"
-          [queryParams]="{ annonce: item.id }"
-        >
-          {{ 'messages.contact' | translate }}
-        </a>
-        <a pmButton variant="accent" [routerLink]="['/acheter', code()]">
-          {{ 'sales.buy.cta' | translate }}
-        </a>
-      }
-    </div>
+    @if (item.availability === 'AVAILABLE') {
+      <div class="fiche__bar">
+        @if (rental) {
+          <span
+            ><strong>{{ rental.pricePerDay | fcfa }}</strong> {{ 'card.perDay' | translate }}</span
+          >
+        }
+        @if (sale) {
+          <span
+            ><strong>{{ sale.price | fcfa }}</strong></span
+          >
+        }
+        @if (rental) {
+          <a
+            pmButton
+            variant="secondary"
+            routerLink="/mes-messages/nouveau"
+            [queryParams]="{ annonce: item.id }"
+          >
+            {{ 'messages.contact' | translate }}
+          </a>
+          <a pmButton variant="accent" [routerLink]="['/reserver', code()]">
+            {{ 'booking.reserve' | translate }}
+          </a>
+        } @else {
+          <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>
+          <a
+            pmButton
+            variant="secondary"
+            routerLink="/mes-messages/nouveau"
+            [queryParams]="{ annonce: item.id }"
+          >
+            {{ 'messages.contact' | translate }}
+          </a>
+          <a pmButton variant="accent" [routerLink]="['/acheter', code()]">
+            {{ 'sales.buy.cta' | translate }}
+          </a>
+        }
+      </div>
+    }
   } @else if (missing()) {
     <div class="fiche__gone">
       <h1 class="heading-1">{{ 'listing.goneTitle' | translate }}</h1>

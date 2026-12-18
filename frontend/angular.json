@@ -38,7 +38,9 @@
                 "output": "assets"
               }
             ],
+            "allowedCommonJsDependencies": ["leaflet"],
             "styles": [
+              "node_modules/leaflet/dist/leaflet.css",
               "src/styles/tokens.css",
               "src/styles/charte.css",
               "src/styles.scss"

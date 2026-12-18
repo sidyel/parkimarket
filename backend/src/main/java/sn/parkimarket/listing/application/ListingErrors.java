@@ -15,6 +15,9 @@ public final class ListingErrors {
     /** Une annonce en ligne a besoin de cette information. */
     public static final String REQUIRED_WHILE_ONLINE = "LISTING_REQUIRES";
 
+    /** SEO-06 : l'annonce retirée a dépassé sa durée de conservation. */
+    public static final String GONE = "LISTING_GONE";
+
     public static final String DUPLICATE = "LISTING_DUPLICATE";
     public static final String INVALID_TRANSITION = "INVALID_STATUS_TRANSITION";
 

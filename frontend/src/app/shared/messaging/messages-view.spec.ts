@@ -11,6 +11,7 @@ import { MessagingGateway } from './messaging-gateway';
 const thread = (hidden: boolean): ConversationThread => ({
   conversation: { id: 'c1', parkingId: 'p1', title: 'Parc Fann', preview: '', unread: 0 },
   contactsHidden: hidden,
+  whatsappUrl: hidden ? undefined : 'https://wa.me/221770000000?text=Bonjour',
   messages: [
     {
       id: 'm1',
@@ -67,6 +68,15 @@ describe('Messagerie (F-CLI-52)', () => {
   it('montre la liste avec ses non-lus', async () => {
     const element = await open(true);
     expect(element.querySelector('[data-unread]')?.textContent).toContain('1');
+  });
+
+  it('ne propose WhatsApp qu’une fois les coordonnées débloquées (MKT-14, option C)', async () => {
+    expect((await open(true)).querySelector('[data-whatsapp]')).toBeNull();
+    TestBed.resetTestingModule();
+    const element = await open(false);
+    expect(element.querySelector('[data-whatsapp]')?.getAttribute('href')).toContain(
+      'https://wa.me/',
+    );
   });
 
   it('affiche le texte brut, l’étiquette de l’annonce et la phrase sur les coordonnées masquées', async () => {
