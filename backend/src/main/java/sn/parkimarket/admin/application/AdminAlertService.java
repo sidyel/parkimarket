@@ -50,7 +50,7 @@ public class AdminAlertService {
      * F-ADM-02 : l'administrateur marque l'alerte comme traitée. La décision métier, quand le type en demande une, la
      * note et le journal d'audit sont enregistrés ensemble ou pas du tout.
      */
-    public AdminAlert handle(UUID id, UUID adminId, String note, String choice, String ip) {
+    public AdminAlert handle(UUID id, UUID adminId, String note, String choice, Long amount, String ip) {
         AdminAlert alert = alerts.lockById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
         if (alert.getResolvedAt() != null) {
@@ -65,13 +65,16 @@ public class AdminAlertService {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST, DECISION_REQUIRED, "Choisissez la décision attendue pour cette alerte.");
         }
-        decision.ifPresent(found -> found.apply(alert, choice));
+        decision.ifPresent(found -> found.apply(alert, choice, amount, note.strip()));
         alert.handle(adminId, clock.instant(), note.strip(), choice);
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("type", alert.getType());
         after.put("note", note.strip());
         if (choice != null) {
             after.put("decision", choice);
+        }
+        if (amount != null) {
+            after.put("amount", amount);
         }
         audit.record("ADMIN_ALERT_HANDLED", "ADMIN_ALERT", alert.getId(), null, after, ip);
         return alert;

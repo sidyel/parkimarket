@@ -484,4 +484,114 @@ class PurchaseIT extends SaleSupport {
                 .andExpect(status().isNotFound());
         send("/api/v1/me/purchases/" + id + "/keys", token(OTHER_OWNER), null, 404);
     }
+
+    // ----- décision de l'administrateur (13.2 « décision rendue ») -----
+
+    String disputedPurchase() throws Exception {
+        String id = blockedWithDeposit();
+        conclude(id, null, false, false, 200);
+        send(staff("/purchases/" + id + "/cash-received"), token(OWNER), null, 200);
+        send(staff("/purchases/" + id + "/handover"), token(OWNER), null, 200);
+        send("/api/v1/me/purchases/" + id + "/dispute", token(CLIENT), Map.of("reason", "Pas de clés"), 200);
+        return id;
+    }
+
+    String alert(String type) {
+        return jdbc.sql("SELECT id FROM admin_alerts WHERE type = :t AND resolved_at IS NULL")
+                .param("t", type)
+                .query(String.class)
+                .single();
+    }
+
+    JsonNode decide(String type, Map<String, Object> body, int expected) throws Exception {
+        return send("/api/v1/admin/alerts/" + alert(type) + "/handle", token(ADMIN), body, expected);
+    }
+
+    @Test
+    void fAdm_aDisputedHandoverCanBeDecidedInFavourOfTheEstablishment() throws Exception {
+        String id = disputedPurchase();
+        decide("PURCHASE_DISPUTED", Map.of("note", "Clés remises, preuve fournie", "decision", "LIBERER"), 200);
+
+        // Vente de référence : 240 000 FCFA de commission retenue sur l'acompte, 260 000 FCFA reversés.
+        assertThat(payouts(id)).isEqualTo(260_000);
+        assertThat(getJson("/api/v1/me/purchases/" + id, token(CLIENT))
+                        .get("fundsState")
+                        .asString())
+                .isEqualTo("LIBERES");
+        assertThat(count("SELECT count(*) FROM admin_alerts WHERE type = 'PURCHASE_DISPUTED' AND resolved_at IS NULL"))
+                .isZero();
+        assertThat(count("SELECT count(*) FROM audit_logs WHERE action = 'ADMIN_ALERT_HANDLED'"))
+                .isEqualTo(1);
+        // Les deux parties sont prévenues.
+        assertThat(count("SELECT count(*) FROM notifications WHERE type = 'SALE_DECISION'"))
+                .isGreaterThanOrEqualTo(2);
+    }
+
+    @Test
+    void fAdm_aDisputedHandoverCanBePartiallyRefundedTheRestGoesToTheEstablishment() throws Exception {
+        String id = disputedPurchase();
+        decide(
+                "PURCHASE_DISPUTED",
+                Map.of("note", "Documents manquants", "decision", "REMBOURSER", "amount", 200_000),
+                200);
+
+        assertThat(count("SELECT coalesce(sum(r.amount), 0) FROM refunds r WHERE r.status = 'REUSSI'"))
+                .isEqualTo(200_000);
+        // 300 000 FCFA restent : 240 000 de commission sont retenus d'abord, 60 000 sont reversés.
+        assertThat(payouts(id)).isEqualTo(60_000);
+        assertThat(count("SELECT count(*) FROM admin_alerts WHERE type = 'PURCHASE_DISPUTED' AND resolved_at IS NULL"))
+                .isZero();
+    }
+
+    @Test
+    void fAdm_aContestedDesistCanBeRefundedInFull() throws Exception {
+        String id = blockedWithDeposit();
+        send(staff("/purchases/" + id + "/desist"), token(OWNER), Map.of("reason", "Client absent"), 200);
+        send("/api/v1/me/purchases/" + id + "/contest-desist", token(CLIENT), null, 200);
+
+        decide("PURCHASE_DESIST_CONTESTED", Map.of("note", "Le client était présent", "decision", "REMBOURSER"), 200);
+
+        assertThat(count("SELECT coalesce(sum(r.amount), 0) FROM refunds r WHERE r.status = 'REUSSI'"))
+                .isEqualTo(500_000);
+        assertThat(jdbc.sql("SELECT deposit_outcome FROM purchase_holds")
+                        .query(String.class)
+                        .single())
+                .isEqualTo("REMBOURSE");
+        assertThat(payouts(id)).isZero();
+    }
+
+    @Test
+    void fAdm_aContestedDesistCanBeDecidedInFavourOfTheEstablishment() throws Exception {
+        String id = blockedWithDeposit();
+        send(staff("/purchases/" + id + "/desist"), token(OWNER), Map.of("reason", "Client absent"), 200);
+        send("/api/v1/me/purchases/" + id + "/contest-desist", token(CLIENT), null, 200);
+
+        decide("PURCHASE_DESIST_CONTESTED", Map.of("note", "Absence confirmée", "decision", "LIBERER"), 200);
+
+        assertThat(jdbc.sql("SELECT deposit_outcome FROM purchase_holds")
+                        .query(String.class)
+                        .single())
+                .isEqualTo("CONSERVE");
+        assertThat(payouts(id)).isEqualTo(485_000);
+    }
+
+    @Test
+    void fAdm_theDecisionNeedsAChoiceAReasonAnAmountWithinWhatIsBlockedAndTheAdminRole() throws Exception {
+        disputedPurchase();
+        String alert = alert("PURCHASE_DISPUTED");
+        send("/api/v1/admin/alerts/" + alert + "/handle", token(ADMIN), Map.of("note", "x"), 400);
+        send("/api/v1/admin/alerts/" + alert + "/handle", token(ADMIN), Map.of("decision", "LIBERER"), 400);
+        send(
+                "/api/v1/admin/alerts/" + alert + "/handle",
+                token(ADMIN),
+                Map.of("note", "x", "decision", "REMBOURSER", "amount", 600_000),
+                409);
+        send(
+                "/api/v1/admin/alerts/" + alert + "/handle",
+                token(CLIENT),
+                Map.of("note", "x", "decision", "LIBERER"),
+                403);
+        // Rien n'a été décidé : l'alerte reste ouverte.
+        assertThat(alert("PURCHASE_DISPUTED")).isEqualTo(alert);
+    }
 }

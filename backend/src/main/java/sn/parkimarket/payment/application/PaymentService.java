@@ -302,6 +302,28 @@ public class PaymentService {
         return new OnlineMoney(paid, refunded, cash);
     }
 
+    /**
+     * Décision de l'administrateur sur un achat contesté : rembourse {@code amount} FCFA sur les paiements en ligne de la
+     * transaction, dans l'ordre de leur création.
+     *
+     * @return ce qui a été remboursé
+     */
+    public long refundAmount(TransactionType type, UUID transactionId, long amount, RefundReason reason) {
+        long left = amount;
+        for (Payment payment : payments.findByTransactionTypeAndTransactionId(type, transactionId)) {
+            if (left <= 0 || !paidOnline(payment)) {
+                continue;
+            }
+            long part = Math.min(left, payment.getAmount() - refundedSoFar(payment));
+            if (part > 0 && refund(payment, part, reason.label(), reason, null)) {
+                left -= part;
+            } else if (part > 0) {
+                left -= part; // refus de l'agrégateur : l'alerte « Remboursement refusé » s'ouvre (F-ADM-36)
+            }
+        }
+        return amount - left;
+    }
+
     public record RefundOutcome(PaymentStatus status, boolean succeeded, long refundedTotal) {}
 
     public static final String NOT_REFUNDABLE = "PAYMENT_NOT_REFUNDABLE";

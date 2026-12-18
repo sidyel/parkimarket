@@ -8,7 +8,8 @@ public enum RefundReason {
     CANCELLED_BY_CLIENT("Annulation par le client", "payment.refunded_cancelled"),
     CANCELLED_BY_PARKING("Annulation par l'établissement", "payment.refunded_parking"),
     PURCHASE_NOT_CONCLUDED("Blocage d'achat terminé sans vente", "payment.refunded_purchase"),
-    MANUAL("Remboursement décidé par l'administrateur", "payment.refunded_manual");
+    MANUAL("Remboursement décidé par l'administrateur", "payment.refunded_manual"),
+    PURCHASE_DECISION("Décision de l'administrateur sur un achat contesté", "payment.refunded_manual");
 
     private final String label;
     private final String noticeKey;

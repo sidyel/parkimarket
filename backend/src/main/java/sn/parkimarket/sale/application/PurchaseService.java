@@ -542,6 +542,64 @@ public class PurchaseService implements ContactUnlockSource {
         notices.toStaff(hold.getParkingId(), TYPE + "_RELEASED", "sale.released", titleOf(hold));
     }
 
+    // ----- décision de l'administrateur -----
+
+    public static final String DISPUTED = "PURCHASE_DISPUTED";
+    public static final String DESIST_CONTESTED = "PURCHASE_DESIST_CONTESTED";
+    public static final String RELEASE = "LIBERER";
+    public static final String REFUND = "REMBOURSER";
+
+    /**
+     * Décision de l'administrateur sur une remise contestée ou un désistement contesté : libérer les fonds à
+     * l'établissement, ou rembourser le client en tout ou en partie (le reste va à l'établissement, commission retenue).
+     * Les deux parties sont prévenues ; l'alerte est fermée par l'appelant.
+     */
+    public void decide(UUID holdId, String choice, Long amount, String note) {
+        PurchaseHold hold = holds.lockById(holdId).orElseThrow(SaleErrors::notFound);
+        boolean dispute = hold.getStatus() == PurchaseStatus.CONCLUE
+                && hold.getDisputedAt() != null
+                && hold.getFundsReleasedAt() == null;
+        boolean contest = hold.getStatus() == PurchaseStatus.ANNULEE && "CONTESTE".equals(hold.getDepositOutcome());
+        if (!dispute && !contest) {
+            throw new ApiException(HttpStatus.CONFLICT, "PURCHASE_NO_DISPUTE", "Cet achat n'a rien à trancher.");
+        }
+        long kept = funds.shares(hold).kept();
+        long refund = REFUND.equals(choice) ? (amount == null ? kept : amount) : 0;
+        if (refund < 0 || refund > kept || REFUND.equals(choice) && refund == 0) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    PaymentService.AMOUNT_TOO_HIGH,
+                    "Le montant dépasse ce qui est bloqué (" + kept + " FCFA).");
+        }
+        if (refund > 0) {
+            payments.refundAmount(TransactionType.VENTE, hold.getId(), refund, RefundReason.PURCHASE_DECISION);
+        }
+        if (contest) {
+            if (refund == kept && kept > 0) {
+                hold.refundDeposit();
+            } else {
+                hold.keepDeposit();
+            }
+        }
+        funds.release(hold);
+        String label = refund == 0
+                ? "les fonds sont libérés à l'établissement"
+                : refund == kept
+                        ? "le client est remboursé de " + SaleNotices.amount(refund)
+                        : "le client est remboursé de " + SaleNotices.amount(refund)
+                                + ", le reste va à l'établissement";
+        String title = titleOf(hold);
+        notices.toClient(
+                hold.getClientId(),
+                TYPE + "_DECISION",
+                "sale.decision",
+                SaleNotices.CLIENT_PURCHASES,
+                title,
+                label,
+                note);
+        notices.toStaff(hold.getParkingId(), TYPE + "_DECISION", "sale.decision", title, label, note);
+    }
+
     // ----- lectures -----
 
     @Transactional(readOnly = true)

@@ -13,4 +13,12 @@ public interface AlertDecision {
 
     /** Appelé dans la transaction du traitement : une exception laisse l'alerte ouverte. */
     void apply(AdminAlert alert, String choice);
+
+    /**
+     * Variante avec le montant et le motif saisis par l'administrateur (remboursement partiel, notification des parties).
+     * Par défaut, elle ignore le montant et appelle {@link #apply(AdminAlert, String)}.
+     */
+    default void apply(AdminAlert alert, String choice, Long amount, String note) {
+        apply(alert, choice);
+    }
 }

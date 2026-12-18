@@ -85,7 +85,11 @@ public class AdminAlertController {
             @NotBlank @Size(max = 1000) String note,
 
             @Schema(description = "CASH_PAYMENT_DISPUTED : DEBLOQUER_COMMISSION ou ANNULER_COMMISSION ; vide sinon")
-            String decision) {}
+            String decision,
+
+            @Schema(description = "PURCHASE_* : montant à rembourser au client (vide = tout ce qui est bloqué)")
+            @jakarta.validation.constraints.Positive
+            Long amount) {}
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "listAdminAlerts", summary = "Alertes ouvertes, ou traitées avec resolved=true")
@@ -105,7 +109,12 @@ public class AdminAlertController {
     @Operation(operationId = "handleAdminAlert", summary = "Marquer une alerte comme traitée, avec une note")
     public Response handle(@PathVariable UUID id, @Valid @RequestBody HandleRequest request, HttpServletRequest http) {
         return of(alerts.handle(
-                id, CurrentUser.id().orElseThrow(), request.note(), request.decision(), http.getRemoteAddr()));
+                id,
+                CurrentUser.id().orElseThrow(),
+                request.note(),
+                request.decision(),
+                request.amount(),
+                http.getRemoteAddr()));
     }
 
     private Response of(AdminAlert alert) {
