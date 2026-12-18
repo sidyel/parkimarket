@@ -78,6 +78,16 @@ public class PublicListingService {
                 terms.getDepositAmount());
     }
 
+    /** Une annonce en ligne : on peut la signaler, la mettre en favori ou lui écrire. */
+    public boolean isVisibleListing(UUID id) {
+        return listings.findByIdAndDeletedAtIsNull(id).isPresent() && listings.isVisible(id);
+    }
+
+    /** Chemin public de l'annonce, pour les listes de favoris. */
+    public String pathOf(UUID id) {
+        return byId(id).view().path();
+    }
+
     public java.util.Map<UUID, String> titles(java.util.Collection<UUID> ids) {
         return listings.findAllById(ids).stream()
                 .collect(java.util.stream.Collectors.toMap(Listing::getId, Listing::getTitle));

@@ -9,6 +9,8 @@ import { injectTransferred } from '../../core/http/transferred';
 import { Seo, largest } from '../../core/seo/seo';
 import { Tracking } from '../../core/tracking/tracking';
 import { FcfaPipe, fcfa } from '../../shared/pipes/fcfa.pipe';
+import { FavoriteButton } from '../../shared/favorite-button';
+import { ReportButton } from '../../shared/report-button';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
 import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
@@ -25,7 +27,17 @@ interface State {
  */
 @Component({
   selector: 'pm-listing-page',
-  imports: [Badge, Breadcrumb, Button, FcfaPipe, Gallery, RouterLink, TranslatePipe],
+  imports: [
+    Badge,
+    Breadcrumb,
+    Button,
+    FavoriteButton,
+    FcfaPipe,
+    Gallery,
+    ReportButton,
+    RouterLink,
+    TranslatePipe,
+  ],
   templateUrl: './listing-page.html',
   styleUrl: './listing-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

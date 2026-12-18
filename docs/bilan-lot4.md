@@ -183,6 +183,56 @@ F-PRO-43 (vente hors plateforme) reste à faire.
 Reprise à la 4.3 (essais et offres), dans l'ordre du tableau. La 4.3 et la 4.4 ajoutent chacune leur
 `ContactUnlockSource` (essai confirmé, achat bloqué) : sans cela, l'option C ne s'ouvre que par la location.
 
+## 4.7 à 4.9 : cas croisés, avis, signalements, favoris, pastille (18/12/2026)
+
+### 4.7 Cas croisés et fraude : partiel
+
+| Règle | État | Preuve |
+| --- | --- | --- |
+| Une location en cours bloque la remise du véhicule vendu | Fait (en 4.6) | `PurchaseIT` (locations croisées) |
+| Alerte de prix si le prix final est à plus de 20 % sous le prix affiché, exactement 20 % sans alerte (seuil `sales.price_alert_percent`) | Fait (en 4.6) | `PurchaseIT` (alerte à 20 %) |
+| Alerte si une vente hors plateforme (F-PRO-43) suit un essai ou une offre d'un client de la plateforme | **Absent** : F-PRO-43 n'existe pas encore, il n'y a donc rien à croiser | aucune |
+
+### 4.8 Avis (F-CLI-51, F-PRO-60, F-ADM-21, RG-40, RG-41)
+
+- **Fait** : migration `V46__reviews.sql` (table `reviews`, un avis par auteur et par transaction, réglages
+  `reviews.deadline_days` 30, `reviews.edit_hours` 48, `reviews.max_length` 1000) ; `ReviewService` ; avis après une
+  location `TERMINEE` ou une vente `CONCLUE`, dans les 30 jours, modifiable 48 h ; réponse de l'établissement
+  (propriétaire et gestionnaires) ; masquage par l'administrateur avec motif, et rétablissement ; moyenne et nombre
+  calculés sans les avis masqués ; `AggregateRating` dans le JSON-LD de la page de l'établissement seulement s'il y a au
+  moins un avis (SEO).
+- **Écrans** : formulaire `pm-review-form` (réservation terminée, achat conclu), page publique de l'établissement,
+  `/espace/avis` (réponse), `/admin/avis` (masquer, rétablir).
+- **Champ obligatoire** : la note (1 à 5), exigée par RG-40. Le commentaire est facultatif.
+- **Preuves** : `ReviewIT` (6 tests : éligibilité, délai, modification 48 h, réponse, masquage et moyenne, accès) ; e2e
+  `Vente` (avis 4/5, JSON-LD `AggregateRating`, réponse de l'établissement).
+- **Partiel** : les « avis récents » ne sont pas dans le tableau de bord F-PRO-60 ; l'établissement les voit sur sa page
+  `/espace/avis` (le dernier en premier). À valider.
+- **À valider** : un avis masqué reste visible de son auteur et de l'établissement, avec la mention « masqué ».
+
+### 4.9 Signalements, favoris, pastille de messages (F-CLI-53, F-ADM-22, F-CLI-16, MKT-02)
+
+- **Fait** : migration `V47__reports_and_favorites.sql` (tables `reports` et `favorites`, réglage
+  `reports.rate_limit_per_day` 20).
+- **Signalements** : cibles annonce, établissement, avis, message (seulement d'une conversation à laquelle on participe)
+  et personne (pas soi-même) ; motifs fraude, contenu inexact, abus, autre ; un seul signalement ouvert par personne et
+  par cible (le répéter renvoie le même) ; limite par jour ; alerte administrateur à l'ouverture ; l'administrateur traite
+  avec une note, tracée au journal d'audit (`REPORT_HANDLED`).
+- **Favoris** : ajouter et retirer sont sans effet s'ils sont déjà faits ; seules les annonces en ligne ; page
+  `/mes-favoris` ; événement `add_to_wishlist` à l'ajout (id d'événement commun Pixel et API).
+- **Pastille** : le nombre de messages non lus est affiché dans l'en-tête à côté de « Messages », relu à chaque
+  changement de page.
+- **Événements** `generate_lead` : déjà envoyés à l'essai, à l'offre et au blocage (4.3 à 4.6).
+- **Champs obligatoires** : le motif du signalement (préselectionné : fraude) ; rien d'autre.
+- **Preuves** : `ReportFavoriteIT` (7 tests) ; `layout.spec.ts` (pastille) ; e2e `Messagerie` (pastille à 1) et
+  `Favoris et signalements`.
+- **Compléments** : `PublicParking` expose maintenant son `id` (pour le signalement).
+- **Limites** : le signalement d'un message se fait par l'API ; le bouton n'est pas encore dans le fil de messagerie
+  (« Partiel »). Il n'y a pas de bouton « signaler » sur les avis dans les écrans.
+- **À tester à la main** : donner un avis après une location terminée ; répondre en tant qu'établissement ; masquer puis
+  rétablir un avis ; mettre une annonce en favori puis la retirer ; signaler une annonce et la traiter dans
+  `/admin/signalements` ; vérifier la pastille après une réponse de l'établissement.
+
 ## Notes ajoutées le 17/12/2026
 
 - **4.9** : le signalement vise aussi un message ou un utilisateur (en plus de l'annonce, de l'établissement et de l'avis).

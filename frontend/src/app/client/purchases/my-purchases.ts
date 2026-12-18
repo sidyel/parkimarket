@@ -15,6 +15,7 @@ import {
   TestDriveItem,
 } from '../../api';
 import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
+import { ReviewForm } from '../../shared/review-form';
 import { saleError } from '../../shared/sale-errors';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
@@ -22,7 +23,7 @@ import { Button } from '../../shared/ui/button/button';
 /** F-CLI-31 à F-CLI-35 : mes achats, mes offres et mes essais. */
 @Component({
   selector: 'pm-my-purchases',
-  imports: [Badge, Button, DatePipe, FcfaPipe, RouterLink, TranslatePipe],
+  imports: [Badge, Button, DatePipe, FcfaPipe, ReviewForm, RouterLink, TranslatePipe],
   styleUrl: '../reservations/reservations.scss',
   template: `
     <div class="mine pm-container">
@@ -103,6 +104,9 @@ import { Button } from '../../shared/ui/button/button';
             }
             @if (p.disputedAt) {
               <span class="mine__meta">{{ 'sales.mine.disputed' | translate }}</span>
+            }
+            @if (st(p) === 'CONCLUE' && p.keysConfirmedAt) {
+              <pm-review-form type="VENTE" [transactionId]="p.id" />
             }
             @if (st(p) === 'BLOQUEE' || st(p) === 'ACOMPTE_EN_ATTENTE') {
               <button pmButton variant="ghost" type="button" data-desist (click)="desist(p)">

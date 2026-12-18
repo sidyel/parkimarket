@@ -15,7 +15,9 @@ api/admin-listings.service.ts
 api/admin-parkings.service.ts
 api/admin-referentials.service.ts
 api/admin-refunds.service.ts
+api/admin-reports.service.ts
 api/admin-reservations.service.ts
+api/admin-reviews.service.ts
 api/admin-settings.service.ts
 api/admin-settlements.service.ts
 api/admin-transactions.service.ts
@@ -28,6 +30,7 @@ api/email.service.ts
 api/features.service.ts
 api/me-cash-payments.service.ts
 api/me-conversations.service.ts
+api/me-favorites.service.ts
 api/me-identity.service.ts
 api/me-manager-invitations.service.ts
 api/me-notifications.service.ts
@@ -35,7 +38,9 @@ api/me-payment-history.service.ts
 api/me-payments.service.ts
 api/me-purchase.service.ts
 api/me-receipts.service.ts
+api/me-reports.service.ts
 api/me-reservations.service.ts
+api/me-reviews.service.ts
 api/me-sale.service.ts
 api/me.service.ts
 api/my-establishments.service.ts
@@ -49,6 +54,7 @@ api/owner-overview.service.ts
 api/owner-parkings.service.ts
 api/owner-purchase.service.ts
 api/owner-reservations.service.ts
+api/owner-reviews.service.ts
 api/owner-sale.service.ts
 api/owner-settlements.service.ts
 api/owner-statements.service.ts
@@ -61,6 +67,7 @@ api/public-availability.service.ts
 api/public-home.service.ts
 api/public-listings.service.ts
 api/public-parkings.service.ts
+api/public-reviews.service.ts
 api/public-seo-files.service.ts
 api/public-tracking.service.ts
 api/referentials.service.ts
@@ -115,6 +122,7 @@ model/establishment-document.ts
 model/establishment-input.ts
 model/establishment-photo.ts
 model/establishment.ts
+model/favorite-item.ts
 model/features-update.ts
 model/features.ts
 model/forgot-password-request.ts
@@ -180,6 +188,7 @@ model/profile-options.ts
 model/propose-test-drive-date.ts
 model/public-listing.ts
 model/public-parking.ts
+model/public-reviews.ts
 model/public-vehicle.ts
 model/purchase-block-request.ts
 model/purchase-conclude-request.ts
@@ -197,6 +206,9 @@ model/rejection-request.ts
 model/rental-input.ts
 model/rental-policy-input.ts
 model/rental.ts
+model/report-handle-request.ts
+model/report-request.ts
+model/report.ts
 model/resend-otp-request.ts
 model/reservation-client.ts
 model/reservation-deadlines.ts
@@ -205,6 +217,11 @@ model/reservation-quote.ts
 model/reservation-summary.ts
 model/reservation.ts
 model/reset-password-request.ts
+model/review-change-request.ts
+model/review-hide-request.ts
+model/review-reply-request.ts
+model/review-request.ts
+model/review.ts
 model/sale-input.ts
 model/sale.ts
 model/search-result.ts

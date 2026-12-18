@@ -13,6 +13,12 @@
             {{ 'header.admin' | translate }}
           </a>
         }
+        <a pmButton variant="ghost" class="header__action" routerLink="/mes-messages">
+          {{ 'messages.title' | translate }}
+          @if (unread() > 0) {
+            <span class="header__badge" data-unread-badge>{{ unread() }}</span>
+          }
+        </a>
         <a pmButton variant="ghost" class="header__action" routerLink="/mon-compte">
           {{ account.firstName }}
         </a>

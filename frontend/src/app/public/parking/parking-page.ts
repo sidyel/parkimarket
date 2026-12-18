@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
+import { PublicReviews, PublicReviewsService } from '../../api';
 import {
   ListingCard as Card,
   PublicListingsService,
@@ -12,6 +13,7 @@ import {
 import { injectPageStatus } from '../../core/http/page-status';
 import { injectTransferred } from '../../core/http/transferred';
 import { Seo, largest } from '../../core/seo/seo';
+import { ReportButton } from '../../shared/report-button';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
 import { Button } from '../../shared/ui/button/button';
@@ -34,7 +36,7 @@ interface Section {
 /** F-CLI-15. La carte arrive au lot 4, la note avec les avis. */
 @Component({
   selector: 'pm-parking-page',
-  imports: [Badge, Breadcrumb, Button, ListingCard, RouterLink, TranslatePipe],
+  imports: [Badge, Breadcrumb, Button, ListingCard, ReportButton, RouterLink, TranslatePipe],
   templateUrl: './parking-page.html',
   styleUrl: './parking-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +44,7 @@ interface Section {
 export class ParkingPage {
   private readonly api = inject(PublicParkingsService);
   private readonly listings = inject(PublicListingsService);
+  private readonly reviewsApi = inject(PublicReviewsService);
   private readonly seo = inject(Seo);
   private readonly translate = inject(TranslateService);
   private readonly status = injectPageStatus();
@@ -49,19 +52,28 @@ export class ParkingPage {
 
   protected readonly days = [1, 2, 3, 4, 5, 6, 7];
   protected readonly sections = signal<readonly Section[]>([]);
+  protected readonly reviews = signal<PublicReviews | null>(null);
 
   private readonly state = toSignal(
     inject(ActivatedRoute).paramMap.pipe(
       map((params) => params.get('slug') ?? ''),
       switchMap((slug) => {
         this.sections.set([]);
+        this.reviews.set(null);
         return this.transferred(`parking:${slug}`, this.api.getPublicParking(slug)).pipe(
-          tap((parking) => {
-            this.describe(parking);
+          switchMap((parking) =>
+            this.transferred(`reviews:${slug}`, this.reviewsApi.listPublicReviews(slug)).pipe(
+              catchError(() => of(null)),
+              map((reviews) => ({ parking, reviews })),
+            ),
+          ),
+          tap(({ parking, reviews }) => {
+            this.reviews.set(reviews);
+            this.describe(parking, reviews);
             this.load(parking.slug, 'LOCATION', 1);
             this.load(parking.slug, 'VENTE', 1);
           }),
-          map((parking): State => ({ parking, missing: false })),
+          map(({ parking }): State => ({ parking, missing: false })),
           catchError(() => {
             this.status.notFound();
             return of<State>({ parking: null, missing: true });
@@ -88,7 +100,7 @@ export class ParkingPage {
   protected readonly missing = computed(() => this.state().missing);
 
   /** SEO-01, SEO-03, 15.2 : l'établissement selon son type. */
-  private describe(parking: PublicParking): void {
+  private describe(parking: PublicParking, reviews: PublicReviews | null): void {
     const kind = {
       PARKING: 'ParkingFacility',
       CONCESSION: 'AutoDealer',
@@ -117,6 +129,16 @@ export class ParkingPage {
             addressLocality: parking.cityName,
             addressCountry: 'SN',
           },
+          // 15.2 : la note n'est publiée que s'il y a des avis visibles.
+          ...(reviews && reviews.count > 0
+            ? {
+                aggregateRating: {
+                  '@type': 'AggregateRating',
+                  ratingValue: reviews.average,
+                  reviewCount: reviews.count,
+                },
+              }
+            : {}),
         },
       ],
     });

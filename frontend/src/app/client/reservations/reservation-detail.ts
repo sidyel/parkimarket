@@ -27,6 +27,7 @@ import { IdentityDocuments } from '../identity/identity-documents';
 import { Deadlines } from '../../shared/ui/deadlines/deadlines';
 
 import { MeReceiptsService } from '../../api';
+import { ReviewForm } from '../../shared/review-form';
 import { saveFile } from '../../shared/utils/save-file';
 
 @Component({
@@ -39,6 +40,7 @@ import { saveFile } from '../../shared/utils/save-file';
     CashQuestion,
     DatePipe,
     FcfaPipe,
+    ReviewForm,
     RouterLink,
     TranslatePipe,
   ],

@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Features, Me, MeRolesEnum } from '../../api';
+import { of } from 'rxjs';
+import { Features, Me, MeConversationsService, MeRolesEnum } from '../../api';
 import { AuthSession } from '../../core/auth/auth-session';
 import { FeatureName, FeaturesService } from '../../core/features/features.service';
 import { provideI18n } from '../../core/i18n/provide-i18n';
@@ -20,10 +21,18 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        {
+          provide: MeConversationsService,
+          useValue: { listMyConversations: () => of({ unread: 3, items: [] }) },
+        },
         provideI18n(),
         {
           provide: AuthSession,
-          useValue: { user, hasRole: (role: string) => !!user()?.roles.some((r) => r === role) },
+          useValue: {
+            user,
+            signedIn: () => !!user(),
+            hasRole: (role: string) => !!user()?.roles.some((r) => r === role),
+          },
         },
         {
           provide: FeaturesService,
@@ -54,6 +63,7 @@ describe('En-tête et pied de page (maquette Main, 9.7)', () => {
     user.set(CLIENT);
 
     expect(await texts(Header, '.header__actions .header__action')).toEqual([
+      'Messages 3',
       'Awa',
       'Se déconnecter',
       'Publier mon véhicule',

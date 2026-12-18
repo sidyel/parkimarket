@@ -12,6 +12,7 @@ import { OpeningDay } from './opening-day';
 
 
 export interface PublicParking { 
+    id: string;
     slug: string;
     name: string;
     type: PublicParkingTypeEnum;

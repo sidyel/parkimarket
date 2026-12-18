@@ -78,6 +78,14 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./settings/settings').then((m) => m.AdminSettings),
   },
   {
+    path: 'signalements',
+    loadComponent: () => import('./reports/admin-reports').then((m) => m.AdminReports),
+  },
+  {
+    path: 'avis',
+    loadComponent: () => import('./reviews/admin-reviews').then((m) => m.AdminReviews),
+  },
+  {
     path: 'journal',
     loadComponent: () => import('./audit/audit').then((m) => m.AdminAudit),
   },

@@ -157,6 +157,9 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry("POST /parkings/{parkingId}/purchases/{id}/desist", ops("{\"reason\":\"x\"}")),
             Map.entry("GET /parkings/{parkingId}/purchase-hold", ops(null)),
             Map.entry("PUT /parkings/{parkingId}/purchase-hold", own("{\"hours\":48}")),
+            // Avis (F-PRO-60)
+            Map.entry("GET /parkings/{parkingId}/reviews", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/reviews/{id}/reply", ops("{\"text\":\"Merci\"}")),
             // Gestionnaires
             Map.entry("GET /parkings/{pid}/managers", own(null)),
             Map.entry("POST /parkings/{pid}/managers", own("{\"phone\":\"+221775920099\"}")),
@@ -283,6 +286,7 @@ class OwnerRoutesAccessIT extends MoneyIT {
                     "GET /parkings/{parkingId}/test-drives",
                     "GET /parkings/{parkingId}/offers",
                     "GET /parkings/{parkingId}/purchases",
+                    "GET /parkings/{parkingId}/reviews",
                     "GET /parkings/{parkingId}/purchase-hold",
                     "GET /reservations/{reservationId}/client",
                     "GET /workspace")) {

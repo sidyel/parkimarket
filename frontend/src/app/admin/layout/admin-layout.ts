@@ -29,6 +29,8 @@ export class AdminLayout {
     { path: '/admin/mesure', label: 'admin.nav.tracking' },
     { path: '/admin/modules', label: 'admin.nav.modules' },
     { path: '/admin/parametres', label: 'admin.nav.settings' },
+    { path: '/admin/avis', label: 'admin.nav.reviews' },
+    { path: '/admin/signalements', label: 'admin.nav.reports' },
     { path: '/admin/journal', label: 'admin.nav.audit' },
   ];
 

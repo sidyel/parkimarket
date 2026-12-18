@@ -29,6 +29,11 @@ export const routes: Routes = [
     loadComponent: () => import('./client/booking/booking').then((m) => m.Booking),
   },
   {
+    path: 'mes-favoris',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/favorites/my-favorites').then((m) => m.MyFavorites),
+  },
+  {
     path: 'acheter/:code',
     canActivate: [authGuard],
     loadComponent: () => import('./client/purchases/buy').then((m) => m.Buy),

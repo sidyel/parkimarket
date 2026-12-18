@@ -368,6 +368,16 @@ public class MessagingService {
         return new AttachmentFile(message.getAttachmentName(), type.getContentType(), content);
     }
 
+    /** F-CLI-53 : une personne ne signale que les messages d'une conversation à laquelle elle participe. */
+    @Transactional(readOnly = true)
+    public boolean takesPart(UUID userId, UUID messageId) {
+        return messages.findById(messageId)
+                .flatMap(message -> conversations.findById(message.getConversationId()))
+                .filter(conversation -> conversation.getClientId().equals(userId)
+                        || parkings.staffOf(conversation.getParkingId()).contains(userId))
+                .isPresent();
+    }
+
     // ----- règles -----
 
     private void markRead(Conversation conversation, Side viewer) {

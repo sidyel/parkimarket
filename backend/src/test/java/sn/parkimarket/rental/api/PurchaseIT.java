@@ -27,7 +27,7 @@ import tools.jackson.databind.JsonNode;
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
-class PurchaseIT extends SaleIT {
+class PurchaseIT extends SaleSupport {
 
     @Autowired
     PurchaseService purchases;

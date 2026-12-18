@@ -10,6 +10,7 @@ import sn.parkimarket.parking.domain.ServiceType;
 
 @Schema(name = "PublicParking")
 public record PublicParkingResponse(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) java.util.UUID id,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String slug,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) EstablishmentType type,
@@ -31,6 +32,7 @@ public record PublicParkingResponse(
     public static PublicParkingResponse of(PublicParkingService.Page page, ImageUrls images) {
         var parking = page.parking();
         return new PublicParkingResponse(
+                parking.getId(),
                 parking.getSlug(),
                 parking.getName(),
                 parking.getType(),

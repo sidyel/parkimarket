@@ -320,7 +320,9 @@
       "transactions": "Transactions",
       "commissions": "Commissions",
       "settings": "Paramètres",
-      "audit": "Journal"
+      "audit": "Journal",
+      "reviews": "Avis",
+      "reports": "Signalements"
     },
     "referentials": {
       "metaTitle": "Référentiels – ParkiMarket",
@@ -631,7 +633,8 @@
       "team": "Équipe",
       "dashboard": "Tableau de bord",
       "messages": "Messages",
-      "sales": "Ventes"
+      "sales": "Ventes",
+      "reviews": "Avis"
     }
   },
   "team": {
@@ -1900,5 +1903,63 @@
       "SALE_BALANCE_PENDING": "Le solde de la vente n’est pas encore réglé.",
       "SALE_MODE_UNAVAILABLE": "Ce mode de paiement n’est pas proposé pour le moment."
     }
+  },
+  "reviews": {
+    "title": "Avis des clients",
+    "formTitle": "Votre avis",
+    "yours": "Votre note :",
+    "edit": "Modifier mon avis",
+    "rating": "Note de 1 à 5",
+    "comment": "Un commentaire (facultatif)",
+    "send": "Envoyer mon avis",
+    "ownerReply": "Réponse de l’établissement :",
+    "ownerTitle": "Avis reçus",
+    "ownerEmpty": "Aucun avis pour le moment.",
+    "hiddenByAdmin": "Cet avis est masqué par ParkiMarket.",
+    "replyLabel": "Votre réponse",
+    "reply": "Répondre",
+    "adminTitle": "Avis",
+    "visible": "Visibles",
+    "hidden": "Masqués",
+    "reason": "Motif du masquage",
+    "hide": "Masquer",
+    "unhide": "Rétablir",
+    "errors": {
+      "REVIEW_NOT_ELIGIBLE": "Vous pourrez donner votre avis une fois la transaction terminée.",
+      "REVIEW_TOO_LATE": "Le délai pour donner votre avis est passé.",
+      "REVIEW_ALREADY_EXISTS": "Vous avez déjà donné votre avis.",
+      "REVIEW_EDIT_CLOSED": "Votre avis n’est plus modifiable."
+    }
+  },
+  "favorites": {
+    "metaTitle": "Mes favoris – ParkiMarket",
+    "title": "Mes favoris",
+    "empty": "Vous n’avez pas encore de favori.",
+    "add": "Mettre en favori",
+    "remove": "Retirer des favoris"
+  },
+  "reports": {
+    "open": "Signaler",
+    "reason": "Motif",
+    "details": "Précisions (facultatif)",
+    "send": "Envoyer le signalement",
+    "done": "Merci, votre signalement est transmis à l’équipe.",
+    "reasons": {
+      "FRAUDE": "Fraude",
+      "CONTENU_INEXACT": "Contenu inexact",
+      "ABUS": "Comportement abusif",
+      "AUTRE": "Autre"
+    },
+    "targets": {
+      "ANNONCE": "Annonce",
+      "PARKING": "Établissement",
+      "AVIS": "Avis",
+      "MESSAGE": "Message",
+      "UTILISATEUR": "Personne"
+    },
+    "adminTitle": "Signalements",
+    "adminEmpty": "Aucun signalement à traiter.",
+    "note": "Décision et note",
+    "handle": "Marquer comme traité"
   }
 }

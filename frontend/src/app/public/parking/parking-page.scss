@@ -94,3 +94,15 @@
   padding-block: var(--space-12);
   text-align: center;
 }
+
+.park__reviews {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.park__reply {
+  color: var(--ink-muted);
+}
