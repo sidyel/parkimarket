@@ -185,6 +185,43 @@ class PurchaseIT extends SaleSupport {
     }
 
     @Test
+    void rg30_aDepositPaidAfterTheDelayReinstatesTheHoldWhenNobodyElseBlockedTheVehicle() throws Exception {
+        String id = block(token(CLIENT), true, 201);
+        String reference = payPurchase(token(CLIENT), id, "cle-tardive-1");
+        jdbc.sql("UPDATE purchase_holds SET payment_expires_at = now() - interval '1 minute'")
+                .update();
+        assertThat(purchases.expirePayments()).isEqualTo(1);
+        assertThat(statusOfHold(id)).isEqualTo("EXPIREE");
+
+        webhook(gateway.succeed(providerRef(reference)));
+
+        assertThat(statusOfHold(id)).isEqualTo("BLOQUEE");
+        assertThat(getJson("/api/v1/me/purchases/" + id, token(CLIENT))
+                        .get("fundsState")
+                        .asString())
+                .isEqualTo("BLOQUES");
+        // Le véhicule est de nouveau bloqué : un autre client ne peut pas le prendre.
+        block(token(OTHER_OWNER), true, 409);
+    }
+
+    @Test
+    void rg30_aDepositPaidAfterTheDelayIsRefundedWhenAnotherClientBlockedTheVehicle() throws Exception {
+        String id = block(token(CLIENT), true, 201);
+        String reference = payPurchase(token(CLIENT), id, "cle-tardive-2");
+        jdbc.sql("UPDATE purchase_holds SET payment_expires_at = now() - interval '1 minute'")
+                .update();
+        assertThat(purchases.expirePayments()).isEqualTo(1);
+        String other = block(token(OTHER_OWNER), true, 201);
+
+        webhook(gateway.succeed(providerRef(reference)));
+
+        assertThat(statusOfHold(id)).isEqualTo("EXPIREE");
+        assertThat(statusOfHold(other)).isEqualTo("ACOMPTE_EN_ATTENTE");
+        assertThat(count("SELECT count(*) FROM refunds WHERE reason LIKE 'Paiement reçu après l%expiration%'"))
+                .isEqualTo(1);
+    }
+
+    @Test
     void f_pro_theHoldDurationIsTheEstablishmentsOtherwiseThePlatforms() throws Exception {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(staff("/purchase-hold"))
                         .header(HttpHeaders.AUTHORIZATION, token(OWNER))

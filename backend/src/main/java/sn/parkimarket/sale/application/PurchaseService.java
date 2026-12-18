@@ -143,7 +143,27 @@ public class PurchaseService implements ContactUnlockSource {
             hold.balancePaid(now);
             return PaidOutcome.PAID;
         }
+        if (hold.wasNeverBlocked() && stillFree(hold)) {
+            // Acompte payé après le délai : le blocage est rétabli si personne d'autre n'a bloqué le véhicule.
+            hold.reinstate(now, until(hold.getParkingId(), now));
+            holds.flush();
+            blocked(hold);
+            return PaidOutcome.REINSTATED;
+        }
         return PaidOutcome.REFUND_REQUIRED;
+    }
+
+    private boolean stillFree(PurchaseHold hold) {
+        if (holds.existsByVehicleIdAndStatusIn(
+                hold.getVehicleId(), List.of(PurchaseStatus.ACOMPTE_EN_ATTENTE, PurchaseStatus.BLOQUEE))) {
+            return false;
+        }
+        try {
+            listings.saleOf(hold.getListingId());
+            return true;
+        } catch (ApiException ex) {
+            return false;
+        }
     }
 
     private void blocked(PurchaseHold hold) {

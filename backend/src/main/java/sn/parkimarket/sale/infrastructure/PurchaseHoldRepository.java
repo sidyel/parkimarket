@@ -23,6 +23,8 @@ public interface PurchaseHoldRepository extends JpaRepository<PurchaseHold, UUID
 
     List<PurchaseHold> findTop100ByClientIdOrderByCreatedAtDesc(UUID clientId);
 
+    boolean existsByVehicleIdAndStatusIn(UUID vehicleId, List<PurchaseStatus> statuses);
+
     boolean existsByClientIdAndParkingIdAndStatusIn(UUID clientId, UUID parkingId, List<PurchaseStatus> statuses);
 
     Optional<PurchaseHold> findFirstByVehicleIdAndStatusIn(UUID vehicleId, List<PurchaseStatus> statuses);

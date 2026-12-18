@@ -131,6 +131,17 @@ public class PurchaseHold extends BaseEntity {
         block(now, until);
     }
 
+    /** Acompte payé après le délai de paiement, véhicule resté libre : le blocage commence (choix validé 18/12/2026). */
+    public boolean wasNeverBlocked() {
+        return status == PurchaseStatus.EXPIREE && blockedAt == null;
+    }
+
+    public void reinstate(Instant now, Instant until) {
+        require(wasNeverBlocked());
+        this.status = PurchaseStatus.ACOMPTE_EN_ATTENTE;
+        block(now, until);
+    }
+
     private void block(Instant now, Instant until) {
         this.status = PurchaseStatus.BLOQUEE;
         this.blockedAt = now;
