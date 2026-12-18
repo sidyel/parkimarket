@@ -630,7 +630,8 @@
       "finances": "Finances",
       "team": "Équipe",
       "dashboard": "Tableau de bord",
-      "messages": "Messages"
+      "messages": "Messages",
+      "sales": "Ventes"
     }
   },
   "team": {
@@ -1782,5 +1783,122 @@
     "aboutListing": "À propos de : {{title}}",
     "aboutReservation": "À propos de la réservation {{reference}}",
     "contactsHidden": "Les numéros de téléphone et les adresses e-mail sont masqués. Ils s'affichent dès qu'un essai est confirmé, qu'un achat est bloqué ou qu'une location est confirmée entre vous."
+  },
+  "sales": {
+    "status": {
+      "ACOMPTE_EN_ATTENTE": "Acompte à payer",
+      "BLOQUEE": "Véhicule bloqué",
+      "CONCLUE": "Vente conclue",
+      "EXPIREE": "Blocage terminé",
+      "ANNULEE": "Annulé"
+    },
+    "offerStatus": {
+      "EN_ATTENTE": "En attente de réponse",
+      "CONTRE_OFFRE": "Contre-offre reçue",
+      "ACCEPTEE": "Acceptée",
+      "REFUSEE": "Refusée",
+      "EXPIREE": "Expirée",
+      "ANNULEE": "Annulée"
+    },
+    "driveStatus": {
+      "DEMANDEE": "Demandé",
+      "AUTRE_DATE": "Autre date proposée",
+      "CONFIRMEE": "Confirmé",
+      "REFUSEE": "Refusé",
+      "ANNULEE": "Annulé"
+    },
+    "funds": {
+      "BLOQUES": "Argent bloqué sur ParkiMarket jusqu’à la remise",
+      "LIBERES": "Argent libéré à l’établissement",
+      "REMBOURSES": "Argent remboursé"
+    },
+    "buy": {
+      "metaTitle": "Acheter ce véhicule – ParkiMarket",
+      "cta": "Acheter ou négocier",
+      "negotiable": "Prix négociable",
+      "blockTitle": "Bloquer ce véhicule",
+      "blockText": "Le véhicule est réservé pour vous pendant quelques jours, le temps de conclure.",
+      "deposit": "Acompte à payer en ligne :",
+      "terms": "Je comprends que l’acompte reste à l’établissement si je renonce.",
+      "block": "Bloquer ce véhicule",
+      "blocked": "Le véhicule est bloqué pour vous. Retrouvez la suite dans Mes achats.",
+      "driveTitle": "Demander un essai",
+      "driveAt": "Date et heure souhaitées",
+      "drive": "Demander cet essai",
+      "driveSent": "Votre demande d’essai est envoyée.",
+      "offerTitle": "Proposer un prix",
+      "offerAmount": "Votre prix (FCFA)",
+      "offer": "Envoyer mon offre",
+      "offerSent": "Votre offre est envoyée. L’établissement va vous répondre.",
+      "seeMine": "Voir mes achats",
+      "missing": "Cette annonce n’est plus disponible."
+    },
+    "mine": {
+      "metaTitle": "Mes achats – ParkiMarket",
+      "title": "Mes achats",
+      "empty": "Vous n’avez pas encore d’achat, d’offre ou d’essai.",
+      "seeCars": "Voir les voitures à vendre",
+      "deposit": "Acompte :",
+      "until": "Bloqué jusqu’au",
+      "balanceDirect": "Solde à payer à l’établissement :",
+      "payDeposit": "Payer l’acompte",
+      "payBalance": "Payer le solde en ligne",
+      "cashQuestion": "L’établissement indique avoir reçu",
+      "yes": "Oui, j’ai payé",
+      "no": "Non",
+      "keys": "J’ai reçu les clés",
+      "dispute": "Je conteste",
+      "disputed": "Vous contestez la remise : l’argent reste bloqué.",
+      "desist": "Me désister",
+      "contestUntil": "L’établissement déclare votre désistement. Vous pouvez contester jusqu’au",
+      "contest": "Je conteste",
+      "yourOffer": "Votre offre :",
+      "counter": "Contre-offre :",
+      "agreed": "Prix convenu :",
+      "acceptCounter": "Accepter la contre-offre",
+      "acceptDate": "Accepter cette date",
+      "cancel": "Annuler"
+    },
+    "owner": {
+      "title": "Ventes",
+      "empty": "Aucun essai, offre ou achat pour le moment.",
+      "finalPrice": "Prix final (FCFA)",
+      "balanceOnline": "Le client paie le solde en ligne",
+      "cancelsRentals": "{{count}} location(s) à venir sur ce véhicule seront annulées.",
+      "understood": "J’ai compris, annuler ces locations",
+      "conclude": "Conclure la vente",
+      "back": "Retour",
+      "desist": "Le client renonce",
+      "cash": "Solde reçu",
+      "waitingBalance": "En attente du paiement en ligne du solde.",
+      "handover": "Véhicule remis",
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "counter": "Contre-offre",
+      "counterAmount": "Montant de la contre-offre",
+      "confirmDrive": "Confirmer l’essai",
+      "holdTitle": "Durée du blocage (heures)",
+      "holdHint": "Laissez vide pour utiliser la durée de la plateforme.",
+      "save": "Enregistrer"
+    },
+    "errors": {
+      "OFFER_NOT_NEGOTIABLE": "Le prix de ce véhicule n’est pas négociable.",
+      "OFFER_ALREADY_ACTIVE": "Vous avez déjà une offre en cours sur ce véhicule.",
+      "OFFER_BAD_AMOUNT": "Proposez un prix inférieur au prix affiché.",
+      "OFFER_NOT_OPEN": "Cette offre n’attend plus de réponse.",
+      "TEST_DRIVE_ALREADY_OPEN": "Vous avez déjà une demande d’essai en cours.",
+      "TEST_DRIVE_NOT_OPEN": "Cette demande n’attend plus de réponse.",
+      "TEST_DRIVE_PAST_DATE": "Choisissez une date à venir.",
+      "SALE_OWN_ESTABLISHMENT": "Vous ne pouvez pas acheter chez vous.",
+      "VEHICLE_ALREADY_HELD": "Ce véhicule est déjà bloqué pour un autre client.",
+      "PURCHASE_TERMS_REQUIRED": "Acceptez les conditions du blocage pour continuer.",
+      "PURCHASE_BAD_STATE": "Cette action n’est pas possible pour cet achat.",
+      "PURCHASE_BAD_PRICE": "Le prix final doit être positif et couvrir l’acompte.",
+      "PURCHASE_NOT_PAYABLE": "Cet achat n’attend pas de paiement.",
+      "SALE_UPCOMING_RENTALS": "Des locations à venir seront annulées : confirmez pour continuer.",
+      "SALE_RENTAL_IN_PROGRESS": "Une location est en cours sur ce véhicule : remettez-le après son retour.",
+      "SALE_BALANCE_PENDING": "Le solde de la vente n’est pas encore réglé.",
+      "SALE_MODE_UNAVAILABLE": "Ce mode de paiement n’est pas proposé pour le moment."
+    }
   }
 }

@@ -23,6 +23,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'espace/equipe', renderMode: RenderMode.Client },
   // Lot 3 : pages du client connecté, ouvertes aussi par le lien d'une notification.
   { path: 'reserver/:code', renderMode: RenderMode.Client },
+  { path: 'acheter/:code', renderMode: RenderMode.Client },
+  { path: 'mes-achats', renderMode: RenderMode.Client },
+  { path: 'espace/ventes', renderMode: RenderMode.Client },
   { path: 'mes-messages', renderMode: RenderMode.Client },
   { path: 'mes-messages/nouveau', renderMode: RenderMode.Client },
   { path: 'mes-messages/:id', renderMode: RenderMode.Client },

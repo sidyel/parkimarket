@@ -135,6 +135,28 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry("GET /parkings/{parkingId}/conversations/{id}", ops(null)),
             Map.entry("POST /parkings/{parkingId}/conversations/{id}/messages", ops(MULTIPART)),
             Map.entry("GET /parkings/{parkingId}/conversations/{id}/messages/{messageId}/attachment", ops(null)),
+            // Essais et offres (F-PRO-40)
+            Map.entry("GET /parkings/{parkingId}/test-drives", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/test-drives/{id}/confirm", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/test-drives/{id}/refuse", ops(null)),
+            Map.entry(
+                    "POST /parkings/{parkingId}/test-drives/{id}/propose",
+                    ops("{\"proposedAt\":\"2035-01-01T10:00:00Z\"}")),
+            Map.entry("GET /parkings/{parkingId}/offers", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/offers/{id}/accept", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/offers/{id}/refuse", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/offers/{id}/counter", ops("{\"amount\":1000}")),
+            // Achats (F-PRO-41, F-PRO-42)
+            Map.entry("GET /parkings/{parkingId}/purchases", ops(null)),
+            Map.entry("GET /parkings/{parkingId}/purchases/{id}/upcoming-rentals", ops(null)),
+            Map.entry(
+                    "POST /parkings/{parkingId}/purchases/{id}/conclude",
+                    ops("{\"online\":false,\"cancelRentals\":false}")),
+            Map.entry("POST /parkings/{parkingId}/purchases/{id}/cash-received", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/purchases/{id}/handover", ops(null)),
+            Map.entry("POST /parkings/{parkingId}/purchases/{id}/desist", ops("{\"reason\":\"x\"}")),
+            Map.entry("GET /parkings/{parkingId}/purchase-hold", ops(null)),
+            Map.entry("PUT /parkings/{parkingId}/purchase-hold", own("{\"hours\":48}")),
             // Gestionnaires
             Map.entry("GET /parkings/{pid}/managers", own(null)),
             Map.entry("POST /parkings/{pid}/managers", own("{\"phone\":\"+221775920099\"}")),
@@ -258,6 +280,10 @@ class OwnerRoutesAccessIT extends MoneyIT {
                     "GET /vehicles/{vehicleId}/maintenance",
                     "GET /parkings/{parkingId}/reservations",
                     "GET /parkings/{parkingId}/conversations",
+                    "GET /parkings/{parkingId}/test-drives",
+                    "GET /parkings/{parkingId}/offers",
+                    "GET /parkings/{parkingId}/purchases",
+                    "GET /parkings/{parkingId}/purchase-hold",
                     "GET /reservations/{reservationId}/client",
                     "GET /workspace")) {
                 assertThat(call(session, key, ROUTES.get(key)))

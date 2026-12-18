@@ -41,7 +41,10 @@ public class MePaymentController {
             @NotNull @Schema(description = "Réservation à payer")
             UUID reservationId,
 
-            @NotNull PaymentChannel channel) {}
+            @NotNull PaymentChannel channel,
+
+            @Schema(description = "LOCATION par défaut ; VENTE pour l'acompte ou le solde d'un achat")
+            TransactionType transactionType) {}
 
     @PostMapping(
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -55,7 +58,11 @@ public class MePaymentController {
                     String idempotencyKey,
             @Valid @RequestBody InitiateRequest request) {
         return PaymentResponse.of(payments.initiate(
-                user(), TransactionType.LOCATION, request.reservationId(), request.channel(), idempotencyKey));
+                user(),
+                request.transactionType() == null ? TransactionType.LOCATION : request.transactionType(),
+                request.reservationId(),
+                request.channel(),
+                idempotencyKey));
     }
 
     @GetMapping(value = "/{reference}", produces = MediaType.APPLICATION_JSON_VALUE)

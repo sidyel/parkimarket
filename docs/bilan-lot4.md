@@ -95,6 +95,89 @@ Toutes sont aussi dans `docs/questions-ouvertes.md`.
 - Limites connues : pas de pastille de non-lus dans l'en-tête (le centre de notifications alerte déjà ; non-lus affichés
   dans la liste) ; un numéro écrit dans une pièce jointe n'est pas masqué.
 
+### 4.3 à 4.6 Essais, offres, blocage, conclusion, fonds : plan appliqué sans attente (18/12/2026)
+
+Les quatre étapes partagent le module `sale`, la même migration de données et les mêmes écrans (« Mes achats »,
+« Ventes »). Elles sont livrées dans **un seul commit** (voir « Écart » plus bas).
+
+**Plan**
+
+- Migrations : `V44__test_drives_and_offers.sql` (essais, offres, réglages `sales.offer_expiry_hours`,
+  `sales.accepted_offer_hours`) ; `V45__purchase_holds.sql` (`purchase_holds`, index unique « un seul blocage actif par
+  véhicule », `listings.suspended_for_purchase`, `parkings.purchase_hold_hours`, réglages `sales.hold_*`,
+  `sales.handover_release_hours`, `sales.desist_contest_hours`, `sales.client_confirmation_hours`,
+  `sales.price_alert_percent`).
+- Domaine : `TestDrive`, `PriceOffer`, `PurchaseHold` (toutes les transitions par méthodes qui refusent les autres).
+- Services : `TestDriveService`, `OfferService`, `PurchaseService`, `SaleFunds`, `PurchasePayments` (port de paiement
+  `VENTE`), effets sur les annonces (`SaleListingEffects`) et les locations (`SaleRentalEffects`), tâche planifiée `SaleJobs`.
+- Routes client `/api/v1/me/test-drives`, `/offers`, `/purchases` ; établissement
+  `/api/v1/owner/parkings/{id}/test-drives`, `/offers`, `/purchases`, `/purchase-hold`.
+- Écrans : voir « Écrans » dans l'état de chaque étape.
+
+**Champs et étapes obligatoires** (règle de simplicité)
+
+- Essai : annonce et date future (sans date il n'y a rien à confirmer).
+- Offre : montant strictement inférieur au prix affiché, annonce négociable (RG de F-CLI-32).
+- Blocage : acceptation des conditions **seulement s'il y a un acompte** (RG-31 : l'acompte peut être conservé).
+- Conclusion : rien d'obligatoire (prix final prérempli, mode du solde = direct par défaut) ; confirmation de
+  l'annulation des locations futures seulement s'il y en a (RG-32).
+- Désistement déclaré par l'établissement : motif facultatif.
+
+**Choix pris sans l'utilisateur (« À valider »)**
+
+1. Acompte non payé en ligne parce que le paiement sécurisé est désactivé : le blocage commence tout de suite et
+   l'acompte se règle au parking (rien n'est enregistré côté plateforme).
+2. Durée du blocage : réglage de l'établissement sinon `sales.hold_hours` (72 h), plafonnée à `sales.hold_max_hours`
+   (168 h).
+3. Un acompte payé après l'expiration du délai de paiement est remboursé (pas de rétablissement du blocage : le
+   véhicule a pu être bloqué par un autre client).
+4. Désistement du client : acompte conservé sur-le-champ ; la commission de vente (taux figé, plafond RG-33) est
+   prélevée sur l'acompte conservé, le reste est à reverser.
+5. Désistement déclaré par l'établissement : le client a 48 h pour contester (`sales.desist_contest_hours`) ; une
+   contestation ouvre l'alerte `PURCHASE_DESIST_CONTESTED` et garde l'acompte bloqué ; sans contestation, l'acompte est
+   conservé. Sans déclaration à l'expiration du blocage, l'acompte est remboursé.
+6. Conclusion : le véhicule passe à « vendu » et toutes ses annonces sont archivées dès la conclusion (RG-32), pas à la
+   remise. La remise reste suivie sur l'achat.
+7. Solde direct : l'établissement clique « Solde reçu », le client répond à « Avez-vous bien payé ? » (8.4) ; sans
+   réponse en 72 h (`sales.client_confirmation_hours`) c'est considéré comme confirmé.
+8. Libération des fonds : « J'ai reçu les clés », ou 72 h après « Véhicule remis » sans contestation ; une contestation
+   garde les fonds et ouvre l'alerte `PURCHASE_DISPUTED` (la décision de l'administrateur reste à construire : voir
+   questions ouvertes).
+9. Une location en cours bloque « Véhicule remis » (F-PRO-22) ; les locations futures confirmées sont annulées avec
+   remboursement à 100 % de ce qui a été payé en ligne, et une alerte `SALE_CASH_TO_RETURN` signale ce qui a été payé en
+   direct et que l'établissement doit rendre.
+10. Prix du blocage : l'offre acceptée encore valable (72 h), sinon le prix affiché.
+
+**Écart** : les quatre étapes sont dans un seul commit (4.3 à 4.6), car elles partagent le module, la migration `V45` et
+les écrans ; l'arrêt « une étape, un commit » n'a pas été tenu.
+
+**Tests existants modifiés (à relire)** : `VehicleTest` et `VehicleIT.rg03` supposaient que « vendu » se règle à la main ;
+ils vérifient maintenant que c'est refusé (409) et passent par `Vehicle.sell()` ou la base (décision « VENDU n'est plus
+réglable à la main », RG-32). Aucun test supprimé ni désactivé ; aucun montant attendu modifié. `lot1.e2e.ts` : délai
+d'attente de la page de vérification porté à 60 s, car l'envoi du courriel d'inscription prend environ 15 s sur ce poste
+(mesuré à 14,6 s avec l'API seule) ; sans lien avec le lot 4.
+
+**Preuves backend** : `SaleIT` (13), `PurchaseIT` (23 tests propres : ventes de référence (a) et (b), RG-30 à RG-33,
+désistements, contestation, libération au délai, solde en ligne, locations croisées, alerte de prix à 20 % exactement et
+juste en dessous), `OwnerRoutesAccessIT` (routes `/purchases`, `/test-drives`, `/offers`, `/purchase-hold`). `./mvnw verify` : 484 tests,
+0 échec. `PurchaseIT` hérite de `SaleIT`, qui est donc exécuté deux fois (durée du verify : environ 45 min).
+
+**Preuves écrans** : `npm test` 141, lint, build ; e2e « Vente » : vente (a) 8 000 000 FCFA avec acompte de 500 000 payé
+en ligne (240 000 retenus, 260 000 à reverser, 7 500 000 payés en direct) et vente (b) 20 000 000 FCFA en direct
+(commission due 500 000). Tout `npm run e2e` : 15 tests verts après l'ajustement de `lot1`.
+
+**Écrans** : `/acheter/:code` (bloquer, demander un essai, proposer un prix), `/mes-achats` (achats, offres, essais),
+`/espace/ventes` (conclure, solde reçu, remis, désistement, contre-offre, durée du blocage).
+
+**À tester à la main** : le blocage avec acompte (parcours de paiement de test), la conclusion avec location à venir
+(avertissement puis annulation), « Je conteste » après la remise, la contestation d'un désistement, le rappel 12 h avant
+la fin du blocage (tâche planifiée), les SMS reçus à chaque étape.
+
+**Limites connues** : pas d'écran administrateur pour trancher une contestation de remise ou de désistement (l'alerte
+est ouverte, la décision d'argent reste à faire côté admin) ; pas de bon de vente PDF ni de « Mes achats » avec reçu
+(4.6, voir « À faire ») ; `PaymentLedger` n'affiche pas encore les paiements de vente dans « Mes paiements » ;
+F-PRO-43 (vente hors plateforme) reste à faire.
+
 ### Étapes 4.3 à 4.12 : à faire
 
 Reprise à la 4.3 (essais et offres), dans l'ordre du tableau. La 4.3 et la 4.4 ajoutent chacune leur

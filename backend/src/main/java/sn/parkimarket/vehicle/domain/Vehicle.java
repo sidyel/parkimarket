@@ -145,10 +145,16 @@ public class Vehicle extends BaseEntity {
 
     /** F-PRO-14 : seuls disponible, inactif et vendu se règlent à la main. */
     public void changeStatus(VehicleStatus next) {
-        if (!next.isManual() || !status.isManual()) {
+        // « Vendu » vient d'une conclusion de vente ou d'une vente hors plateforme, jamais d'un réglage à la main.
+        if (next == VehicleStatus.VENDU && status != VehicleStatus.VENDU || !next.isManual() || !status.isManual()) {
             throw new IllegalStateException("Transition refusée : " + status + " vers " + next);
         }
         this.status = next;
+    }
+
+    /** RG-32 : vente conclue, ou déclarée hors plateforme (F-PRO-43). */
+    public void sell() {
+        this.status = VehicleStatus.VENDU;
     }
 
     public void delete(Instant when) {

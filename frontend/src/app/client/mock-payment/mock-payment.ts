@@ -39,7 +39,11 @@ export class MockPayment {
 
   protected finish(outcome: SimulatePaymentRequestOutcomeEnum): void {
     this.api.simulatePayment(this.reference, { outcome }).subscribe({
-      next: () => void this.router.navigateByUrl('/mes-reservations'),
+      next: () => {
+        const back = sessionStorage.getItem('pm.payment.return');
+        sessionStorage.removeItem('pm.payment.return');
+        void this.router.navigateByUrl(back ?? '/mes-reservations');
+      },
       error: () => this.failed.set(true),
     });
   }

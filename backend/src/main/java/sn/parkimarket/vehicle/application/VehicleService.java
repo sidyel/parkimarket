@@ -112,6 +112,11 @@ public class VehicleService {
         return views.of(save(vehicle));
     }
 
+    /** RG-32 : le véhicule est vendu. Appelé par la conclusion d'une vente, qui a déjà contrôlé les droits. */
+    public void markSold(UUID vehicleId) {
+        vehicles.findById(vehicleId).orElseThrow().sell();
+    }
+
     /** RG-05 : suppression logique. */
     public void delete(UUID ownerId, UUID id) {
         Vehicle vehicle = owned(ownerId, id, true);

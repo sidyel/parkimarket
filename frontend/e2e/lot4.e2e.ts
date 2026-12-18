@@ -45,7 +45,13 @@ function giveValidatedParking(phone: string, name: string): void {
 }
 
 /** Raccourci : une annonce de vente publiée chez cet établissement (la création a son parcours au lot 2). */
-function givePublishedSale(parkingName: string, title: string, code: string): void {
+function givePublishedSale(
+  parkingName: string,
+  title: string,
+  code: string,
+  price = 8_000_000,
+  deposit = 0,
+): void {
   const sql = `
     INSERT INTO vehicles (parking_id, model_id, year, plate_number, unregistered, fuel, gearbox,
                           air_conditioning, seats, status)
@@ -55,7 +61,8 @@ function givePublishedSale(parkingName: string, title: string, code: string): vo
     INSERT INTO listings (vehicle_id, parking_id, type, status, title, short_code, published_at)
       SELECT v.id, v.parking_id, 'VENTE', 'PUBLIEE', '${title}', '${code}', now()
       FROM vehicles v WHERE v.plate_number = upper('${code}');
-    INSERT INTO sale_terms (listing_id, price) SELECT id, 8000000 FROM listings WHERE short_code = '${code}';`;
+    INSERT INTO sale_terms (listing_id, price, deposit_amount)
+      SELECT id, ${price}, ${deposit === 0 ? 'NULL' : deposit} FROM listings WHERE short_code = '${code}';`;
   const result = spawnSync(
     'docker',
     [
@@ -65,6 +72,24 @@ function givePublishedSale(parkingName: string, title: string, code: string): vo
     { cwd: resolve(__dirname, '../..'), encoding: 'utf8', input: sql },
   );
   expect(result.status, result.stderr).toBe(0);
+}
+
+/** Une requête SQL de contrôle, qui renvoie la première valeur. */
+function ofParking(name: string): string {
+  return `SELECT h.id FROM purchase_holds h JOIN parkings k ON k.id = h.parking_id WHERE k.name = '${name}'`;
+}
+
+function scalar(query: string): string {
+  const result = spawnSync(
+    'docker',
+    [
+      ...['compose', 'exec', '-T', 'postgres', 'psql', '-v', 'ON_ERROR_STOP=1', '-At'],
+      ...['-U', 'parkimarket', '-d', 'parkimarket_e2e', '-c', query],
+    ],
+    { cwd: resolve(__dirname, '../..'), encoding: 'utf8' },
+  );
+  expect(result.status, result.stderr).toBe(0);
+  return result.stdout.trim();
 }
 
 test.describe('Messagerie (F-CLI-30, F-CLI-52)', () => {
@@ -202,6 +227,99 @@ test.describe('Gestionnaires (F-PRO-04)', () => {
     await other.goto('/espace');
     await expect(other.locator('[data-selector]')).toHaveCount(0);
     await expect(other.getByText('Aucun établissement validé pour le moment.')).toBeVisible();
+    await context.close();
+  });
+});
+
+test.describe('Vente (F-CLI-33 à F-CLI-35, F-PRO-41, F-PRO-42, RG-30 à RG-33)', () => {
+  test('vente de référence : 8 000 000 FCFA, acompte de 500 000 en ligne, solde direct', async ({
+    browser,
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const stamp = Date.now().toString().slice(-6);
+    const owner = `771${stamp}`;
+    const client = `772${stamp}`;
+    const name = `Parc vente ${stamp}`;
+    const code = `v${stamp}`;
+
+    const context = await browser.newContext();
+    const staff = await context.newPage();
+    await register(staff, 'Awa', owner);
+    await register(page, 'Cheikh', client);
+    giveValidatedParking(`+221${owner}`, name);
+    givePublishedSale(name, `Toyota Hiace ${stamp}`, code, 8_000_000, 500_000);
+
+    // F-CLI-33 : le client bloque le véhicule et paie l'acompte en ligne.
+    await page.goto(`/vehicule/toyota-hiace-${stamp}-${code}`);
+    await page.getByRole('link', { name: 'Acheter ou négocier' }).first().click();
+    await expect(page.locator('[data-block]')).toBeDisabled();
+    await page.locator('[data-terms]').check();
+    await page.locator('[data-block]').click();
+    await page.getByRole('button', { name: 'Le paiement réussit' }).click();
+    await expect(page).toHaveURL(/\/mes-achats/);
+    const mine = page.locator('[data-purchase]');
+    await expect(mine).toContainText('Véhicule bloqué');
+    await expect(mine.locator('[data-funds]')).toContainText('bloqué');
+
+    // F-PRO-42 : l'établissement conclut, le solde est payé en direct.
+    await staff.goto('/espace/ventes');
+    const row = staff.locator('[data-purchase]');
+    await row.locator('[data-open-conclude]').click();
+    await row.locator('[data-conclude]').click();
+    await row.locator('[data-cash]').click();
+    await row.locator('[data-handover]').click();
+
+    // F-CLI-35 : le client confirme la réception des clés, les fonds sont libérés.
+    await page.reload();
+    await page.locator('[data-keys]').click();
+    await expect(page.locator('[data-funds]')).toContainText('libéré');
+    expect(
+      scalar(
+        `SELECT coalesce(sum(amount), 0) FROM commissions WHERE direction = 'RETENUE' AND transaction_type = 'VENTE' AND transaction_id IN (${ofParking(name)})`,
+      ),
+    ).toBe('240000');
+    expect(
+      scalar(
+        `SELECT coalesce(sum(amount), 0) FROM payouts WHERE transaction_type = 'VENTE' AND transaction_id IN (${ofParking(name)})`,
+      ),
+    ).toBe('260000');
+    await context.close();
+  });
+
+  test('vente de référence : 20 000 000 FCFA en direct, commission plafonnée à 500 000', async ({
+    browser,
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const stamp = Date.now().toString().slice(-6);
+    const owner = `769${stamp}`;
+    const client = `768${stamp}`;
+    const name = `Parc cap ${stamp}`;
+    const code = `c${stamp}`;
+
+    const context = await browser.newContext();
+    const staff = await context.newPage();
+    await register(staff, 'Mame', owner);
+    await register(page, 'Pape', client);
+    giveValidatedParking(`+221${owner}`, name);
+    givePublishedSale(name, `Range Rover ${stamp}`, code, 20_000_000, 0);
+
+    await page.goto(`/acheter/${code}`);
+    await page.locator('[data-block]').click();
+    await expect(page.locator('[data-done]')).toBeVisible();
+
+    await staff.goto('/espace/ventes');
+    const row = staff.locator('[data-purchase]');
+    await row.locator('[data-open-conclude]').click();
+    await row.locator('[data-conclude]').click();
+    await row.locator('[data-cash]').click();
+    await expect(row.locator('[data-handover]')).toBeVisible();
+    expect(
+      scalar(
+        `SELECT coalesce(sum(amount), 0) FROM commissions WHERE direction = 'DUE_PAR_PROPRIETAIRE' AND transaction_type = 'VENTE' AND transaction_id IN (${ofParking(name)})`,
+      ),
+    ).toBe('500000');
     await context.close();
   });
 });

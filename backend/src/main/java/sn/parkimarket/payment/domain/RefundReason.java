@@ -7,6 +7,7 @@ public enum RefundReason {
     REFUSED("Réservation refusée par l'établissement", "payment.refunded_refused"),
     CANCELLED_BY_CLIENT("Annulation par le client", "payment.refunded_cancelled"),
     CANCELLED_BY_PARKING("Annulation par l'établissement", "payment.refunded_parking"),
+    PURCHASE_NOT_CONCLUDED("Blocage d'achat terminé sans vente", "payment.refunded_purchase"),
     MANUAL("Remboursement décidé par l'administrateur", "payment.refunded_manual");
 
     private final String label;

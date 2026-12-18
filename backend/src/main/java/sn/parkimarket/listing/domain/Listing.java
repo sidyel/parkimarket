@@ -59,6 +59,9 @@ public class Listing extends BaseEntity {
     @Column(nullable = false)
     private boolean suspendedByAdmin;
 
+    /** F-PRO-22 : suspendue parce que le véhicule est bloqué pour un achat. */
+    private boolean suspendedForPurchase;
+
     private Instant submittedAt;
     private Instant publishedAt;
     private Instant reviewedAt;
@@ -137,6 +140,19 @@ public class Listing extends BaseEntity {
         applyPendingText();
         this.pendingPhotos = false;
         this.changeReason = null;
+    }
+
+    public void suspendForPurchase() {
+        require(status == ListingStatus.PUBLIEE);
+        this.status = ListingStatus.SUSPENDUE;
+        this.suspendedForPurchase = true;
+    }
+
+    /** Le blocage d'achat est terminé sans vente : l'annonce de location revient en ligne. */
+    public void resumeAfterPurchase() {
+        require(status == ListingStatus.SUSPENDUE && suspendedForPurchase);
+        this.status = ListingStatus.PUBLIEE;
+        this.suspendedForPurchase = false;
     }
 
     public void suspendByAdmin(String reason, UUID admin, Instant now) {

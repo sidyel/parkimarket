@@ -205,10 +205,12 @@
             {{ 'messages.contact' | translate }}
           </a>
         } @else {
+          <a pmButton variant="accent" size="lg" block [routerLink]="['/acheter', code()]">
+            {{ 'sales.buy.cta' | translate }}
+          </a>
           <a
             pmButton
-            variant="accent"
-            size="lg"
+            variant="secondary"
             block
             routerLink="/mes-messages/nouveau"
             [queryParams]="{ annonce: item.id }"
@@ -247,11 +249,14 @@
         <a [routerLink]="['/etablissement', item.parking.slug]">{{ item.parking.name }}</a>
         <a
           pmButton
-          variant="accent"
+          variant="secondary"
           routerLink="/mes-messages/nouveau"
           [queryParams]="{ annonce: item.id }"
         >
           {{ 'messages.contact' | translate }}
+        </a>
+        <a pmButton variant="accent" [routerLink]="['/acheter', code()]">
+          {{ 'sales.buy.cta' | translate }}
         </a>
       }
     </div>

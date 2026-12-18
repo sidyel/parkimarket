@@ -8,7 +8,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 1 | Comptes : inscription, OTP, connexion, profil, rôles, modules | Terminé et validé (14/12/2026) |
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (17/12/2026). Reports validés : agrégateur de paiement réel (avant la mise en production), notification « Blocage des espèces » et RG-15 à 17 (lot 5), avis récents de F-PRO-60 (lot 4). Voir `docs/bilan-lot3.md` |
-| 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | En cours : plan, décisions et état dans `docs/bilan-lot4.md` ; 4.1 faite et validée, 4.2 faite (à valider), reprise à la 4.3 |
+| 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | En cours : plan, décisions et état dans `docs/bilan-lot4.md` ; 4.1 faite et validée, 4.2 validée, 4.3 à 4.6 faites (à valider), reprise à la 4.7 |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
 | 7 | Appels d'offres | À faire |
@@ -71,6 +71,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 17/12/2026 · Heures limites enregistrées sur la réservation, tâches planifiées lisant ces heures, affichage au client et à l'établissement (RG-18, 8.4, 8.5, 8.7) ; tableau de bord à deux chiffres (F-PRO-60)
 - 17/12/2026 · 3.18 Argent : reçus PDF (OpenPDF), historique des paiements, date d'encaissement, relevé avec commission et net en CSV et PDF, fiche de règlement avec transactions soldées et justificatifs privés, alerte 8.5 (F-CLI-24, F-CLI-50, F-PRO-34, F-PRO-61, F-PRO-63, F-ADM-33)
 - 17/12/2026 · 4.2 Messagerie : une conversation par client et établissement, contexte annonce ou réservation sur chaque message, pièces jointes privées, coordonnées masquées jusqu'à un engagement (option C), non-lus, SMS après 1 h une fois par série, écrans client et établissement (F-CLI-30, F-CLI-52, SEC-09, 13.2)
+- 18/12/2026 · 4.3 à 4.6 Essais, offres, blocage d'achat, conclusion, fonds : essais et offres (F-CLI-31, F-CLI-32, F-PRO-40), blocage avec acompte en ligne et désistement (F-CLI-33, F-PRO-41, RG-30, RG-31), conclusion au prix final avec commission plafonnée et locations croisées (F-PRO-42, RG-32, RG-33, F-PRO-22), solde en ligne ou direct, remise, libération ou contestation des fonds (F-CLI-35, 8.7) ; écrans « Acheter », « Mes achats » et « Ventes » ; ventes de référence (a) et (b) en Playwright
 
 ## Reporté aux lots suivants
 

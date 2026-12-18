@@ -29,6 +29,16 @@ export const routes: Routes = [
     loadComponent: () => import('./client/booking/booking').then((m) => m.Booking),
   },
   {
+    path: 'acheter/:code',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/purchases/buy').then((m) => m.Buy),
+  },
+  {
+    path: 'mes-achats',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/purchases/my-purchases').then((m) => m.MyPurchases),
+  },
+  {
     path: 'mes-notifications',
     canActivate: [authGuard],
     loadComponent: () =>

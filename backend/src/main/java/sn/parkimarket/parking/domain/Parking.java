@@ -91,6 +91,9 @@ public class Parking extends BaseEntity {
     @Column(nullable = false)
     private boolean acceptsCash;
 
+    /** RG-30 : durée de blocage d'achat propre à l'établissement, sinon celle de la plateforme. */
+    private Integer purchaseHoldHours;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "parking_opening_hours", joinColumns = @JoinColumn(name = "parking_id"))
     private Set<OpeningHours> openingHours = new HashSet<>();
@@ -248,6 +251,10 @@ public class Parking extends BaseEntity {
      * F-PRO-02 : un établissement validé se modifie librement, nom compris. Le type et l'adresse de la page (slug)
      * restent.
      */
+    public void changePurchaseHoldHours(Integer hours) {
+        this.purchaseHoldHours = hours;
+    }
+
     public void updateProfile(Details details, boolean acceptsCash, Set<OpeningHours> hours, Set<ServiceType> offered) {
         requireEditableProfile();
         this.name = details.name();

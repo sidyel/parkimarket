@@ -49,6 +49,35 @@ public class PublicListingService {
         return new Context(id, listing.getParkingId(), listing.getTitle());
     }
 
+    /** Annonce de vente visible : ce qu'il faut pour un essai, une offre ou un blocage (F-CLI-31 à F-CLI-33). */
+    public record SaleContext(
+            UUID id,
+            UUID parkingId,
+            UUID vehicleId,
+            String title,
+            long price,
+            boolean negotiable,
+            Long depositAmount) {}
+
+    public SaleContext saleOf(UUID id) {
+        Listing listing = listings.findByIdAndDeletedAtIsNull(id).orElseThrow(ListingErrors::notFound);
+        if (!listings.isVisible(id)) {
+            throw ListingErrors.notFound();
+        }
+        var terms = views.of(listing).sale();
+        if (terms == null) {
+            throw ListingErrors.notFound();
+        }
+        return new SaleContext(
+                id,
+                listing.getParkingId(),
+                listing.getVehicleId(),
+                listing.getTitle(),
+                terms.getPrice(),
+                terms.isNegotiable(),
+                terms.getDepositAmount());
+    }
+
     public java.util.Map<UUID, String> titles(java.util.Collection<UUID> ids) {
         return listings.findAllById(ids).stream()
                 .collect(java.util.stream.Collectors.toMap(Listing::getId, Listing::getTitle));

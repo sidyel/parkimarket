@@ -100,6 +100,9 @@ abstract class MoneyIT {
         for (String table : new String[] {
             "messages",
             "conversations",
+            "purchase_holds",
+            "price_offers",
+            "test_drive_requests",
             "payouts",
             "settlements",
             "commissions",

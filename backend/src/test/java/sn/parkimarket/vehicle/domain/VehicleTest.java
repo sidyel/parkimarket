@@ -50,7 +50,10 @@ class VehicleTest {
         Vehicle vehicle = vehicle("DK1", false, null);
 
         vehicle.changeStatus(VehicleStatus.INACTIF);
-        vehicle.changeStatus(VehicleStatus.VENDU);
+        // RG-32 : « vendu » ne se règle plus à la main, il vient d'une conclusion de vente (ou de F-PRO-43).
+        assertThatThrownBy(() -> vehicle.changeStatus(VehicleStatus.VENDU)).isInstanceOf(IllegalStateException.class);
+        vehicle.sell();
+        assertThat(vehicle.getStatus()).isEqualTo(VehicleStatus.VENDU);
 
         for (VehicleStatus computed :
                 List.of(VehicleStatus.LOUE, VehicleStatus.RESERVE_ACHAT, VehicleStatus.EN_MAINTENANCE)) {

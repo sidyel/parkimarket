@@ -22,7 +22,8 @@ test.describe('Client (F-CLI-01, F-CLI-02, F-CLI-04, SEC-03)', () => {
     await page.locator('[formcontrolname=password]').fill(password);
     await page.getByRole('button', { name: 'Créer mon compte' }).click();
 
-    await expect(page).toHaveURL(/\/verification/);
+    // L'envoi du courriel peut prendre une quinzaine de secondes sur certains postes (SMTP local).
+    await expect(page).toHaveURL(/\/verification/, { timeout: 60_000 });
     await page.locator('[formcontrolname=code]').fill(await lastCodeSentTo(email));
     await page.getByRole('button', { name: 'Valider mon compte' }).click();
     await expect(page.getByRole('heading', { name: 'Votre compte est validé' })).toBeVisible();

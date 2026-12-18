@@ -15,6 +15,10 @@ export interface InitiatePaymentRequest {
      */
     reservationId: string;
     channel: InitiatePaymentRequestChannelEnum;
+    /**
+     * LOCATION par défaut ; VENTE pour l\'acompte ou le solde d\'un achat
+     */
+    transactionType?: InitiatePaymentRequestTransactionTypeEnum;
 }
 export enum InitiatePaymentRequestChannelEnum {
     Wave = 'WAVE',
@@ -22,6 +26,14 @@ export enum InitiatePaymentRequestChannelEnum {
     FreeMoney = 'FREE_MONEY',
     Carte = 'CARTE',
     Especes = 'ESPECES'
+};
+export enum InitiatePaymentRequestTransactionTypeEnum {
+    Location = 'LOCATION',
+    Place = 'PLACE',
+    Vente = 'VENTE',
+    Abonnement = 'ABONNEMENT',
+    MiseEnAvant = 'MISE_EN_AVANT',
+    Frais = 'FRAIS'
 };
 
 

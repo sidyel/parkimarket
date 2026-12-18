@@ -61,6 +61,16 @@ public class ParkingAccess {
                 parking.isAcceptsCash());
     }
 
+    /** RG-30 : durée de blocage d'achat réglée par l'établissement, s'il en a choisi une. */
+    public Optional<Integer> purchaseHoldHours(UUID parkingId) {
+        return Optional.ofNullable(parkings.findById(parkingId).orElseThrow().getPurchaseHoldHours());
+    }
+
+    @Transactional
+    public void changePurchaseHoldHours(UUID parkingId, Integer hours) {
+        parkings.findById(parkingId).orElseThrow().changePurchaseHoldHours(hours);
+    }
+
     /** Propriétaire de l'établissement, pour le prévenir. */
     public UUID ownerOf(UUID parkingId) {
         return parkings.findById(parkingId).orElseThrow().getOwnerId();

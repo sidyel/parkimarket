@@ -116,7 +116,11 @@ class VehicleIT {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("PLATE_TAKEN"));
 
-        setStatus(owner, first, "VENDU").andExpect(status().isOk());
+        // RG-32 : « vendu » ne se règle plus à la main ; la vente le fait (ici simulée en base).
+        setStatus(owner, first, "VENDU").andExpect(status().isConflict());
+        jdbc.sql("UPDATE vehicles SET status = 'VENDU' WHERE id = CAST(:id AS uuid)")
+                .param("id", first)
+                .update();
         String second = id(create(other, otherParking, vehicle("DK1234AB")).andExpect(status().isCreated()));
         setStatus(owner, first, "DISPONIBLE").andExpect(jsonPath("$.code").value("PLATE_TAKEN"));
 

@@ -33,8 +33,10 @@ api/me-manager-invitations.service.ts
 api/me-notifications.service.ts
 api/me-payment-history.service.ts
 api/me-payments.service.ts
+api/me-purchase.service.ts
 api/me-receipts.service.ts
 api/me-reservations.service.ts
+api/me-sale.service.ts
 api/me.service.ts
 api/my-establishments.service.ts
 api/owner-balance.service.ts
@@ -45,7 +47,9 @@ api/owner-maintenance.service.ts
 api/owner-managers.service.ts
 api/owner-overview.service.ts
 api/owner-parkings.service.ts
+api/owner-purchase.service.ts
 api/owner-reservations.service.ts
+api/owner-sale.service.ts
 api/owner-settlements.service.ts
 api/owner-statements.service.ts
 api/owner-vehicles.service.ts
@@ -80,6 +84,7 @@ model/admin-transaction-page.ts
 model/admin-transaction.ts
 model/admin-user-detail.ts
 model/admin-user-summary.ts
+model/affected-rental.ts
 model/attach-model-request.ts
 model/audit-log-item.ts
 model/audit-log-page.ts
@@ -87,6 +92,7 @@ model/availability.ts
 model/blocked-period.ts
 model/cancel-request.ts
 model/cancellation-quote.ts
+model/cash-answer-request.ts
 model/cash-confirmation-request.ts
 model/cash-confirmation.ts
 model/cash-received-request.ts
@@ -98,6 +104,7 @@ model/conversation-item.ts
 model/conversation-list.ts
 model/conversation-thread.ts
 model/counter-check.ts
+model/counter-offer.ts
 model/create-reservation-request.ts
 model/decision-request.ts
 model/driver-request.ts
@@ -166,11 +173,20 @@ model/photo-order-request.ts
 model/planning-event.ts
 model/planning-vehicle.ts
 model/planning.ts
+model/price-offer-item.ts
+model/price-offer-request.ts
 model/profile-input.ts
 model/profile-options.ts
+model/propose-test-drive-date.ts
 model/public-listing.ts
 model/public-parking.ts
 model/public-vehicle.ts
+model/purchase-block-request.ts
+model/purchase-conclude-request.ts
+model/purchase-desist-request.ts
+model/purchase-dispute-request.ts
+model/purchase-hold-setting.ts
+model/purchase.ts
 model/reasoned-decision-request.ts
 model/referential-input.ts
 model/referential-item.ts
@@ -209,6 +225,8 @@ model/statement.ts
 model/status-request.ts
 model/suspension-input.ts
 model/terms.ts
+model/test-drive-item.ts
+model/test-drive-request.ts
 model/tracking-config.ts
 model/tracking-google.ts
 model/tracking-meta.ts

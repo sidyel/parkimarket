@@ -64,7 +64,9 @@ class PaymentNotices {
                 // Le destinataire est le client : le lien mène à sa réservation.
                 payment.getTransactionType() == sn.parkimarket.payment.domain.TransactionType.LOCATION
                         ? "/mes-reservations/" + payment.getTransactionId()
-                        : "/mes-notifications",
+                        : (payment.getTransactionType() == sn.parkimarket.payment.domain.TransactionType.VENTE
+                                ? "/mes-achats"
+                                : "/mes-notifications"),
                 contacts.verifiedEmail(payer).orElse(null),
                 contacts.smsNumber(payer).orElse(null),
                 text(key + ".body")));
