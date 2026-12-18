@@ -12,6 +12,11 @@ import sn.parkimarket.tracking.application.MetaConversionsGateway;
 class LoggingMetaConversionsGateway implements MetaConversionsGateway {
 
     @Override
+    public void send(Event event) {
+        log.info("API Conversions simulée : {} ({})", event.eventId(), event.name());
+    }
+
+    @Override
     public void send(Purchase purchase) {
         log.info("API Conversions simulée : {} ({} FCFA)", purchase.eventId(), purchase.value());
     }

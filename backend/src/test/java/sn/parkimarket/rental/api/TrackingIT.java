@@ -41,6 +41,9 @@ class TrackingIT extends MoneyIT {
     @Autowired
     private PurchaseTrackingService tracking;
 
+    @Autowired
+    private sn.parkimarket.tracking.application.MarketingEventService marketing;
+
     private void settings(Map<String, String> values) throws Exception {
         mvc.perform(put("/api/v1/admin/settings")
                         .header(HttpHeaders.AUTHORIZATION, token(ADMIN))
@@ -132,12 +135,76 @@ class TrackingIT extends MoneyIT {
     void mkt10_nothingIsSentWhileTheMetaFlagIsOffAndAFailedSendIsRetried() throws Exception {
         bookWithConsent(true, 0);
         assertThat(tracking.sendPending()).isZero();
-        verify(meta, times(0)).send(any());
+        verify(meta, times(0)).send(any(MetaConversionsGateway.Purchase.class));
 
         settings(Map.of("tracking.meta", "true", "tracking.meta_pixel_id", "123456789"));
-        doThrow(new IllegalStateException("réseau")).when(meta).send(any());
+        doThrow(new IllegalStateException("réseau")).when(meta).send(any(MetaConversionsGateway.Purchase.class));
         assertThat(tracking.sendPending()).isZero();
         reset(meta);
         assertThat(tracking.sendPending()).isEqualTo(1);
+    }
+
+    private void report(String kind, String eventId, boolean consent, int expected) throws Exception {
+        mvc.perform(post("/api/v1/me/tracking/events")
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(
+                                Map.of("kind", kind, "eventId", eventId, "adsConsent", consent))))
+                .andExpect(status().is(expected));
+    }
+
+    @Test
+    void mkt10_addToWishlistIsSentOnceWithThePixelEventIdAndOnlyWithAdsConsent() throws Exception {
+        settings(Map.of("tracking.meta", "true", "tracking.meta_pixel_id", "123456789"));
+        String pixelId = "wishlist-" + listing;
+        report("WISHLIST", pixelId, true, 204);
+        report("WISHLIST", pixelId, true, 204); // le navigateur réessaie : un seul envoi
+        report("WISHLIST", "wishlist-" + java.util.UUID.randomUUID(), false, 204); // sans accord : rien
+        report("WISHLIST", "lead-" + listing, true, 400); // identifiant d'un autre type
+
+        assertThat(marketing.sendPending()).isEqualTo(1);
+        ArgumentCaptor<MetaConversionsGateway.Event> sent = ArgumentCaptor.forClass(MetaConversionsGateway.Event.class);
+        verify(meta).send(sent.capture());
+        assertThat(sent.getValue().eventId()).isEqualTo(pixelId);
+        assertThat(sent.getValue().name()).isEqualTo("AddToWishlist");
+        assertThat(sent.getValue().externalIdHash()).hasSize(64).matches("[0-9a-f]+");
+        assertThat(marketing.sendPending()).isZero();
+    }
+
+    @Test
+    void mkt10_aLeadIsSentOnceWithThePixelEventIdAndOnlyWithAdsConsent() throws Exception {
+        settings(Map.of("tracking.meta", "true", "tracking.meta_pixel_id", "123456789"));
+        String pixelId = "lead-" + java.util.UUID.randomUUID();
+        report("LEAD", pixelId, true, 204);
+        report("LEAD", pixelId, true, 204);
+        report("LEAD", "lead-" + java.util.UUID.randomUUID(), false, 204);
+
+        assertThat(marketing.sendPending()).isEqualTo(1);
+        ArgumentCaptor<MetaConversionsGateway.Event> sent = ArgumentCaptor.forClass(MetaConversionsGateway.Event.class);
+        verify(meta).send(sent.capture());
+        assertThat(sent.getValue().eventId()).isEqualTo(pixelId);
+        assertThat(sent.getValue().name()).isEqualTo("Lead");
+        assertThat(marketing.sendPending()).isZero();
+    }
+
+    @Test
+    void mkt10_marketingEventsWaitWhileTheMetaFlagIsOffAndAFailedSendIsRetried() throws Exception {
+        report("LEAD", "lead-" + java.util.UUID.randomUUID(), true, 204);
+        assertThat(marketing.sendPending()).isZero();
+        verify(meta, times(0)).send(any(MetaConversionsGateway.Event.class));
+
+        settings(Map.of("tracking.meta", "true", "tracking.meta_pixel_id", "123456789"));
+        doThrow(new IllegalStateException("réseau")).when(meta).send(any(MetaConversionsGateway.Event.class));
+        assertThat(marketing.sendPending()).isZero();
+        reset(meta);
+        assertThat(marketing.sendPending()).isEqualTo(1);
+    }
+
+    @Test
+    void mkt10_anAnonymousVisitorCannotReportAnEvent() throws Exception {
+        mvc.perform(post("/api/v1/me/tracking/events")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"LEAD\",\"eventId\":\"lead-x\",\"adsConsent\":true}"))
+                .andExpect(status().isUnauthorized());
     }
 }

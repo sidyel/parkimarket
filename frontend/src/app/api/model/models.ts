@@ -72,6 +72,7 @@ export * from './manual-refund-request';
 export * from './manual-refund-result';
 export * from './map-data';
 export * from './map-point';
+export * from './marketing-event-request';
 export * from './me';
 export * from './message-attachment';
 export * from './message-listing-tag';

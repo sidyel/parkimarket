@@ -25,6 +25,23 @@ class HttpMetaConversionsGateway implements MetaConversionsGateway {
     }
 
     @Override
+    public void send(Event event) {
+        Map<String, Object> body = Map.of(
+                "event_name", event.name(),
+                "event_time", event.when().getEpochSecond(),
+                "event_id", event.eventId(),
+                "action_source", "website",
+                "event_source_url", event.sourceUrl(),
+                "user_data", Map.of("external_id", List.of(event.externalIdHash())));
+        client.post()
+                .uri("/" + VERSION + "/" + event.pixelId() + "/events")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("data", List.of(body), "access_token", token))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    @Override
     public void send(Purchase purchase) {
         Map<String, Object> event = Map.of(
                 "event_name", "Purchase",

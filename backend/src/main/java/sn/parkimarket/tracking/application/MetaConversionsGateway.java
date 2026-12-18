@@ -16,6 +16,16 @@ public interface MetaConversionsGateway {
     record Purchase(
             String pixelId, String eventId, Instant when, String sourceUrl, String externalIdHash, long value) {}
 
+    /**
+     * Événement sans montant : {@code AddToWishlist} ou {@code Lead} (MKT-11).
+     *
+     * @param name nom de l'événement chez Meta
+     */
+    record Event(String pixelId, String name, String eventId, Instant when, String sourceUrl, String externalIdHash) {}
+
     /** @throws RuntimeException si l'envoi échoue : l'événement sera retenté plus tard */
     void send(Purchase purchase);
+
+    /** @throws RuntimeException si l'envoi échoue : l'événement sera retenté plus tard */
+    void send(Event event);
 }

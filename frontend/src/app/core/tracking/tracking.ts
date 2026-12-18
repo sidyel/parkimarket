@@ -1,6 +1,11 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, Injector, PLATFORM_ID, effect, inject } from '@angular/core';
-import { PublicTrackingService, TrackingConfig } from '../../api';
+import {
+  MarketingEventRequestKindEnum,
+  MeTrackingService,
+  PublicTrackingService,
+  TrackingConfig,
+} from '../../api';
 import { Consent } from './consent';
 
 type Params = Record<string, unknown>;
@@ -41,6 +46,7 @@ export class Tracking {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly document = inject(DOCUMENT);
   private readonly api = inject(PublicTrackingService);
+  private readonly serverEvents = inject(MeTrackingService);
   private readonly consent = inject(Consent);
   private readonly injector = inject(Injector);
 
@@ -99,6 +105,26 @@ export class Tracking {
     }
     this.queue.push({ name, params, eventId });
     this.flush();
+    this.reportToServer(name, eventId, consent.ads);
+  }
+
+  /**
+   * MKT-10 : l'API Conversions reçoit AddToWishlist et Lead avec le même `event_id` que le Pixel, seulement si la
+   * publicité est acceptée. Un échec est sans conséquence pour le visiteur.
+   */
+  private reportToServer(name: string, eventId: string | undefined, ads: boolean): void {
+    const kind =
+      name === 'add_to_wishlist'
+        ? MarketingEventRequestKindEnum.Wishlist
+        : name === 'generate_lead'
+          ? MarketingEventRequestKindEnum.Lead
+          : null;
+    if (!ads || !eventId || !kind) {
+      return;
+    }
+    this.serverEvents.recordMarketingEvent({ kind, eventId, adsConsent: true }).subscribe({
+      error: () => undefined,
+    });
   }
 
   private captureUtm(): void {

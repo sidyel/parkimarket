@@ -42,6 +42,7 @@ api/me-reports.service.ts
 api/me-reservations.service.ts
 api/me-reviews.service.ts
 api/me-sale.service.ts
+api/me-tracking.service.ts
 api/me.service.ts
 api/my-establishments.service.ts
 api/owner-balance.service.ts
@@ -154,6 +155,7 @@ model/manual-refund-request.ts
 model/manual-refund-result.ts
 model/map-data.ts
 model/map-point.ts
+model/marketing-event-request.ts
 model/me.ts
 model/message-attachment.ts
 model/message-listing-tag.ts

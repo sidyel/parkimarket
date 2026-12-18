@@ -290,7 +290,7 @@ remboursement d'un acompte tardif), appliqué comme demandé.
 | 6 | « Autour de moi » : la liste est triée par distance (`sort=DISTANCE&lat&lng`), distance affichée | `f06804d` | `DistanceSearchIT` (3 tests), `map-page.spec.ts` |
 | 7 | Tests manquants : `add_to_wishlist` et `generate_lead` avec `event_id`, message WhatsApp avec l'annonce, page `/espace/visibilite` | `15e83ee` | `tracking.spec.ts`, `PurchaseIT.mkt14_*`, `owner-visibility.spec.ts` |
 
-**Choix pris sans l'utilisateur (à valider)**
+**Choix pris sans l'utilisateur (validés le 18/12/2026, sauf objection après vos tests)**
 
 1. Décision sur un achat contesté : `LIBERER` verse les fonds à l'établissement moins la commission (taux figé) ;
    `REMBOURSER` rembourse le montant saisi (tout si vide, jamais plus que ce qui est bloqué) puis libère le reste. Pour
@@ -310,9 +310,7 @@ remboursement d'un acompte tardif), appliqué comme demandé.
 
 **Limites connues, à signaler**
 
-- **API Conversions côté serveur** : seul `Purchase` est envoyé par le serveur (MKT-10). `AddToWishlist` et `Lead` ne le
-  sont pas encore : le navigateur envoie bien un `event_id`, mais il n'y a pas de pendant serveur à dédupliquer. Le test
-  prouve le côté navigateur seulement ; l'envoi serveur reste à construire (à décider avec vous).
+- **API Conversions côté serveur** : ajoutée après la validation de la 4.13 (voir « 4.14 » ci-dessous).
 - Test de la carte avec une vraie clé Geoapify : à faire à la main par vous (convenu).
 - Lecture des conversations par l'admin (F-ADM-41) : lot 5 (convenu).
 
@@ -327,6 +325,17 @@ remboursement d'un acompte tardif), appliqué comme demandé.
 4. Signaler un message reçu, puis chez l'admin : « Avertir » (texte) et « Suspendre ».
 5. Tableau de bord de l'établissement : bloc « Avis récents ».
 6. Carte, « Autour de moi » : la liste des annonces sous la carte, du plus proche au plus lointain.
+
+## 4.14 API Conversions pour AddToWishlist et Lead (MKT-10, MKT-11)
+
+Demandé à la validation de la 4.13. Même principe que `Purchase` : le navigateur envoie l'événement au Pixel avec un
+`event_id` (`wishlist-<annonce>`, `lead-<essai, offre ou achat>`) puis le confirme à `POST /api/v1/me/tracking/events`
+avec ce même identifiant, **seulement si la publicité est acceptée** ; le serveur le garde (table `marketing_events`,
+migration `V51`, une seule ligne par `event_id`) et une tâche planifiée l'envoie à Meta (drapeau `tracking.meta` actif),
+avec le seul identifiant haché SHA-256, sans montant ni donnée personnelle. Un envoi qui échoue est retenté.
+Preuves : `TrackingIT` (déduplication, accord, drapeau coupé, retry, accès anonyme refusé), `tracking.spec.ts`.
+Choix : l'identifiant d'événement doit avoir la forme `wishlist-<uuid>` ou `lead-<uuid>` (sinon 400). Les choix « À valider »
+de la 4.13 sont validés, sauf objection après vos tests.
 
 ## 4.12 Clôture du lot 4 : tableau de vérification (refait le 18/12/2026, après la 4.13)
 
@@ -363,7 +372,7 @@ remboursement d'un acompte tardif), appliqué comme demandé.
 | RG-40, RG-41 Avis | Fait | `ReviewIT` |
 | Cas croisés et fraude (8.5) : location en cours, alerte de prix | Fait | `PurchaseIT.fPro22_*`, `f_pro42_*` |
 | Cas croisés (8.5) : vente hors plateforme après un essai ou une offre | Fait | `SoldElsewhereIT.s8_5_*` |
-| Événements `add_to_wishlist` et `generate_lead` (MKT-02) avec `event_id` | **Partiel** : côté navigateur prouvé ; pas d'envoi serveur (voir limites) | `tracking.spec.ts` |
+| Événements `add_to_wishlist` et `generate_lead` (MKT-02, MKT-10) : Pixel et API Conversions avec le même `event_id`, seulement si la publicité est acceptée, données hachées | Fait | `TrackingIT.mkt10_addToWishlist*`, `mkt10_aLead*`, `mkt10_marketingEvents*`, `tracking.spec.ts` |
 | Pastille de messages non lus dans l'en-tête | Fait | `layout.spec.ts`, e2e `Messagerie` |
 | SEO-06 Annonce retirée : 90 jours puis 410 | Fait | `RemovedListingIT`, e2e `Annonce retirée` |
 | MKT-12 Flux catalogue Meta | Fait | `MetaFeedIT`, e2e `Annonce retirée` |

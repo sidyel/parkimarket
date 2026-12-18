@@ -80,8 +80,36 @@ describe('Mesure (MKT-01, MKT-02, MKT-10, 15.6)', () => {
 
     expect(fbq).toHaveBeenCalledWith('track', 'AddToWishlist', {}, { eventID: 'wishlist-L1' });
     expect(fbq).toHaveBeenCalledWith('track', 'Lead', {}, { eventID: 'lead-O1' });
+    // MKT-10 : le serveur reçoit le même event_id, une fois pour chacun.
+    const wishlist = http.expectOne(
+      (r) => r.url === '/api/v1/me/tracking/events' && r.body.kind === 'WISHLIST',
+    );
+    expect(wishlist.request.body).toEqual({
+      kind: 'WISHLIST',
+      eventId: 'wishlist-L1',
+      adsConsent: true,
+    });
+    const lead = http.expectOne(
+      (r) => r.url === '/api/v1/me/tracking/events' && r.body.kind === 'LEAD',
+    );
+    expect(lead.request.body.eventId).toBe('lead-O1');
     const pushed = (window.dataLayer ?? []) as { event?: string }[];
     expect(pushed.some((entry) => entry.event === 'add_to_wishlist')).toBe(true);
     expect(pushed.some((entry) => entry.event === 'generate_lead')).toBe(true);
+  });
+
+  it('n’envoie rien au serveur sans accord de la publicité (MKT-10, 15.6)', () => {
+    const http = TestBed.inject(HttpTestingController);
+    const consent = TestBed.inject(Consent);
+    const tracking = TestBed.inject(Tracking);
+    tracking.start();
+    http.expectOne('/api/v1/public/tracking').flush({});
+    consent.save({ analytics: true, ads: false });
+    TestBed.tick();
+
+    tracking.event('add_to_wishlist', { listing_id: 'L1' }, 'wishlist-L1');
+    tracking.event('generate_lead', { listing_id: 'L1' }, 'lead-O1');
+
+    http.expectNone('/api/v1/me/tracking/events');
   });
 });
