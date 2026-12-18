@@ -17,6 +17,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConversationList, ConversationThread } from '../../api';
+import { ReportButton } from '../report-button';
 import { errorMessage } from '../../core/errors/error-message';
 import { problemCode } from '../../core/errors/problem';
 import { openBlob } from '../files/open-blob';
@@ -32,7 +33,7 @@ const REFRESH_MS = 15_000;
  */
 @Component({
   selector: 'pm-messages-view',
-  imports: [Button, DatePipe, RouterLink, TranslatePipe],
+  imports: [Button, DatePipe, ReportButton, RouterLink, TranslatePipe],
   templateUrl: './messages-view.html',
   styleUrl: './messages-view.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

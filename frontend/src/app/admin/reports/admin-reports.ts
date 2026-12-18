@@ -1,8 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AdminReportsService, Report } from '../../api';
+import { errorMessage } from '../../core/errors/error-message';
+import { problemCode } from '../../core/errors/problem';
 import { Button } from '../../shared/ui/button/button';
 
 /** F-ADM-22 : traiter un signalement avec une décision et une note. */
@@ -27,24 +30,57 @@ import { Button } from '../../shared/ui/button/button';
             @if (report.details) {
               <p>{{ report.details }}</p>
             }
+            <input
+              class="pm-input"
+              type="text"
+              maxlength="500"
+              [name]="'note-' + report.id"
+              [attr.aria-label]="'reports.note' | translate"
+              [ngModel]="notes()[report.id]"
+              (ngModelChange)="setNote(report.id, $event)"
+            />
+            <textarea
+              class="pm-input"
+              rows="2"
+              maxlength="500"
+              [name]="'warning-' + report.id"
+              [attr.aria-label]="'reports.warningText' | translate"
+              [placeholder]="'reports.warningText' | translate"
+              [ngModel]="warnings()[report.id]"
+              (ngModelChange)="setWarning(report.id, $event)"
+            ></textarea>
+            @if (failure(); as message) {
+              <p role="alert">{{ message }}</p>
+            }
             <div class="mine__row">
-              <input
-                class="pm-input"
-                type="text"
-                maxlength="500"
-                [name]="'note-' + report.id"
-                [attr.aria-label]="'reports.note' | translate"
-                [ngModel]="notes()[report.id]"
-                (ngModelChange)="setNote(report.id, $event)"
-              />
+              <button
+                pmButton
+                variant="ghost"
+                type="button"
+                data-close
+                (click)="handle(report, 'CLASSER')"
+              >
+                {{ 'reports.close' | translate }}
+              </button>
               <button
                 pmButton
                 variant="secondary"
                 type="button"
-                data-handle
-                (click)="handle(report)"
+                data-warn
+                [disabled]="!report.subjectUserId || !(warnings()[report.id] ?? '').trim()"
+                (click)="handle(report, 'AVERTIR')"
               >
-                {{ 'reports.handle' | translate }}
+                {{ 'reports.warn' | translate }}
+              </button>
+              <button
+                pmButton
+                variant="secondary"
+                type="button"
+                data-suspend
+                [disabled]="!report.subjectUserId"
+                (click)="handle(report, 'SUSPENDRE')"
+              >
+                {{ 'reports.suspend' | translate }}
               </button>
             </div>
           </li>
@@ -56,9 +92,13 @@ import { Button } from '../../shared/ui/button/button';
 })
 export class AdminReports {
   private readonly api = inject(AdminReportsService);
+  private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
 
   protected readonly reports = signal<Report[]>([]);
   protected readonly notes = signal<Record<string, string>>({});
+  protected readonly warnings = signal<Record<string, string>>({});
+  protected readonly failure = signal<string | null>(null);
 
   constructor() {
     this.load();
@@ -72,9 +112,29 @@ export class AdminReports {
     this.notes.update((current) => ({ ...current, [id]: text }));
   }
 
-  protected handle(report: Report): void {
+  protected setWarning(id: string, text: string): void {
+    this.warnings.update((current) => ({ ...current, [id]: text }));
+  }
+
+  /** « Suspendre » enregistre la décision puis ouvre la fiche de la personne, où la suspension existe déjà. */
+  protected handle(report: Report, decision: 'CLASSER' | 'AVERTIR' | 'SUSPENDRE'): void {
+    this.failure.set(null);
     this.api
-      .handleReport(report.id, { note: this.notes()[report.id] })
-      .subscribe(() => this.load());
+      .handleReport(report.id, {
+        decision,
+        note: this.notes()[report.id],
+        warning: decision === 'AVERTIR' ? this.warnings()[report.id]?.trim() : undefined,
+      })
+      .subscribe({
+        next: () => {
+          if (decision === 'SUSPENDRE' && report.subjectUserId) {
+            void this.router.navigate(['/admin/utilisateurs', report.subjectUserId]);
+          } else {
+            this.load();
+          }
+        },
+        error: (error: unknown) =>
+          this.failure.set(errorMessage(this.translate, problemCode(error))),
+      });
   }
 }

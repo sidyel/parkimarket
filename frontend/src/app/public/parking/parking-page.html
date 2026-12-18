@@ -131,6 +131,7 @@
                     <em>{{ 'reviews.ownerReply' | translate }}</em> {{ review.ownerReply }}
                   </p>
                 }
+                <pm-report-button targetType="AVIS" [targetId]="review.id" />
               </li>
             }
           </ul>

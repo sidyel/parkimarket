@@ -91,6 +91,9 @@
               <time class="msg__time">{{
                 message.createdAt | date: 'dd/MM HH:mm' : 'Africa/Dakar'
               }}</time>
+              @if (!message.mine) {
+                <pm-report-button targetType="MESSAGE" [targetId]="message.id" />
+              }
             </li>
           }
         </ol>
