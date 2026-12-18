@@ -61,4 +61,27 @@ describe('Mesure (MKT-01, MKT-02, MKT-10, 15.6)', () => {
     });
     window.history.pushState({}, '', '/');
   });
+
+  it('envoie add_to_wishlist et generate_lead au Pixel avec l’event_id fourni, pour la déduplication (MKT-10, MKT-11)', () => {
+    const http = TestBed.inject(HttpTestingController);
+    const consent = TestBed.inject(Consent);
+    const tracking = TestBed.inject(Tracking);
+    const fbq = vi.fn();
+    (window as { fbq?: unknown }).fbq = fbq;
+    tracking.start();
+    http
+      .expectOne('/api/v1/public/tracking')
+      .flush({ google: { gtmId: 'GTM-ABC1234' }, meta: { pixelId: '123' } });
+    consent.save({ analytics: true, ads: true });
+    TestBed.tick();
+
+    tracking.event('add_to_wishlist', { listing_id: 'L1' }, 'wishlist-L1');
+    tracking.event('generate_lead', { listing_id: 'L1', lead_type: 'offer' }, 'lead-O1');
+
+    expect(fbq).toHaveBeenCalledWith('track', 'AddToWishlist', {}, { eventID: 'wishlist-L1' });
+    expect(fbq).toHaveBeenCalledWith('track', 'Lead', {}, { eventID: 'lead-O1' });
+    const pushed = (window.dataLayer ?? []) as { event?: string }[];
+    expect(pushed.some((entry) => entry.event === 'add_to_wishlist')).toBe(true);
+    expect(pushed.some((entry) => entry.event === 'generate_lead')).toBe(true);
+  });
 });

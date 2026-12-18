@@ -168,7 +168,11 @@ export class Buy {
     this.run(
       this.purchases.blockVehicle({ listingId: item.id, termsAccepted: this.terms() }),
       (purchase) => {
-        this.tracking.event('generate_lead', { listing_id: item.id, lead_type: 'purchase_hold' });
+        this.tracking.event(
+          'generate_lead',
+          { listing_id: item.id, lead_type: 'purchase_hold' },
+          `lead-${purchase.id}`,
+        );
         if ((purchase.status as string) === 'ACOMPTE_EN_ATTENTE') {
           this.pay(purchase.id);
         } else {
@@ -209,18 +213,29 @@ export class Buy {
         listingId: item.id,
         proposedAt: new Date(this.driveAt()).toISOString(),
       }),
-      () => {
-        this.tracking.event('generate_lead', { listing_id: item.id, lead_type: 'test_drive' });
+      (drive) => {
+        this.tracking.event(
+          'generate_lead',
+          { listing_id: item.id, lead_type: 'test_drive' },
+          `lead-${drive.id}`,
+        );
         this.done.set(this.translate.instant('sales.buy.driveSent'));
       },
     );
   }
 
   protected makeOffer(item: PublicListing): void {
-    this.run(this.sales.makeOffer({ listingId: item.id, amount: Number(this.offer()) }), () => {
-      this.tracking.event('generate_lead', { listing_id: item.id, lead_type: 'offer' });
-      this.done.set(this.translate.instant('sales.buy.offerSent'));
-    });
+    this.run(
+      this.sales.makeOffer({ listingId: item.id, amount: Number(this.offer()) }),
+      (offer) => {
+        this.tracking.event(
+          'generate_lead',
+          { listing_id: item.id, lead_type: 'offer' },
+          `lead-${offer.id}`,
+        );
+        this.done.set(this.translate.instant('sales.buy.offerSent'));
+      },
+    );
   }
 
   private run<T>(call: Observable<T>, then: (value: T) => void): void {

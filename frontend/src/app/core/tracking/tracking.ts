@@ -25,6 +25,7 @@ const META_NAMES: Record<string, string> = {
   add_to_wishlist: 'AddToWishlist',
   begin_checkout: 'InitiateCheckout',
   purchase: 'Purchase',
+  generate_lead: 'Lead',
   sign_up: 'CompleteRegistration',
 };
 

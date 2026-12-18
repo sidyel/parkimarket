@@ -646,4 +646,31 @@ class PurchaseIT extends SaleSupport {
         assertThat(line.get("reservationReference").asString()).startsWith("ACH-");
         assertThat(line.get("amount").asLong()).isEqualTo(500_000);
     }
+
+    @Test
+    void mkt14_theWhatsAppMessageCarriesTheListingTitleAndItsReference() throws Exception {
+        String id = blockedWithDeposit();
+        String conversation = send("/api/v1/me/conversations", token(CLIENT), Map.of("listingId", sale), 200)
+                .get("id")
+                .asString();
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(
+                                "/api/v1/me/conversations/" + conversation + "/messages")
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
+                        .param("body", "Je suis intéressé")
+                        .param("listingId", sale.toString()))
+                .andExpect(status().isOk());
+
+        String url = getJson("/api/v1/me/conversations/" + conversation, token(CLIENT))
+                .get("whatsappUrl")
+                .asString();
+        String text = java.net.URLDecoder.decode(
+                url.substring(url.indexOf("?text=") + 6), java.nio.charset.StandardCharsets.UTF_8);
+        String code = jdbc.sql("SELECT short_code FROM listings WHERE id = :id")
+                .param("id", sale)
+                .query(String.class)
+                .single();
+        assertThat(text).contains("Hiace à vendre").contains(code);
+        assertThat(url).startsWith("https://wa.me/");
+        assertThat(id).isNotBlank();
+    }
 }
