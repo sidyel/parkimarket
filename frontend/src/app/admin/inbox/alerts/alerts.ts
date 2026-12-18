@@ -8,6 +8,13 @@ import { problemCode } from '../../../core/errors/problem';
 import { Button } from '../../../shared/ui/button/button';
 
 const DISPUTED = 'CASH_PAYMENT_DISPUTED';
+const CASH_CHOICES = ['DEBLOQUER_COMMISSION', 'ANNULER_COMMISSION'];
+/** Achats contestés : débloquer les fonds vers l'établissement, ou rembourser le client (en tout ou en partie). */
+const PURCHASE_CHOICES: Record<string, string[]> = {
+  PURCHASE_DISPUTED: ['LIBERER', 'REMBOURSER'],
+  PURCHASE_DESIST_CONTESTED: ['LIBERER', 'REMBOURSER'],
+};
+const REFUND = 'REMBOURSER';
 const PAGE_SIZE = 20;
 
 /**
@@ -33,7 +40,7 @@ export class AdminAlerts {
   protected readonly note = signal('');
   protected readonly decision = signal<string | null>(null);
   protected readonly busy = signal(false);
-  protected readonly decisions = ['DEBLOQUER_COMMISSION', 'ANNULER_COMMISSION'];
+  protected readonly amount = signal('');
   private page = 1;
   private request = 0;
 
@@ -69,13 +76,22 @@ export class AdminAlerts {
   }
 
   protected needsDecision(alert: AdminAlert): boolean {
-    return alert.type === DISPUTED;
+    return alert.type === DISPUTED || alert.type in PURCHASE_CHOICES;
+  }
+
+  protected choices(alert: AdminAlert): string[] {
+    return PURCHASE_CHOICES[alert.type] ?? CASH_CHOICES;
+  }
+
+  protected asksAmount(alert: AdminAlert): boolean {
+    return alert.type in PURCHASE_CHOICES && this.decision() === REFUND;
   }
 
   protected open(alert: AdminAlert): void {
     this.failure.set(null);
     this.note.set('');
     this.decision.set(null);
+    this.amount.set('');
     this.handling.set(alert.id);
   }
 
@@ -85,7 +101,12 @@ export class AdminAlerts {
   }
 
   protected ready(alert: AdminAlert): boolean {
-    return this.note().trim() !== '' && (!this.needsDecision(alert) || !!this.decision());
+    const amount = this.amount().trim();
+    return (
+      this.note().trim() !== '' &&
+      (!this.needsDecision(alert) || !!this.decision()) &&
+      (!this.asksAmount(alert) || amount === '' || (Number.isInteger(+amount) && +amount > 0))
+    );
   }
 
   protected submit(alert: AdminAlert): void {
@@ -98,6 +119,7 @@ export class AdminAlerts {
       .handleAdminAlert(alert.id, {
         note: this.note().trim(),
         decision: this.needsDecision(alert) ? (this.decision() ?? undefined) : undefined,
+        amount: this.asksAmount(alert) && this.amount().trim() ? Number(this.amount()) : undefined,
       })
       .subscribe({
         next: () => {

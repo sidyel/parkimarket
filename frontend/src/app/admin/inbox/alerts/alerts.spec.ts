@@ -1,0 +1,67 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideApi } from '../../../api';
+import { provideI18n } from '../../../core/i18n/provide-i18n';
+import { AdminAlerts } from './alerts';
+
+const ALERTS = '/api/v1/admin/alerts';
+const alert = (type: string) => ({
+  id: 'a1',
+  type,
+  entityType: 'PURCHASE',
+  entityId: 'p1',
+  detail: 'Remise contestée',
+  createdAt: '2026-12-18T10:00:00Z',
+  links: [],
+});
+
+describe('Alertes : décision sur un achat contesté (13.2)', () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideI18n(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideApi(''),
+      ],
+    }),
+  );
+
+  it('propose libérer ou rembourser, avec un montant facultatif, et envoie le motif', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AdminAlerts);
+    http
+      .expectOne((r) => r.url === ALERTS)
+      .flush({ content: [alert('PURCHASE_DISPUTED')], totalElements: 1 });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    (element.querySelector('.alerts__item button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const choices = Array.from(element.querySelectorAll<HTMLInputElement>('input[type=radio]'));
+    expect(choices.map((c) => c.value)).toEqual(['LIBERER', 'REMBOURSER']);
+    expect(element.querySelector('input[type=number]')).toBeNull();
+
+    choices[1].click();
+    fixture.detectChanges();
+    const amount = element.querySelector<HTMLInputElement>('input[type=number]')!;
+    amount.value = '200000';
+    amount.dispatchEvent(new Event('input'));
+    const note = element.querySelector<HTMLTextAreaElement>('textarea')!;
+    note.value = 'Le client a raison';
+    note.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    element.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+
+    const request = http.expectOne(`${ALERTS}/a1/handle`);
+    expect(request.request.body).toEqual({
+      note: 'Le client a raison',
+      decision: 'REMBOURSER',
+      amount: 200000,
+    });
+  });
+});

@@ -52,10 +52,14 @@ type Group = keyof History;
                     }
                     {{ 'paymentHistory.status.' + line.status | translate }}
                   </span>
-                  <a [routerLink]="['/mes-reservations', line.reservationId]">{{
-                    line.reservationReference
-                  }}</a>
-                  @if (group === 'payments') {
+                  @if (line.kind === 'VENTE') {
+                    <a routerLink="/mes-achats" data-sale-line>{{ line.reservationReference }}</a>
+                  } @else {
+                    <a [routerLink]="['/mes-reservations', line.reservationId]">{{
+                      line.reservationReference
+                    }}</a>
+                  }
+                  @if (group === 'payments' && line.kind !== 'VENTE') {
                     <div>
                       <button
                         pmButton

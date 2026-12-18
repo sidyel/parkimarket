@@ -345,5 +345,48 @@
         </li>
       }
     </ul>
+
+    @if (listings().length > 0 && !sold()) {
+      <section class="est__card" data-sold-elsewhere>
+        <h2 class="est__subtitle">{{ 'vehicles.soldElsewhere.title' | translate }}</h2>
+        <p>{{ 'vehicles.soldElsewhere.help' | translate }}</p>
+        @if (soldAsking()) {
+          <div class="pm-field">
+            <label class="pm-field__label" for="sold-note">{{
+              'vehicles.soldElsewhere.note' | translate
+            }}</label>
+            <textarea
+              id="sold-note"
+              class="pm-input"
+              rows="2"
+              maxlength="500"
+              [value]="soldNote()"
+              (input)="soldNote.set($any($event.target).value)"
+            ></textarea>
+          </div>
+          <button
+            pmButton
+            variant="secondary"
+            type="button"
+            [disabled]="busy()"
+            (click)="declareSold()"
+          >
+            {{ 'vehicles.soldElsewhere.confirm' | translate }}
+          </button>
+          <button pmButton variant="ghost" type="button" (click)="soldAsking.set(false)">
+            {{ 'vehicles.soldElsewhere.cancel' | translate }}
+          </button>
+        } @else {
+          <button pmButton variant="secondary" type="button" (click)="soldAsking.set(true)">
+            {{ 'vehicles.soldElsewhere.ask' | translate }}
+          </button>
+        }
+      </section>
+    }
+    @if (sold(); as outcome) {
+      <p class="est__warning" role="status">
+        {{ 'vehicles.soldElsewhere.' + outcome | translate }}
+      </p>
+    }
   }
 </section>

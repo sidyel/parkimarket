@@ -58,7 +58,7 @@
               @if (needsDecision(alert)) {
                 <fieldset class="alerts__choices">
                   <legend>{{ 'adminAlerts.decisionLegend' | translate }}</legend>
-                  @for (choice of decisions; track choice) {
+                  @for (choice of choices(alert); track choice) {
                     <label class="alerts__choice">
                       <input
                         type="radio"
@@ -70,8 +70,27 @@
                       <span>{{ 'adminAlerts.choice.' + choice | translate }}</span>
                     </label>
                   }
-                  <p class="alerts__muted">{{ 'adminAlerts.provisional' | translate }}</p>
+                  @if (alert.type === 'CASH_PAYMENT_DISPUTED') {
+                    <p class="alerts__muted">{{ 'adminAlerts.provisional' | translate }}</p>
+                  }
                 </fieldset>
+                @if (asksAmount(alert)) {
+                  <div class="pm-field">
+                    <label class="pm-field__label" [for]="'alert-amount-' + alert.id">{{
+                      'adminAlerts.amount' | translate
+                    }}</label>
+                    <input
+                      class="pm-input"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      step="1"
+                      [id]="'alert-amount-' + alert.id"
+                      [value]="amount()"
+                      (input)="amount.set(value($event))"
+                    />
+                  </div>
+                }
               }
               <div class="pm-field">
                 <label class="pm-field__label" [for]="'alert-note-' + alert.id">{{

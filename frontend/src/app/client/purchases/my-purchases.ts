@@ -12,8 +12,10 @@ import {
   MeSaleService,
   PriceOfferItem,
   Purchase,
+  PurchaseVoucherService,
   TestDriveItem,
 } from '../../api';
+import { openBlob } from '../../shared/files/open-blob';
 import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
 import { ReviewForm } from '../../shared/review-form';
 import { saleError } from '../../shared/sale-errors';
@@ -105,6 +107,11 @@ import { Button } from '../../shared/ui/button/button';
             @if (p.disputedAt) {
               <span class="mine__meta">{{ 'sales.mine.disputed' | translate }}</span>
             }
+            @if (st(p) === 'CONCLUE') {
+              <button pmButton variant="ghost" type="button" data-voucher (click)="voucher(p)">
+                {{ 'sales.voucher' | translate }}
+              </button>
+            }
             @if (st(p) === 'CONCLUE' && p.keysConfirmedAt) {
               <pm-review-form type="VENTE" [transactionId]="p.id" />
             }
@@ -187,6 +194,7 @@ export class MyPurchases {
   private readonly purchaseApi = inject(MePurchaseService);
   private readonly saleApi = inject(MeSaleService);
   private readonly paymentApi = inject(MePaymentsService);
+  private readonly voucherApi = inject(PurchaseVoucherService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   private readonly key = crypto.randomUUID();
@@ -248,6 +256,13 @@ export class MyPurchases {
         },
         error: (failure) => this.error.set(saleError(this.translate, failure)),
       });
+  }
+
+  protected voucher(p: Purchase): void {
+    this.error.set(null);
+    openBlob(this.voucherApi.downloadMyVoucher(p.id), (failure) =>
+      this.error.set(saleError(this.translate, failure)),
+    );
   }
 
   protected cash(p: Purchase, paid: boolean): void {

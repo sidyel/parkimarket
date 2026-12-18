@@ -7,6 +7,7 @@ import { concat, from, Observable, switchMap, toArray } from 'rxjs';
 import {
   Listing,
   OwnerListingsService,
+  OwnerSoldElsewhereService,
   OwnerVehiclesService,
   ReferentialItem,
   ReferentialsService,
@@ -45,6 +46,7 @@ export class VehicleEditor {
   private readonly api = inject(OwnerVehiclesService);
   private readonly referentials = inject(ReferentialsService);
   private readonly listingsApi = inject(OwnerListingsService);
+  private readonly soldApi = inject(OwnerSoldElsewhereService);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly context = inject(OwnerContext);
@@ -68,6 +70,9 @@ export class VehicleEditor {
   protected readonly failure = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly busy = signal(false);
+  protected readonly soldAsking = signal(false);
+  protected readonly soldNote = signal('');
+  protected readonly sold = signal<'reviewed' | 'done' | null>(null);
   protected readonly isNew = computed(() => !this.vehicle());
   /** Tant que le véhicule n'est pas arrivé, pas de formulaire : la saisie serait écrasée. */
   protected readonly loading = computed(() => this.editing && !this.vehicle());
@@ -239,6 +244,31 @@ export class VehicleEditor {
     openBlob(this.api.downloadMyVehicleDocument(this.vehicle()!.id, document.id), (error) =>
       this.fail(error),
     );
+  }
+
+  /** F-PRO-43 : le véhicule a été vendu hors de la plateforme ; les annonces se ferment, sans commission. */
+  protected declareSold(): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.failure.set(null);
+    this.soldApi
+      .declareSoldElsewhere(this.vehicle()!.id, { note: this.soldNote().trim() || undefined })
+      .subscribe({
+        next: (result) => {
+          this.busy.set(false);
+          this.soldAsking.set(false);
+          this.sold.set(result.reviewed ? 'reviewed' : 'done');
+          const current = this.vehicle()!;
+          this.listingsApi
+            .listListings(current.parkingId)
+            .subscribe((list) =>
+              this.listings.set(list.filter((listing) => listing.vehicleId === current.id)),
+            );
+        },
+        error: (error: unknown) => this.fail(error),
+      });
   }
 
   protected removeDocument(document: VehicleDocument): void {

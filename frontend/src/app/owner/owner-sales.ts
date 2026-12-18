@@ -13,12 +13,14 @@ import { Observable } from 'rxjs';
 import {
   AffectedRental,
   OwnerPurchaseService,
+  PurchaseVoucherService,
   OwnerSaleService,
   PriceOfferItem,
   Purchase,
   TestDriveItem,
 } from '../api';
 import { FcfaPipe } from '../shared/pipes/fcfa.pipe';
+import { openBlob } from '../shared/files/open-blob';
 import { saleError } from '../shared/sale-errors';
 import { Badge } from '../shared/ui/badge/badge';
 import { Button } from '../shared/ui/button/button';
@@ -123,6 +125,9 @@ import { OwnerContext } from './owner-context';
               }
             }
             @if (st(p) === 'CONCLUE') {
+              <button pmButton variant="ghost" type="button" data-voucher (click)="voucher(p)">
+                {{ 'sales.voucher' | translate }}
+              </button>
               @if (p.balanceMode === 'DIRECT' && !p.balancePaid) {
                 <button pmButton variant="secondary" type="button" data-cash (click)="cash(p)">
                   {{ 'sales.owner.cash' | translate }} ({{ p.balanceAmount | fcfa }})
@@ -244,6 +249,7 @@ import { OwnerContext } from './owner-context';
 export class OwnerSales {
   private readonly purchaseApi = inject(OwnerPurchaseService);
   private readonly saleApi = inject(OwnerSaleService);
+  private readonly purchaseVoucherApi = inject(PurchaseVoucherService);
   private readonly context = inject(OwnerContext);
   private readonly translate = inject(TranslateService);
 
@@ -322,6 +328,13 @@ export class OwnerSales {
 
   protected handover(p: Purchase): void {
     this.act(this.purchaseApi.declareSaleHandover(this.id(), p.id));
+  }
+
+  protected voucher(p: Purchase): void {
+    this.error.set(null);
+    openBlob(this.purchaseVoucherApi.downloadPurchaseVoucher(this.id(), p.id), (failure) =>
+      this.error.set(saleError(this.translate, failure)),
+    );
   }
 
   protected desist(p: Purchase): void {
