@@ -101,6 +101,11 @@ public class PublicListingService {
         return listings.findByIdAndDeletedAtIsNull(id).isPresent() && listings.isVisible(id);
     }
 
+    /** F-ADM-22 : l'établissement d'une annonce, même retirée. */
+    public java.util.Optional<UUID> parkingOf(UUID id) {
+        return listings.findByIdAndDeletedAtIsNull(id).map(Listing::getParkingId);
+    }
+
     /** Chemin public de l'annonce, pour les listes de favoris. */
     public String pathOf(UUID id) {
         return byId(id).view().path();

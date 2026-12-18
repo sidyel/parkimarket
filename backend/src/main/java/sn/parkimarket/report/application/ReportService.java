@@ -40,6 +40,8 @@ public class ReportService {
     private final UserService users;
     private final AdminAlertService alerts;
     private final AuditService audit;
+    private final ReportNotices notices;
+    private final sn.parkimarket.parking.application.ParkingAccess access;
     private final SettingService settings;
     private final Clock clock;
 
@@ -70,18 +72,58 @@ public class ReportService {
         return reports.findByStatusOrderByCreatedAtDesc(open ? "OUVERT" : "TRAITE", PageRequest.of(0, limit));
     }
 
-    /** F-ADM-22 : une décision et une note, tracées au journal d'audit. */
-    public Report handle(UUID adminId, UUID id, String note, String ip) {
+    public static final String CLOSE = "CLASSER";
+    public static final String WARN = "AVERTIR";
+    public static final String SUSPEND = "SUSPENDRE";
+    public static final String WARNING_REQUIRED = "REPORT_WARNING_REQUIRED";
+
+    /**
+     * F-ADM-22 : l'administrateur classe sans suite, avertit la personne visée (avec son texte), ou décide de suspendre
+     * (la suspension se fait ensuite sur l'écran existant de l'élément). Tracé au journal d'audit.
+     */
+    public Report handle(UUID adminId, UUID id, String decision, String note, String warning, String ip) {
         Report report = reports.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
+        if (decision == null || !java.util.Set.of(CLOSE, WARN, SUSPEND).contains(decision)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "REPORT_DECISION_REQUIRED", "Choisissez une décision.");
+        }
+        if (WARN.equals(decision)) {
+            if (warning == null || warning.isBlank()) {
+                throw new ApiException(
+                        HttpStatus.BAD_REQUEST, WARNING_REQUIRED, "Écrivez le texte de l'avertissement.");
+            }
+            UUID person = subjectOf(report)
+                    .orElseThrow(() -> new ApiException(
+                            HttpStatus.CONFLICT, "REPORT_NO_PERSON", "La personne visée n'existe plus."));
+            notices.warn(person, warning.strip());
+        }
         try {
-            report.handle(adminId, note, clock.instant());
+            report.handle(adminId, decision, note, clock.instant());
         } catch (IllegalStateException ex) {
             throw new ApiException(HttpStatus.CONFLICT, "REPORT_ALREADY_HANDLED", "Ce signalement est déjà traité.");
         }
         alerts.resolve("REPORT", report.getId());
-        audit.record("REPORT_HANDLED", "REPORT", report.getId(), null, null, ip);
+        audit.record(
+                "REPORT_HANDLED",
+                "REPORT",
+                report.getId(),
+                null,
+                java.util.Map.of("decision", decision, "note", note == null ? "" : note),
+                ip);
         return report;
+    }
+
+    /** La personne visée : propriétaire de l'annonce ou de l'établissement, auteur de l'avis ou du message, la personne. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<UUID> subjectOf(Report report) {
+        UUID target = report.getTargetId();
+        return switch (report.getTargetType()) {
+            case ANNONCE -> listings.parkingOf(target).map(access::ownerOf);
+            case PARKING -> java.util.Optional.of(access.ownerOf(target));
+            case AVIS -> reviews.authorOf(target);
+            case MESSAGE -> messaging.senderOf(target);
+            case UTILISATEUR -> java.util.Optional.of(target);
+        };
     }
 
     private void requireTarget(UUID reporterId, ReportTarget type, UUID targetId) {

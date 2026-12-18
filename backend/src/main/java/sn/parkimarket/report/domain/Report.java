@@ -40,6 +40,7 @@ public class Report extends BaseEntity {
 
     private UUID handledBy;
     private String handledNote;
+    private String decision;
     private Instant handledAt;
 
     public Report(UUID reporterId, ReportTarget targetType, UUID targetId, ReportReason reason, String details) {
@@ -54,12 +55,13 @@ public class Report extends BaseEntity {
         return "OUVERT".equals(status);
     }
 
-    public void handle(UUID admin, String note, Instant now) {
+    public void handle(UUID admin, String decision, String note, Instant now) {
         if (!isOpen()) {
             throw new IllegalStateException("Déjà traité");
         }
         this.status = "TRAITE";
         this.handledBy = admin;
+        this.decision = decision;
         this.handledNote = note == null || note.isBlank() ? null : note.strip();
         this.handledAt = now;
     }

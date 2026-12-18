@@ -35,12 +35,22 @@ public class AdminReportController {
     private final ReportService reports;
 
     @Schema(name = "ReportHandleRequest")
-    public record Handle(@Size(max = 500) String note) {}
+    public record Handle(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "CLASSER, AVERTIR ou SUSPENDRE")
+            String decision,
+
+            @Size(max = 500) String note,
+
+            @Schema(description = "AVERTIR : le texte envoyé à la personne visée") @Size(max = 500)
+            String warning) {}
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "listAdminReports")
     public List<ReportResponse> list(@RequestParam(defaultValue = "true") boolean open) {
-        return reports.list(open, LIMIT).stream().map(ReportResponse::of).toList();
+        return reports.list(open, LIMIT).stream()
+                .map(report ->
+                        ReportResponse.of(report, reports.subjectOf(report).orElse(null)))
+                .toList();
     }
 
     @PostMapping(
@@ -50,6 +60,14 @@ public class AdminReportController {
     @Operation(operationId = "handleReport")
     public ReportResponse handle(
             @PathVariable UUID id, @Valid @RequestBody Handle body, @Parameter(hidden = true) HttpServletRequest http) {
-        return ReportResponse.of(reports.handle(CurrentUser.id().orElseThrow(), id, body.note(), http.getRemoteAddr()));
+        return ReportResponse.of(
+                reports.handle(
+                        CurrentUser.id().orElseThrow(),
+                        id,
+                        body.decision(),
+                        body.note(),
+                        body.warning(),
+                        http.getRemoteAddr()),
+                null);
     }
 }

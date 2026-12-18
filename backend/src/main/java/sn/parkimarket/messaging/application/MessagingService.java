@@ -404,6 +404,12 @@ public class MessagingService {
                 .isPresent();
     }
 
+    /** F-ADM-22 : l'auteur d'un message signalé. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<UUID> senderOf(UUID messageId) {
+        return messages.findById(messageId).map(Message::getSenderId);
+    }
+
     // ----- règles -----
 
     private void markRead(Conversation conversation, Side viewer) {

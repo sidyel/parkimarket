@@ -48,7 +48,13 @@ public class MeReportController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(operationId = "createReport")
     public ReportResponse create(@Valid @RequestBody Input input) {
-        return ReportResponse.of(reports.create(
-                CurrentUser.id().orElseThrow(), input.targetType(), input.targetId(), input.reason(), input.details()));
+        return ReportResponse.of(
+                reports.create(
+                        CurrentUser.id().orElseThrow(),
+                        input.targetType(),
+                        input.targetId(),
+                        input.reason(),
+                        input.details()),
+                null);
     }
 }

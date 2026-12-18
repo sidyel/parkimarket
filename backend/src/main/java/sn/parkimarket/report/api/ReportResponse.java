@@ -24,9 +24,14 @@ public record ReportResponse(
 
         String handledNote,
 
+        String decision,
+
+        @Schema(description = "La personne visée (propriétaire, auteur…), pour suspendre son compte")
+        UUID subjectUserId,
+
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt) {
 
-    static ReportResponse of(Report report) {
+    static ReportResponse of(Report report, UUID subjectUserId) {
         return new ReportResponse(
                 report.getId(),
                 report.getTargetType(),
@@ -35,6 +40,8 @@ public record ReportResponse(
                 report.getDetails(),
                 report.getStatus(),
                 report.getHandledNote(),
+                report.getDecision(),
+                subjectUserId,
                 report.getCreatedAt());
     }
 }

@@ -41,11 +41,20 @@ class ReportFavoriteIT extends SaleSupport {
         assertThat(count("SELECT count(*) FROM admin_alerts WHERE type = 'REPORT' AND resolved_at IS NULL"))
                 .isEqualTo(1);
 
-        send("/api/v1/admin/reports/" + first + "/handle", token(CLIENT), Map.of("note", "x"), 403);
+        send("/api/v1/admin/reports/" + first + "/handle", token(CLIENT), Map.of("decision", "CLASSER"), 403);
+        send("/api/v1/admin/reports/" + first + "/handle", token(ADMIN), Map.of("note", "x"), 400);
         JsonNode open = getJson("/api/v1/admin/reports", token(ADMIN));
         assertThat(open).hasSize(1);
-        send("/api/v1/admin/reports/" + first + "/handle", token(ADMIN), Map.of("note", "Annonce corrigée"), 200);
-        send("/api/v1/admin/reports/" + first + "/handle", token(ADMIN), Map.of("note", "encore"), 409);
+        send(
+                "/api/v1/admin/reports/" + first + "/handle",
+                token(ADMIN),
+                Map.of("decision", "CLASSER", "note", "Annonce corrigée"),
+                200);
+        send(
+                "/api/v1/admin/reports/" + first + "/handle",
+                token(ADMIN),
+                Map.of("decision", "CLASSER", "note", "encore"),
+                409);
         assertThat(getJson("/api/v1/admin/reports", token(ADMIN))).isEmpty();
         assertThat(count("SELECT count(*) FROM audit_logs WHERE action = 'REPORT_HANDLED'"))
                 .isEqualTo(1);
@@ -127,5 +136,56 @@ class ReportFavoriteIT extends SaleSupport {
     @Test
     void sec_noFavoritesWithoutAnAccount() throws Exception {
         mvc.perform(put("/api/v1/me/favorites/" + sale)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void fAdm22_aWarningReachesThePersonConcernedWithTheAdminsText() throws Exception {
+        String id = report(token(CLIENT), "ANNONCE", sale, 201).get("id").asString();
+        JsonNode open = getJson("/api/v1/admin/reports", token(ADMIN));
+        assertThat(open.get(0).get("subjectUserId").asString())
+                .isEqualTo(id(OWNER).toString());
+
+        send("/api/v1/admin/reports/" + id + "/handle", token(ADMIN), Map.of("decision", "AVERTIR"), 400);
+        long before = count("SELECT count(*) FROM notifications WHERE type = 'REPORT_WARNING'");
+        send(
+                "/api/v1/admin/reports/" + id + "/handle",
+                token(ADMIN),
+                Map.of("decision", "AVERTIR", "warning", "Corrigez le prix affiché.", "note", "Premier avertissement"),
+                200);
+
+        assertThat(count("SELECT count(*) FROM notifications WHERE type = 'REPORT_WARNING'"))
+                .isEqualTo(before + 1);
+        assertThat(jdbc.sql("SELECT body FROM notifications WHERE type = 'REPORT_WARNING'")
+                        .query(String.class)
+                        .single())
+                .contains("Corrigez le prix affiché.");
+        assertThat(jdbc.sql("SELECT user_id FROM notifications WHERE type = 'REPORT_WARNING'")
+                        .query(java.util.UUID.class)
+                        .single())
+                .isEqualTo(id(OWNER));
+        assertThat(jdbc.sql("SELECT decision FROM reports").query(String.class).single())
+                .isEqualTo("AVERTIR");
+    }
+
+    @Test
+    void fAdm22_aSuspensionDecisionIsRecordedAndPointsToThePersonToSuspend() throws Exception {
+        String id = report(token(CLIENT), "UTILISATEUR", id(OTHER_OWNER), 201)
+                .get("id")
+                .asString();
+        assertThat(getJson("/api/v1/admin/reports", token(ADMIN))
+                        .get(0)
+                        .get("subjectUserId")
+                        .asString())
+                .isEqualTo(id(OTHER_OWNER).toString());
+        long audits = count("SELECT count(*) FROM audit_logs WHERE action = 'REPORT_HANDLED'");
+        send(
+                "/api/v1/admin/reports/" + id + "/handle",
+                token(ADMIN),
+                Map.of("decision", "SUSPENDRE", "note", "Fraude avérée"),
+                200);
+        assertThat(jdbc.sql("SELECT decision FROM reports").query(String.class).single())
+                .isEqualTo("SUSPENDRE");
+        assertThat(count("SELECT count(*) FROM audit_logs WHERE action = 'REPORT_HANDLED'"))
+                .isEqualTo(audits + 1);
     }
 }

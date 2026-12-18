@@ -131,6 +131,11 @@ public class ReviewService {
     // ----- lectures -----
 
     @Transactional(readOnly = true)
+    public java.util.Optional<UUID> authorOf(UUID id) {
+        return reviews.findById(id).map(Review::getAuthorId);
+    }
+
+    @Transactional(readOnly = true)
     public boolean exists(UUID id) {
         return reviews.existsById(id);
     }
