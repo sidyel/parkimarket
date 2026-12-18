@@ -84,6 +84,30 @@ import { OwnerContext } from './owner-context';
             }
           </div>
         }
+        <div class="ov__card" data-recent-reviews>
+          <h2 class="heading-3">
+            {{ 'ownerDashboard.reviews' | translate }}
+            @if (d.reviewCount > 0) {
+              · {{ d.reviewAverage }}/5 ({{ d.reviewCount }})
+            }
+          </h2>
+          @if (d.recentReviews.length === 0) {
+            <p class="ov__muted">{{ 'ownerDashboard.none.reviews' | translate }}</p>
+          } @else {
+            <ul class="ov__list">
+              @for (review of d.recentReviews; track review.id) {
+                <li>
+                  <a class="ov__link" routerLink="/espace/avis">
+                    <strong>{{ review.author }} · {{ review.rating }}/5</strong>
+                    @if (review.comment) {
+                      <span class="ov__muted">{{ review.comment }}</span>
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
       } @else if (!error()) {
         <p role="status">{{ 'establishments.loading' | translate }}</p>
       }

@@ -16,4 +16,21 @@
     }
   }
   <div #canvas class="map__canvas" data-map [hidden]="!data()?.enabled"></div>
+  @if (nearby(); as list) {
+    <h2 class="heading-2">{{ 'map.nearbyTitle' | translate }}</h2>
+    <div class="map__nearby" data-nearby>
+      @for (item of list; track item.id) {
+        <div>
+          <pm-listing-card [card]="item" />
+          @if (item.distanceKm !== undefined) {
+            <p class="map__distance" data-distance>
+              {{ 'map.distance' | translate: { km: item.distanceKm } }}
+            </p>
+          }
+        </div>
+      } @empty {
+        <p>{{ 'map.nearbyEmpty' | translate }}</p>
+      }
+    </div>
+  }
 </section>

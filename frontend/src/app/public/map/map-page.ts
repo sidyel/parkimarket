@@ -10,7 +10,8 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MapData, PublicMapService } from '../../api';
+import { ListingCard, MapData, PublicListingsService, PublicMapService } from '../../api';
+import { ListingCard as ListingCardView } from '../../shared/ui/listing-card/listing-card';
 import { Button } from '../../shared/ui/button/button';
 
 /**
@@ -19,18 +20,21 @@ import { Button } from '../../shared/ui/button/button';
  */
 @Component({
   selector: 'pm-map-page',
-  imports: [Button, RouterLink, TranslatePipe],
+  imports: [Button, ListingCardView, RouterLink, TranslatePipe],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapPage {
   private readonly api = inject(PublicMapService);
+  private readonly listings = inject(PublicListingsService);
   private readonly translate = inject(TranslateService);
   private readonly canvas = viewChild<ElementRef<HTMLElement>>('canvas');
 
   protected readonly data = signal<MapData | null>(null);
   protected readonly nearMeFailed = signal(false);
+  /** F-CLI-12, F-CLI-13 : les annonces, de la plus proche à la plus lointaine, une fois la position connue. */
+  protected readonly nearby = signal<ListingCard[] | null>(null);
   private map: import('leaflet').Map | null = null;
   private leaflet: typeof import('leaflet') | null = null;
 
@@ -49,7 +53,35 @@ export class MapPage {
   protected nearMe(): void {
     this.nearMeFailed.set(false);
     navigator.geolocation.getCurrentPosition(
-      (position) => this.map?.setView([position.coords.latitude, position.coords.longitude], 14),
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        this.map?.setView([latitude, longitude], 14);
+        this.listings
+          .searchListings(
+            'LOCATION',
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            'DISTANCE',
+            1,
+            undefined,
+            latitude,
+            longitude,
+          )
+          .subscribe((result) => this.nearby.set(result.items));
+      },
       () => this.nearMeFailed.set(true),
     );
   }
