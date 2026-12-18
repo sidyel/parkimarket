@@ -57,7 +57,10 @@ public record SearchResponse(
             Integer seats,
             Fuel fuel,
             Gearbox gearbox,
-            Boolean airConditioning) {}
+            Boolean airConditioning,
+
+            @Schema(description = "Kilomètres depuis la position du visiteur ; seulement avec sort=DISTANCE")
+            Double distanceKm) {}
 
     static SearchResponse of(SearchService.Result result, ImageUrls images) {
         return new SearchResponse(
@@ -85,6 +88,7 @@ public record SearchResponse(
                 row.seats(),
                 row.fuel() == null ? null : Fuel.valueOf(row.fuel()),
                 row.gearbox() == null ? null : Gearbox.valueOf(row.gearbox()),
-                row.airConditioning());
+                row.airConditioning(),
+                row.distanceKm() == null ? null : Math.round(row.distanceKm() * 10) / 10.0);
     }
 }

@@ -33,7 +33,8 @@ public class ListingSearchRepository {
             String fuel,
             String gearbox,
             Boolean airConditioning,
-            UUID photoId) {}
+            UUID photoId,
+            Double distanceKm) {}
 
     public record ParkingCount(String slug, String name, String cityName, long listings) {}
 
@@ -106,22 +107,43 @@ public class ListingSearchRepository {
                 .single();
     }
 
+    /** Distance en kilomètres (formule de haversine) entre la position du visiteur et l'établissement. */
+    private static final String DISTANCE_KM = """
+            CASE WHEN pk.latitude IS NULL OR pk.longitude IS NULL THEN NULL ELSE
+              6371 * 2 * asin(sqrt(least(1,
+                power(sin(radians(pk.latitude - :lat) / 2), 2)
+                + cos(radians(:lat)) * cos(radians(pk.latitude)) * power(sin(radians(pk.longitude - :lng) / 2), 2))))
+            END""";
+
     public List<Row> page(SearchCriteria criteria, int size) {
         Where where = where(criteria);
         String order = switch (criteria.sort()) {
             case RECENT -> "s.published_at DESC NULLS LAST, s.id";
             case PRICE_ASC -> "s.price, s.published_at DESC NULLS LAST, s.id";
             case PRICE_DESC -> "s.price DESC, s.published_at DESC NULLS LAST, s.id";
+            // F-CLI-13 : sans position, ou pour un établissement sans coordonnées, le tri retombe sur les plus
+            // récentes.
+            case DISTANCE ->
+                criteria.byDistance()
+                        ? "distance_km NULLS LAST, s.published_at DESC NULLS LAST, s.id"
+                        : "s.published_at DESC NULLS LAST, s.id";
         };
+        String distance = criteria.byDistance() ? DISTANCE_KM : "CAST(NULL AS double precision)";
+        if (criteria.byDistance()) {
+            where.values.put("lat", criteria.latitude());
+            where.values.put("lng", criteria.longitude());
+        }
         where.values.put("size", size);
         where.values.put("offset", (long) (criteria.page() - 1) * size);
-        return jdbc.sql("""
-                        SELECT s.id, s.type, s.title, s.short_code, s.price, s.with_chauffeur, s.city_name,
-                               s.district_name, s.parking_name, s.parking_slug, s.verified, s.seats, s.fuel,
-                               s.gearbox, s.air_conditioning,
-                               (SELECT lp.photo_id FROM listing_photos lp
-                                 WHERE lp.listing_id = s.id ORDER BY lp.position LIMIT 1) AS photo_id
-                        FROM listing_search s""" + where.sql + " ORDER BY " + order + " LIMIT :size OFFSET :offset")
+        String select = """
+                SELECT s.id, s.type, s.title, s.short_code, s.price, s.with_chauffeur, s.city_name,
+                       s.district_name, s.parking_name, s.parking_slug, s.verified, s.seats, s.fuel,
+                       s.gearbox, s.air_conditioning,
+                       (SELECT lp.photo_id FROM listing_photos lp
+                         WHERE lp.listing_id = s.id ORDER BY lp.position LIMIT 1) AS photo_id,
+                """;
+        String from = " AS distance_km FROM listing_search s JOIN parkings pk ON pk.id = s.parking_id";
+        return jdbc.sql(select + distance + from + where.sql + " ORDER BY " + order + " LIMIT :size OFFSET :offset")
                 .params(where.values)
                 .query(Row.class)
                 .list();

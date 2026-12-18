@@ -56,7 +56,9 @@ public class PublicListingController {
             @RequestParam(required = false) @Size(max = 80) String q,
             @RequestParam(defaultValue = "RECENT") SearchCriteria.Sort sort,
             @RequestParam(defaultValue = "1") @Min(1) @Max(MAX_PAGE) int page,
-            @RequestParam(required = false) String parking) {
+            @RequestParam(required = false) String parking,
+            @RequestParam(required = false) @Min(-90) @Max(90) Double lat,
+            @RequestParam(required = false) @Min(-180) @Max(180) Double lng) {
         return SearchResponse.of(
                 search.search(new SearchCriteria(
                         type,
@@ -77,7 +79,9 @@ public class PublicListingController {
                         q,
                         sort,
                         page,
-                        parking)),
+                        parking,
+                        lat,
+                        lng)),
                 images);
     }
 

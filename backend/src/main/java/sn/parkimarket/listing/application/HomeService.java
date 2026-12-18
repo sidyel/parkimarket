@@ -47,6 +47,8 @@ public class HomeService {
                 null,
                 Sort.RECENT,
                 1,
+                null,
+                null,
                 null);
         return new Home(
                 search.featured(criteria, settings.getInt("home.featured_count")),

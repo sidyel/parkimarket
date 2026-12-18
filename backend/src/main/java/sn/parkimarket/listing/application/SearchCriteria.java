@@ -24,12 +24,19 @@ public record SearchCriteria(
         String keyword,
         Sort sort,
         int page,
-        String parkingSlug) {
+        String parkingSlug,
+        Double latitude,
+        Double longitude) {
 
-    /** F-CLI-12 ; la note arrive avec les avis, la distance avec la carte (lot 4). */
+    /** F-CLI-12, F-CLI-13 : « DISTANCE » trie du plus proche au plus lointain ; il demande la position du visiteur. */
     public enum Sort {
         RECENT,
         PRICE_ASC,
-        PRICE_DESC
+        PRICE_DESC,
+        DISTANCE
+    }
+
+    public boolean byDistance() {
+        return sort == Sort.DISTANCE && latitude != null && longitude != null;
     }
 }
