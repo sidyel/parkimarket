@@ -155,6 +155,21 @@ public class ReservationService {
     private final Clock clock;
 
     public Reservation create(NewReservation request) {
+        return create(request, false);
+    }
+
+    /**
+     * F-PRO-35 : réservation créée au guichet pour un client présent. Elle est confirmée d'office, payée sur place
+     * (paiement direct, la commission est due comme pour toute réservation) ; l'établissement a vu le client, donc ni
+     * l'acompte exigé en ligne ni les dates de naissance et de permis ne bloquent. Le début est ramené à maintenant.
+     */
+    public Reservation createAtCounter(NewReservation request, UUID staffId) {
+        Reservation reservation = create(request, true);
+        reservation.createdAtCounter(staffId);
+        return reservation;
+    }
+
+    private Reservation create(NewReservation request, boolean counter) {
         Fiche fiche = listings.byId(request.listingId());
         RentalTerms terms = fiche.view().rental();
         if (terms == null) {
@@ -163,17 +178,20 @@ public class ReservationService {
         var listing = fiche.view().listing();
         var policy = fiche.conditions();
 
-        Instant start = BusinessTime.toInstant(request.start()).truncatedTo(ChronoUnit.MINUTES);
+        Instant requested = BusinessTime.toInstant(request.start()).truncatedTo(ChronoUnit.MINUTES);
+        Instant start = counter && requested.isBefore(clock.instant())
+                ? clock.instant().truncatedTo(ChronoUnit.MINUTES)
+                : requested;
         Instant end = BusinessTime.toInstant(request.end()).truncatedTo(ChronoUnit.MINUTES);
-        if (start.isBefore(clock.instant())) {
+        if (start.isBefore(clock.instant()) && !counter) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PERIOD", "Le début de la location est passé.");
         }
 
-        if (!request.withChauffeur()) {
+        if (!request.withChauffeur() && !counter) {
             checkDriver(request, policy, start, end);
         }
         List<ListingOption> chosen = chosenOptions(listing.getOptions(), request.optionPositions());
-        PaymentMode mode = chooseMode(request, listing.getParkingId(), policy);
+        PaymentMode mode = counter ? PaymentMode.ESPECES : chooseMode(request, listing.getParkingId(), policy);
         Applied rate = rates.resolve(CommissionType.LOCATION, listing.getParkingId());
         int serviceFeeBp = mode == PaymentMode.ESPECES
                 ? 0
@@ -182,7 +200,7 @@ public class ReservationService {
         Long deposit = terms.getDeposit() != null ? terms.getDeposit() : policy.deposit();
         Quote quote = price(terms, deposit, start, end, request.withChauffeur(), chosen, serviceFeeBp);
 
-        ReservationStatus initial = initialStatus(mode, policy.autoConfirm());
+        ReservationStatus initial = initialStatus(mode, policy.autoConfirm() || counter);
         long onlineAmount = onlineAmount(mode, quote, depositPercent(request, mode, listing.getParkingId(), policy));
         Instant now = clock.instant();
         Instant confirmationDeadline =
@@ -238,7 +256,7 @@ public class ReservationService {
                 options,
                 false));
         reservation.freezeCancellation(cancellationScales.current(listing.getParkingId()));
-        reservation.freezeConfirmation(policy.autoConfirm());
+        reservation.freezeConfirmation(policy.autoConfirm() || counter);
         reservation.freezeReturnTerms(
                 quote.pricePerDay(), policy.kmIncludedPerDay(), policy.extraKmPrice(), policy.fuelPricePerEighth());
         deadlines.confirmed(reservation);
@@ -263,7 +281,9 @@ public class ReservationService {
                     mode == PaymentMode.MIXTE ? PaymentPurpose.SOLDE : PaymentPurpose.TOTAL,
                     reservation.getTotalAmount() - onlineAmount);
         }
-        notices.received(reservation);
+        if (!counter) {
+            notices.received(reservation);
+        }
         return reservation;
     }
 

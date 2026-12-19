@@ -183,6 +183,12 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry(
                     "PUT /payout-account",
                     new Route(Kind.OWNER_SELF, "{\"method\":\"WAVE\",\"account\":\"771234567\"}")),
+            // Guichet et QR code (F-PRO-35, F-PRO-36)
+            Map.entry(
+                    "POST /reservations/counter",
+                    ops(
+                            "{\"listingId\":\"{listing}\",\"start\":\"2030-01-01T10:00:00\",\"end\":\"2030-01-02T10:00:00\",\"phone\":\"+221775920077\"}")),
+            Map.entry("POST /parkings/{parkingId}/qr/scan", ops("{\"code\":\"PKM-inconnu\"}")),
             Map.entry("GET /reservations/{id}/receipt", ops(null)),
             Map.entry("GET /parkings/{parkingId}/statement", own(null)),
             Map.entry("GET /parkings/{parkingId}/statement.pdf", own(null)),
@@ -352,6 +358,7 @@ class OwnerRoutesAccessIT extends MoneyIT {
             builder.contentType(MediaType.APPLICATION_JSON)
                     .content(route.body()
                             .replace("{vehicle}", vehicle.toString())
+                            .replace("{listing}", listing.toString())
                             .replace("{city}", city.toString()));
         }
         if (session != null) {

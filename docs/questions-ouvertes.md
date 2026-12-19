@@ -235,3 +235,7 @@ valeur par défaut qu'il a appliquée en attendant.
 ## Lot 5 – litiges de location (5.4)
 - Commission déjà retenue sur un reversement remboursé en partie par un litige : défaut appliqué, la commission n'est pas recalculée (seul le reversement l'est). À confirmer.
 - Retenue sur caution décidée par l'administrateur : notée seulement, aucun mouvement d'argent (caution jamais chez la plateforme). À confirmer.
+
+## Lot 5 – réservation au guichet et QR code (5.5)
+- Lien d'activation du compte créé au guichet : défaut appliqué, il ouvre « Mot de passe oublié » avec le téléphone prérempli (le client reçoit un code SMS à ce moment-là, jamais au guichet). Un lien à usage unique dédié reste possible. À confirmer.
+- SMS envoyé au numéro saisi au guichet même s'il n'est pas prouvé : défaut appliqué (client présent). À confirmer.

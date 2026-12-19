@@ -83,6 +83,9 @@
       </div>
     }
 
+    @if (r.status === 'CONFIRMEE') {
+      <pm-reservation-qr [reservationId]="r.id" />
+    }
     <pm-reservation-inspections [reservationId]="r.id" />
     <pm-reservation-return-fees [reservationId]="r.id" />
     <pm-reservation-disputes

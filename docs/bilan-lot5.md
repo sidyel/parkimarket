@@ -76,8 +76,9 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | 5.1 | Fait, en attente de votre validation |
 | 5.2 | Fait (`DepositIT`) |
 | 5.3 | Fait (`CheckOutIT`, `ReturnFeesTest`) |
-| 5.4 | Fait (`DisputeIT`), en cours de vérification |
-| 5.5 à 5.12 | À faire |
+| 5.4 | Fait (`DisputeIT`) |
+| 5.5 | Fait (`CounterIT`) |
+| 5.6 à 5.12 | À faire |
 
 ## 5.1 État des lieux au départ (F-PRO-32, F-CLI-28, 10.3)
 
@@ -130,3 +131,21 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 **Fait** (test qui le prouve) : ouverture et blocage (`DisputeIT.fCli54_aClientOpens…`), champs obligatoires, délai réglable, litige pendant la location, accès (`sec_otherPeople…`, `OwnerRoutesAccessIT`), réponse unique et dossier admin, motif obligatoire, rejet, remboursement partiel, total, dette après règlement, retenue de caution. Vitest : `reservation-disputes.spec.ts`, `dispute-file.spec.ts`, `alerts.spec.ts`.
 
 **Choix sans vous** : la commission déjà retenue n'est pas recalculée sur le montant remboursé (le reversement est recalculé sur ce qui reste, mais la commission déjà retenue est gardée) ; la retenue sur caution est seulement notée et notifiée (la caution n'est jamais chez la plateforme) ; le litige ouvert pendant la location empêche « Véhicule rendu » jusqu'à la décision ; l'admin lit la conversation avec les numéros masqués comme les parties.
+
+## 5.5 Réservation au guichet et QR code (F-PRO-35, F-CLI-43, F-PRO-36)
+
+**Plan**
+- `V57__counter_and_qr.sql` : `reservations.counter_by` et `reservations.qr_token` (index unique partiel).
+- `POST /owner/reservations/counter` : seuls le téléphone du client et l'annonce sont obligatoires (avec la période, préremplie). Sans compte pour ce numéro, un compte minimal est créé (nom facultatif, mot de passe inconnu de tous, téléphone non prouvé). Le client reçoit un SMS avec sa référence et un lien d'activation (`/mot-de-passe-oublie?telephone=…`) : aucun code à saisir au guichet.
+- La réservation est créée par `ReservationService.createAtCounter` : confirmée d'office, paiement direct (`ESPECES`), le début est ramené à maintenant, ni acompte exigé ni date de naissance et de permis (l'établissement a vu le client). Même contrôle de chevauchement (RG-10), même taux de commission figé : l'encaissement sur place crée la commission `DUE_PAR_PROPRIETAIRE` comme pour toute réservation.
+- QR code : `GET /me/reservations/{id}/qr` (PNG), contenu `PKM-` plus un jeton opaque de 192 bits créé à la première demande, jamais l'identifiant de la réservation. `POST /owner/parkings/{id}/qr/scan` : réservé au personnel de cet établissement ; code inconnu ou d'un autre établissement donne le même 404. Une réservation confirmée ouvre la remise du véhicule (5.1).
+- Écrans : « Guichet » (une étape), « Scanner » (appareil photo si le navigateur sait lire un QR code, sinon saisie du code), QR code dans le détail de la réservation du client.
+- Champs obligatoires : téléphone du client et véhicule, seulement (identification du client pour le SMS et l'annonce louée).
+
+**Fait** (test qui le prouve) : compte minimal et SMS (`CounterIT.fPro35_aClientWithoutAnAccount…`), client existant réutilisé et téléphone invalide (`…anExistingClientIsReused…`), calendrier bloqué et commission due (`…theCounterReservationBlocks…`), accès (`sec_onlyTheStaff…`, `OwnerRoutesAccessIT`), QR opaque et stable (`fCli43_…`), scan réservé au personnel de l'établissement (`fPro36_…`). Vitest : `owner-counter.spec.ts`, `owner-scan.spec.ts`.
+
+**Partiel ou absent** : le scan par l'appareil photo repose sur `BarcodeDetector` (Chrome et Edge sur Android) ; ailleurs, la saisie du code. Le scan d'une place de parking (entrée et sortie) vient avec 5.11. Pas de limite de débit sur le scan (jeton de 192 bits, route authentifiée).
+
+**Choix sans vous** : le lien d'activation ouvre « Mot de passe oublié » avec le téléphone prérempli (aucun nouveau mécanisme d'authentification) ; le SMS part vers le numéro saisi au guichet même s'il n'est pas prouvé (le client est présent) ; le nom du client par défaut est « Client ParkiMarket ».
+
+**Tests manuels à faire** : réserver au guichet avec un numéro neuf puis suivre le lien reçu (SMS visible dans les journaux en développement) ; ouvrir le QR code d'une réservation confirmée sur un téléphone et le scanner depuis « Scanner » sur Chrome Android ; vérifier le refus avec le QR code d'un autre établissement.

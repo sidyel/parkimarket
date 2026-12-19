@@ -29,6 +29,14 @@ export const ownerRoutes: Routes = [
     loadComponent: () => import('./owner-check-out').then((m) => m.OwnerCheckOut),
   },
   {
+    path: 'guichet',
+    loadComponent: () => import('./owner-counter').then((m) => m.OwnerCounter),
+  },
+  {
+    path: 'scanner',
+    loadComponent: () => import('./owner-scan').then((m) => m.OwnerScan),
+  },
+  {
     path: 'avis',
     loadComponent: () => import('./owner-reviews').then((m) => m.OwnerReviews),
   },

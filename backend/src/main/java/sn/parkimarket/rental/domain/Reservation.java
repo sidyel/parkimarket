@@ -212,6 +212,12 @@ public class Reservation extends BaseEntity {
 
     private Instant returnedAt;
 
+    /** F-PRO-35 : la personne de l'établissement qui a créé la réservation au guichet. */
+    private UUID counterBy;
+
+    /** F-CLI-43 : jeton opaque du QR code, jamais l'identifiant de la réservation. */
+    private String qrToken;
+
     private Instant cancelledAt;
 
     private String cancelReason;
@@ -259,6 +265,18 @@ public class Reservation extends BaseEntity {
     }
 
     /** F-PRO-05 : fige le mode de confirmation, avant le premier enregistrement. */
+    public void createdAtCounter(UUID staffId) {
+        this.counterBy = staffId;
+    }
+
+    /** Donne le jeton du QR code, une seule fois. */
+    public void issueQrToken(String token) {
+        if (qrToken != null) {
+            throw new IllegalStateException("Le QR code existe déjà");
+        }
+        this.qrToken = token;
+    }
+
     public void freezeConfirmation(boolean autoConfirm) {
         this.autoConfirm = autoConfirm;
     }

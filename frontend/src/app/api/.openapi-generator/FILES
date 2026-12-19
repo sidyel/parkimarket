@@ -41,6 +41,7 @@ api/me-notifications.service.ts
 api/me-payment-history.service.ts
 api/me-payments.service.ts
 api/me-purchase.service.ts
+api/me-qr.service.ts
 api/me-receipts.service.ts
 api/me-reports.service.ts
 api/me-reservations.service.ts
@@ -53,6 +54,7 @@ api/owner-balance.service.ts
 api/owner-check-out.service.ts
 api/owner-client-identity.service.ts
 api/owner-conversations.service.ts
+api/owner-counter.service.ts
 api/owner-disputes.service.ts
 api/owner-inspections.service.ts
 api/owner-listings.service.ts
@@ -124,6 +126,8 @@ model/conversation-list.ts
 model/conversation-thread.ts
 model/counter-check.ts
 model/counter-offer.ts
+model/counter-reservation-request.ts
+model/counter-reservation.ts
 model/create-reservation-request.ts
 model/decision-request.ts
 model/driver-request.ts
@@ -244,6 +248,8 @@ model/review-request.ts
 model/review.ts
 model/sale-input.ts
 model/sale.ts
+model/scan-request.ts
+model/scan-result.ts
 model/search-result.ts
 model/seo-config.ts
 model/seo-update.ts

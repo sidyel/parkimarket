@@ -100,3 +100,10 @@
   gap: var(--space-3);
   max-width: 420px;
 }
+.ov__video {
+  width: 100%;
+  max-height: 50vh;
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  object-fit: cover;
+}

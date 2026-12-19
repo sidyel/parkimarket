@@ -52,6 +52,8 @@ public interface ReservationRepository
     @Query("select r from Reservation r where r.id = :id")
     java.util.Optional<Reservation> lockById(@Param("id") UUID id);
 
+    java.util.Optional<Reservation> findByQrToken(String qrToken);
+
     /** Réservations dont le délai de paiement est dépassé. */
     @Query("""
             select r from Reservation r

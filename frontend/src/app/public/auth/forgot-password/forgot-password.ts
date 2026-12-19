@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PasswordResetService, RegistrationService } from '../../../api';
 import { errorMessage } from '../../../core/errors/error-message';
@@ -48,6 +48,11 @@ export class ForgotPassword {
 
   constructor() {
     inject(Title).setTitle(this.translate.instant('forgot.metaTitle'));
+    // Lien d'activation envoyé après une réservation au guichet : le téléphone est déjà rempli.
+    const phone = inject(ActivatedRoute).snapshot.queryParamMap.get('telephone');
+    if (phone) {
+      this.requestForm.controls.identifier.setValue(phone);
+    }
     inject(RegistrationService)
       .getRegistrationOptions()
       .subscribe({
