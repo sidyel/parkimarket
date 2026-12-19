@@ -32,7 +32,12 @@ public record ReservationSummary(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt,
 
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Paiement direct encore à saisir (F-PRO-34)")
-        boolean cashAwaited) {
+        boolean cashAwaited,
+
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Caution, payée à part (8.2)")
+        long depositAmount,
+
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) sn.parkimarket.rental.domain.DepositStatus depositStatus) {
 
     ReservationSummary clientAnswered() {
         var d = deadlines;
@@ -52,7 +57,9 @@ public record ReservationSummary(
                 new ReservationDeadlinesView(
                         d.confirmation(), d.noShow(), null, d.firstRelease(), d.firstReleasePercent(), d.release()),
                 createdAt,
-                cashAwaited);
+                cashAwaited,
+                depositAmount,
+                depositStatus);
     }
 
     ReservationSummary withCashAwaited(boolean awaited) {
@@ -71,7 +78,9 @@ public record ReservationSummary(
                 withChauffeur,
                 deadlines,
                 createdAt,
-                awaited);
+                awaited,
+                depositAmount,
+                depositStatus);
     }
 
     static ReservationSummary of(Reservation reservation, String listingTitle, String clientName) {
@@ -90,6 +99,8 @@ public record ReservationSummary(
                 reservation.isWithChauffeur(),
                 ReservationDeadlinesView.of(reservation),
                 reservation.getCreatedAt(),
-                false);
+                false,
+                reservation.getDepositAmount(),
+                reservation.getDepositStatus());
     }
 }

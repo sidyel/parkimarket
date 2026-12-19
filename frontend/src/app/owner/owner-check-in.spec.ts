@@ -9,8 +9,11 @@ import { OwnerCheckIn } from './owner-check-in';
 const png = (name: string) =>
   new File([new Uint8Array([137, 80, 78, 71])], name, { type: 'image/png' });
 
+let deposit = false;
+
 describe('Véhicule remis : état des lieux de départ (F-PRO-32)', () => {
-  beforeEach(() =>
+  beforeEach(() => {
+    deposit = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -20,11 +23,18 @@ describe('Véhicule remis : état des lieux de départ (F-PRO-32)', () => {
         provideApi(''),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ id: 'r1' }) } },
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap({ id: 'r1' }),
+              get queryParamMap() {
+                return convertToParamMap(deposit ? { caution: '100000' } : {});
+              },
+            },
+          },
         },
       ],
-    }),
-  );
+    });
+  });
 
   async function open() {
     const fixture = TestBed.createComponent(OwnerCheckIn);
@@ -98,5 +108,22 @@ describe('Véhicule remis : état des lieux de départ (F-PRO-32)', () => {
       .flush({ code: 'IDENTITY_NOT_VERIFIED' }, { status: 409, statusText: 'Conflict' });
     fixture.detectChanges();
     expect(element.textContent).toContain('identité du client n’est pas encore validée');
+  });
+
+  it('propose de noter la caution reçue seulement quand il y en a une (8.2)', async () => {
+    const without = await open();
+    expect(without.element.querySelector('[data-deposit-received]')).toBeNull();
+    without.fixture.destroy();
+
+    deposit = true;
+    const http = TestBed.inject(HttpTestingController);
+    const { fixture, element } = await open();
+    await addPhotos(fixture, 6);
+    element.querySelector<HTMLInputElement>('[data-deposit-received]')!.click();
+    fixture.detectChanges();
+    element.querySelector<HTMLFormElement>('[data-check-in]')!.dispatchEvent(new Event('submit'));
+    const request = http.expectOne((r) => r.url === '/api/v1/owner/reservations/r1/check-in');
+    expect(request.request.params.get('depositReceived')).toBe('true');
+    request.flush({});
   });
 });

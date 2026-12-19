@@ -33,6 +33,14 @@ export interface Reservation {
      */
     depositAmount: number;
     /**
+     * État de la caution (8.2)
+     */
+    depositStatus: ReservationDepositStatusEnum;
+    /**
+     * Part de la caution retenue
+     */
+    depositWithheld: number;
+    /**
      * Heure limite de paiement, tant que la réservation attend son paiement
      */
     paymentExpiresAt?: string;
@@ -75,6 +83,12 @@ export enum ReservationPaymentModeEnum {
     EnLigne = 'EN_LIGNE',
     Especes = 'ESPECES',
     Mixte = 'MIXTE'
+};
+export enum ReservationDepositStatusEnum {
+    NonPercue = 'NON_PERCUE',
+    Percue = 'PERCUE',
+    Rendue = 'RENDUE',
+    RetenuePartielle = 'RETENUE_PARTIELLE'
 };
 
 

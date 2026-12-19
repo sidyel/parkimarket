@@ -59,7 +59,10 @@
       @if (r.depositAmount) {
         <div class="pm-summary__row">
           <dt>{{ 'reservations.deposit' | translate }}</dt>
-          <dd>{{ r.depositAmount | fcfa }}</dd>
+          <dd>
+            {{ r.depositAmount | fcfa }} ·
+            {{ 'ownerReservations.depositState.' + r.depositStatus | translate }}
+          </dd>
         </div>
       }
       @if (r.fundsState) {

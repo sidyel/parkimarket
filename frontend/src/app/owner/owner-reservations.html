@@ -141,6 +141,18 @@
             {{ item.reference }} · {{ 'booking.mode.' + item.paymentMode + '.title' | translate }} ·
             <strong>{{ item.totalAmount | fcfa }}</strong>
           </p>
+          @if (item.depositAmount > 0) {
+            <p class="resv__meta" data-deposit>
+              {{
+                'ownerReservations.depositLine'
+                  | translate
+                    : {
+                        amount: item.depositAmount | fcfa,
+                        state: 'ownerReservations.depositState.' + item.depositStatus | translate,
+                      }
+              }}
+            </p>
+          }
           <pm-deadlines audience="owner" [deadlines]="item.deadlines" />
 
           <div>

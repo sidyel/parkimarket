@@ -89,3 +89,28 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 2. Les photos du client ne sont pas demandées à la signature : il signe ce que l'établissement a saisi.
 
 **Tests à la main** : réserver, payer, valider l'identité, ouvrir « Véhicule remis », ajouter 6 photos depuis un téléphone, valider ; côté client, ouvrir la réservation, voir le constat « Non signé », recevoir le code (dans les logs en dev), signer.
+
+## 5.1 bis : compléments validés le 19/12/2026
+
+- La route `POST /owner/reservations/{id}/handover` répond désormais 409 `INSPECTION_REQUIRED` (après le contrôle d'appartenance) : la remise passe seulement par `check-in`. Les tests qui s'en servaient utilisent l'assistant `MoneyIT.checkIn(...)` (6 photos) ; aucun montant attendu n'a changé.
+- Le client peut, en signant, laisser un commentaire de désaccord (`comment`, 1000 caractères) et ajouter ses propres photos (`POST /me/reservations/{id}/inspections/{type}/client-photos`, 10 au plus, même stockage privé). L'établissement les voit (bouton « État des lieux » de la liste des réservations) ; l'admin les lira dans le dossier du litige (5.4). Migration `V53`.
+
+## 5.2 Caution (8.2, F-PRO-32, F-PRO-33)
+
+**Plan**
+- `V54__deposit.sql` : `deposit_received_at`, `deposit_settled_at`, `deposit_withheld` (jamais plus que la caution) sur `reservations`.
+- Domaine : `Reservation.receiveDeposit` (CONFIRMEE ou EN_COURS, caution > 0, une seule fois) et `settleDeposit(retenue)` (PERCUE → RENDUE ou RETENUE_PARTIELLE ; retenue ≤ caution). Aucune écriture dans `payments`, `commissions` ni `payouts`.
+- API : `POST /owner/reservations/{id}/deposit-received`, `.../deposit-returned` ; `check-in` accepte `depositReceived`. Le client voit l'état de la caution et reçoit « Caution rendue ».
+- Écran : boutons « Caution reçue » et « Caution rendue » dans la liste des réservations, case facultative au check-in (seulement s'il y a une caution).
+- Champ obligatoire : aucun.
+- Tests : `DepositIT` (3), `OwnerRoutesAccessIT`, specs Vitest de la liste et du check-in.
+
+## 5.3 Retour et frais (F-PRO-33, RG-15 à RG-17)
+
+**Plan**
+- `PricingService.returnFees(...)` pur et testé à 100 % : retard (RG-15), kilométrage (RG-16), carburant, dégâts.
+- Conditions figées à la création de la réservation : prix par jour, km inclus par jour, prix du km supplémentaire, prix par huitième de carburant (nouveau champ de la politique de l'établissement). Tolérance (59 min) et fraction horaire (1/8) dans `settings`.
+- `POST /owner/reservations/{id}/check-out` : kilométrage et carburant obligatoires ; photos, dommages, montant des dégâts, remarques, mode de règlement des frais facultatifs. Le constat de retour est un `Inspection` de type RETOUR (même signature client).
+- Règlement des frais : `CAUTION` (retenue ≤ caution ; le surplus est dû en espèces), `ESPECES`, `EN_LIGNE` (paiement `FRAIS` du client, commission retenue sur ce paiement). Retenue sur la caution ou espèces : commission `DUE_PAR_PROPRIETAIRE` sur les frais hors dégâts. Dégâts : jamais de commission.
+- Le geste `/return` reste pour un retour rapide sans constat.
+

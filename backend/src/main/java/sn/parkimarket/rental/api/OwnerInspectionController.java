@@ -44,6 +44,7 @@ public class OwnerInspectionController {
             @RequestParam(required = false) Integer fuelLevel,
             @RequestParam(required = false) String notes,
             @RequestParam(required = false) List<String> damages,
+            @RequestParam(required = false, defaultValue = "false") boolean depositReceived,
             @RequestParam(name = "photos", required = false) List<MultipartFile> photos)
             throws IOException {
         List<byte[]> content = new ArrayList<>();
@@ -54,7 +55,7 @@ public class OwnerInspectionController {
                 inspections.checkIn(
                         CurrentUser.id().orElseThrow(),
                         id,
-                        new InspectionService.Input(mileage, fuelLevel, notes, damages, content)),
+                        new InspectionService.Input(mileage, fuelLevel, notes, damages, content, depositReceived)),
                 images);
     }
 

@@ -1164,9 +1164,17 @@
     "damagesHint": "Rayure sur l’aile gauche",
     "notes": "Remarques (facultatif)",
     "view": "État des lieux",
+    "depositReceived": "La caution a été remise (facultatif)",
     "submit": "Valider la remise du véhicule"
   },
   "ownerReservations": {
+    "depositLine": "Caution {{amount}} : {{state}}",
+    "depositState": {
+      "NON_PERCUE": "pas encore reçue",
+      "PERCUE": "reçue",
+      "RENDUE": "rendue",
+      "RETENUE_PARTIELLE": "rendue en partie"
+    },
     "metaTitle": "Réservations – ParkiMarket",
     "title": "Réservations",
     "filter": "Statut",
@@ -1183,6 +1191,8 @@
       "refuse": "Refuser",
       "cash": "Paiement reçu",
       "handover": "Véhicule remis",
+      "depositReceived": "Caution reçue",
+      "depositReturned": "Caution rendue",
       "return": "Véhicule rendu",
       "noShow": "Client non présenté",
       "cancel": "Annuler"
@@ -1192,6 +1202,8 @@
       "refuse": "Réservation refusée.",
       "cash": "Paiement enregistré.",
       "handover": "Véhicule remis.",
+      "depositReceived": "Caution notée comme reçue.",
+      "depositReturned": "Caution notée comme rendue.",
       "return": "Véhicule rendu : les fonds payés en ligne sont libérés.",
       "noShow": "Client marqué non présenté.",
       "cancel": "Réservation annulée, le client est remboursé."

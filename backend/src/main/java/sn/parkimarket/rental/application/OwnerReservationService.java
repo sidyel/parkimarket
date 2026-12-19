@@ -171,6 +171,26 @@ public class OwnerReservationService {
                 "La remise du véhicule passe par l'état des lieux de départ.");
     }
 
+    public static final String NO_DEPOSIT = "DEPOSIT_NOT_APPLICABLE";
+
+    /** F-PRO-32 : « Caution reçue ». Le montant est celui de la réservation ; il n'entre jamais dans la commission. */
+    public Reservation depositReceived(UUID ownerId, UUID reservationId) {
+        Reservation reservation = owned(ownerId, reservationId);
+        if (reservation.getDepositAmount() <= 0) {
+            throw new ApiException(HttpStatus.CONFLICT, NO_DEPOSIT, "Cette réservation n'a pas de caution.");
+        }
+        transition(() -> reservation.receiveDeposit(clock.instant()));
+        return ready(reservation);
+    }
+
+    /** F-PRO-33 : « Caution rendue » en entier, sans retenue (la retenue se décide au retour, étape 5.3). */
+    public Reservation depositReturned(UUID ownerId, UUID reservationId) {
+        Reservation reservation = owned(ownerId, reservationId);
+        transition(() -> reservation.settleDeposit(0, clock.instant()));
+        notices.depositReturned(reservation);
+        return ready(reservation);
+    }
+
     /** F-PRO-33 : « Véhicule rendu » termine la location et libère les fonds payés en ligne (8.7). */
     public Reservation returned(UUID ownerId, UUID reservationId) {
         Reservation reservation = owned(ownerId, reservationId);

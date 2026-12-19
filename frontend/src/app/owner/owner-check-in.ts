@@ -85,6 +85,17 @@ const MIN_PHOTOS = 6;
             [(ngModel)]="notes"
           ></textarea>
         </label>
+        @if (hasDeposit()) {
+          <label class="ov__row">
+            <input
+              type="checkbox"
+              name="depositReceived"
+              data-deposit-received
+              [(ngModel)]="depositReceived"
+            />
+            <span>{{ 'checkIn.depositReceived' | translate }}</span>
+          </label>
+        }
         @if (error(); as message) {
           <p class="ov__error" role="alert">{{ message }}</p>
         }
@@ -109,7 +120,10 @@ export class OwnerCheckIn {
   private readonly api = inject(OwnerInspectionsService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
-  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+  private readonly route = inject(ActivatedRoute).snapshot;
+  private readonly id = this.route.paramMap.get('id') ?? '';
+  /** La caution à noter, connue de la liste des réservations (8.2) ; rien à noter sans caution. */
+  protected readonly hasDeposit = () => Number(this.route.queryParamMap.get('caution') ?? 0) > 0;
 
   protected readonly minPhotos = MIN_PHOTOS;
   protected readonly levels = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -117,6 +131,7 @@ export class OwnerCheckIn {
   protected fuel: number | null = null;
   protected damages = '';
   protected notes = '';
+  protected depositReceived = false;
   protected readonly photos = signal<File[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -151,6 +166,7 @@ export class OwnerCheckIn {
           .split('\n')
           .map((line) => line.trim())
           .filter(Boolean),
+        this.depositReceived || undefined,
         this.photos(),
       )
       .subscribe({

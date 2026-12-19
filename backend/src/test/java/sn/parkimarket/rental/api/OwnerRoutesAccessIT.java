@@ -109,6 +109,8 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry("POST /reservations/{id}/cash-received", ops("{\"amount\":75000}")),
             Map.entry("POST /reservations/{id}/handover", ops(null)),
             Map.entry("POST /reservations/{id}/check-in", ops(MULTIPART)),
+            Map.entry("POST /reservations/{id}/deposit-received", ops(null)),
+            Map.entry("POST /reservations/{id}/deposit-returned", ops(null)),
             Map.entry("GET /reservations/{id}/inspections", ops(null)),
             Map.entry("POST /reservations/{id}/return", ops(null)),
             Map.entry("POST /reservations/{id}/no-show", ops(null)),

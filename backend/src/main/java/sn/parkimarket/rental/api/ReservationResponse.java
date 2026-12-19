@@ -30,6 +30,12 @@ public record ReservationResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Caution, payée à part")
         long depositAmount,
 
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "État de la caution (8.2)")
+        sn.parkimarket.rental.domain.DepositStatus depositStatus,
+
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Part de la caution retenue")
+        long depositWithheld,
+
         @Schema(description = "Heure limite de paiement, tant que la réservation attend son paiement")
         Instant paymentExpiresAt,
 
@@ -93,6 +99,8 @@ public record ReservationResponse(
                 reservation.getServiceFee(),
                 reservation.getTotalAmount(),
                 reservation.getDepositAmount(),
+                reservation.getDepositStatus(),
+                reservation.getDepositWithheld(),
                 reservation.getPaymentExpiresAt(),
                 reservation.getOnlineAmount(),
                 reservation.getConfirmationDeadline(),

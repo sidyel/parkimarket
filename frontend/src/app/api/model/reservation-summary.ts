@@ -35,6 +35,11 @@ export interface ReservationSummary {
      * Paiement direct encore à saisir (F-PRO-34)
      */
     cashAwaited: boolean;
+    /**
+     * Caution, payée à part (8.2)
+     */
+    depositAmount: number;
+    depositStatus: ReservationSummaryDepositStatusEnum;
 }
 export enum ReservationSummaryStatusEnum {
     EnAttentePaiement = 'EN_ATTENTE_PAIEMENT',
@@ -53,6 +58,12 @@ export enum ReservationSummaryPaymentModeEnum {
     EnLigne = 'EN_LIGNE',
     Especes = 'ESPECES',
     Mixte = 'MIXTE'
+};
+export enum ReservationSummaryDepositStatusEnum {
+    NonPercue = 'NON_PERCUE',
+    Percue = 'PERCUE',
+    Rendue = 'RENDUE',
+    RetenuePartielle = 'RETENUE_PARTIELLE'
 };
 
 

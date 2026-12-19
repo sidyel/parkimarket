@@ -53,7 +53,13 @@ public class InspectionService {
     public static final String NOT_ACCEPTED = "INSPECTION_SIGNATURE_NOT_ACCEPTED";
 
     /** Ce que l'établissement saisit au départ. */
-    public record Input(Integer mileage, Integer fuelLevel, String notes, List<String> damages, List<byte[]> photos) {}
+    public record Input(
+            Integer mileage,
+            Integer fuelLevel,
+            String notes,
+            List<String> damages,
+            List<byte[]> photos,
+            boolean depositReceived) {}
 
     /** Un état des lieux et ses photos privées. */
     public record View(Inspection inspection, List<String> photoIds, List<String> clientPhotoIds, boolean signable) {}
@@ -97,6 +103,10 @@ public class InspectionService {
                 now.plus(Duration.ofHours(settings.getInt("inspection.signature_hours")))));
         List<String> stored =
                 store(reservationId, inspection.getId(), input.photos(), InspectionAuthor.ETABLISSEMENT, 0);
+        if (input.depositReceived()) {
+            // F-PRO-32 : la caution se note en même temps que la remise.
+            owner.depositReceived(userId, reservationId);
+        }
         notices.inspectionToSign(reservation);
         return new View(inspection, stored, List.of(), inspection.canBeSigned(now));
     }

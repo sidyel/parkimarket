@@ -25,7 +25,16 @@ import { saveFile } from '../shared/utils/save-file';
 import { OwnerPlanning } from './owner-planning';
 import { Deadlines } from '../shared/ui/deadlines/deadlines';
 
-type Action = 'accept' | 'refuse' | 'cash' | 'handover' | 'return' | 'noShow' | 'cancel';
+type Action =
+  | 'accept'
+  | 'refuse'
+  | 'cash'
+  | 'handover'
+  | 'return'
+  | 'noShow'
+  | 'cancel'
+  | 'depositReceived'
+  | 'depositReturned';
 type Mode = `${ReservationSummary['paymentMode']}`;
 
 /**
@@ -136,6 +145,22 @@ export class OwnerReservations {
   }
 
   protected actions(item: ReservationSummary): Action[] {
+    const list = this.statusActions(item);
+    // 8.2 : la caution est notée par l'établissement ; elle n'entre jamais dans la commission.
+    if (
+      item.depositAmount > 0 &&
+      item.depositStatus === 'NON_PERCUE' &&
+      (item.status === 'CONFIRMEE' || item.status === 'EN_COURS')
+    ) {
+      list.splice(list.includes('handover') ? list.indexOf('handover') : 0, 0, 'depositReceived');
+    }
+    if (item.depositStatus === 'PERCUE' && item.status === 'TERMINEE') {
+      list.push('depositReturned');
+    }
+    return list;
+  }
+
+  private statusActions(item: ReservationSummary): Action[] {
     switch (item.status) {
       case 'EN_ATTENTE_CONFIRMATION':
         return ['accept', 'refuse'];
@@ -182,7 +207,12 @@ export class OwnerReservations {
     }
     if (action === 'handover') {
       // F-PRO-32 : la remise passe par l'état des lieux de départ.
-      void this.router.navigate(['/espace/reservations', item.id, 'remise']);
+      void this.router.navigate(['/espace/reservations', item.id, 'remise'], {
+        queryParams:
+          item.depositAmount > 0 && item.depositStatus === 'NON_PERCUE'
+            ? { caution: item.depositAmount }
+            : {},
+      });
       return;
     }
     if (action === 'cancel' && this.cancelFor() !== item.id) {
@@ -194,6 +224,8 @@ export class OwnerReservations {
       refuse: () => this.api.refuseReservation(item.id),
       handover: () => this.api.markVehicleHandedOver(item.id),
       return: () => this.api.markVehicleReturned(item.id),
+      depositReceived: () => this.api.markDepositReceived(item.id),
+      depositReturned: () => this.api.markDepositReturned(item.id),
       noShow: () => this.api.markNoShow(item.id),
       cancel: () => this.api.cancelReservationAsOwner(item.id, {}),
       cash: () =>

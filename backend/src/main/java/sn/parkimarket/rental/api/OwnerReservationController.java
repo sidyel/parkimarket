@@ -68,6 +68,18 @@ public class OwnerReservationController {
         return view(service.cashReceived(user(), id, request.amount(), request.channel(), request.date()));
     }
 
+    @PostMapping(value = "/deposit-received", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "markDepositReceived", summary = "Caution reçue par l'établissement (8.2, F-PRO-32)")
+    public ReservationResponse depositReceived(@PathVariable UUID id) {
+        return view(service.depositReceived(user(), id));
+    }
+
+    @PostMapping(value = "/deposit-returned", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "markDepositReturned", summary = "Caution rendue en entier (8.2, F-PRO-33)")
+    public ReservationResponse depositReturned(@PathVariable UUID id) {
+        return view(service.depositReturned(user(), id));
+    }
+
     @PostMapping(value = "/handover", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             operationId = "markVehicleHandedOver",

@@ -19,6 +19,8 @@ const row = (id: string, status: string, paymentMode = 'EN_LIGNE') => ({
   paymentMode,
   totalAmount: 75000,
   onlineAmount: paymentMode === 'EN_LIGNE' ? 75000 : 0,
+  depositAmount: 0,
+  depositStatus: 'NON_PERCUE',
 });
 
 describe('Réservations de l’établissement (F-PRO-30 à F-PRO-34)', () => {
@@ -91,7 +93,36 @@ describe('Réservations de l’établissement (F-PRO-30 à F-PRO-34)', () => {
       (button) => button.textContent?.includes('Véhicule remis'),
     )!;
     handover.click();
-    expect(navigate).toHaveBeenCalledWith(['/espace/reservations', '2', 'remise']);
+    expect(navigate).toHaveBeenCalledWith(['/espace/reservations', '2', 'remise'], {
+      queryParams: {},
+    });
     http.expectNone('/api/v1/owner/reservations/2/handover');
+  });
+
+  it('propose « Caution reçue » puis « Caution rendue » seulement s’il y a une caution (8.2)', () => {
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(OwnerContext).selectedId.set('p1');
+    const fixture = TestBed.createComponent(OwnerReservations);
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/owner/parkings/p1/reservations')
+      .flush([
+        { ...row('1', 'CONFIRMEE'), depositAmount: 100000 },
+        { ...row('2', 'CONFIRMEE'), depositAmount: 100000, depositStatus: 'PERCUE' },
+        { ...row('3', 'TERMINEE'), depositAmount: 100000, depositStatus: 'PERCUE' },
+        row('4', 'CONFIRMEE'),
+      ]);
+    fixture.detectChanges();
+    const items = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.resv__item')];
+    const buttons = (index: number) =>
+      [...items[index].querySelectorAll('.resv__actions button')].map((button) =>
+        button.textContent?.trim(),
+      );
+    expect(buttons(0)).toContain('Caution reçue');
+    expect(buttons(1)).not.toContain('Caution reçue');
+    expect(buttons(2)).toEqual(['Caution rendue']);
+    expect(buttons(3)).not.toContain('Caution reçue');
+    expect(items[0].querySelector('[data-deposit]')?.textContent).toContain('pas encore reçue');
+    expect(items[3].querySelector('[data-deposit]')).toBeNull();
   });
 });

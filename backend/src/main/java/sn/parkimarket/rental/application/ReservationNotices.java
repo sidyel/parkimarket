@@ -107,6 +107,16 @@ class ReservationNotices {
         toStaff(reservation, "RESERVATION_CANCELLED", "reservation.cancelled_parking_staff");
     }
 
+    /** F-PRO-33 : le client apprend que sa caution est rendue (ou ce qui a été retenu). */
+    void depositReturned(Reservation reservation) {
+        toClient(
+                reservation,
+                "DEPOSIT_RETURNED",
+                "reservation.deposit_returned",
+                amount(reservation.getDepositAmount() - reservation.getDepositWithheld()),
+                reservation.getReference());
+    }
+
     /** Étape 5 de 8.4 : « Avez-vous bien payé X FCFA ? » */
     void cashReceived(Reservation reservation, long amount) {
         toClient(

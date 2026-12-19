@@ -124,6 +124,14 @@ public class Reservation extends BaseEntity {
     @Column(nullable = false)
     private DepositStatus depositStatus = DepositStatus.NON_PERCUE;
 
+    private Instant depositReceivedAt;
+
+    private Instant depositSettledAt;
+
+    /** Part de la caution retenue pour des frais ou des dégâts ; jamais plus que la caution (RG-17). */
+    @Column(nullable = false)
+    private long depositWithheld;
+
     @Column(nullable = false, updatable = false)
     private UUID commissionRateId;
 
@@ -359,6 +367,40 @@ public class Reservation extends BaseEntity {
         require(ReservationStatus.CONFIRMEE, "confirmée");
         this.status = ReservationStatus.EN_COURS;
         this.handedOverAt = when;
+    }
+
+    /** F-PRO-32 : la caution est encaissée par l'établissement, avant ou pendant la location (8.2). */
+    public void receiveDeposit(Instant when) {
+        if (depositAmount <= 0) {
+            throw new IllegalStateException("Aucune caution sur cette réservation");
+        }
+        if (status != ReservationStatus.CONFIRMEE && status != ReservationStatus.EN_COURS) {
+            throw new IllegalStateException("Caution : réservation " + status);
+        }
+        if (depositStatus != DepositStatus.NON_PERCUE) {
+            throw new IllegalStateException("Caution déjà encaissée");
+        }
+        this.depositStatus = DepositStatus.PERCUE;
+        this.depositReceivedAt = when;
+    }
+
+    /**
+     * F-PRO-33 : restitution de la caution à la fin de la location, entière ou diminuée de ce qui est retenu.
+     * La retenue ne dépasse jamais la caution.
+     */
+    public void settleDeposit(long withheld, Instant when) {
+        if (depositStatus != DepositStatus.PERCUE) {
+            throw new IllegalStateException("Caution non encaissée ou déjà réglée");
+        }
+        if (status != ReservationStatus.EN_COURS && status != ReservationStatus.TERMINEE) {
+            throw new IllegalStateException("Caution : réservation " + status);
+        }
+        if (withheld < 0 || withheld > depositAmount) {
+            throw new IllegalArgumentException("La retenue dépasse la caution");
+        }
+        this.depositWithheld = withheld;
+        this.depositStatus = withheld == 0 ? DepositStatus.RENDUE : DepositStatus.RETENUE_PARTIELLE;
+        this.depositSettledAt = when;
     }
 
     /** « Véhicule rendu », ou terminée d'office quand le délai de libération des fonds est passé. */

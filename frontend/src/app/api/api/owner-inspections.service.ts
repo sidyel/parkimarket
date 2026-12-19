@@ -43,15 +43,16 @@ export class OwnerInspectionsService extends BaseService {
      * @param fuelLevel 
      * @param notes 
      * @param damages 
+     * @param depositReceived 
      * @param photos 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public checkInReservation(id: string, mileage?: number, fuelLevel?: number, notes?: string, damages?: Array<string>, photos?: Array<Blob>, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Inspection>;
-    public checkInReservation(id: string, mileage?: number, fuelLevel?: number, notes?: string, damages?: Array<string>, photos?: Array<Blob>, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Inspection>>;
-    public checkInReservation(id: string, mileage?: number, fuelLevel?: number, notes?: string, damages?: Array<string>, photos?: Array<Blob>, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Inspection>>;
-    public checkInReservation(id: string, mileage?: number, fuelLevel?: number, notes?: string, damages?: Array<string>, photos?: Array<Blob>, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public checkInReservation(id: string, mileage?: number, fuelLevel?: number, notes?: string, damages?: Array<string>, depositReceived?: boolean, photos?: Array<Blob>, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Inspection>;
+    public checkInReservation(id: string, mileage?: number, fuelLevel?: number, notes?: string, damages?: Array<string>, depositReceived?: boolean, photos?: Array<Blob>, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Inspection>>;
+    public checkInReservation(id: string, mileage?: number, fuelLevel?: number, notes?: string, damages?: Array<string>, depositReceived?: boolean, photos?: Array<Blob>, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Inspection>>;
+    public checkInReservation(id: string, mileage?: number, fuelLevel?: number, notes?: string, damages?: Array<string>, depositReceived?: boolean, photos?: Array<Blob>, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling checkInReservation.');
         }
@@ -89,6 +90,15 @@ export class OwnerInspectionsService extends BaseService {
             localVarQueryParameters,
             'damages',
             <any>damages,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'depositReceived',
+            <any>depositReceived,
             QueryParamStyle.Form,
             true,
         );
