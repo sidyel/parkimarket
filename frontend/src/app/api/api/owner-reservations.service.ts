@@ -409,12 +409,13 @@ export class OwnerReservationsService extends BaseService {
     }
 
     /**
-     * Véhicule remis (identité validée requise sans chauffeur)
+     * Refusé (409) : la remise passe par l\&#39;état des lieux, voir check-in (F-PRO-32)
      * @endpoint post /api/v1/owner/reservations/{id}/handover
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
+     * @deprecated
      */
     public markVehicleHandedOver(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Reservation>;
     public markVehicleHandedOver(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Reservation>>;

@@ -112,7 +112,7 @@ class ReservationDeadlinesIT extends MoneyIT {
         String id = json.readTree(body).get("id").asString();
         webhook(gateway.succeed(providerRef(pay(token(CLIENT), id, "cle-delai-" + id))));
         verifyIdentity();
-        owner(id, "handover").andExpect(status().isOk());
+        checkIn(token(OWNER), id).andExpect(status().isOk());
         return id;
     }
 
@@ -251,7 +251,7 @@ class ReservationDeadlinesIT extends MoneyIT {
         setting("payment.uncollected_alert_hours", "24");
         String id = reserve("ESPECES", 0);
         verifyIdentity();
-        owner(id, "handover").andExpect(status().isOk());
+        checkIn(token(OWNER), id).andExpect(status().isOk());
         owner(id, "return").andExpect(status().isOk());
         setting("payment.uncollected_alert_hours", "0");
 
@@ -270,7 +270,7 @@ class ReservationDeadlinesIT extends MoneyIT {
     void r8_5_aRentalCollectedInTimeRaisesNothing() throws Exception {
         String id = reserve("ESPECES", 0);
         verifyIdentity();
-        owner(id, "handover").andExpect(status().isOk());
+        checkIn(token(OWNER), id).andExpect(status().isOk());
         cash(token(OWNER), id, 75_000).andExpect(status().isOk());
         owner(id, "return").andExpect(status().isOk());
 

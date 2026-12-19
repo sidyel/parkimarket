@@ -33,7 +33,18 @@ export interface Inspection {
      * Le client peut encore signer
      */
     signable: boolean;
+    /**
+     * Photos de l\'établissement
+     */
     photos: Array<ImageSet>;
+    /**
+     * Commentaire de désaccord du client, laissé à la signature
+     */
+    clientComment?: string;
+    /**
+     * Photos ajoutées par le client
+     */
+    clientPhotos: Array<ImageSet>;
 }
 export enum InspectionTypeEnum {
     Depart = 'DEPART',

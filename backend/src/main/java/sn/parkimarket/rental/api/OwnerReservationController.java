@@ -71,9 +71,11 @@ public class OwnerReservationController {
     @PostMapping(value = "/handover", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             operationId = "markVehicleHandedOver",
-            summary = "Véhicule remis (identité validée requise sans chauffeur)")
+            summary = "Refusé (409) : la remise passe par l'état des lieux, voir check-in (F-PRO-32)",
+            deprecated = true)
     public ReservationResponse handOver(@PathVariable UUID id) {
-        return view(service.handOver(user(), id));
+        service.refuseHandOverWithoutInspection(user(), id);
+        return null;
     }
 
     @PostMapping(value = "/return", produces = MediaType.APPLICATION_JSON_VALUE)

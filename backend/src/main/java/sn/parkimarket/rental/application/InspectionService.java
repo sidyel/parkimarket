@@ -4,9 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -28,6 +26,7 @@ import sn.parkimarket.common.storage.Visibility;
 import sn.parkimarket.notification.application.OtpNotifier;
 import sn.parkimarket.parking.application.ParkingAccess;
 import sn.parkimarket.rental.domain.Inspection;
+import sn.parkimarket.rental.domain.InspectionAuthor;
 import sn.parkimarket.rental.domain.InspectionPhoto;
 import sn.parkimarket.rental.domain.InspectionType;
 import sn.parkimarket.rental.domain.Reservation;
@@ -57,7 +56,7 @@ public class InspectionService {
     public record Input(Integer mileage, Integer fuelLevel, String notes, List<String> damages, List<byte[]> photos) {}
 
     /** Un état des lieux et ses photos privées. */
-    public record View(Inspection inspection, List<String> photoIds, boolean signable) {}
+    public record View(Inspection inspection, List<String> photoIds, List<String> clientPhotoIds, boolean signable) {}
 
     private final ReservationRepository reservations;
     private final InspectionRepository inspections;
@@ -96,9 +95,18 @@ public class InspectionService {
                 userId,
                 now,
                 now.plus(Duration.ofHours(settings.getInt("inspection.signature_hours")))));
+        List<String> stored =
+                store(reservationId, inspection.getId(), input.photos(), InspectionAuthor.ETABLISSEMENT, 0);
+        notices.inspectionToSign(reservation);
+        return new View(inspection, stored, List.of(), inspection.canBeSigned(now));
+    }
+
+    /** Nettoie et range des photos privées ; le fichier est retiré si la transaction échoue. */
+    private List<String> store(
+            UUID reservationId, UUID inspectionId, List<byte[]> contents, InspectionAuthor author, int first) {
         List<String> stored = new ArrayList<>();
-        int position = 0;
-        for (byte[] content : input.photos()) {
+        int position = first;
+        for (byte[] content : contents) {
             var photo = sanitizer.process(
                     content,
                     new ImageSanitizer.Limits(
@@ -108,11 +116,10 @@ public class InspectionService {
             FileType type = FileType.valueOf(photo.type().name());
             String id = storage.upload(Folders.inspections(reservationId), photo.content(), type, Visibility.PRIVATE);
             Uploads.afterRollback(() -> storage.delete(id, type, Visibility.PRIVATE));
-            photos.save(new InspectionPhoto(inspection.getId(), id, position++));
+            photos.save(new InspectionPhoto(inspectionId, id, position++, author));
             stored.add(id);
         }
-        notices.inspectionToSign(reservation);
-        return new View(inspection, stored, inspection.canBeSigned(now));
+        return stored;
     }
 
     private void validate(Input input) {
@@ -160,17 +167,22 @@ public class InspectionService {
 
     private List<View> views(Reservation reservation) {
         List<Inspection> list = inspections.findByReservationIdOrderByPerformedAt(reservation.getId());
-        Map<UUID, List<String>> byInspection =
-                photos
-                        .findByInspectionIdInOrderByPosition(
-                                list.stream().map(Inspection::getId).toList())
-                        .stream()
-                        .collect(Collectors.groupingBy(
-                                InspectionPhoto::getInspectionId,
-                                Collectors.mapping(InspectionPhoto::getFileId, Collectors.toList())));
+        List<InspectionPhoto> all = photos.findByInspectionIdInOrderByPosition(
+                list.stream().map(Inspection::getId).toList());
         var now = clock.instant();
         return list.stream()
-                .map(i -> new View(i, byInspection.getOrDefault(i.getId(), List.of()), i.canBeSigned(now)))
+                .map(i -> new View(
+                        i,
+                        ids(all, i, InspectionAuthor.ETABLISSEMENT),
+                        ids(all, i, InspectionAuthor.CLIENT),
+                        i.canBeSigned(now)))
+                .toList();
+    }
+
+    private static List<String> ids(List<InspectionPhoto> all, Inspection inspection, InspectionAuthor author) {
+        return all.stream()
+                .filter(photo -> photo.getInspectionId().equals(inspection.getId()) && photo.getAuthor() == author)
+                .map(InspectionPhoto::getFileId)
                 .toList();
     }
 
@@ -194,15 +206,28 @@ public class InspectionService {
 
     /** Signature : case cochée et code reçu. Le client a 24 h (réglable) après l'état des lieux. */
     @Transactional(noRollbackFor = OtpException.class)
-    public Inspection sign(UUID clientId, UUID reservationId, InspectionType type, boolean accepted, String code) {
+    public Inspection sign(
+            UUID clientId, UUID reservationId, InspectionType type, boolean accepted, String code, String comment) {
         Inspection inspection = signable(clientId, reservationId, type);
         if (!accepted) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST, NOT_ACCEPTED, "Cochez la case pour confirmer l'état des lieux.");
         }
         otp.verify(inspection.getId(), OtpPurpose.SIGNATURE, code);
-        inspection.sign(clock.instant());
+        inspection.sign(clock.instant(), comment);
         return inspection;
+    }
+
+    /** F-CLI-28 : le client ajoute ses propres photos tant qu'il peut signer (même stockage privé). */
+    public List<String> addClientPhotos(UUID clientId, UUID reservationId, InspectionType type, List<byte[]> contents) {
+        Inspection inspection = signable(clientId, reservationId, type);
+        long existing = photos.findByInspectionIdInOrderByPosition(List.of(inspection.getId())).stream()
+                .filter(photo -> photo.getAuthor() == InspectionAuthor.CLIENT)
+                .count();
+        if (contents.isEmpty() || existing + contents.size() > settings.getInt("inspection.client_max_photos")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, PHOTOS_TOO_MANY, "Nombre de photos invalide.");
+        }
+        return store(reservationId, inspection.getId(), contents, InspectionAuthor.CLIENT, 100 + (int) existing);
     }
 
     private Inspection signable(UUID clientId, UUID reservationId, InspectionType type) {

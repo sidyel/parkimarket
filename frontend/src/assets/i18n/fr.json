@@ -1136,6 +1136,10 @@
     "title": { "DEPART": "État des lieux de départ", "RETOUR": "État des lieux de retour" },
     "signedOn": "Signé le {{date}}",
     "unsigned": "Non signé",
+    "clientSide": "Votre version",
+    "clientPhotoAlt": "Photo {{n}} ajoutée par le client",
+    "comment": "Un désaccord ? Dites-le ici (facultatif)",
+    "ownPhotos": "Vos propres photos (facultatif)",
     "mileage": "{{km}} km",
     "fuel": "Carburant {{n}}/8",
     "photoAlt": "Photo {{n}} du véhicule",
@@ -1159,6 +1163,7 @@
     "damages": "Dommages déjà présents (un par ligne, facultatif)",
     "damagesHint": "Rayure sur l’aile gauche",
     "notes": "Remarques (facultatif)",
+    "view": "État des lieux",
     "submit": "Valider la remise du véhicule"
   },
   "ownerReservations": {

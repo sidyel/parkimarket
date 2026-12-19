@@ -7,6 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +21,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import sn.parkimarket.common.security.CurrentUser;
 import sn.parkimarket.common.storage.ImageUrls;
 import sn.parkimarket.rental.application.InspectionService;
@@ -50,12 +55,36 @@ public class MeInspectionController {
             boolean accepted,
 
             @NotBlank @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Code reçu par SMS")
-            String code) {}
+            String code,
+
+            @Size(max = 1000) @Schema(description = "Désaccord éventuel, vu de l'établissement et de l'admin")
+            String comment) {}
 
     @GetMapping(value = "/inspections", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "listMyReservationInspections")
     public List<InspectionResponse> list(@PathVariable UUID id) {
         return inspections.forClient(CurrentUser.id().orElseThrow(), id).stream()
+                .map(view -> InspectionResponse.of(view, images))
+                .toList();
+    }
+
+    @PostMapping(
+            value = "/inspections/{type}/client-photos",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "addInspectionClientPhotos", summary = "Ajouter ses propres photos avant de signer")
+    public List<InspectionResponse> photos(
+            @PathVariable UUID id,
+            @PathVariable InspectionType type,
+            @RequestParam(name = "photos", required = false) List<MultipartFile> photos)
+            throws IOException {
+        UUID user = CurrentUser.id().orElseThrow();
+        List<byte[]> content = new ArrayList<>();
+        for (MultipartFile photo : photos == null ? List.<MultipartFile>of() : photos) {
+            content.add(photo.getBytes());
+        }
+        inspections.addClientPhotos(user, id, type, content);
+        return inspections.forClient(user, id).stream()
                 .map(view -> InspectionResponse.of(view, images))
                 .toList();
     }
@@ -74,7 +103,7 @@ public class MeInspectionController {
     @Operation(operationId = "signInspection", summary = "Signer l'état des lieux (case à cocher et code)")
     public List<InspectionResponse> sign(@PathVariable UUID id, @Valid @RequestBody SignRequest request) {
         UUID user = CurrentUser.id().orElseThrow();
-        inspections.sign(user, id, request.type(), request.accepted(), request.code());
+        inspections.sign(user, id, request.type(), request.accepted(), request.code(), request.comment());
         return inspections.forClient(user, id).stream()
                 .map(view -> InspectionResponse.of(view, images))
                 .toList();

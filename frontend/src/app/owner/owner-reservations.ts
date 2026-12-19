@@ -18,6 +18,7 @@ import { downloadCsv, toCsv } from '../shared/csv/csv';
 import { FcfaPipe } from '../shared/pipes/fcfa.pipe';
 import { Badge } from '../shared/ui/badge/badge';
 import { Button } from '../shared/ui/button/button';
+import { ReservationInspections } from '../client/inspections/reservation-inspections';
 import { CounterIdentity } from './counter-identity';
 import { OwnerContext } from './owner-context';
 import { saveFile } from '../shared/utils/save-file';
@@ -42,6 +43,7 @@ type Mode = `${ReservationSummary['paymentMode']}`;
     FcfaPipe,
     FormsModule,
     OwnerPlanning,
+    ReservationInspections,
     RouterLink,
     TranslatePipe,
   ],
@@ -74,6 +76,7 @@ export class OwnerReservations {
   protected readonly notice = signal<string | null>(null);
   /** Réservation dont on saisit les espèces reçues, ou dont on confirme l'annulation. */
   protected readonly cashFor = signal<string | null>(null);
+  protected readonly inspectionFor = signal<string | null>(null);
   protected readonly cancelFor = signal<string | null>(null);
   /** Réservation dont on regarde l'identité du client. */
   protected readonly identityFor = signal<string | null>(null);

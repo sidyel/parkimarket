@@ -28,8 +28,7 @@ class SettlementIT extends MoneyIT {
     private void compensationCase() throws Exception {
         verifyIdentity();
         String online = paid(0);
-        action(token(OWNER), "/api/v1/owner/reservations/" + online + "/handover")
-                .andExpect(status().isOk());
+        checkIn(token(OWNER), online).andExpect(status().isOk());
         action(token(OWNER), "/api/v1/owner/reservations/" + online + "/return").andExpect(status().isOk());
         cash(token(OWNER), reserve("ESPECES", 10), 225_000).andExpect(status().isOk());
     }

@@ -234,8 +234,7 @@ class NotificationIT extends MoneyIT {
         assertThat(count("SELECT count(*) FROM notifications WHERE type = 'RESERVATION_REMINDER'"))
                 .isEqualTo(1);
 
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
-                .andExpect(status().isOk());
+        checkIn(token(OWNER), reservation).andExpect(status().isOk());
         assertThat(reminders.remindReturns()).isZero();
         jdbc.sql("UPDATE reservations SET start_at = now() - interval '1 hour',"
                         + " end_at = now() + interval '90 minutes'")

@@ -28,8 +28,7 @@ class FundsReleaseIT extends MoneyIT {
     private FundsReleaseService funds;
 
     private String handOver(String reservation) throws Exception {
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
-                .andExpect(status().isOk());
+        checkIn(token(OWNER), reservation).andExpect(status().isOk());
         return reservation;
     }
 
@@ -131,12 +130,11 @@ class FundsReleaseIT extends MoneyIT {
     @Test
     void rg14_theVehicleIsNotHandedOverWithoutAValidatedIdentityUnlessTheRentalHasADriver() throws Exception {
         String reservation = paid(0);
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
+        checkIn(token(OWNER), reservation)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("IDENTITY_NOT_VERIFIED"));
         assertThat(statusOf(reservation)).isEqualTo("CONFIRMEE");
-        action(token(OTHER_OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
-                .andExpect(status().isNotFound());
+        checkIn(token(OTHER_OWNER), reservation).andExpect(status().isNotFound());
 
         // Avec chauffeur, aucune pièce n'est demandée.
         jdbc.sql("UPDATE reservations SET with_chauffeur = true").update();

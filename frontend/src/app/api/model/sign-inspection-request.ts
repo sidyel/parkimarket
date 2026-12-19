@@ -19,6 +19,10 @@ export interface SignInspectionRequest {
      * Code reçu par SMS
      */
     code: string;
+    /**
+     * Désaccord éventuel, vu de l\'établissement et de l\'admin
+     */
+    comment?: string;
 }
 export enum SignInspectionRequestTypeEnum {
     Depart = 'DEPART',

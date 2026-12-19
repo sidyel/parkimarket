@@ -118,8 +118,7 @@ class MoneyDocumentsIT extends MoneyIT {
     void r8_5_aFinishedDirectRentalCanStillBeCollectedAndOwesItsCommission() throws Exception {
         String reservation = reserve("ESPECES", 0);
         verifyIdentity();
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
-                .andExpect(status().isOk());
+        checkIn(token(OWNER), reservation).andExpect(status().isOk());
         action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/return")
                 .andExpect(status().isOk());
         as(OWNER, "/owner/parkings/" + parking + "/reservations")
@@ -144,8 +143,7 @@ class MoneyDocumentsIT extends MoneyIT {
         jdbc.sql("ALTER TABLE reservations ENABLE TRIGGER USER").update();
         webhook(gateway.succeed(providerRef(pay(token(CLIENT), reservation, "cle-mixte-tard"))));
         verifyIdentity();
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
-                .andExpect(status().isOk());
+        checkIn(token(OWNER), reservation).andExpect(status().isOk());
         action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/return")
                 .andExpect(status().isOk());
         // Acompte de 15 000 : 30 % en ont été retenus à la libération, soit 4 500.

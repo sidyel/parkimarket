@@ -110,6 +110,17 @@ class InspectionIT extends MoneyIT {
     }
 
     @Test
+    void fPro32_theOldHandoverRouteIsClosedAndNothingChanges() throws Exception {
+        String reservation = ready();
+        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INSPECTION_REQUIRED"));
+        action(token(OTHER_OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
+                .andExpect(status().isNotFound());
+        assertThat(statusOf(reservation)).isEqualTo("CONFIRMEE");
+    }
+
+    @Test
     void fPro32_theRulesOfTheHandoverStillApply() throws Exception {
         String reservation = paid(0); // identité du client non validée (RG-14)
         checkIn(reservation, 6)
@@ -218,6 +229,52 @@ class InspectionIT extends MoneyIT {
         assertThat(view.get(0).get("signedAt").isNull()
                         || view.get(0).path("signedAt").isMissingNode())
                 .isTrue();
+    }
+
+    private ResultActions clientPhotos(String token, int count) throws Exception {
+        var request = multipart("/api/v1/me/reservations/" + currentReservation + "/inspections/DEPART/client-photos")
+                .header(HttpHeaders.AUTHORIZATION, token);
+        for (int i = 0; i < count; i++) {
+            request.file(new MockMultipartFile("photos", "c" + i + ".jpg", "image/jpeg", TestImages.jpeg(120, 90)));
+        }
+        return mvc.perform(request);
+    }
+
+    @Test
+    void fCli28_theClientCanSignWithADisagreementAndOwnPhotosSeenByTheEstablishment() throws Exception {
+        currentReservation = ready();
+        checkIn(currentReservation, 6).andExpect(status().isOk());
+        clientPhotos(token(CLIENT), 2)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].clientPhotos.length()").value(2))
+                .andExpect(jsonPath("$[0].photos.length()").value(6));
+        clientPhotos(token(CLIENT), 9).andExpect(status().isBadRequest()); // plafond de 10 au total
+        clientPhotos(token(OTHER_OWNER), 1).andExpect(status().isNotFound());
+
+        askForCode();
+        mvc.perform(post("/api/v1/me/reservations/" + currentReservation + "/sign-inspection")
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of(
+                                "type",
+                                "DEPART",
+                                "accepted",
+                                true,
+                                "code",
+                                smsCode(),
+                                "comment",
+                                "La rayure sur le pare-chocs n'est pas notée"))))
+                .andExpect(status().isOk());
+
+        JsonNode seen = inspections(token(OWNER), "/api/v1/owner/reservations/" + currentReservation + "/inspections");
+        assertThat(seen.get(0).get("clientComment").asText()).contains("pare-chocs");
+        assertThat(seen.get(0).get("clientPhotos")).hasSize(2);
+        assertThat(
+                        count(
+                                "SELECT count(*) FROM inspection_photos WHERE author = 'CLIENT' AND file_id LIKE 'parkimarket/etats-des-lieux/%'"))
+                .isEqualTo(2);
+        // Signé : plus d'ajout.
+        clientPhotos(token(CLIENT), 1).andExpect(status().isConflict());
     }
 
     @Test

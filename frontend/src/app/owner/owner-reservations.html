@@ -242,6 +242,23 @@
               }
             </div>
           }
+          @if (['EN_COURS', 'TERMINEE', 'EN_LITIGE'].includes(item.status)) {
+            <div class="resv__document">
+              <button
+                pmButton
+                variant="ghost"
+                size="sm"
+                type="button"
+                data-open-inspection
+                (click)="inspectionFor.set(inspectionFor() === item.id ? null : item.id)"
+              >
+                {{ 'checkIn.view' | translate }}
+              </button>
+            </div>
+            @if (inspectionFor() === item.id) {
+              <pm-reservation-inspections [reservationId]="item.id" [staff]="true" />
+            }
+          }
           @if (item.status !== 'EN_ATTENTE_PAIEMENT') {
             <div class="resv__document">
               <button pmButton variant="ghost" size="sm" type="button" (click)="receipt(item)">

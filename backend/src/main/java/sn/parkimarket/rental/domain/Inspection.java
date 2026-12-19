@@ -57,6 +57,9 @@ public class Inspection extends BaseEntity {
 
     private Instant signedAt;
 
+    @Column(length = 1000)
+    private String clientComment;
+
     public Inspection(
             UUID reservationId,
             InspectionType type,
@@ -90,10 +93,12 @@ public class Inspection extends BaseEntity {
         return signedAt == null && !now.isAfter(signUntil);
     }
 
-    public void sign(Instant now) {
+    /** Signature ; le commentaire de désaccord du client est facultatif et reste visible de l'établissement. */
+    public void sign(Instant now, String comment) {
         if (!canBeSigned(now)) {
             throw new IllegalStateException("État des lieux non signable");
         }
         this.signedAt = now;
+        this.clientComment = comment == null || comment.isBlank() ? null : comment.strip();
     }
 }

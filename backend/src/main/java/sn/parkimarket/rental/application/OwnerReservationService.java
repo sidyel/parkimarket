@@ -159,6 +159,18 @@ public class OwnerReservationService {
         return ready(reservation);
     }
 
+    /**
+     * F-PRO-32 : la remise passe obligatoirement par l'état des lieux de départ ({@code check-in}). L'ancien geste
+     * sans constat est refusé, après le contrôle d'appartenance.
+     */
+    public void refuseHandOverWithoutInspection(UUID ownerId, UUID reservationId) {
+        owned(ownerId, reservationId);
+        throw new sn.parkimarket.common.error.ApiException(
+                org.springframework.http.HttpStatus.CONFLICT,
+                "INSPECTION_REQUIRED",
+                "La remise du véhicule passe par l'état des lieux de départ.");
+    }
+
     /** F-PRO-33 : « Véhicule rendu » termine la location et libère les fonds payés en ligne (8.7). */
     public Reservation returned(UUID ownerId, UUID reservationId) {
         Reservation reservation = owned(ownerId, reservationId);

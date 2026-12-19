@@ -142,9 +142,10 @@ class FrozenTermsIT extends MoneyIT {
         payOnline(reservation);
         verifyIdentity();
 
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
+        checkIn(token(OWNER), reservation)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("EN_COURS"));
+                .andExpect(jsonPath("$.type").value("DEPART"));
+        assertThat(statusOf(reservation)).isEqualTo("EN_COURS");
         // La nouvelle condition vaut bien pour la réservation suivante.
         book(token(CLIENT), "EN_LIGNE", 10).andExpect(jsonPath("$.code").value("DRIVER_TOO_YOUNG"));
     }
@@ -157,9 +158,10 @@ class FrozenTermsIT extends MoneyIT {
         payOnline(reservation);
         verifyIdentity();
 
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/handover")
+        checkIn(token(OWNER), reservation)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("EN_COURS"));
+                .andExpect(jsonPath("$.type").value("DEPART"));
+        assertThat(statusOf(reservation)).isEqualTo("EN_COURS");
         book(token(CLIENT), "EN_LIGNE", 10).andExpect(jsonPath("$.code").value("LICENSE_TOO_RECENT"));
     }
 

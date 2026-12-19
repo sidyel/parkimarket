@@ -31,7 +31,14 @@ public record InspectionResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Le client peut encore signer")
         boolean signable,
 
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ImageSet> photos) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Photos de l'établissement")
+        List<ImageSet> photos,
+
+        @Schema(description = "Commentaire de désaccord du client, laissé à la signature")
+        String clientComment,
+
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Photos ajoutées par le client")
+        List<ImageSet> clientPhotos) {
 
     static InspectionResponse of(InspectionService.View view, ImageUrls images) {
         var i = view.inspection();
@@ -46,6 +53,8 @@ public record InspectionResponse(
                 i.getSignedAt(),
                 i.getSignUntil(),
                 view.signable(),
-                view.photoIds().stream().map(images::privateImage).toList());
+                view.photoIds().stream().map(images::privateImage).toList(),
+                i.getClientComment(),
+                view.clientPhotoIds().stream().map(images::privateImage).toList());
     }
 }

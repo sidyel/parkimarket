@@ -185,7 +185,7 @@ class AdminAlertIT extends MoneyIT {
 
         verifyIdentity();
         String base = "/api/v1/owner/reservations/" + reservation;
-        action(token(OWNER), base + "/handover").andExpect(status().isOk());
+        checkIn(token(OWNER), reservation).andExpect(status().isOk());
         action(token(OWNER), base + "/return").andExpect(status().isOk());
 
         // Commission de 10 % sur l'acompte seul, et non sur acompte + solde déclaré.

@@ -202,6 +202,21 @@ abstract class MoneyIT {
                 .content("{\"amount\":" + amount + "}"));
     }
 
+    /** Remise du véhicule : seul l'état des lieux de départ la permet (F-PRO-32) ; 6 photos, kilométrage, carburant. */
+    ResultActions checkIn(String token, String reservationId) throws Exception {
+        var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(
+                        "/api/v1/owner/reservations/" + reservationId + "/check-in")
+                .header(HttpHeaders.AUTHORIZATION, token)
+                .param("mileage", "45200")
+                .param("fuelLevel", "6");
+        byte[] photo = sn.parkimarket.common.image.TestImages.jpeg(200, 150);
+        for (int i = 0; i < 6; i++) {
+            request.file(new org.springframework.mock.web.MockMultipartFile(
+                    "photos", "p" + i + ".jpg", "image/jpeg", photo));
+        }
+        return mvc.perform(request);
+    }
+
     ResultActions action(String token, String path) throws Exception {
         return mvc.perform(post(path).header(HttpHeaders.AUTHORIZATION, token));
     }

@@ -1,9 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { of, switchMap } from 'rxjs';
+import { reduceImage } from '../../shared/files/reduce-image';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   Inspection,
   MeInspectionsService,
+  OwnerInspectionsService,
   SignatureCodeRequestTypeEnum,
   SignInspectionRequestTypeEnum,
 } from '../../api';
@@ -64,7 +67,29 @@ import { Button } from '../../shared/ui/button/button';
           }
         </ul>
 
-        @if (item.signable) {
+        @if (item.clientComment || item.clientPhotos.length) {
+          <div class="insp__client" data-client-side>
+            <h3 class="heading-3">{{ 'inspection.clientSide' | translate }}</h3>
+            @if (item.clientComment) {
+              <p>{{ item.clientComment }}</p>
+            }
+            <ul class="insp__photos">
+              @for (photo of item.clientPhotos; track $index) {
+                <li>
+                  <img
+                    [src]="photo.src"
+                    [attr.srcset]="photo.srcset"
+                    sizes="(max-width: 600px) 45vw, 200px"
+                    [alt]="'inspection.clientPhotoAlt' | translate: { n: $index + 1 }"
+                    loading="lazy"
+                  />
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        @if (item.signable && !staff()) {
           <form class="insp__sign" (submit)="$event.preventDefault(); sign(item)" data-sign>
             <p>{{ 'inspection.signHelp' | translate }}</p>
             <button
@@ -78,6 +103,28 @@ import { Button } from '../../shared/ui/button/button';
               {{ 'inspection.askCode' | translate }}
             </button>
             @if (codeSent()) {
+              <label class="insp__field">
+                <span>{{ 'inspection.comment' | translate }}</span>
+                <textarea
+                  class="pm-input"
+                  rows="2"
+                  maxlength="1000"
+                  data-comment
+                  [value]="comment()"
+                  (input)="comment.set($any($event.target).value)"
+                ></textarea>
+              </label>
+              <label class="insp__field">
+                <span>{{ 'inspection.ownPhotos' | translate }}</span>
+                <input
+                  class="pm-input"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  data-own-photos
+                  (change)="pick($event)"
+                />
+              </label>
               <label class="insp__check">
                 <input
                   type="checkbox"
@@ -172,6 +219,19 @@ import { Button } from '../../shared/ui/button/button';
       max-width: 360px;
     }
 
+    .insp__field {
+      display: grid;
+      gap: var(--space-1);
+    }
+
+    .insp__client {
+      display: grid;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--surface-sunken, var(--surface));
+    }
+
     .insp__check {
       display: flex;
       align-items: flex-start;
@@ -186,8 +246,11 @@ import { Button } from '../../shared/ui/button/button';
 })
 export class ReservationInspections {
   readonly reservationId = input.required<string>();
+  /** Côté établissement : lecture seule, sans signature. */
+  readonly staff = input(false);
 
   private readonly api = inject(MeInspectionsService);
+  private readonly ownerApi = inject(OwnerInspectionsService);
   private readonly translate = inject(TranslateService);
 
   protected readonly items = signal<Inspection[]>([]);
@@ -196,13 +259,18 @@ export class ReservationInspections {
   protected readonly error = signal<string | null>(null);
   protected readonly accepted = signal(false);
   protected readonly code = signal('');
+  protected readonly comment = signal('');
+  private readonly own = signal<File[]>([]);
 
   constructor() {
     queueMicrotask(() => this.load());
   }
 
   private load(): void {
-    this.api.listMyReservationInspections(this.reservationId()).subscribe({
+    const list = this.staff()
+      ? this.ownerApi.listReservationInspections(this.reservationId())
+      : this.api.listMyReservationInspections(this.reservationId());
+    list.subscribe({
       next: (list) => this.items.set(list),
       error: () => this.items.set([]),
     });
@@ -224,23 +292,41 @@ export class ReservationInspections {
       });
   }
 
+  protected async pick(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const chosen = Array.from(input.files ?? []);
+    this.own.set(await Promise.all(chosen.map((file) => reduceImage(file))));
+  }
+
   protected sign(item: Inspection): void {
     if (!this.accepted() || !this.code().trim() || this.busy()) {
       return;
     }
     this.error.set(null);
     this.busy.set(true);
-    this.api
-      .signInspection(this.reservationId(), {
-        type: item.type as unknown as SignInspectionRequestTypeEnum,
-        accepted: this.accepted(),
-        code: this.code().trim(),
-      })
+    // Les photos du client partent d'abord, puis la signature avec le commentaire éventuel.
+    const photos = this.own();
+    const upload = photos.length
+      ? this.api.addInspectionClientPhotos(this.reservationId(), item.type, photos)
+      : of([]);
+    upload
+      .pipe(
+        switchMap(() =>
+          this.api.signInspection(this.reservationId(), {
+            type: item.type as unknown as SignInspectionRequestTypeEnum,
+            accepted: this.accepted(),
+            code: this.code().trim(),
+            comment: this.comment().trim() || undefined,
+          }),
+        ),
+      )
       .subscribe({
         next: (list) => {
           this.busy.set(false);
           this.codeSent.set(false);
           this.code.set('');
+          this.comment.set('');
+          this.own.set([]);
           this.accepted.set(false);
           this.items.set(list);
         },
