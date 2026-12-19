@@ -9,7 +9,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (17/12/2026). Reports validés : agrégateur de paiement réel (avant la mise en production), notification « Blocage des espèces » et RG-15 à 17 (lot 5), avis récents de F-PRO-60 (lot 4). Voir `docs/bilan-lot3.md` |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | Terminé et validé (18/12/2026), après vos tests à la main. Reports : test de la carte avec une vraie clé Geoapify (vous, avant la mise en production), lecture des conversations par l'admin F-ADM-41 et écran complet des litiges de location (lot 5). Voir `docs/bilan-lot4.md` |
-| 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | À faire |
+| 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | En cours : 5.1 faite (état des lieux au départ), plan dans `docs/bilan-lot5.md` |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
 | 7 | Appels d'offres | À faire |
 | 8 | Vente internationale | À faire |
@@ -109,3 +109,4 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 18/12/2026 · 4.13 : décision admin sur achats contestés, bon de vente PDF, vente hors plateforme (F-PRO-43), signalements (avertir, suspendre), avis au tableau de bord, tri par distance, tests manquants ; tableau de clôture refait dans `docs/bilan-lot4.md` ; lot 4 non validé, en attente de votre accord
 
 - 18/12/2026 · 4.14 : API Conversions pour AddToWishlist et Lead (MKT-10) ; lot 4 validé par l'utilisateur après ses tests
+- 19/12/2026 · 5.1 : état des lieux au départ avec 6 photos privées, kilométrage, carburant, signature du client par SMS non bloquante (F-PRO-32, F-CLI-28) ; en attente de votre validation

@@ -1,0 +1,91 @@
+# Lot 5 – Opérations : plan, décisions et état
+
+Ligne du lot (16.1) : état des lieux check-in/check-out, caution, frais supplémentaires, places de parking, QR code,
+réservation au guichet, litiges, alertes d'expiration, relances et blocage des espèces.
+F-CLI-28, 40 à 43, 54 ; F-PRO-13, 32, 33, 35, 36, 50 à 53 ; F-ADM-35, 40, 41.
+**Terminé quand** : une location va de la réservation au check-out avec retenue sur caution, et un litige est
+tranché, prouvés par des tests automatiques et un parcours Playwright. Puis tableau de clôture (CLAUDE.md, point 6).
+
+Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pensés pour le téléphone d'abord (ENF-04).
+
+## Plan validé le 19/12/2026 (corrigé)
+
+| Étape | Contenu | Règles et fonctionnalités |
+| --- | --- | --- |
+| **5.1** | État des lieux au départ (check-in) : photos (6 au moins), kilométrage, carburant, remarques, signature du client | F-PRO-32, F-CLI-28, 10.3 |
+| **5.2** | Caution : montant, encaissement, restitution totale ou partielle ; jamais dans la commission | 8.2, 10.3 |
+| **5.3** | État des lieux au retour (check-out) et frais : retard, km, carburant, dégâts ; calcul dans `PricingService` | F-PRO-33, RG-15 à 17 |
+| **5.4** | Litiges : ouverture, pièces, lecture admin, décision | F-CLI-54, F-ADM-40, F-ADM-41, 9.6, 13.2 |
+| **5.5** | Réservation au guichet et QR code de location | F-PRO-35, F-CLI-43, F-PRO-36 |
+| **5.6** | Reportés du lot 3 : (a) annulation après encaissement en direct ; (b) mode mixte, commission et reversement recalculés si une commission est annulée après la libération de l'acompte | RG-21, RG-22 |
+| **5.7** | Alertes d'expiration des documents du véhicule (J-30, J-7, annonce suspendue si l'assurance est expirée) | F-PRO-13, 13.2 |
+| **5.8** | Relances et blocage des espèces, notification « Blocage des espèces » | F-ADM-35, 13.2 |
+| **5.9** | Places : zones, places, tarifs, plan d'occupation | F-PRO-50 à 52, 10.2 |
+| **5.10** | Réservation de place et abonnement mensuel avec rappel | F-CLI-40 à 42, 8.7 |
+| **5.11** | QR code des places, entrées et sorties, dépassement facturé | F-CLI-43, F-PRO-36, F-PRO-53 |
+| **5.12** | Clôture : parcours Playwright et tableau de vérification | |
+
+**Changements par rapport au plan proposé** (19/12/2026)
+
+1. L'ancien point 5.6 (c), écran de maintenance et vue calendrier, **est retiré** : déjà fait en 3.17 (route
+   `vehicules/:id/maintenance`, `owner-planning.ts`, `OwnerOverviewIT.fPro15_*`, `fPro30_*`, `planning-days.spec.ts`).
+2. Litiges (5.4) : ouverture jusqu'à 72 h après le retour (réglage). Le litige bloque les reversements non encore réglés
+   de cette réservation. Si le reversement est déjà réglé, le montant décidé devient une dette de l'établissement,
+   déduite au règlement suivant. Un test pour chaque cas.
+3. Frais du retour (5.3) : retenus sur la caution ou payés en espèces → commission `DUE_PAR_PROPRIETAIRE` ; payés en
+   ligne → commission retenue. Les dégâts restent hors commission (RG-17). Sans prix par huitième réglé par
+   l'établissement, pas de frais de carburant. Un test par mode de règlement.
+4. Signature de l'état des lieux : non bloquante, badge « Non signé ». Le client peut signer plus tard depuis son
+   téléphone, dans les 24 h (réglage).
+5. Plan d'occupation : grille colorée rafraîchie toutes les 30 s.
+6. Les alertes d'expiration et le blocage des espèces passent avant les places. Un établissement bloqué garde ses
+   réservations en espèces déjà confirmées ; seules les nouvelles sont refusées.
+7. Photos des états des lieux : réduites dans le navigateur, stockées en privé dans Cloudinary
+   (`parkimarket/etats-des-lieux/{reservationId}/`), visibles par le client, l'établissement et l'admin.
+
+## Les dix choix par défaut (validés le 19/12/2026)
+
+1. Carburant : échelle de 0 à 8 (huitièmes).
+2. Caution : montant par défaut de l'annonce ; une caution à 0 supprime l'étape.
+3. Retard (RG-15) : tolérance de 59 min, puis 1/8 du prix par jour par heure entamée, plafonné à un jour par tranche de
+   24 h ; paramètres dans `settings`.
+4. Carburant manquant : écart de niveau × un prix par huitième fixé par l'établissement.
+5. Dégâts : montant saisi par l'établissement, hors commission.
+6. Retenue sur la caution : plafonnée à la caution ; le reste est dû en espèces ou en ligne.
+7. Litige sur une location : statut `EN_LITIGE`, fonds bloqués ; la décision rend `TERMINEE`.
+8. Blocage des espèces : 200 000 FCFA ou 30 jours, réglables.
+9. Places : pas de drapeau de module ; même verrou d'exclusion que pour les véhicules.
+10. QR code : jeton opaque en base, jamais l'identifiant de la réservation.
+
+## Champs obligatoires du lot (règle de simplicité)
+
+| Écran | Obligatoire | Règle | Tout le reste |
+| --- | --- | --- | --- |
+| Check-in | 6 photos au moins, kilométrage, niveau de carburant | F-PRO-32 ; RG-16 et RG-17 | remarques, dommages, signature |
+| Check-out | kilométrage, niveau de carburant | RG-16, RG-17 | photos, dommages, remarques |
+| Caution | aucun champ : « Caution reçue » | 8.2 | |
+| Litige | motif, description | F-CLI-54 | pièces jointes |
+| Décision d'un litige | motif | F-ADM-40 | |
+| Place | numéro, type, taille, un tarif | F-PRO-50, 51 | zone (« Principale » par défaut) |
+| Réservation de place | immatriculation | F-CLI-41 | |
+
+## État
+
+| Étape | État |
+| --- | --- |
+| 5.1 | Fait, en attente de votre validation |
+| 5.2 à 5.12 | À faire |
+
+## 5.1 État des lieux au départ (F-PRO-32, F-CLI-28, 10.3)
+
+- **Base** : `V52__inspections.sql` (états des lieux, photos, réglages `inspection.min_photos` 6, `inspection.max_photos` 20, `inspection.signature_hours` 24).
+- **Écran de l'établissement** (téléphone d'abord) : « Véhicule remis » ouvre `/espace/reservations/:id/remise` : kilométrage, carburant 0 à 8, 6 photos au moins (réduites dans le navigateur), dommages et remarques facultatifs. Valider remet le véhicule (RG-14 comprise) et prévient le client.
+- **Photos privées** dans Cloudinary, dossier `parkimarket/etats-des-lieux/{reservationId}/`, vues par le client, l'établissement et l'admin.
+- **Signature non bloquante** : badge « Non signé » ; le client signe plus tard depuis son téléphone (case + code SMS) dans les 24 h (réglage). Une location suit son cours sans signature.
+- **Tests** : `InspectionIT` (7 : remise avec photos privées, 6 photos obligatoires et rien ne change sans elles, RG-14, accès étranger, signature par SMS, délai dépassé, signature non bloquante), `OwnerRoutesAccessIT` (nouvelles routes classées), 3 specs Vitest (check-in, vue client, liste), parcours Playwright du lot 2 adapté (la remise passe par l'état des lieux).
+
+**Choix à valider**
+1. L'ancienne route `POST /owner/reservations/{id}/handover` reste en place (les tests existants et l'API l'utilisent) : par l'API, un établissement peut donc encore remettre sans état des lieux. L'écran, lui, passe toujours par le check-in. Rendre le check-in obligatoire côté API demanderait de retirer cette route et de réécrire les tests qui s'en servent.
+2. Les photos du client ne sont pas demandées à la signature : il signe ce que l'établissement a saisi.
+
+**Tests à la main** : réserver, payer, valider l'identité, ouvrir « Véhicule remis », ajouter 6 photos depuis un téléphone, valider ; côté client, ouvrir la réservation, voir le constat « Non signé », recevoir le code (dans les logs en dev), signer.
