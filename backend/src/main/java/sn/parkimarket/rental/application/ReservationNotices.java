@@ -128,6 +128,11 @@ class ReservationNotices {
                 reservation.getReference());
     }
 
+    /** F-CLI-28 : l'état des lieux de départ est disponible, le client peut le consulter et le signer. */
+    void inspectionToSign(Reservation reservation) {
+        toClient(reservation, "INSPECTION_TO_SIGN", "reservation.inspection_to_sign", reservation.getReference());
+    }
+
     /** 13.2 : rappel la veille du début. */
     void startReminder(Reservation reservation) {
         toClient(reservation, "RESERVATION_REMINDER", "reservation.reminder_start", reservation.getReference());

@@ -99,6 +99,8 @@ abstract class MoneyIT {
         // Les tables des étapes suivantes (reversements, règlements…) sont vidées si elles existent déjà.
         for (String table : new String[] {
             "marketing_events",
+            "inspection_photos",
+            "inspections",
             "reports",
             "favorites",
             "reviews",

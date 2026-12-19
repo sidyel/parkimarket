@@ -16,7 +16,8 @@ public final class Folders {
             + "|documents/vehicules/" + UUID_PATTERN
             + "|documents/identite/" + UUID_PATTERN
             + "|documents/reglements/" + UUID_PATTERN
-            + "|documents/messages/" + UUID_PATTERN + ")/" + UUID_PATTERN);
+            + "|documents/messages/" + UUID_PATTERN
+            + "|etats-des-lieux/" + UUID_PATTERN + ")/" + UUID_PATTERN);
 
     public static final String AVATARS = "avatars";
 
@@ -43,6 +44,11 @@ public final class Folders {
     /** Pièces jointes d'une conversation (F-CLI-52) : privées. */
     public static String messages(UUID conversationId) {
         return "documents/messages/" + conversationId;
+    }
+
+    /** Photos des états des lieux d'une location (F-PRO-32) : privées. */
+    public static String inspections(UUID reservationId) {
+        return "etats-des-lieux/" + reservationId;
     }
 
     public static String vehicle(UUID vehicleId) {
