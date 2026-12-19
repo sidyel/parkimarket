@@ -47,6 +47,7 @@ api/me-tracking.service.ts
 api/me.service.ts
 api/my-establishments.service.ts
 api/owner-balance.service.ts
+api/owner-check-out.service.ts
 api/owner-client-identity.service.ts
 api/owner-conversations.service.ts
 api/owner-inspections.service.ts
@@ -111,6 +112,7 @@ model/cash-confirmation.ts
 model/cash-received-request.ts
 model/change-password-request.ts
 model/chat-message.ts
+model/check-out-result.ts
 model/commission-rate-request.ts
 model/commission-rate.ts
 model/conversation-item.ts
@@ -227,6 +229,8 @@ model/reservation-quote.ts
 model/reservation-summary.ts
 model/reservation.ts
 model/reset-password-request.ts
+model/return-fees-preview.ts
+model/return-fees.ts
 model/review-change-request.ts
 model/review-hide-request.ts
 model/review-reply-request.ts

@@ -269,6 +269,7 @@
             </div>
             @if (inspectionFor() === item.id) {
               <pm-reservation-inspections [reservationId]="item.id" [staff]="true" />
+              <pm-reservation-return-fees [reservationId]="item.id" [staff]="true" />
             }
           }
           @if (item.status !== 'EN_ATTENTE_PAIEMENT') {

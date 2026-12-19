@@ -17,6 +17,7 @@ import { Tracking } from '../../core/tracking/tracking';
 import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
+import { ReservationReturnFees } from '../inspections/reservation-return-fees';
 import { ReservationInspections } from '../inspections/reservation-inspections';
 import { CashQuestion } from './cash-question/cash-question';
 import { IdentityDocuments } from '../identity/identity-documents';
@@ -42,6 +43,7 @@ import { saveFile } from '../../shared/utils/save-file';
     DatePipe,
     FcfaPipe,
     ReservationInspections,
+    ReservationReturnFees,
     ReviewForm,
     RouterLink,
     TranslatePipe,

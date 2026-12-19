@@ -116,6 +116,7 @@ describe('Véhicule remis : état des lieux de départ (F-PRO-32)', () => {
     without.fixture.destroy();
 
     deposit = true;
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const http = TestBed.inject(HttpTestingController);
     const { fixture, element } = await open();
     await addPhotos(fixture, 6);

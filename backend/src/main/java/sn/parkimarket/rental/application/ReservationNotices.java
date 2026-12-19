@@ -107,6 +107,27 @@ class ReservationNotices {
         toStaff(reservation, "RESERVATION_CANCELLED", "reservation.cancelled_parking_staff");
     }
 
+    /** F-PRO-33 : une part de la caution est retenue pour des frais. */
+    void depositWithheld(Reservation reservation, long returned, long withheld) {
+        toClient(
+                reservation,
+                "DEPOSIT_WITHHELD",
+                "reservation.deposit_withheld",
+                amount(returned),
+                amount(withheld),
+                reservation.getReference());
+    }
+
+    /** F-PRO-33, RG-17 : des frais sont à payer en ligne. */
+    void feesToPay(Reservation reservation, long total) {
+        toClient(
+                reservation,
+                "RETURN_FEES_TO_PAY",
+                "reservation.fees_to_pay",
+                amount(total),
+                reservation.getReference());
+    }
+
     /** F-PRO-33 : le client apprend que sa caution est rendue (ou ce qui a été retenu). */
     void depositReturned(Reservation reservation) {
         toClient(

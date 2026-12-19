@@ -37,7 +37,7 @@ describe('État des lieux vu par le client (F-CLI-28)', () => {
   it('montre le constat « Non signé », puis la signature avec la case et le code reçu par SMS', async () => {
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(Host);
-    await fixture.whenStable();
+    fixture.detectChanges();
     http.expectOne('/api/v1/me/reservations/r1/inspections').flush([inspection(false)]);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -77,7 +77,7 @@ describe('État des lieux vu par le client (F-CLI-28)', () => {
   it('envoie le commentaire de désaccord avec la signature, et montre la version du client', async () => {
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(Host);
-    await fixture.whenStable();
+    fixture.detectChanges();
     http.expectOne('/api/v1/me/reservations/r1/inspections').flush([inspection(false)]);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;

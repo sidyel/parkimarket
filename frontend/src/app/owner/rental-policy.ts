@@ -40,6 +40,7 @@ export class RentalPolicy {
     minLicenseYears: text(),
     kmIncludedPerDay: text(),
     extraKmPrice: text(),
+    fuelPricePerEighth: text(),
   });
 
   constructor() {
@@ -69,6 +70,7 @@ export class RentalPolicy {
         minLicenseYears: number(value.minLicenseYears),
         kmIncludedPerDay: number(value.kmIncludedPerDay),
         extraKmPrice: number(value.extraKmPrice),
+        fuelPricePerEighth: number(value.fuelPricePerEighth),
       })
       .subscribe({
         next: (terms) => {
@@ -87,6 +89,7 @@ export class RentalPolicy {
       minLicenseYears: string(terms.minLicenseYears),
       kmIncludedPerDay: string(terms.kmIncludedPerDay),
       extraKmPrice: string(terms.extraKmPrice),
+      fuelPricePerEighth: string(terms.fuelPricePerEighth),
     });
   }
 

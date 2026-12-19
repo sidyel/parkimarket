@@ -239,6 +239,8 @@ public class ReservationService {
                 false));
         reservation.freezeCancellation(cancellationScales.current(listing.getParkingId()));
         reservation.freezeConfirmation(policy.autoConfirm());
+        reservation.freezeReturnTerms(
+                quote.pricePerDay(), policy.kmIncludedPerDay(), policy.extraKmPrice(), policy.fuelPricePerEighth());
         deadlines.confirmed(reservation);
         if (request.attribution() != null) {
             reservation.attribution(

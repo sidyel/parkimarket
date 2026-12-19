@@ -148,4 +148,103 @@ public final class PricingService {
     private static long prorata(long price, long days, int unitDays) {
         return Math.multiplyExact(price, days) / unitDays;
     }
+
+    // ----- frais du retour (RG-15, RG-16, RG-17) -----
+
+    /**
+     * Conditions de retour figées sur la réservation.
+     *
+     * @param kmIncludedPerDay forfait kilométrique par jour ; vide : pas de frais de kilométrage
+     * @param extraKmPrice prix du km au-delà du forfait ; vide : pas de frais de kilométrage
+     * @param fuelEighthPrice prix du huitième de réservoir manquant ; vide : pas de frais de carburant
+     * @param lateToleranceMinutes retard toléré (59 par défaut)
+     * @param lateHourFraction une heure de retard entamée coûte 1/N du prix par jour (8 par défaut)
+     */
+    public record ReturnTerms(
+            long dailyPrice,
+            int days,
+            Integer kmIncludedPerDay,
+            Long extraKmPrice,
+            Long fuelEighthPrice,
+            int lateToleranceMinutes,
+            int lateHourFraction) {}
+
+    /** Ce qui est constaté au retour. */
+    public record ReturnReading(
+            Instant expectedEnd,
+            Instant returnedAt,
+            int startMileage,
+            int endMileage,
+            int startFuel,
+            int endFuel,
+            long damagesAmount) {}
+
+    /**
+     * @param late RG-15 ; @param km RG-16 ; @param fuel carburant manquant ; @param damages montant saisi
+     */
+    public record ReturnFees(long late, long km, long fuel, long damages, int lateMinutes, int extraKm, int fuelGap) {
+
+        /** RG-17 : les frais de retard, de kilométrage et de carburant entrent dans la base de commission. */
+        public long commissionable() {
+            return late + km + fuel;
+        }
+
+        /** Tous les frais, dégâts compris. */
+        public long total() {
+            return commissionable() + damages;
+        }
+
+        /** Retenue sur la caution : jamais plus que la caution reçue. */
+        public long withheldFrom(long deposit) {
+            return Math.min(total(), Math.max(0, deposit));
+        }
+    }
+
+    /**
+     * Frais du retour. Retard (RG-15) : après la tolérance, chaque heure entamée vaut 1/N du prix par jour, plafonné à
+     * un prix par jour par tranche de 24 h de retard. Kilométrage (RG-16) : au-delà de jours × forfait. Carburant :
+     * écart de niveau × prix du huitième. Dégâts : montant saisi.
+     */
+    public static ReturnFees returnFees(ReturnTerms terms, ReturnReading reading) {
+        if (terms.dailyPrice() < 0
+                || terms.days() < 1
+                || terms.lateToleranceMinutes() < 0
+                || terms.lateHourFraction() < 1) {
+            throw new IllegalArgumentException("Conditions de retour invalides");
+        }
+        if (reading.endMileage() < reading.startMileage() || reading.damagesAmount() < 0) {
+            throw new IllegalArgumentException("Relevé de retour invalide");
+        }
+        if (outOfTank(reading.startFuel()) || outOfTank(reading.endFuel())) {
+            throw new IllegalArgumentException("Niveau de carburant invalide");
+        }
+        // RG-15
+        Duration lateBy = Duration.between(reading.expectedEnd(), reading.returnedAt());
+        long late = 0;
+        int lateMinutes = 0;
+        if (lateBy.compareTo(Duration.ofMinutes(terms.lateToleranceMinutes())) > 0) {
+            lateMinutes = (int) lateBy.toMinutes();
+            long startedHours = (lateBy.toSeconds() + 3599) / 3600;
+            long hourFee = terms.dailyPrice() / terms.lateHourFraction();
+            long perFullBlock = Math.min(24 * hourFee, terms.dailyPrice());
+            late = (startedHours / 24) * perFullBlock + Math.min((startedHours % 24) * hourFee, terms.dailyPrice());
+        }
+        // RG-16
+        int extraKm = 0;
+        long km = 0;
+        if (terms.kmIncludedPerDay() != null && terms.extraKmPrice() != null) {
+            long allowed = (long) terms.kmIncludedPerDay() * terms.days();
+            long driven = (long) reading.endMileage() - reading.startMileage();
+            extraKm = (int) Math.min(Integer.MAX_VALUE, Math.max(0, driven - allowed));
+            km = Math.multiplyExact((long) extraKm, terms.extraKmPrice());
+        }
+        // Carburant : sans prix par huitième réglé par l'établissement, aucun frais.
+        int gap = Math.max(0, reading.startFuel() - reading.endFuel());
+        long fuel = terms.fuelEighthPrice() == null ? 0 : Math.multiplyExact((long) gap, terms.fuelEighthPrice());
+        return new ReturnFees(late, km, fuel, reading.damagesAmount(), lateMinutes, extraKm, gap);
+    }
+
+    private static boolean outOfTank(int level) {
+        return level < 0 || level > Inspection.MAX_FUEL;
+    }
 }

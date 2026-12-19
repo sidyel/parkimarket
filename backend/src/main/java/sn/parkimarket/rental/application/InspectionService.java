@@ -132,6 +132,26 @@ public class InspectionService {
         return stored;
     }
 
+    /** F-PRO-33 : l'état des lieux de retour ; les photos sont facultatives. Appelé par le retour du véhicule. */
+    public Inspection recordReturn(UUID userId, Reservation reservation, Input input, int mileage, int fuelLevel) {
+        var now = clock.instant();
+        if (input.photos().size() > settings.getInt("inspection.max_photos")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, PHOTOS_TOO_MANY, "Trop de photos pour un état des lieux.");
+        }
+        Inspection inspection = inspections.saveAndFlush(new Inspection(
+                reservation.getId(),
+                InspectionType.RETOUR,
+                mileage,
+                fuelLevel,
+                blankToNull(input.notes()),
+                clean(input.damages()),
+                userId,
+                now,
+                now.plus(Duration.ofHours(settings.getInt("inspection.signature_hours")))));
+        store(reservation.getId(), inspection.getId(), input.photos(), InspectionAuthor.ETABLISSEMENT, 0);
+        return inspection;
+    }
+
     private void validate(Input input) {
         if (input.mileage() == null
                 || input.fuelLevel() == null

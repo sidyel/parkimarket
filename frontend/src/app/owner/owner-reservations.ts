@@ -19,6 +19,7 @@ import { FcfaPipe } from '../shared/pipes/fcfa.pipe';
 import { Badge } from '../shared/ui/badge/badge';
 import { Button } from '../shared/ui/button/button';
 import { ReservationInspections } from '../client/inspections/reservation-inspections';
+import { ReservationReturnFees } from '../client/inspections/reservation-return-fees';
 import { CounterIdentity } from './counter-identity';
 import { OwnerContext } from './owner-context';
 import { saveFile } from '../shared/utils/save-file';
@@ -53,6 +54,7 @@ type Mode = `${ReservationSummary['paymentMode']}`;
     FormsModule,
     OwnerPlanning,
     ReservationInspections,
+    ReservationReturnFees,
     RouterLink,
     TranslatePipe,
   ],
@@ -212,6 +214,13 @@ export class OwnerReservations {
           item.depositAmount > 0 && item.depositStatus === 'NON_PERCUE'
             ? { caution: item.depositAmount }
             : {},
+      });
+      return;
+    }
+    if (action === 'return') {
+      // F-PRO-33 : le retour passe par l'état des lieux de retour et le calcul des frais.
+      void this.router.navigate(['/espace/reservations', item.id, 'retour'], {
+        queryParams: item.depositStatus === 'PERCUE' ? { caution: 'PERCUE' } : {},
       });
       return;
     }

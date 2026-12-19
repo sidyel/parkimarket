@@ -40,6 +40,7 @@ public class MeInspectionController {
 
     private final InspectionService inspections;
     private final ImageUrls images;
+    private final sn.parkimarket.rental.application.CheckOutService checkOut;
 
     @Schema(name = "SignatureCodeRequest")
     public record CodeRequest(
@@ -65,6 +66,14 @@ public class MeInspectionController {
     public List<InspectionResponse> list(@PathVariable UUID id) {
         return inspections.forClient(CurrentUser.id().orElseThrow(), id).stream()
                 .map(view -> InspectionResponse.of(view, images))
+                .toList();
+    }
+
+    @GetMapping(value = "/return-fees", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "listMyReservationReturnFees", summary = "Frais du retour de ma réservation (aucun ou un)")
+    public List<ReturnFeesResponse> fees(@PathVariable UUID id) {
+        return checkOut.forClient(CurrentUser.id().orElseThrow(), id).stream()
+                .map(ReturnFeesResponse::of)
                 .toList();
     }
 

@@ -17,6 +17,13 @@
     <pm-field [label]="'policy.extraKm' | translate" suffix="FCFA">
       <input pmInput formControlName="extraKmPrice" type="number" min="0" />
     </pm-field>
+    <pm-field
+      [label]="'policy.fuelPrice' | translate"
+      suffix="FCFA"
+      [hint]="'policy.fuelPriceHint' | translate"
+    >
+      <input pmInput formControlName="fuelPricePerEighth" type="number" min="0" />
+    </pm-field>
     @if (notice()) {
       <p class="est__warning" role="status">{{ notice() }}</p>
     }

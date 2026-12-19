@@ -33,6 +33,9 @@ public class RentalPolicy {
     private Integer kmIncludedPerDay;
     private Long extraKmPrice;
 
+    /** F-PRO-05, RG-17 : prix du huitième de réservoir manquant ; vide, aucun frais de carburant. */
+    private Long fuelPricePerEighth;
+
     /** Valeurs facultatives : absentes, ce sont les réglages de la plateforme qui s'appliquent (F-PRO-05). */
     private Integer preparationMarginMinutes;
 
@@ -57,6 +60,10 @@ public class RentalPolicy {
 
     public RentalPolicy(UUID parkingId) {
         this.parkingId = parkingId;
+    }
+
+    public void changeFuelPrice(Long pricePerEighth) {
+        this.fuelPricePerEighth = pricePerEighth;
     }
 
     public void requireDirectDeposit(Integer percent) {

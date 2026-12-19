@@ -124,6 +124,13 @@ public class Reservation extends BaseEntity {
     @Column(nullable = false)
     private DepositStatus depositStatus = DepositStatus.NON_PERCUE;
 
+    /** Conditions de retour figées à la réservation (RG-15 à RG-17) ; vides pour une réservation ancienne. */
+    private Long dailyPrice;
+
+    private Integer kmIncludedPerDay;
+    private Long extraKmPrice;
+    private Long fuelEighthPrice;
+
     private Instant depositReceivedAt;
 
     private Instant depositSettledAt;
@@ -367,6 +374,14 @@ public class Reservation extends BaseEntity {
         require(ReservationStatus.CONFIRMEE, "confirmée");
         this.status = ReservationStatus.EN_COURS;
         this.handedOverAt = when;
+    }
+
+    /** Fige les conditions de retour que le client a vues en réservant. */
+    public void freezeReturnTerms(long dailyPrice, Integer kmIncludedPerDay, Long extraKmPrice, Long fuelEighthPrice) {
+        this.dailyPrice = dailyPrice;
+        this.kmIncludedPerDay = kmIncludedPerDay;
+        this.extraKmPrice = extraKmPrice;
+        this.fuelEighthPrice = fuelEighthPrice;
     }
 
     /** F-PRO-32 : la caution est encaissée par l'établissement, avant ou pendant la location (8.2). */

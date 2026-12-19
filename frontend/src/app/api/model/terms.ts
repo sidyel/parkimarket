@@ -19,6 +19,7 @@ export interface Terms {
     cancellationPolicy?: TermsCancellationPolicyEnum;
     autoConfirm?: boolean;
     directDepositPercent?: number;
+    fuelPricePerEighth?: number;
 }
 export enum TermsCancellationPolicyEnum {
     Souple = 'SOUPLE',

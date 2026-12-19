@@ -19,6 +19,7 @@ export interface RentalPolicyInput {
     cancellationPolicy?: RentalPolicyInputCancellationPolicyEnum;
     autoConfirm?: boolean;
     directDepositPercent?: number;
+    fuelPricePerEighth?: number;
 }
 export enum RentalPolicyInputCancellationPolicyEnum {
     Souple = 'SOUPLE',

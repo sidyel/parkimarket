@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { of, switchMap } from 'rxjs';
 import { reduceImage } from '../../shared/files/reduce-image';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -263,7 +271,11 @@ export class ReservationInspections {
   private readonly own = signal<File[]>([]);
 
   constructor() {
-    queueMicrotask(() => this.load());
+    effect(() => {
+      this.reservationId();
+      this.staff();
+      untracked(() => this.load());
+    });
   }
 
   private load(): void {

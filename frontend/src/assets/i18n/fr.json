@@ -857,6 +857,8 @@
     "deposit": "Caution par défaut",
     "kmIncluded": "Kilomètres inclus par jour",
     "extraKm": "Prix du kilomètre supplémentaire",
+    "fuelPrice": "Prix d’un huitième de réservoir manquant",
+    "fuelPriceHint": "Facultatif. Sans prix, aucun frais de carburant n’est demandé au retour.",
     "save": "Enregistrer les conditions",
     "saved": "Conditions enregistrées."
   },
@@ -1149,6 +1151,35 @@
     "code": "Code reçu par SMS",
     "sign": "Signer l’état des lieux"
   },
+  "checkOut": {
+    "metaTitle": "Véhicule rendu – ParkiMarket",
+    "back": "Retour aux réservations",
+    "title": "Véhicule rendu : état des lieux de retour",
+    "intro": "Relevez le kilométrage et le carburant. Les frais éventuels sont calculés avant que vous validiez.",
+    "damagesAmount": "Montant des dégâts constatés (FCFA, facultatif)",
+    "photos": "Photos du retour (facultatif)",
+    "fees": "Frais du retour",
+    "settlement": "Comment les frais sont-ils réglés ?",
+    "settle": {
+      "CAUTION": "Retenus sur la caution",
+      "ESPECES": "Payés en espèces",
+      "EN_LIGNE": "Payés en ligne par le client"
+    },
+    "submit": "Valider le retour du véhicule"
+  },
+  "returnFees": {
+    "title": "Frais du retour",
+    "toPay": "À payer",
+    "settled": "Réglés",
+    "none": "Aucun frais.",
+    "late": "Retard ({{minutes}} min)",
+    "km": "Kilométrage en plus ({{km}} km)",
+    "fuel": "Carburant manquant ({{n}}/8)",
+    "damages": "Dégâts",
+    "total": "Total",
+    "withheld": "Retenu sur la caution : {{amount}}.",
+    "pay": "Payer {{amount}}"
+  },
   "checkIn": {
     "metaTitle": "Véhicule remis – ParkiMarket",
     "back": "Retour aux réservations",
@@ -1220,6 +1251,9 @@
       "status": "Statut"
     },
     "errors": {
+      "DEPOSIT_NOT_RECEIVED": "Aucune caution n’a été reçue : choisissez un autre règlement.",
+      "RETURN_FEES_ONLINE_UNAVAILABLE": "Le paiement en ligne est indisponible : choisissez un autre règlement.",
+      "INSPECTION_REQUIRED": "L’état des lieux de départ est introuvable.",
       "INSPECTION_PHOTOS_MISSING": "Ajoutez au moins 6 photos du véhicule avant la remise.",
       "INSPECTION_PHOTOS_TOO_MANY": "Trop de photos : retirez-en quelques-unes.",
       "INSPECTION_INVALID_FIGURES": "Vérifiez le kilométrage et le niveau de carburant.",
