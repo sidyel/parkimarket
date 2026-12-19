@@ -9,7 +9,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (17/12/2026). Reports validés : agrégateur de paiement réel (avant la mise en production), notification « Blocage des espèces » et RG-15 à 17 (lot 5), avis récents de F-PRO-60 (lot 4). Voir `docs/bilan-lot3.md` |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | Terminé et validé (18/12/2026), après vos tests à la main. Reports : test de la carte avec une vraie clé Geoapify (vous, avant la mise en production), lecture des conversations par l'admin F-ADM-41 et écran complet des litiges de location (lot 5). Voir `docs/bilan-lot4.md` |
-| 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | En cours : 5.1 faite (état des lieux au départ), plan dans `docs/bilan-lot5.md` |
+| 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | En cours : 5.1 à 5.5 faites (état des lieux, caution, retour et frais, litiges, guichet et QR code), 5.6 à 5.12 à faire, détail dans `docs/bilan-lot5.md` |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
 | 7 | Appels d'offres | À faire |
 | 8 | Vente internationale | À faire |
@@ -110,3 +110,8 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 
 - 18/12/2026 · 4.14 : API Conversions pour AddToWishlist et Lead (MKT-10) ; lot 4 validé par l'utilisateur après ses tests
 - 19/12/2026 · 5.1 : état des lieux au départ avec 6 photos privées, kilométrage, carburant, signature du client par SMS non bloquante (F-PRO-32, F-CLI-28) ; en attente de votre validation
+- 19/12/2026 · 5.1 bis : remise fermée sans état des lieux (409), désaccord et photos du client à la signature
+- 19/12/2026 · 5.2 : caution notée reçue et rendue, jamais dans la commission (8.2, F-PRO-32, F-PRO-33)
+- 19/12/2026 · 5.3 : retour avec état des lieux, frais de retard, kilométrage, carburant et dégâts, règlement par la caution, en espèces ou en ligne (RG-15 à RG-17, F-PRO-33)
+- 19/12/2026 · 5.4 : litiges de location, reversements bloqués, décision de l'administrateur, dette au règlement suivant, dossier et conversation (F-CLI-54, F-ADM-40, F-ADM-41)
+- 19/12/2026 · 5.5 : réservation au guichet avec compte minimal et SMS d'activation, QR code à jeton opaque et scan par le personnel (F-PRO-35, F-CLI-43, F-PRO-36)
