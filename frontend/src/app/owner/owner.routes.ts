@@ -21,6 +21,10 @@ export const ownerRoutes: Routes = [
     loadComponent: () => import('./owner-reservations').then((m) => m.OwnerReservations),
   },
   {
+    path: 'reservations/:id/remise',
+    loadComponent: () => import('./owner-check-in').then((m) => m.OwnerCheckIn),
+  },
+  {
     path: 'avis',
     loadComponent: () => import('./owner-reviews').then((m) => m.OwnerReviews),
   },

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   OwnerReservationsService,
@@ -51,6 +51,7 @@ type Mode = `${ReservationSummary['paymentMode']}`;
 })
 export class OwnerReservations {
   private readonly api = inject(OwnerReservationsService);
+  private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   protected readonly context = inject(OwnerContext);
   private readonly vehiclesApi = inject(OwnerVehiclesService);
@@ -174,6 +175,11 @@ export class OwnerReservations {
       this.cashFor.set(item.id);
       this.amount.set(item.totalAmount - item.onlineAmount);
       this.cashDate.set(this.today());
+      return;
+    }
+    if (action === 'handover') {
+      // F-PRO-32 : la remise passe par l'état des lieux de départ.
+      void this.router.navigate(['/espace/reservations', item.id, 'remise']);
       return;
     }
     if (action === 'cancel' && this.cancelFor() !== item.id) {

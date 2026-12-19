@@ -80,6 +80,8 @@
       </div>
     }
 
+    <pm-reservation-inspections [reservationId]="r.id" />
+
     @if (
       !r.withChauffeur &&
       ['EN_ATTENTE_PAIEMENT', 'EN_ATTENTE_CONFIRMATION', 'CONFIRMEE'].includes(r.status)

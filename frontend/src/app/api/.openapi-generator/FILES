@@ -32,6 +32,7 @@ api/me-cash-payments.service.ts
 api/me-conversations.service.ts
 api/me-favorites.service.ts
 api/me-identity.service.ts
+api/me-inspections.service.ts
 api/me-manager-invitations.service.ts
 api/me-notifications.service.ts
 api/me-payment-history.service.ts
@@ -48,6 +49,7 @@ api/my-establishments.service.ts
 api/owner-balance.service.ts
 api/owner-client-identity.service.ts
 api/owner-conversations.service.ts
+api/owner-inspections.service.ts
 api/owner-listings.service.ts
 api/owner-maintenance.service.ts
 api/owner-managers.service.ts
@@ -138,6 +140,7 @@ model/identity-document.ts
 model/identity.ts
 model/image-set.ts
 model/initiate-payment-request.ts
+model/inspection.ts
 model/listing-card.ts
 model/listing-decision.ts
 model/listing-inbox.ts
@@ -243,6 +246,8 @@ model/settlement-preview.ts
 model/settlement-reversal-input.ts
 model/settlement-sheet.ts
 model/settlement.ts
+model/sign-inspection-request.ts
+model/signature-code-request.ts
 model/simulate-payment-request.ts
 model/sold-elsewhere-request.ts
 model/sold-elsewhere-result.ts

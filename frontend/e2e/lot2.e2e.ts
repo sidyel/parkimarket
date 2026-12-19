@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 import { E2E } from '../playwright.config';
 import { lastCodeSentTo } from './support/mailbox';
 
@@ -471,8 +471,23 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
       await page.goto('/espace/reservations');
       return page.locator('.resv__item', { hasText: reference });
     };
+    // « Véhicule remis » ouvre l'état des lieux de départ (F-PRO-32) : 6 photos, kilométrage, carburant.
+    const checkIn = async (card: Locator) => {
+      await card.getByRole('button', { name: 'Véhicule remis' }).click();
+      await page.locator('[data-mileage]').fill('45200');
+      await page.locator('[data-fuel]').selectOption({ label: '6/8' });
+      await page.locator('[data-photos]').setInputFiles(
+        Array.from({ length: 6 }, (_, index) => ({
+          name: `p${index}.png`,
+          mimeType: 'image/png',
+          buffer: png,
+        })),
+      );
+      await expect(page.locator('[data-submit]')).toBeEnabled();
+      await page.locator('[data-submit]').click();
+    };
     const first = await cardOf(confirmed);
-    await first.getByRole('button', { name: 'Véhicule remis' }).click();
+    await checkIn(first);
     await expect(page.getByText('L’identité du client n’est pas encore validée')).toBeVisible();
 
     // Première voie : le client envoie ses pièces depuis sa réservation, l'administrateur les valide.
@@ -495,13 +510,8 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await reviewer.getByRole('button', { name: 'Me connecter' }).click();
     await reviewer.getByRole('link', { name: 'Administration' }).click();
     await reviewer.getByRole('link', { name: 'Identités' }).click();
-    const applicant = reviewer
-      .locator('[data-identity-client]')
-      .filter({ hasText: 'Awa Ndiaye' });
-    await applicant
-      .locator('[data-document=CNI]')
-      .getByRole('button', { name: 'Valider' })
-      .click();
+    const applicant = reviewer.locator('[data-identity-client]').filter({ hasText: 'Awa Ndiaye' });
+    await applicant.locator('[data-document=CNI]').getByRole('button', { name: 'Valider' }).click();
     await expect(applicant.locator('[data-document=CNI]').getByText('Validée')).toBeVisible();
     await applicant
       .locator('[data-document=PERMIS]')
@@ -516,7 +526,7 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(visitor.locator('[data-identity=license]').getByText('Validée')).toBeVisible();
 
     const verified = await cardOf(confirmed);
-    await verified.getByRole('button', { name: 'Véhicule remis' }).click();
+    await checkIn(verified);
     await expect(verified.getByRole('button', { name: 'Véhicule rendu' })).toBeVisible();
 
     // Seconde voie : un permis remplacé n'est plus validé ; l'établissement contrôle les originaux au guichet.
@@ -527,13 +537,14 @@ test.describe('Demande d’établissement (F-PRO-01, F-PRO-12)', () => {
     await expect(replaced.getByText('En cours de vérification')).toBeVisible();
 
     const second = await cardOf(contested);
-    await second.getByRole('button', { name: 'Véhicule remis' }).click();
+    await checkIn(second);
     await expect(page.getByText('L’identité du client n’est pas encore validée')).toBeVisible();
+    await page.goto('/espace/reservations');
     await second.getByRole('button', { name: 'Identité du client' }).click();
     await second.locator('[data-counter-expiry]').fill(day(900).slice(0, 10));
     await second.getByRole('button', { name: 'J’ai vu les originaux' }).click();
     await expect(second.getByText('Identité vérifiée')).toBeVisible();
-    await second.getByRole('button', { name: 'Véhicule remis' }).click();
+    await checkIn(second);
     await expect(second.getByRole('button', { name: 'Véhicule rendu' })).toBeVisible();
 
     // Étape 3.18 : reçu et historique (F-CLI-24, F-CLI-50), depuis le navigateur du client.

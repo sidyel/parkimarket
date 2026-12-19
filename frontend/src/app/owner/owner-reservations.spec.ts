@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideApi } from '../api';
 import { provideI18n } from '../core/i18n/provide-i18n';
 import { OwnerContext } from './owner-context';
@@ -79,8 +79,9 @@ describe('Réservations de l’établissement (F-PRO-30 à F-PRO-34)', () => {
     expect(buttons).toEqual(['Paiement reçu']);
   });
 
-  it('explique le refus de remise quand l’identité n’est pas validée (RG-14)', () => {
+  it('ouvre l’état des lieux de départ au lieu de remettre directement le véhicule (F-PRO-32)', () => {
     const http = TestBed.inject(HttpTestingController);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     TestBed.inject(OwnerContext).selectedId.set('p1');
     const fixture = TestBed.createComponent(OwnerReservations);
     fixture.detectChanges();
@@ -90,12 +91,7 @@ describe('Réservations de l’établissement (F-PRO-30 à F-PRO-34)', () => {
       (button) => button.textContent?.includes('Véhicule remis'),
     )!;
     handover.click();
-    http
-      .expectOne('/api/v1/owner/reservations/2/handover')
-      .flush({ code: 'IDENTITY_NOT_VERIFIED' }, { status: 409, statusText: 'Conflict' });
-    fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'identité du client n’est pas encore validée',
-    );
+    expect(navigate).toHaveBeenCalledWith(['/espace/reservations', '2', 'remise']);
+    http.expectNone('/api/v1/owner/reservations/2/handover');
   });
 });
