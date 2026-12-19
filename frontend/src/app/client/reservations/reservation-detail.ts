@@ -18,6 +18,7 @@ import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
 import { ReservationReturnFees } from '../inspections/reservation-return-fees';
+import { ReservationDisputes } from '../disputes/reservation-disputes';
 import { ReservationInspections } from '../inspections/reservation-inspections';
 import { CashQuestion } from './cash-question/cash-question';
 import { IdentityDocuments } from '../identity/identity-documents';
@@ -44,6 +45,7 @@ import { saveFile } from '../../shared/utils/save-file';
     FcfaPipe,
     ReservationInspections,
     ReservationReturnFees,
+    ReservationDisputes,
     ReviewForm,
     RouterLink,
     TranslatePipe,

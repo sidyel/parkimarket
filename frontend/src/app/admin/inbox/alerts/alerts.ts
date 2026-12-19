@@ -6,6 +6,7 @@ import { AdminAlert, AdminAlertsService } from '../../../api';
 import { errorMessage } from '../../../core/errors/error-message';
 import { problemCode } from '../../../core/errors/problem';
 import { Button } from '../../../shared/ui/button/button';
+import { DisputeFile } from '../../disputes/dispute-file';
 
 const DISPUTED = 'CASH_PAYMENT_DISPUTED';
 const CASH_CHOICES = ['DEBLOQUER_COMMISSION', 'ANNULER_COMMISSION'];
@@ -14,6 +15,10 @@ const PURCHASE_CHOICES: Record<string, string[]> = {
   PURCHASE_DISPUTED: ['LIBERER', 'REMBOURSER'],
   PURCHASE_DESIST_CONTESTED: ['LIBERER', 'REMBOURSER'],
 };
+/** F-ADM-40 : litige de location ; un montant est obligatoire pour un remboursement partiel et une retenue. */
+const RENTAL = 'RENTAL_DISPUTE';
+const RENTAL_CHOICES = ['REMBOURSEMENT_TOTAL', 'REMBOURSEMENT_PARTIEL', 'RETENUE_CAUTION', 'REJET'];
+const RENTAL_WITH_AMOUNT = ['REMBOURSEMENT_PARTIEL', 'RETENUE_CAUTION'];
 const REFUND = 'REMBOURSER';
 const PAGE_SIZE = 20;
 
@@ -23,7 +28,7 @@ const PAGE_SIZE = 20;
  */
 @Component({
   selector: 'pm-admin-alerts',
-  imports: [Button, DatePipe, RouterLink, TranslatePipe],
+  imports: [Button, DatePipe, DisputeFile, RouterLink, TranslatePipe],
   templateUrl: './alerts.html',
   styleUrl: './alerts.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,14 +81,17 @@ export class AdminAlerts {
   }
 
   protected needsDecision(alert: AdminAlert): boolean {
-    return alert.type === DISPUTED || alert.type in PURCHASE_CHOICES;
+    return alert.type === DISPUTED || alert.type === RENTAL || alert.type in PURCHASE_CHOICES;
   }
 
   protected choices(alert: AdminAlert): string[] {
-    return PURCHASE_CHOICES[alert.type] ?? CASH_CHOICES;
+    return alert.type === RENTAL ? RENTAL_CHOICES : (PURCHASE_CHOICES[alert.type] ?? CASH_CHOICES);
   }
 
   protected asksAmount(alert: AdminAlert): boolean {
+    if (alert.type === RENTAL) {
+      return RENTAL_WITH_AMOUNT.includes(this.decision() ?? '');
+    }
     return alert.type in PURCHASE_CHOICES && this.decision() === REFUND;
   }
 
@@ -105,7 +113,9 @@ export class AdminAlerts {
     return (
       this.note().trim() !== '' &&
       (!this.needsDecision(alert) || !!this.decision()) &&
-      (!this.asksAmount(alert) || amount === '' || (Number.isInteger(+amount) && +amount > 0))
+      (!this.asksAmount(alert) ||
+        (amount === '' && alert.type !== RENTAL) ||
+        (Number.isInteger(+amount) && +amount > 0 && amount !== ''))
     );
   }
 

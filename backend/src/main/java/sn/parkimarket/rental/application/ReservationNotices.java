@@ -118,6 +118,21 @@ class ReservationNotices {
                 reservation.getReference());
     }
 
+    /** F-CLI-54 : un litige est ouvert, l'autre partie est prévenue. */
+    void disputeOpened(Reservation reservation, boolean byClient) {
+        if (byClient) {
+            toStaff(reservation, "RENTAL_DISPUTE_OPENED", "reservation.dispute_opened");
+        } else {
+            toClient(reservation, "RENTAL_DISPUTE_OPENED", "reservation.dispute_opened", reservation.getReference());
+        }
+    }
+
+    /** F-ADM-40 : la décision de l'administrateur, aux deux parties. */
+    void disputeDecided(Reservation reservation, String decision) {
+        toClient(reservation, "RENTAL_DISPUTE_DECIDED", "reservation.dispute_decided", reservation.getReference());
+        toStaff(reservation, "RENTAL_DISPUTE_DECIDED", "reservation.dispute_decided");
+    }
+
     /** F-PRO-33, RG-17 : des frais sont à payer en ligne. */
     void feesToPay(Reservation reservation, long total) {
         toClient(

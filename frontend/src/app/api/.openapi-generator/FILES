@@ -7,6 +7,7 @@ api/admin-alerts.service.ts
 api/admin-audit.service.ts
 api/admin-balances.service.ts
 api/admin-commission-rates.service.ts
+api/admin-conversations.service.ts
 api/admin-dashboard.service.ts
 api/admin-features.service.ts
 api/admin-identity.service.ts
@@ -15,6 +16,7 @@ api/admin-listings.service.ts
 api/admin-parkings.service.ts
 api/admin-referentials.service.ts
 api/admin-refunds.service.ts
+api/admin-rental-disputes.service.ts
 api/admin-reports.service.ts
 api/admin-reservations.service.ts
 api/admin-reviews.service.ts
@@ -30,6 +32,7 @@ api/email.service.ts
 api/features.service.ts
 api/me-cash-payments.service.ts
 api/me-conversations.service.ts
+api/me-disputes.service.ts
 api/me-favorites.service.ts
 api/me-identity.service.ts
 api/me-inspections.service.ts
@@ -50,6 +53,7 @@ api/owner-balance.service.ts
 api/owner-check-out.service.ts
 api/owner-client-identity.service.ts
 api/owner-conversations.service.ts
+api/owner-disputes.service.ts
 api/owner-inspections.service.ts
 api/owner-listings.service.ts
 api/owner-maintenance.service.ts
@@ -215,6 +219,8 @@ model/register-request.ts
 model/registration-options.ts
 model/registration.ts
 model/rejection-request.ts
+model/rental-dispute-file.ts
+model/rental-dispute.ts
 model/rental-input.ts
 model/rental-policy-input.ts
 model/rental.ts

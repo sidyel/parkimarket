@@ -66,6 +66,13 @@ public class CommissionService {
                 CommissionDirection.DUE_PAR_PROPRIETAIRE));
     }
 
+    /** F-ADM-40 : montant décidé par un litige et déjà reversé, dû par l'établissement au règlement suivant. */
+    public void recordDebt(UUID parkingId, UUID ownerId, UUID reservationId, long amount) {
+        if (amount > 0) {
+            commissions.save(Commission.debt(parkingId, ownerId, "LOCATION", reservationId, amount));
+        }
+    }
+
     /** Le client conteste l'encaissement : la commission n'est plus réclamée en attendant le traitement. */
     /** 13.2 : commissions dues à relancer (J+7, réglable). */
     @Transactional(readOnly = true)

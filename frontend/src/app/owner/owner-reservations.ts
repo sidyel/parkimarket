@@ -20,6 +20,7 @@ import { Badge } from '../shared/ui/badge/badge';
 import { Button } from '../shared/ui/button/button';
 import { ReservationInspections } from '../client/inspections/reservation-inspections';
 import { ReservationReturnFees } from '../client/inspections/reservation-return-fees';
+import { ReservationDisputes } from '../client/disputes/reservation-disputes';
 import { CounterIdentity } from './counter-identity';
 import { OwnerContext } from './owner-context';
 import { saveFile } from '../shared/utils/save-file';
@@ -55,6 +56,7 @@ type Mode = `${ReservationSummary['paymentMode']}`;
     OwnerPlanning,
     ReservationInspections,
     ReservationReturnFees,
+    ReservationDisputes,
     RouterLink,
     TranslatePipe,
   ],

@@ -64,4 +64,54 @@ describe('Alertes : décision sur un achat contesté (13.2)', () => {
       amount: 200000,
     });
   });
+
+  it('litige de location : quatre décisions, un montant obligatoire pour une retenue ou un remboursement partiel (F-ADM-40)', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AdminAlerts);
+    http
+      .expectOne((r) => r.url === ALERTS)
+      .flush({
+        content: [{ ...alert('RENTAL_DISPUTE'), entityType: 'RESERVATION', entityId: 'r9' }],
+        totalElements: 1,
+      });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    // Le dossier (versions, états des lieux, conversation) se charge avec l'alerte.
+    http.expectOne('/api/v1/admin/reservations/r9/dispute-file').flush({
+      disputes: [],
+      inspections: [],
+      returnFees: [],
+    });
+    http.expectOne('/api/v1/admin/reservations/r9/conversation').flush(null);
+    const element = fixture.nativeElement as HTMLElement;
+
+    (element.querySelector('.alerts__item > .alerts__actions button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const choices = Array.from(element.querySelectorAll<HTMLInputElement>('input[type=radio]'));
+    expect(choices.map((c) => c.value)).toEqual([
+      'REMBOURSEMENT_TOTAL',
+      'REMBOURSEMENT_PARTIEL',
+      'RETENUE_CAUTION',
+      'REJET',
+    ]);
+    choices[1].click();
+    fixture.detectChanges();
+    const note = element.querySelector<HTMLTextAreaElement>('textarea')!;
+    note.value = 'Réparation de la portière';
+    note.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    // Sans montant, le bouton reste fermé.
+    expect(element.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(true);
+    const amount = element.querySelector<HTMLInputElement>('input[type=number]')!;
+    amount.value = '10000';
+    amount.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    element.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    const request = http.expectOne(`${ALERTS}/a1/handle`);
+    expect(request.request.body).toEqual({
+      note: 'Réparation de la portière',
+      decision: 'REMBOURSEMENT_PARTIEL',
+      amount: 10000,
+    });
+  });
 });

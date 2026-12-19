@@ -418,6 +418,20 @@ public class Reservation extends BaseEntity {
         this.depositSettledAt = when;
     }
 
+    /** F-CLI-54 : un litige s'ouvre pendant la location ou après le retour ; les fonds restent bloqués. */
+    public void openDispute() {
+        if (status != ReservationStatus.EN_COURS && status != ReservationStatus.TERMINEE) {
+            throw new IllegalStateException("Transition refusée : " + status + " ne peut pas être contestée");
+        }
+        this.status = ReservationStatus.EN_LITIGE;
+    }
+
+    /** F-ADM-40 : la décision de l'administrateur termine la location (9.6). */
+    public void closeDispute() {
+        require(ReservationStatus.EN_LITIGE, "en litige");
+        this.status = ReservationStatus.TERMINEE;
+    }
+
     /** « Véhicule rendu », ou terminée d'office quand le délai de libération des fonds est passé. */
     public void complete(Instant when, boolean automatic) {
         require(ReservationStatus.EN_COURS, "en cours");

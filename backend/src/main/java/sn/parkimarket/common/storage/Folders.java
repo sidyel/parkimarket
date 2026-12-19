@@ -17,7 +17,8 @@ public final class Folders {
             + "|documents/identite/" + UUID_PATTERN
             + "|documents/reglements/" + UUID_PATTERN
             + "|documents/messages/" + UUID_PATTERN
-            + "|etats-des-lieux/" + UUID_PATTERN + ")/" + UUID_PATTERN);
+            + "|etats-des-lieux/" + UUID_PATTERN
+            + "|litiges/" + UUID_PATTERN + ")/" + UUID_PATTERN);
 
     public static final String AVATARS = "avatars";
 
@@ -49,6 +50,11 @@ public final class Folders {
     /** Photos des états des lieux d'une location (F-PRO-32) : privées. */
     public static String inspections(UUID reservationId) {
         return "etats-des-lieux/" + reservationId;
+    }
+
+    /** Pièces jointes d'un litige de location (F-CLI-54) : privées. */
+    public static String disputes(UUID reservationId) {
+        return "litiges/" + reservationId;
     }
 
     public static String vehicle(UUID vehicleId) {

@@ -144,6 +144,17 @@ public class MessagingService {
         return attachment(ofClient(clientId, id), messageId);
     }
 
+    // ----- côté administrateur -----
+
+    /** F-ADM-41 : l'administrateur lit la conversation du client avec l'établissement d'une réservation en litige. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<ThreadView> threadForAdmin(UUID reservationId) {
+        var reservation = reservations.contextOf(reservationId);
+        return conversations
+                .findByParkingIdAndClientId(reservation.parkingId(), reservation.clientId())
+                .map(conversation -> thread(conversation, Side.STAFF));
+    }
+
     // ----- côté établissement -----
 
     /** « Écrire au client » depuis une réservation de l'établissement. */

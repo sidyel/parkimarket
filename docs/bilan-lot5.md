@@ -74,7 +74,10 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | Étape | État |
 | --- | --- |
 | 5.1 | Fait, en attente de votre validation |
-| 5.2 à 5.12 | À faire |
+| 5.2 | Fait (`DepositIT`) |
+| 5.3 | Fait (`CheckOutIT`, `ReturnFeesTest`) |
+| 5.4 | Fait (`DisputeIT`), en cours de vérification |
+| 5.5 à 5.12 | À faire |
 
 ## 5.1 État des lieux au départ (F-PRO-32, F-CLI-28, 10.3)
 
@@ -114,3 +117,16 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 - Règlement des frais : `CAUTION` (retenue ≤ caution ; le surplus est dû en espèces), `ESPECES`, `EN_LIGNE` (paiement `FRAIS` du client, commission retenue sur ce paiement). Retenue sur la caution ou espèces : commission `DUE_PAR_PROPRIETAIRE` sur les frais hors dégâts. Dégâts : jamais de commission.
 - Le geste `/return` reste pour un retour rapide sans constat.
 
+## 5.4 Litiges de location (F-CLI-54, F-ADM-40, F-ADM-41)
+
+**Plan**
+- `V56__rental_disputes.sql` : `rental_disputes` (motif, description, version de l'autre partie, décision, dette), `rental_dispute_files` (pièces privées par auteur), statuts de reversement `BLOQUE` et `ANNULE`, commission de type `DETTE`, réglages `dispute.rental_window_hours` (72) et `dispute.max_files`.
+- Ouverture par le client ou l'établissement pendant la location ou jusqu'à 72 h (réglage) après le retour ; motif et description obligatoires (seule règle : F-CLI-54), pièces facultatives. Un seul litige ouvert par réservation. La réservation passe à `EN_LITIGE` (9.6), les reversements pas encore réglés passent à `BLOQUE`, la libération des fonds attend.
+- Décision de l'administrateur par le mécanisme de 4.13 (`AlertDecision`, alerte `RENTAL_DISPUTE`, motif obligatoire) : remboursement total, partiel (montant obligatoire), retenue sur caution (montant obligatoire, noté sans mouvement d'argent) ou rejet. La réservation redevient `TERMINEE`.
+- Si l'établissement a déjà été payé : le trop-perçu (`FundsReleaseService.overpaid`) est d'abord retiré du reversement bloqué, le reste devient une commission `DETTE` due par le propriétaire, déduite au règlement suivant.
+- Dossier admin : `GET /admin/reservations/{id}/dispute-file` (deux versions, états des lieux avec désaccord et photos du client, frais) et `GET /admin/reservations/{id}/conversation` (F-ADM-41).
+- Écrans : bloc « Litige » côté client et côté établissement, dossier dans les alertes de l'administrateur.
+
+**Fait** (test qui le prouve) : ouverture et blocage (`DisputeIT.fCli54_aClientOpens…`), champs obligatoires, délai réglable, litige pendant la location, accès (`sec_otherPeople…`, `OwnerRoutesAccessIT`), réponse unique et dossier admin, motif obligatoire, rejet, remboursement partiel, total, dette après règlement, retenue de caution. Vitest : `reservation-disputes.spec.ts`, `dispute-file.spec.ts`, `alerts.spec.ts`.
+
+**Choix sans vous** : la commission déjà retenue n'est pas recalculée sur le montant remboursé (le reversement est recalculé sur ce qui reste, mais la commission déjà retenue est gardée) ; la retenue sur caution est seulement notée et notifiée (la caution n'est jamais chez la plateforme) ; le litige ouvert pendant la location empêche « Véhicule rendu » jusqu'à la décision ; l'admin lit la conversation avec les numéros masqués comme les parties.

@@ -129,6 +129,8 @@ export * from './registration';
 export * from './registration-options';
 export * from './rejection-request';
 export * from './rental';
+export * from './rental-dispute';
+export * from './rental-dispute-file';
 export * from './rental-input';
 export * from './rental-policy-input';
 export * from './report';

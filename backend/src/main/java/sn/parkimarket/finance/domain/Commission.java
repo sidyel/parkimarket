@@ -60,6 +60,10 @@ public class Commission extends BaseEntity {
     private String blockedReason;
     private UUID settlementId;
 
+    /** COMMISSION, ou DETTE décidée par un litige. */
+    @Column(nullable = false)
+    private String kind = "COMMISSION";
+
     public Commission(
             UUID parkingId,
             UUID ownerId,
@@ -79,6 +83,23 @@ public class Commission extends BaseEntity {
         this.rateBp = rateBp;
         this.amount = amount;
         this.direction = direction;
+    }
+
+    /** Dette décidée par un litige : due par l'établissement, sans base ni taux, déduite au règlement suivant. */
+    public static Commission debt(
+            UUID parkingId, UUID ownerId, String transactionType, UUID transactionId, long amount) {
+        Commission commission = new Commission(
+                parkingId,
+                ownerId,
+                transactionType,
+                transactionId,
+                null,
+                0,
+                0,
+                amount,
+                CommissionDirection.DUE_PAR_PROPRIETAIRE);
+        commission.kind = "DETTE";
+        return commission;
     }
 
     /** Commission retenue par la plateforme à la libération des fonds : déjà encaissée, donc réglée (8.7). */

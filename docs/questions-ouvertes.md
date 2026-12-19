@@ -231,3 +231,7 @@ valeur par défaut qu'il a appliquée en attendant.
 | API Conversions pour `AddToWishlist` et `Lead` (MKT-10, 4.13) | Seul `Purchase` est envoyé par le serveur ; le navigateur envoie un `event_id` pour les autres. Décision (4.14) : même mécanisme que Purchase pour `AddToWishlist` et `Lead`, seulement avec accord de la publicité, identifiant haché | Validé (18/12/2026) |
 | Remise sans état des lieux par l'API (F-PRO-32, 5.1) | L'écran passe par le check-in (6 photos, kilométrage, carburant) ; l'ancienne route `/handover` reste active pour ne pas casser les tests et l'API. Pour rendre l'état des lieux obligatoire partout, il faudrait la retirer | À valider (19/12/2026) |
 | Signature de l'état des lieux (F-CLI-28, 5.1) | Non bloquante, badge « Non signé », signature par case et code SMS dans les 24 h (`inspection.signature_hours`) ; photos privées visibles du client, de l'établissement et de l'admin | Validé en principe (19/12/2026), à confirmer après vos tests |
+
+## Lot 5 – litiges de location (5.4)
+- Commission déjà retenue sur un reversement remboursé en partie par un litige : défaut appliqué, la commission n'est pas recalculée (seul le reversement l'est). À confirmer.
+- Retenue sur caution décidée par l'administrateur : notée seulement, aucun mouvement d'argent (caution jamais chez la plateforme). À confirmer.

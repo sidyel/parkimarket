@@ -142,6 +142,12 @@ public class CheckOutService {
         return fees.findByReservationId(reservationId);
     }
 
+    /** F-ADM-40 : le dossier d'un litige. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<ReturnFee> forAdmin(UUID reservationId) {
+        return fees.findByReservationId(reservationId);
+    }
+
     /** Côté client : seulement les siens. */
     @Transactional(readOnly = true)
     public java.util.Optional<ReturnFee> forClient(UUID userId, UUID reservationId) {

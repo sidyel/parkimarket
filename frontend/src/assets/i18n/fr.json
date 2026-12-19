@@ -1167,6 +1167,38 @@
     },
     "submit": "Valider le retour du véhicule"
   },
+  "dispute": {
+    "title": "Litige",
+    "open": "Ouvrir un litige",
+    "intro": "Les fonds restent bloqués jusqu’à la décision de l’administrateur. Décrivez simplement le problème et ajoutez des photos si vous en avez.",
+    "reason": "Motif",
+    "description": "Description du problème",
+    "photos": "Photos (facultatif)",
+    "submit": "Envoyer le litige",
+    "respond": "Votre version des faits",
+    "send": "Envoyer ma version",
+    "waiting": "En attente de la décision de l’administrateur.",
+    "otherVersion": "Version de l’autre partie",
+    "decision": "Décision de l’administrateur",
+    "debt": "Ce montant sera déduit de votre prochain règlement : {{amount}}.",
+    "photoAlt": "Pièce jointe {{n}}",
+    "status": { "OUVERT": "Ouvert", "TRANCHE": "Tranché" },
+    "openedBy": { "CLIENT": "Ouvert par le client", "PARKING": "Ouvert par l’établissement" },
+    "decisions": {
+      "REMBOURSEMENT_TOTAL": "Remboursement total du client",
+      "REMBOURSEMENT_PARTIEL": "Remboursement partiel du client",
+      "RETENUE_CAUTION": "Retenue sur la caution",
+      "REJET": "Litige rejeté"
+    }
+  },
+  "disputeFile": {
+    "versions": "Les deux versions",
+    "clientVersion": "Désaccord du client",
+    "figures": "{{km}} km, carburant {{fuel}}/8",
+    "conversation": "Conversation",
+    "noMessages": "Aucun message échangé.",
+    "side": { "CLIENT": "Client", "STAFF": "Établissement" }
+  },
   "returnFees": {
     "title": "Frais du retour",
     "toPay": "À payer",
@@ -1251,6 +1283,11 @@
       "status": "Statut"
     },
     "errors": {
+      "DISPUTE_NOT_ALLOWED": "Ce litige ne peut pas être ouvert ou complété maintenant.",
+      "DISPUTE_WINDOW_CLOSED": "Le délai pour ouvrir un litige après le retour est dépassé.",
+      "DISPUTE_ALREADY_OPEN": "Un litige est déjà ouvert sur cette location.",
+      "DISPUTE_INVALID_DECISION": "Indiquez un montant valide pour cette décision.",
+      "DISPUTE_TOO_MANY_FILES": "Trop de pièces jointes.",
       "DEPOSIT_NOT_RECEIVED": "Aucune caution n’a été reçue : choisissez un autre règlement.",
       "RETURN_FEES_ONLINE_UNAVAILABLE": "Le paiement en ligne est indisponible : choisissez un autre règlement.",
       "INSPECTION_REQUIRED": "L’état des lieux de départ est introuvable.",
@@ -1512,18 +1549,27 @@
     "bySystem": "Levée automatiquement : sa cause a disparu.",
     "decisionLegend": "Que devient la commission ?",
     "amount": "Montant à rembourser en FCFA (vide : tout ce qui est bloqué)",
+    "amountRequired": "Montant en FCFA",
     "provisional": "Décision provisoire, en attendant la gestion des litiges.",
     "choice": {
       "DEBLOQUER_COMMISSION": "Débloquer : l’encaissement est confirmé",
       "ANNULER_COMMISSION": "Annuler : l’établissement n’a rien reçu",
       "LIBERER": "Libérer : l’établissement reçoit les fonds, moins sa commission",
-      "REMBOURSER": "Rembourser le client (en tout ou en partie)"
+      "REMBOURSER": "Rembourser le client (en tout ou en partie)",
+      "REMBOURSEMENT_TOTAL": "Rembourser le client en totalité",
+      "REMBOURSEMENT_PARTIEL": "Rembourser le client en partie",
+      "RETENUE_CAUTION": "Retenue sur la caution (notée, sans mouvement d’argent)",
+      "REJET": "Rejeter le litige : les fonds vont à l’établissement"
     },
     "decision": {
       "DEBLOQUER_COMMISSION": "Commission débloquée : encaissement confirmé",
       "ANNULER_COMMISSION": "Commission annulée : l’établissement n’a rien reçu",
       "LIBERER": "Fonds libérés à l’établissement",
-      "REMBOURSER": "Client remboursé"
+      "REMBOURSER": "Client remboursé",
+      "REMBOURSEMENT_TOTAL": "Client remboursé en totalité",
+      "REMBOURSEMENT_PARTIEL": "Client remboursé en partie",
+      "RETENUE_CAUTION": "Retenue sur la caution",
+      "REJET": "Litige rejeté"
     },
     "type": {
       "CASH_PAYMENT_DISPUTED": "Paiement direct contesté par le client",
@@ -1531,6 +1577,7 @@
       "PARKING_CANCELLATIONS": "Annulations répétées par un établissement",
       "PAYOUT_DETAILS_MISSING": "Coordonnées de reversement manquantes",
       "RENTAL_NOT_COLLECTED": "Location terminée sans encaissement confirmé",
+      "RENTAL_DISPUTE": "Litige sur une location",
       "PURCHASE_DISPUTED": "Remise du véhicule contestée par le client",
       "PURCHASE_DESIST_CONTESTED": "Désistement contesté par l’établissement",
       "SALE_OFF_PLATFORM": "Véhicule vendu hors plateforme après un essai ou une offre"

@@ -10,6 +10,7 @@ import sn.parkimarket.admin.application.AdminAlertService;
 import sn.parkimarket.finance.domain.Commission;
 import sn.parkimarket.finance.domain.Payout;
 import sn.parkimarket.finance.domain.PayoutAccount;
+import sn.parkimarket.finance.domain.PayoutStatus;
 import sn.parkimarket.finance.infrastructure.CommissionRepository;
 import sn.parkimarket.finance.infrastructure.PayoutAccountRepository;
 import sn.parkimarket.finance.infrastructure.PayoutRepository;
@@ -63,6 +64,45 @@ public class PayoutService {
             commissions.save(Commission.retained(
                     parkingId, ownerId, transactionType, transactionId, base, rateBp, retainedDelta));
         }
+    }
+
+    /** F-CLI-54 : les reversements pas encore réglés de ces transactions sont suspendus ; retourne le montant bloqué. */
+    public long block(java.util.Collection<UUID> transactionIds) {
+        long blocked = 0;
+        for (Payout payout : payouts.findByTransactionIdInAndStatus(transactionIds, PayoutStatus.A_REVERSER)) {
+            payout.block();
+            blocked += payout.getAmount();
+        }
+        return blocked;
+    }
+
+    /** Montant suspendu par un litige. */
+    @Transactional(readOnly = true)
+    public long blocked(java.util.Collection<UUID> transactionIds) {
+        return payouts.findByTransactionIdInAndStatus(transactionIds, PayoutStatus.BLOQUE).stream()
+                .mapToLong(Payout::getAmount)
+                .sum();
+    }
+
+    /** Fin du litige : ce qui reste suspendu redevient dû à l'établissement. */
+    public void unblock(java.util.Collection<UUID> transactionIds) {
+        payouts.findByTransactionIdInAndStatus(transactionIds, PayoutStatus.BLOQUE)
+                .forEach(Payout::unblock);
+    }
+
+    /** La décision retire jusqu'à {@code wanted} des reversements suspendus ; retourne ce qui a été retiré. */
+    public long deductBlocked(java.util.Collection<UUID> transactionIds, long wanted) {
+        long left = wanted;
+        for (Payout payout : payouts.findByTransactionIdInAndStatus(transactionIds, PayoutStatus.BLOQUE)) {
+            left -= payout.deduct(left);
+        }
+        return wanted - left;
+    }
+
+    /** Ce qui a déjà été versé ou est dû pour ces transactions, litige ou non. */
+    @Transactional(readOnly = true)
+    public long totalFor(java.util.Collection<UUID> transactionIds) {
+        return transactionIds.stream().mapToLong(payouts::totalFor).sum();
     }
 
     @Transactional(readOnly = true)

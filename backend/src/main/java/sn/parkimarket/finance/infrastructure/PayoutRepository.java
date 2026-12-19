@@ -20,6 +20,8 @@ public interface PayoutRepository extends JpaRepository<Payout, UUID> {
 
     List<Payout> findBySettlementId(UUID settlementId);
 
+    List<Payout> findByTransactionIdInAndStatus(java.util.Collection<UUID> transactionIds, PayoutStatus status);
+
     @Query("select min(p.releasedAt) from Payout p where p.ownerId = :owner and p.status = 'A_REVERSER'")
     java.time.Instant oldestOpen(@Param("owner") UUID owner);
 

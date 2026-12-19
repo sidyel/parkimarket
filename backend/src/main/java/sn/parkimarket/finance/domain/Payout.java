@@ -31,7 +31,7 @@ public class Payout extends BaseEntity {
     @Column(nullable = false, updatable = false)
     private UUID transactionId;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private long amount;
 
     @Enumerated(EnumType.STRING)
@@ -60,6 +60,36 @@ public class Payout extends BaseEntity {
         }
         this.status = PayoutStatus.REVERSE;
         this.settlementId = settlement;
+    }
+
+    /** F-CLI-54 : un litige suspend ce reversement tant qu'il n'est pas réglé. */
+    public void block() {
+        if (status != PayoutStatus.A_REVERSER) {
+            throw new IllegalStateException("Transition refusée : " + status + " vers " + PayoutStatus.BLOQUE);
+        }
+        this.status = PayoutStatus.BLOQUE;
+    }
+
+    /** Le litige est tranché sans retirer ce reversement. */
+    public void unblock() {
+        if (status != PayoutStatus.BLOQUE) {
+            throw new IllegalStateException("Transition refusée : " + status + " vers " + PayoutStatus.A_REVERSER);
+        }
+        this.status = PayoutStatus.A_REVERSER;
+    }
+
+    /** La décision retire tout ou partie de ce reversement ; retourne ce qui a été retiré. */
+    public long deduct(long wanted) {
+        if (status != PayoutStatus.BLOQUE || wanted <= 0) {
+            return 0;
+        }
+        long taken = Math.min(wanted, amount);
+        if (taken == amount) {
+            this.status = PayoutStatus.ANNULE;
+        } else {
+            this.amount = amount - taken;
+        }
+        return taken;
     }
 
     /** Règlement corrigé par un règlement inverse : le reversement redevient dû. */

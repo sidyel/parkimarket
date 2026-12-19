@@ -85,6 +85,10 @@
 
     <pm-reservation-inspections [reservationId]="r.id" />
     <pm-reservation-return-fees [reservationId]="r.id" />
+    <pm-reservation-disputes
+      [reservationId]="r.id"
+      [canOpen]="r.status === 'EN_COURS' || r.status === 'TERMINEE' || r.status === 'EN_LITIGE'"
+    />
 
     @if (
       !r.withChauffeur &&

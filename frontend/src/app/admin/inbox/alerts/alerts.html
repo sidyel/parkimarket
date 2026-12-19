@@ -37,6 +37,10 @@
             </span>
           }
 
+          @if (alert.type === 'RENTAL_DISPUTE') {
+            <pm-dispute-file [reservationId]="alert.entityId" />
+          }
+
           @if (alert.resolvedAt) {
             <div class="alerts__resolution">
               <span class="alerts__muted">{{

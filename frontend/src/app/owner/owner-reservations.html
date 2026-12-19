@@ -270,6 +270,11 @@
             @if (inspectionFor() === item.id) {
               <pm-reservation-inspections [reservationId]="item.id" [staff]="true" />
               <pm-reservation-return-fees [reservationId]="item.id" [staff]="true" />
+              <pm-reservation-disputes
+                [reservationId]="item.id"
+                [staff]="true"
+                [canOpen]="['EN_COURS', 'TERMINEE', 'EN_LITIGE'].includes(item.status)"
+              />
             }
           }
           @if (item.status !== 'EN_ATTENTE_PAIEMENT') {

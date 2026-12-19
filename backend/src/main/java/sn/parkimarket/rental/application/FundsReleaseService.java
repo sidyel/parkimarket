@@ -41,6 +41,9 @@ public class FundsReleaseService {
      * @param percent part libérée, 100 pour le solde final
      */
     public void release(Reservation reservation, int percent) {
+        if (reservation.getStatus() == ReservationStatus.EN_LITIGE) {
+            return; // F-CLI-54 : rien ne part tant que l'administrateur n'a pas décidé
+        }
         var money = payments.onlineMoney(TransactionType.LOCATION, reservation.getId());
         if (money.paid() <= 0 || money.paid() - money.refunded() <= 0) {
             return; // rien n'a été payé en ligne, ou tout a été rendu
@@ -70,6 +73,19 @@ public class FundsReleaseService {
             return "REMBOURSES";
         }
         return payouts.hasPayouts(reservation.getId()) ? "LIBERES" : "BLOQUES";
+    }
+
+    /**
+     * F-ADM-40 : ce que l'établissement a déjà reçu en trop, après un remboursement décidé par un litige. Le reste de la
+     * décision est une dette, déduite au règlement suivant.
+     */
+    @Transactional(readOnly = true)
+    public long overpaid(Reservation reservation) {
+        var money = payments.onlineMoney(TransactionType.LOCATION, reservation.getId());
+        long target = money.paid() - money.refunded() <= 0
+                ? 0
+                : shares(reservation, money).payout();
+        return Math.max(0, payouts.totalFor(java.util.List.of(reservation.getId())) - target);
     }
 
     /** Calcul pur des parts, d'après les sommes payées et rendues. */
