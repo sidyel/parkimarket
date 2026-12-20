@@ -578,12 +578,13 @@ export class OwnerReservationsService extends BaseService {
     }
 
     /**
-     * Véhicule rendu : libère les fonds payés en ligne
+     * Refusé (409) : le retour passe par l\&#39;état des lieux, voir check-out (F-PRO-33)
      * @endpoint post /api/v1/owner/reservations/{id}/return
      * @param id 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
+     * @deprecated
      */
     public markVehicleReturned(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Reservation>;
     public markVehicleReturned(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Reservation>>;

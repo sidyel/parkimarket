@@ -87,7 +87,9 @@ export class ReportButton {
   protected readonly reason = signal<string>(ReportRequestReasonEnum.Fraude);
   protected readonly details = signal('');
 
-  protected start(): void {
+  protected async start(): Promise<void> {
+    // Voir FavoriteButton : attendre la restauration de la connexion avant de décider.
+    await this.session.ready;
     if (!this.session.signedIn()) {
       void this.router.navigate(['/connexion'], { queryParams: { retour: this.router.url } });
       return;

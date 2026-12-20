@@ -31,6 +31,10 @@ export interface RentalDispute {
      */
     debtAmount: number;
     /**
+     * RG-21 : commission rendue à l\'établissement, car il garde moins
+     */
+    commissionCredit: number;
+    /**
      * Pièces du client
      */
     clientFiles: Array<ImageSet>;

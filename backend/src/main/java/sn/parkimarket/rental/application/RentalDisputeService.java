@@ -244,7 +244,10 @@ public class RentalDisputeService {
                     payments.refundAmount(TransactionType.LOCATION, reservationId, wanted, RefundReason.RENTAL_DISPUTE);
         }
         long debt = 0;
+        long credit = 0;
         if (refunded > 0) {
+            // RG-21 : la commission suit ce que l'établissement garde ; la différence est son crédit.
+            credit = funds.recalculateRetained(reservation);
             // L'établissement a peut-être déjà reçu plus que sa part : on retire ce qui est encore bloqué,
             // le reste devient une dette déduite au règlement suivant.
             long overpaid = funds.overpaid(reservation);
@@ -263,6 +266,7 @@ public class RentalDisputeService {
                 decision == DisputeDecision.REMBOURSEMENT_TOTAL ? Long.valueOf(refunded) : amount,
                 note,
                 debt,
+                credit,
                 clock.instant());
         notices.disputeDecided(reservation, decision.name());
     }

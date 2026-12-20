@@ -64,6 +64,7 @@ public class ReservationService {
     public static final String LICENSE_TOO_RECENT = "LICENSE_TOO_RECENT";
     public static final String LICENSE_EXPIRED = "LICENSE_EXPIRED";
     public static final String CASH_NOT_ACCEPTED = "CASH_NOT_ACCEPTED";
+    public static final String CASH_BLOCKED = "CASH_BLOCKED";
     public static final String DEPOSIT_REQUIRED = "DEPOSIT_REQUIRED";
     public static final String MIXED_NOT_AVAILABLE = "MIXED_NOT_AVAILABLE";
 
@@ -148,6 +149,7 @@ public class ReservationService {
     private final SettingService settings;
     private final FeatureService features;
     private final ParkingAccess parkings;
+    private final sn.parkimarket.finance.application.CashBlockService cashBlocks;
     private final PaymentService payments;
     private final UserService users;
     private final ReservationDeadlines deadlines;
@@ -192,6 +194,9 @@ public class ReservationService {
         }
         List<ListingOption> chosen = chosenOptions(listing.getOptions(), request.optionPositions());
         PaymentMode mode = counter ? PaymentMode.ESPECES : chooseMode(request, listing.getParkingId(), policy);
+        if (counter) {
+            requireCashOpen(listing.getParkingId(), true);
+        }
         Applied rate = rates.resolve(CommissionType.LOCATION, listing.getParkingId());
         int serviceFeeBp = mode == PaymentMode.ESPECES
                 ? 0
@@ -387,6 +392,7 @@ public class ReservationService {
             throw new ApiException(
                     HttpStatus.CONFLICT, CASH_NOT_ACCEPTED, "Cet établissement n'accepte pas le paiement direct.");
         }
+        requireCashOpen(parkingId, direct);
         int required = requiredDepositPercent(request.clientId(), policy);
         if (mode == PaymentMode.ESPECES && required > 0) {
             throw new ApiException(
@@ -401,6 +407,16 @@ public class ReservationService {
                     "Le mode mixte n'est proposé que lorsqu'un acompte est exigé.");
         }
         return mode;
+    }
+
+    /** F-ADM-35 : un établissement en retard de règlement ne prend plus de nouvelle réservation en direct. */
+    private void requireCashOpen(UUID parkingId, boolean direct) {
+        if (direct && cashBlocks.isBlocked(parkingId)) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    CASH_BLOCKED,
+                    "Le paiement direct est coupé pour cet établissement jusqu'au règlement de ses commissions.");
+        }
     }
 
     /** Acompte minimal d'un paiement direct : celui de l'établissement, ou celui d'un client déjà absent (8.4). */

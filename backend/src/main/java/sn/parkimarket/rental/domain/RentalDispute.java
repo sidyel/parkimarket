@@ -55,6 +55,10 @@ public class RentalDispute extends BaseEntity {
     @Column(nullable = false)
     private long debtAmount;
 
+    /** RG-21 : commission rendue à l'établissement parce qu'il garde moins. */
+    @Column(nullable = false)
+    private long commissionCredit;
+
     public RentalDispute(UUID reservationId, UUID openedBy, DisputeSide side, String reason, String description) {
         this.reservationId = reservationId;
         this.openedBy = openedBy;
@@ -73,7 +77,7 @@ public class RentalDispute extends BaseEntity {
     }
 
     /** Décision de l'administrateur. */
-    public void decide(DisputeDecision decision, Long amount, String note, long debt, Instant when) {
+    public void decide(DisputeDecision decision, Long amount, String note, long debt, long credit, Instant when) {
         if (status != DisputeStatus.OUVERT) {
             throw new IllegalStateException("Litige déjà tranché");
         }
@@ -82,6 +86,7 @@ public class RentalDispute extends BaseEntity {
         this.decisionAmount = amount;
         this.decisionNote = note;
         this.debtAmount = debt;
+        this.commissionCredit = credit;
         this.decidedAt = when;
     }
 }

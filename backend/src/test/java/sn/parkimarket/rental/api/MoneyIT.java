@@ -220,6 +220,15 @@ abstract class MoneyIT {
         return mvc.perform(request);
     }
 
+    /** Retour du véhicule : seul l'état des lieux de retour le permet (F-PRO-33) ; sans écart, aucun frais. */
+    ResultActions giveBack(String token, String reservationId) throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(
+                        "/api/v1/owner/reservations/" + reservationId + "/check-out")
+                .header(HttpHeaders.AUTHORIZATION, token)
+                .param("mileage", "45300")
+                .param("fuelLevel", "6"));
+    }
+
     ResultActions action(String token, String path) throws Exception {
         return mvc.perform(post(path).header(HttpHeaders.AUTHORIZATION, token));
     }

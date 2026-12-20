@@ -30,5 +30,9 @@ export interface OwnerBalance {
      * Ancienneté de la plus ancienne commission due
      */
     oldestDebt?: string;
+    /**
+     * F-ADM-35 : le paiement direct est coupé pour un de vos établissements
+     */
+    cashBlocked: boolean;
 }
 

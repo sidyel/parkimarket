@@ -78,7 +78,14 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | 5.3 | Fait (`CheckOutIT`, `ReturnFeesTest`) |
 | 5.4 | Fait (`DisputeIT`) |
 | 5.5 | Fait (`CounterIT`) |
-| 5.6 à 5.12 | À faire |
+| Corrections 1 à 6 (validation du 20/12/2026) | Faites (voir plus bas) |
+| 5.6 | Fait (`CashCancellationIT`, `AdminAlertIT`) |
+| 5.7 | Fait (`DocumentExpiryIT`) |
+| 5.8 | Fait (`CashBlockIT`) |
+| 5.9 | Fait (`SpotIT`) |
+| 5.10 | Fait (`SpotBookingIT`) |
+| 5.11 | Fait (`SpotAccessIT`, `SpotAccessServiceTest`, parcours `lot5.e2e.ts`) |
+| 5.12 | Fait (tableau ci-dessous, parcours `lot5.e2e.ts`) |
 
 ## 5.1 État des lieux au départ (F-PRO-32, F-CLI-28, 10.3)
 
@@ -149,3 +156,97 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 **Choix sans vous** : le lien d'activation ouvre « Mot de passe oublié » avec le téléphone prérempli (aucun nouveau mécanisme d'authentification) ; le SMS part vers le numéro saisi au guichet même s'il n'est pas prouvé (le client est présent) ; le nom du client par défaut est « Client ParkiMarket ».
 
 **Tests manuels à faire** : réserver au guichet avec un numéro neuf puis suivre le lien reçu (SMS visible dans les journaux en développement) ; ouvrir le QR code d'une réservation confirmée sur un téléphone et le scanner depuis « Scanner » sur Chrome Android ; vérifier le refus avec le QR code d'un autre établissement.
+
+## Corrections du 20/12/2026 (validation de 5.2 à 5.5)
+
+1. **RG-21 après un remboursement de litige** : la commission est recalculée sur ce que l'établissement garde (`FundsReleaseService.recalculateRetained`). Retenue non réglée : une ligne d'ajustement négative la ramène à la cible. Déjà réglée : la différence devient un crédit de l'établissement (`commissionCredit` sur le litige, ligne `AJUSTEMENT` négative) imputé au règlement suivant. Remboursement total : la commission est annulée. Tests : `DisputeIT.rg21_*` (3).
+2. **Litige ouvert pendant la location** : « Véhicule rendu » reste possible (`Reservation.returnDuringDispute`), le constat est enregistré, les fonds restent bloqués jusqu'à la décision. Test : `DisputeIT.fCli54_theReturnIsRecordedDuringADispute…`.
+3. **`/return` fermé** : 409 `INSPECTION_REQUIRED`, comme `/handover` ; tous les tests passent par `check-out`.
+4. **Conversation d'un litige** : lue sans masquage par l'admin, chaque lecture journalisée (`ADMIN_CONVERSATION_READ`). Test : `DisputeIT.fAdm41_theAdminReadsTheConversation…`.
+5. **SMS du guichet** : référence et lien seulement. Test : `CounterIT.fPro35_theSmsCarriesOnlyTheReferenceAndTheActivationLink`.
+6. **Favori instable (e2e)** : cause trouvée, deux courses au chargement de la page : (a) la liste des favoris reçue après le clic remettait le cœur à « non » ; (b) un clic avant la restauration de la connexion (cookie de session en cours de renouvellement) renvoyait vers la page de connexion alors que la personne était connectée. Corrigé dans `FavoriteButton` et `ReportButton` (attente de `AuthSession.ready`, drapeau `touched`), sans nouvelle tentative automatique. Vérifié : 6 exécutions sur 6. Tests : `favorite-button.spec.ts`. `.gitattributes` (`* text=auto eol=lf`) existait déjà ; `lot1.e2e.ts` remis à l'état du dépôt.
+
+## 5.6 Reportés du lot 3 (RG-21, RG-22)
+
+- (a) Annulation après encaissement en direct : seul l'établissement peut annuler. Le paiement en espèces est marqué rendu, la commission encore à régler est annulée, une commission déjà réglée devient un crédit (ligne négative), le client est prévenu et l'admin reçoit l'alerte `CASH_CANCELLED` (la plateforme ne voit pas l'argent rendu). Le client garde le 409 `CANCEL_AFTER_COLLECTION`. Tests : `CashCancellationIT` (4).
+- (b) Mode mixte : une commission annulée après la libération de l'acompte recalcule la retenue et le reversement (`CashReceiptCancelled` puis `FundsReleaseService.rebalance`). Test : `AdminAlertIT.rg21_inMixedModeABalanceRejectedAfterTheReleaseRecalculates…`.
+
+## 5.7 Alertes d'expiration (F-PRO-13, 13.2)
+
+- Tâche `DocumentExpiryJob` (toutes les 6 h) : alerte au propriétaire (application et e-mail) à J-30 et J-7 avant l'expiration de l'assurance ou de la visite technique, une fois par seuil ; seuils dans `vehicle.document_alert_first_days` et `…second_days`.
+- Assurance expirée : l'annonce de location passe à « Suspendue » (`suspended_for_insurance`) et ne peut pas être remise en ligne à la main ; une nouvelle assurance valable la remet en ligne. Visite technique expirée : alerte seulement. Véhicule sans document d'assurance : aucune suspension (les documents ne bloquent jamais).
+- Migration `V59`. Tests : `DocumentExpiryIT` (5).
+
+## 5.8 Relances et blocage des espèces (F-ADM-35, 13.2)
+
+- Relance à J+7 : déjà faite (`ReservationReminderJob`). Blocage : `finance.cash_debt_max_amount` (200 000) et `finance.cash_debt_max_days` (30), déjà en base depuis le lot 3 ; ils sont réglables par l'admin.
+- `CashBlockService.isBlocked` se recalcule à chaque réservation en direct ou mixte (et au guichet) : 409 `CASH_BLOCKED`. Les réservations en espèces déjà confirmées gardent leur encaissement. Le paiement en ligne n'est pas touché.
+- `CashBlockJob` (30 min) et chaque règlement mettent à jour l'état (`cash_blocks`, V60) et envoient une seule fois « Blocage des espèces » (application, SMS, e-mail) puis « Paiement direct rétabli ». Le solde du propriétaire expose `cashBlocked` ; un message s'affiche sur « Finances ».
+- Tests : `CashBlockIT` (4).
+
+## 5.9 Places : zones, places, tarifs, plan d'occupation (F-PRO-50 à 52, 10.2)
+
+- `parking_zones` (une zone « Principale » créée d'office, nom unique par établissement, suppression logique) et `parking_spots` (V61) : numéro unique par établissement, type, taille, tarifs à l'heure, au jour et au mois. Seul un tarif au moins est obligatoire (400 `PRICE_REQUIRED`) ; tout le reste est facultatif.
+- Routes `/owner/parkings/{pid}/zones|spots|occupancy`, `/owner/zones/{zid}`, `/owner/spots/{sid}` et `/owner/spots/{sid}/status` ; le contrôle d'appartenance passe par `ParkingAccess`.
+- Écran « Mes places » (`espace/places`) : plan LIBRE, RESERVEE, OCCUPEE, HORS_SERVICE, rafraîchi toutes les 30 s.
+- Tests : `SpotIT` (6), `owner-spots.spec.ts`.
+
+## 5.10 Réservation de place et abonnement mensuel (F-CLI-40 à 42, 8.7)
+
+- Paiement d'une place : mêmes chemins qu'une location (en ligne, direct, mixte), commission « location de place » (`CommissionType.PLACE`) figée sur la réservation, contrainte d'exclusion PostgreSQL `ex_spot_bookings_no_overlap` (V62) en plus du contrôle applicatif (`RESERVATION_OVERLAP`, 409).
+- Abonnement mensuel : rappel 3 jours avant l'échéance (réglage `spots.subscription_reminder_days`) ; le renouvellement est un nouveau paiement du client depuis le rappel ; sans paiement à l'échéance, l'abonnement se termine et la place est libérée. Fonds libérés à la fin de chaque mois payé.
+- Annulation par le client : remboursée à 100 % jusqu'au début, refusée après l'encaissement direct (`CANCEL_AFTER_COLLECTION`). Annulation par l'établissement : l'espèce est rendue, la commission annulée ou créditée.
+- Recherche publique `place-parking`, écran client « Mes places » (`mes-places`).
+- Tests : `SpotBookingIT` (12), `my-spots.spec.ts`, `spot-search.spec.ts`.
+
+## 5.11 QR code des places, entrées, sorties et dépassement (F-CLI-43, F-PRO-36, F-PRO-53)
+
+- QR code de la place : jeton opaque de 192 bits préfixé `PKP-` (jamais l'identifiant), image privée `GET /me/spot-bookings/{id}/qr`. Un code inconnu ou d'un autre établissement donne 404.
+- Le personnel scanne le code, ou saisit l'immatriculation, puis enregistre l'entrée (seulement dans la période réservée : 409 `OUTSIDE_PERIOD`) et la sortie (409 `NOT_INSIDE` si le véhicule n'est pas entré). L'écran « Scanner » reconnaît les codes `PKP-`.
+- Dépassement : facturé à l'heure entamée au tarif horaire de la place, encaissé sur place (paiement `FRAIS` en espèces), commission due par l'établissement au taux « place » figé sur la réservation ; avis `spot.overstay` au client.
+- Le plan d'occupation distingue RESERVEE et OCCUPEE (un véhicule resté après la fin reste OCCUPEE).
+- Tests : `SpotAccessIT` (7), `SpotAccessServiceTest` (5), `owner-scan.spec.ts`, parcours `lot5.e2e.ts`.
+
+## 5.12 Clôture : tableau de vérification (CLAUDE.md, règle 6)
+
+« Fait » signifie : le code existe et le test cité le prouve. Les tests `*IT` sont dans `backend/src/test/java/sn/parkimarket/rental/api/` ; `SpotAccessServiceTest` est dans `spot/application/`.
+
+### Ligne du lot 5 (cahier des charges 16.1)
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| F-PRO-32 État des lieux au départ (6 photos, km, carburant, remarques) et caution notée | Fait | `InspectionIT.fPro32_*`, `DepositIT.fPro32_*` |
+| F-CLI-28 Signature de l'état des lieux par le client (non bloquante, avec désaccord) | Fait | `InspectionIT.fCli28_*` |
+| 8.2 Caution reçue et rendue, jamais dans la commission | Fait | `DepositIT.s8_2_*` |
+| F-PRO-33, RG-15 à RG-17 Retour avec état des lieux, frais, règlement par la caution, en espèces ou en ligne | Fait | `CheckOutIT` (`rg17_*`), `ReturnFeesTest` |
+| F-CLI-54 Litige ouvert avec motif et photos, fonds bloqués, fenêtre en réglage | Fait | `DisputeIT.fCli54_*` |
+| F-ADM-40, F-ADM-41 Décision de l'administrateur, dette au règlement suivant, lecture de la conversation journalisée | Fait | `DisputeIT.fAdm40_*`, `fAdm41_*` |
+| RG-21 Commission recalculée sur ce que l'établissement garde, crédit si déjà réglée | Fait | `DisputeIT.rg21_*`, `CashCancellationIT.rg21_*`, `AdminAlertIT.rg21_*` |
+| RG-22 Paiement direct annulé : rien à régler | Fait | `CancellationIT.rg22_*`, `CashCancellationIT.rg22_*` |
+| F-PRO-35 Réservation au guichet, compte minimal, SMS avec la référence et le lien seulement | Fait | `CounterIT.fPro35_*` |
+| F-CLI-43, F-PRO-36 QR code de location à jeton opaque, scan par le personnel de l'établissement seul | Fait | `CounterIT.fCli43_*`, `fPro36_*` |
+| F-PRO-13 Alertes d'expiration des documents (J-30, J-7), annonce suspendue sans assurance | Fait | `DocumentExpiryIT.fPro13_*` |
+| F-ADM-35 Blocage des espèces au-delà du plafond ou de l'ancienneté, une seule alerte | Fait | `CashBlockIT.fAdm35_*` |
+| F-PRO-50, F-PRO-51 Zones, places, un tarif au moins | Fait | `SpotIT.fPro50_*`, `fPro51_*` |
+| F-PRO-52 Plan d'occupation (libre, réservée, occupée, hors service) | Fait | `SpotIT.fPro52_*`, `SpotAccessIT.fPro52_*` |
+| F-CLI-40 Recherche des places libres sur une période | Fait | `SpotBookingIT.fCli40_*` |
+| F-CLI-41 Réservation et paiement d'une place (mêmes chemins qu'une location, double réservation refusée) | Fait | `SpotBookingIT.fCli41_*` |
+| F-CLI-42 Abonnement mensuel, rappel 3 jours avant, renouvellement par un nouveau paiement, fin sans paiement | Fait | `SpotBookingIT.fCli42_*` |
+| F-CLI-43 (places) QR code de la place à jeton opaque | Fait | `SpotAccessIT.fCli43_*` |
+| F-PRO-53 Entrée et sortie par scan ou immatriculation, dépassement à l'heure entamée, commission due | Fait | `SpotAccessIT.fPro53_*`, `SpotAccessServiceTest` |
+| Une location va de la réservation au check-out avec retenue sur caution ; un litige est tranché | Fait (au niveau de l'API) | `CheckOutIT.rg17_feesWithheldFromTheDeposit…`, `DisputeIT.fAdm40_*` ; aucun parcours Playwright de location (il n'en existait pas aux lots 3 et 4) |
+| Parcours d'une place dans le navigateur (création, réservation payée, QR, entrée, dépassement, sortie) | Fait | `frontend/e2e/lot5.e2e.ts` |
+
+### Lignes de 13.2 concernées
+
+| Événement | État | Preuve |
+| --- | --- | --- |
+| Document de véhicule qui expire (J-30, J-7) : propriétaire, app et e-mail | Fait | `DocumentExpiryIT.fPro13_theOwnerIsWarned30DaysThen7DaysBefore…` |
+| Blocage des espèces : propriétaire, une fois au blocage et une fois à la levée | Fait | `CashBlockIT.fAdm35_theOwnerIsNotifiedOnce…` |
+| Litige ouvert, décision rendue : les deux parties | Fait | `DisputeIT.s13_2_bothPartiesAreToldWhenADisputeIsOpenedAndWhenItIsDecided` |
+| Relance J+7 d'une commission espèces | Fait (lot 3) | `ReservationDeadlinesIT` |
+
+### Ce qui reste hors du lot
+
+- Aucune ligne du lot n'est reportée. Les choix par défaut à confirmer sont dans `docs/questions-ouvertes.md` (sections « Lot 5 »).
+- Les étapes 5.6 à 5.11 ont été livrées dans un seul commit groupé : les fichiers partagés (`fr.json`, client généré, `SearchData`) rendaient des commits séparés impossibles à faire passer chacun au vert.

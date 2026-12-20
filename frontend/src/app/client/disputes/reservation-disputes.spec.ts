@@ -15,6 +15,7 @@ const dispute = (extra: object = {}) => ({
   description: 'Le véhicule n’est pas rendu',
   openedAt: '2026-12-18T10:00:00Z',
   debtAmount: 0,
+  commissionCredit: 0,
   clientFiles: [],
   parkingFiles: [],
   ...extra,
@@ -116,12 +117,14 @@ describe('Litige d’une location (F-CLI-54)', () => {
         decisionAmount: 10000,
         decisionNote: 'Réparation',
         debtAmount: 9000,
+        commissionCredit: 1000,
       }),
     ]);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('[data-dispute-decision]')!.textContent).toContain('partie');
     expect(element.querySelector('[data-dispute-debt]')).not.toBeNull();
+    expect(element.querySelector('[data-dispute-credit]')).not.toBeNull();
     expect(element.querySelector('[data-open-dispute]')).not.toBeNull();
   });
 });

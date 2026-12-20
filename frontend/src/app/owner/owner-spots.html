@@ -1,0 +1,116 @@
+<section class="spots" aria-labelledby="spots-title">
+  <h1 id="spots-title" class="heading-1">{{ 'spots.title' | translate }}</h1>
+  <p class="spots__muted">{{ 'spots.refreshHint' | translate }}</p>
+
+  @if (error(); as message) {
+    <p class="pm-error" role="alert" data-spot-error>{{ message }}</p>
+  }
+
+  @if (cells(); as list) {
+    @if (list.length === 0) {
+      <p class="spots__muted" data-spots-empty>{{ 'spots.empty' | translate }}</p>
+    } @else {
+      <ul class="spots__grid" data-occupancy>
+        @for (cell of list; track cell.id) {
+          <li
+            class="spots__cell spots__cell--{{ cell.state }}"
+            [attr.data-state]="cell.state"
+            data-spot
+          >
+            <span class="spots__number">{{ cell.number }}</span>
+            <span>{{ cell.zoneName }}</span>
+            <span>{{ 'spots.state.' + cell.state | translate }}</span>
+            <span class="spots__actions">
+              <button
+                pmButton
+                variant="secondary"
+                type="button"
+                data-spot-toggle
+                (click)="toggle(cell)"
+              >
+                {{ (cell.state === 'HORS_SERVICE' ? 'spots.putBack' : 'spots.putOut') | translate }}
+              </button>
+              <button
+                pmButton
+                variant="ghost"
+                type="button"
+                data-spot-delete
+                (click)="remove(cell)"
+              >
+                {{ 'spots.delete' | translate }}
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  <form class="spots__form" (ngSubmit)="add()" data-spot-form>
+    <h2 class="heading-2">{{ 'spots.add' | translate }}</h2>
+    <label class="spots__field">
+      <span>{{ 'spots.number' | translate }}</span>
+      <input
+        class="pm-input"
+        name="number"
+        required
+        autocomplete="off"
+        data-spot-number
+        [(ngModel)]="number"
+      />
+    </label>
+    <label class="spots__field">
+      <span>{{ 'spots.type' | translate }}</span>
+      <select class="pm-input" name="type" data-spot-type [(ngModel)]="type">
+        @for (option of types; track option) {
+          <option [value]="option">{{ 'spots.types.' + option | translate }}</option>
+        }
+      </select>
+    </label>
+    <label class="spots__field">
+      <span>{{ 'spots.size' | translate }}</span>
+      <select class="pm-input" name="size" data-spot-size [(ngModel)]="size">
+        @for (option of sizes; track option) {
+          <option [value]="option">{{ 'spots.sizes.' + option | translate }}</option>
+        }
+      </select>
+    </label>
+    <p class="spots__muted">{{ 'spots.priceHint' | translate }}</p>
+    <label class="spots__field">
+      <span>{{ 'spots.perHour' | translate }}</span>
+      <input
+        class="pm-input"
+        name="perHour"
+        inputmode="numeric"
+        data-spot-hour
+        [(ngModel)]="perHour"
+      />
+    </label>
+    <label class="spots__field">
+      <span>{{ 'spots.perDay' | translate }}</span>
+      <input
+        class="pm-input"
+        name="perDay"
+        inputmode="numeric"
+        data-spot-day
+        [(ngModel)]="perDay"
+      />
+    </label>
+    <label class="spots__field">
+      <span>{{ 'spots.perMonth' | translate }}</span>
+      <input
+        class="pm-input"
+        name="perMonth"
+        inputmode="numeric"
+        data-spot-month
+        [(ngModel)]="perMonth"
+      />
+    </label>
+    <label class="spots__field">
+      <span>{{ 'spots.zone' | translate }}</span>
+      <input class="pm-input" name="zone" autocomplete="off" data-spot-zone [(ngModel)]="zone" />
+      <small class="spots__muted">{{ 'spots.zoneHint' | translate }}</small>
+    </label>
+    <button pmButton type="submit" data-spot-add>{{ 'spots.save' | translate }}</button>
+  </form>
+</section>

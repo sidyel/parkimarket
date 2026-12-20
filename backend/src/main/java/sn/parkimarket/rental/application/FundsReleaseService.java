@@ -30,6 +30,7 @@ public class FundsReleaseService {
     private final ReservationRepository reservations;
     private final PaymentService payments;
     private final PayoutService payouts;
+    private final sn.parkimarket.finance.application.CommissionService commissions;
     private final sn.parkimarket.parking.application.ParkingAccess parkings;
     private final ReservationDeadlines deadlines;
     private final Clock clock;
@@ -88,6 +89,35 @@ public class FundsReleaseService {
         return Math.max(0, payouts.totalFor(java.util.List.of(reservation.getId())) - target);
     }
 
+    /**
+     * RG-21 : après un remboursement, la commission retenue est ramenée à celle que l'établissement doit sur ce qu'il
+     * garde. Retourne la différence, un crédit de l'établissement.
+     */
+    public long recalculateRetained(Reservation reservation) {
+        var money = payments.onlineMoney(TransactionType.LOCATION, reservation.getId());
+        long target = money.paid() - money.refunded() <= 0
+                ? 0
+                : shares(reservation, money).commission();
+        return commissions.reduceRetainedTo(
+                reservation.getParkingId(),
+                owner(reservation),
+                TransactionType.LOCATION.name(),
+                reservation.getId(),
+                reservation.getCommissionRateBp(),
+                target);
+    }
+
+    /**
+     * RG-21 : les sommes reçues ont changé après la libération (un solde jugé non reçu). Quand tous les fonds sont déjà
+     * libérés, la commission retenue et le reversement sont recalculés ; sinon la libération à venir s'en charge.
+     */
+    public void rebalance(Reservation reservation) {
+        if (reservation.getStatus() == ReservationStatus.TERMINEE && payouts.hasPayouts(reservation.getId())) {
+            recalculateRetained(reservation);
+            release(reservation, 100);
+        }
+    }
+
     /** Calcul pur des parts, d'après les sommes payées et rendues. */
     Shares shares(Reservation reservation, PaymentService.OnlineMoney money) {
         long kept = money.paid() - money.refunded();
@@ -106,6 +136,11 @@ public class FundsReleaseService {
 
     /** « Véhicule rendu » ou délai dépassé : tout le reste est libéré et la location est terminée. */
     public void complete(Reservation reservation, boolean automatic) {
+        if (reservation.getStatus() == ReservationStatus.EN_LITIGE) {
+            // F-CLI-54 : le retour et son constat sont enregistrés, les fonds attendent la décision.
+            reservation.returnDuringDispute(clock.instant());
+            return;
+        }
         reservation.complete(clock.instant(), automatic);
         deadlines.completed(reservation, clock.instant());
         release(reservation, 100);

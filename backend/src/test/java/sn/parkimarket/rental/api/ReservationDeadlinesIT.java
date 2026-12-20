@@ -252,7 +252,7 @@ class ReservationDeadlinesIT extends MoneyIT {
         String id = reserve("ESPECES", 0);
         verifyIdentity();
         checkIn(token(OWNER), id).andExpect(status().isOk());
-        owner(id, "return").andExpect(status().isOk());
+        giveBack(token(OWNER), id).andExpect(status().isOk());
         setting("payment.uncollected_alert_hours", "0");
 
         assertThat(holds("uncollected_alert_at BETWEEN now() + interval '23 hours' AND now() + interval '25 hours'"))
@@ -272,7 +272,7 @@ class ReservationDeadlinesIT extends MoneyIT {
         verifyIdentity();
         checkIn(token(OWNER), id).andExpect(status().isOk());
         cash(token(OWNER), id, 75_000).andExpect(status().isOk());
-        owner(id, "return").andExpect(status().isOk());
+        giveBack(token(OWNER), id).andExpect(status().isOk());
 
         move("uncollected_alert_at = now() - interval '1 minute'");
         assertThat(followUp.alertUncollected()).isZero();

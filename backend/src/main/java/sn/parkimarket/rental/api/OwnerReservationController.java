@@ -91,9 +91,13 @@ public class OwnerReservationController {
     }
 
     @PostMapping(value = "/return", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(operationId = "markVehicleReturned", summary = "Véhicule rendu : libère les fonds payés en ligne")
+    @Operation(
+            operationId = "markVehicleReturned",
+            summary = "Refusé (409) : le retour passe par l'état des lieux, voir check-out (F-PRO-33)",
+            deprecated = true)
     public ReservationResponse returned(@PathVariable UUID id) {
-        return view(service.returned(user(), id));
+        service.refuseReturnWithoutInspection(user(), id);
+        return null;
     }
 
     @PostMapping(value = "/no-show", produces = MediaType.APPLICATION_JSON_VALUE)

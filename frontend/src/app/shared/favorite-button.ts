@@ -33,25 +33,32 @@ export class FavoriteButton {
   private readonly tracking = inject(Tracking);
 
   protected readonly on = signal(false);
+  /** Vrai dès que la personne a cliqué : la liste lue au chargement est alors périmée et ne s'applique plus. */
+  private touched = false;
 
   constructor() {
     effect(() => {
       if (this.session.signedIn()) {
-        this.api
-          .listMyFavorites()
-          .subscribe((list) =>
-            this.on.set(list.some((item) => item.listingId === this.listingId())),
-          );
+        this.touched = false;
+        this.api.listMyFavorites().subscribe((list) => {
+          if (!this.touched) {
+            this.on.set(list.some((item) => item.listingId === this.listingId()));
+          }
+        });
       }
     });
   }
 
-  protected toggle(): void {
+  protected async toggle(): Promise<void> {
+    // Un clic arrivé avant la restauration de la connexion ne doit pas renvoyer une personne connectée vers la page de
+    // connexion : on attend que la connexion antérieure soit retrouvée ou écartée.
+    await this.session.ready;
     if (!this.session.signedIn()) {
       void this.router.navigate(['/connexion'], { queryParams: { retour: this.router.url } });
       return;
     }
     const id = this.listingId();
+    this.touched = true;
     if (this.on()) {
       this.api.removeFavorite(id).subscribe(() => this.on.set(false));
     } else {

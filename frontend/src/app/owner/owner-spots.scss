@@ -1,0 +1,70 @@
+.spots {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.spots__muted {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.spots__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spots__cell {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.spots__cell--LIBRE {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+
+.spots__cell--RESERVEE {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+}
+
+.spots__cell--OCCUPEE {
+  background: var(--terracotta-soft);
+  border-color: var(--terracotta);
+}
+
+.spots__cell--HORS_SERVICE {
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+}
+
+.spots__number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.spots__form {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 480px;
+}
+
+.spots__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.spots__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

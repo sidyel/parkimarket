@@ -77,6 +77,11 @@ import { Button } from '../../shared/ui/button/button';
                     {{ 'dispute.debt' | translate: { amount: (item.debtAmount | fcfa) } }}
                   </p>
                 }
+                @if (staff() && item.commissionCredit > 0) {
+                  <p class="disp__muted" data-dispute-credit>
+                    {{ 'dispute.credit' | translate: { amount: (item.commissionCredit | fcfa) } }}
+                  </p>
+                }
               </div>
             } @else if (!item.response && item.openedBy !== side()) {
               <form class="disp__form" (ngSubmit)="respond()" data-dispute-respond>

@@ -170,11 +170,8 @@ test.describe('Favoris et signalements (F-CLI-16, F-CLI-53, F-ADM-22)', () => {
     await expect(page.locator('[data-favorite-item]')).toContainText(`Kia Rio ${stamp}`);
 
     await page.goBack();
-    // Après un retour en arrière, la page peut ne pas être encore hydratée : on recommence le clic au besoin.
-    await expect(async () => {
-      await page.locator('[data-report-open]').first().click({ timeout: 2_000 });
-      await expect(page.locator('[data-report-send]')).toBeVisible({ timeout: 2_000 });
-    }).toPass({ timeout: 30_000 });
+    await page.locator('[data-report-open]').first().click();
+    await expect(page.locator('[data-report-send]')).toBeVisible();
     await page.locator('[data-report-send]').click();
     await expect(page.locator('[data-report-done]')).toBeVisible();
     await context.close();

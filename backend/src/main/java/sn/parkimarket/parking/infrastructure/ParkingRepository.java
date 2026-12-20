@@ -34,6 +34,15 @@ public interface ParkingRepository extends JpaRepository<Parking, UUID> {
             """)
     Page<Parking> search(@Param("text") String text, @Param("status") ParkingStatus status, Pageable page);
 
+    /** F-CLI-40 : les établissements validés d'une ville (toutes si elle n'est pas précisée). */
+    @Query("""
+            SELECT p FROM Parking p
+            WHERE p.deletedAt IS NULL AND p.status = sn.parkimarket.parking.domain.ParkingStatus.VALIDE
+              AND (:city IS NULL OR p.cityId = :city)
+            ORDER BY p.name
+            """)
+    List<Parking> findOpen(@Param("city") UUID city, Pageable page);
+
     @org.springframework.data.jpa.repository.Query(
             value = "select count(*) from parkings where status = 'VALIDE' and deleted_at is null",
             nativeQuery = true)

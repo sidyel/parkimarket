@@ -31,6 +31,7 @@ describe('Dossier d’un litige (F-ADM-40, F-ADM-41)', () => {
           response: 'Elle existait déjà',
           openedAt: '2026-12-18T10:00:00Z',
           debtAmount: 0,
+          commissionCredit: 0,
           clientFiles: [],
           parkingFiles: [],
         },

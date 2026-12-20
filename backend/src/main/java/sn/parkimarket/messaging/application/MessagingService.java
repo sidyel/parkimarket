@@ -13,6 +13,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sn.parkimarket.admin.application.AuditService;
 import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.auth.application.ContactChannels;
 import sn.parkimarket.common.error.ApiException;
@@ -56,6 +57,7 @@ public class MessagingService {
     private final ContactChannels contacts;
     private final NotificationService notifications;
     private final SettingService settings;
+    private final AuditService audit;
     private final FileStorage storage;
     private final DocumentSanitizer documentSanitizer;
     private final PublicListingService listings;
@@ -146,13 +148,23 @@ public class MessagingService {
 
     // ----- côté administrateur -----
 
-    /** F-ADM-41 : l'administrateur lit la conversation du client avec l'établissement d'une réservation en litige. */
-    @Transactional(readOnly = true)
-    public java.util.Optional<ThreadView> threadForAdmin(UUID reservationId) {
+    /**
+     * F-ADM-41 : l'administrateur lit la conversation du client avec l'établissement d'une réservation en litige, sans
+     * masquage des coordonnées (il doit voir ce qui s'est dit). Chaque lecture est inscrite au journal d'audit.
+     */
+    public java.util.Optional<ThreadView> threadForAdmin(UUID reservationId, String ip) {
         var reservation = reservations.contextOf(reservationId);
-        return conversations
-                .findByParkingIdAndClientId(reservation.parkingId(), reservation.clientId())
-                .map(conversation -> thread(conversation, Side.STAFF));
+        var conversation = conversations.findByParkingIdAndClientId(reservation.parkingId(), reservation.clientId());
+        audit.record(
+                "ADMIN_CONVERSATION_READ",
+                "RESERVATION",
+                reservationId,
+                java.util.Map.of(),
+                java.util.Map.of(
+                        "conversationId",
+                        conversation.map(c -> c.getId().toString()).orElse("aucune")),
+                ip);
+        return conversation.map(found -> thread(found, Side.STAFF, true));
     }
 
     // ----- côté établissement -----
@@ -336,7 +348,11 @@ public class MessagingService {
     }
 
     private ThreadView thread(Conversation conversation, Side viewer) {
-        boolean unlocked = unlocked(conversation);
+        return thread(conversation, viewer, false);
+    }
+
+    private ThreadView thread(Conversation conversation, Side viewer, boolean unmasked) {
+        boolean unlocked = unmasked || unlocked(conversation);
         List<Message> all = messages.findByConversationIdOrderByCreatedAt(conversation.getId());
         Map<UUID, String> listingTitles = listings.titles(all.stream()
                 .map(Message::getListingId)

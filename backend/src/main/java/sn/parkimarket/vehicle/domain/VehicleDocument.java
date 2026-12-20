@@ -43,6 +43,12 @@ public class VehicleDocument extends BaseEntity {
     private String rejectionReason;
     private Instant deletedAt;
 
+    /** F-PRO-13 : chaque alerte n'est envoyée qu'une fois. */
+    private Instant firstAlertAt;
+
+    private Instant secondAlertAt;
+    private Instant expiredAlertAt;
+
     public VehicleDocument(
             UUID vehicleId, VehicleDocumentType type, String publicId, String contentType, LocalDate expiresAt) {
         this.vehicleId = vehicleId;
@@ -58,6 +64,33 @@ public class VehicleDocument extends BaseEntity {
 
     public void reject(String reason) {
         decide(VehicleDocumentStatus.REFUSE, reason);
+    }
+
+    /** Jours avant l'expiration à la date donnée (négatif si expiré) ; vide si le document n'expire pas. */
+    public java.util.OptionalLong daysLeft(LocalDate today) {
+        return expiresAt == null
+                ? java.util.OptionalLong.empty()
+                : java.util.OptionalLong.of(java.time.temporal.ChronoUnit.DAYS.between(today, expiresAt));
+    }
+
+    public void alertedFirst(Instant when) {
+        this.firstAlertAt = when;
+    }
+
+    public void alertedSecond(Instant when) {
+        this.secondAlertAt = when;
+        if (firstAlertAt == null) {
+            this.firstAlertAt = when;
+        }
+    }
+
+    public void alertedExpired(Instant when) {
+        this.expiredAlertAt = when;
+    }
+
+    /** L'assurance couvre-t-elle encore le véhicule ? Une pièce refusée ne compte pas. */
+    public boolean covers(LocalDate today) {
+        return status != VehicleDocumentStatus.REFUSE && (expiresAt == null || !expiresAt.isBefore(today));
     }
 
     public void replace(Instant when) {

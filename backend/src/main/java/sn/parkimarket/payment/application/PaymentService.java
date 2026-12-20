@@ -2,6 +2,7 @@ package sn.parkimarket.payment.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -273,6 +274,25 @@ public class PaymentService {
                 .filter(PaymentService::paidOnline)
                 .mapToLong(payment -> toRefund(payment, percent))
                 .sum();
+    }
+
+    /** Un encaissement direct rendu au client : son paiement et ce qui a été reçu. */
+    public record ReturnedCash(UUID paymentId, long amount) {}
+
+    /**
+     * RG-21 : annulation d'une réservation dont le paiement direct est déjà encaissé. L'établissement rend les espèces ;
+     * le paiement ne compte plus parmi les sommes reçues.
+     */
+    public List<ReturnedCash> returnCollectedCash(TransactionType type, UUID transactionId, Instant when) {
+        List<ReturnedCash> returned = new ArrayList<>();
+        for (Payment payment : payments.findByTransactionTypeAndTransactionId(type, transactionId)) {
+            if (payment.getStatus() == PaymentStatus.ENCAISSE && payment.getReceiptRejectedAt() == null) {
+                payment.cashReturned(when);
+                returned.add(new ReturnedCash(
+                        payment.getId(), payment.getReceivedAmount() == null ? 0 : payment.getReceivedAmount()));
+            }
+        }
+        return returned;
     }
 
     @Transactional(readOnly = true)

@@ -43,7 +43,7 @@ public class SettlementSheetService {
 
     private final SettlementRepository settlements;
     private final SettlementDetails details;
-    private final TransactionLabels labels;
+    private final List<TransactionLabels> labels;
     private final FileStorage storage;
     private final DocumentSanitizer sanitizer;
     private final SettingService settings;
@@ -59,10 +59,13 @@ public class SettlementSheetService {
         UUID source =
                 settlement.getReversesSettlementId() != null ? settlement.getReversesSettlementId() : settlementId;
         List<SettlementDetails.Line> lines = details.lines(source);
-        Map<UUID, String> references = labels.references(lines.stream()
+        List<UUID> transactionIds = lines.stream()
                 .map(SettlementDetails.Line::transactionId)
                 .distinct()
-                .toList());
+                .toList();
+        // Chaque module qui possède des transactions donne les numéros des siennes.
+        Map<UUID, String> references = new java.util.HashMap<>();
+        labels.forEach(provider -> references.putAll(provider.references(transactionIds)));
         return new Sheet(
                 settlement,
                 settlements.existsByReversesSettlementId(settlementId),

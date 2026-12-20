@@ -32,6 +32,11 @@ public record DisputeResponse(
                 description = "Dette de l'établissement, déduite au règlement suivant")
         long debtAmount,
 
+        @Schema(
+                requiredMode = Schema.RequiredMode.REQUIRED,
+                description = "RG-21 : commission rendue à l'établissement, car il garde moins")
+        long commissionCredit,
+
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Pièces du client")
         List<ImageSet> clientFiles,
 
@@ -54,6 +59,7 @@ public record DisputeResponse(
                 d.getDecisionNote(),
                 d.getDecidedAt(),
                 d.getDebtAmount(),
+                d.getCommissionCredit(),
                 view.clientFiles().stream().map(images::privateImage).toList(),
                 view.parkingFiles().stream().map(images::privateImage).toList());
     }

@@ -72,12 +72,12 @@ class DepositIT extends MoneyIT {
                 .andExpect(status().isConflict()); // pas encore rendu le véhicule
 
         checkIn(token(OWNER), reservation).andExpect(status().isOk());
-        action(token(OWNER), base + "/return").andExpect(status().isOk());
-        long beforeReturned = moneyMoved();
-        action(token(OWNER), base + "/deposit-returned")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.depositStatus").value("RENDUE"));
-        assertThat(moneyMoved()).isEqualTo(beforeReturned);
+        // Le retour (check-out) rend la caution reçue, sans retenue quand il n'y a aucun frais. Il libère les fonds de
+        // la location, mais la caution, elle, ne devient ni paiement, ni reversement.
+        giveBack(token(OWNER), reservation).andExpect(status().isOk());
+        assertThat(depositStatus(reservation)).isEqualTo("RENDUE");
+        assertThat(count("SELECT count(*) FROM payments WHERE amount = 100000")).isZero();
+        assertThat(count("SELECT count(*) FROM payouts WHERE amount = 100000")).isZero();
         action(token(OWNER), base + "/deposit-returned").andExpect(status().isConflict());
 
         assertThat(depositStatus(reservation)).isEqualTo("RENDUE");

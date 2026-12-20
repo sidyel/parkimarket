@@ -107,6 +107,16 @@ class ReservationNotices {
         toStaff(reservation, "RESERVATION_CANCELLED", "reservation.cancelled_parking_staff");
     }
 
+    /** RG-21 : annulée après encaissement en espèces, le client doit récupérer son argent auprès de l'établissement. */
+    void cashToReturn(Reservation reservation, long amount) {
+        toClient(
+                reservation,
+                "CASH_TO_RETURN",
+                "reservation.cash_to_return",
+                reservation.getReference(),
+                amount(amount));
+    }
+
     /** F-PRO-33 : une part de la caution est retenue pour des frais. */
     void depositWithheld(Reservation reservation, long returned, long withheld) {
         toClient(

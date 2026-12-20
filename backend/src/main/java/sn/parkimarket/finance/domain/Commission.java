@@ -102,6 +102,47 @@ public class Commission extends BaseEntity {
         return commission;
     }
 
+    /**
+     * RG-21 : ajustement négatif d'une commission déjà retenue, quand un remboursement réduit ce que l'établissement
+     * garde. La somme des lignes retenues d'une transaction reste donc la commission due sur ce qui est gardé.
+     */
+    public static Commission adjustment(
+            UUID parkingId, UUID ownerId, String transactionType, UUID transactionId, int rateBp, long reduction) {
+        Commission commission = new Commission(
+                parkingId,
+                ownerId,
+                transactionType,
+                transactionId,
+                null,
+                0,
+                rateBp,
+                -reduction,
+                CommissionDirection.RETENUE);
+        commission.kind = "AJUSTEMENT";
+        commission.status = CommissionStatus.REGLEE;
+        return commission;
+    }
+
+    /**
+     * RG-21 : crédit de l'établissement quand une commission déjà réglée est annulée. Ligne négative due par le
+     * propriétaire : elle vient en déduction de ce qu'il doit, au règlement suivant.
+     */
+    public static Commission credit(
+            UUID parkingId, UUID ownerId, String transactionType, UUID transactionId, long amount) {
+        Commission commission = new Commission(
+                parkingId,
+                ownerId,
+                transactionType,
+                transactionId,
+                null,
+                0,
+                0,
+                -amount,
+                CommissionDirection.DUE_PAR_PROPRIETAIRE);
+        commission.kind = "AJUSTEMENT";
+        return commission;
+    }
+
     /** Commission retenue par la plateforme à la libération des fonds : déjà encaissée, donc réglée (8.7). */
     public static Commission retained(
             UUID parkingId,

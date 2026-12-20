@@ -62,6 +62,9 @@ public class Listing extends BaseEntity {
     /** F-PRO-22 : suspendue parce que le véhicule est bloqué pour un achat. */
     private boolean suspendedForPurchase;
 
+    /** F-PRO-13 : suspendue parce que l'assurance du véhicule est expirée. */
+    private boolean suspendedForInsurance;
+
     private Instant submittedAt;
     private Instant publishedAt;
     private Instant reviewedAt;
@@ -100,7 +103,7 @@ public class Listing extends BaseEntity {
 
     /** Publication immédiate pour un établissement avec badge, sinon modération (F-PRO-24). */
     public void submit(boolean trusted, Instant now) {
-        boolean resumable = status == ListingStatus.SUSPENDUE && !suspendedByAdmin;
+        boolean resumable = status == ListingStatus.SUSPENDUE && !suspendedByAdmin && !suspendedForInsurance;
         require(status == ListingStatus.BROUILLON || status == ListingStatus.REFUSEE || resumable);
         this.submittedAt = now;
         this.statusReason = null;
@@ -146,6 +149,20 @@ public class Listing extends BaseEntity {
         require(status == ListingStatus.PUBLIEE);
         this.status = ListingStatus.SUSPENDUE;
         this.suspendedForPurchase = true;
+    }
+
+    /** F-PRO-13 : une annonce de location est suspendue tant que l'assurance du véhicule est expirée. */
+    public void suspendForInsurance() {
+        require(status == ListingStatus.PUBLIEE);
+        this.status = ListingStatus.SUSPENDUE;
+        this.suspendedForInsurance = true;
+    }
+
+    /** Une assurance valable est déposée : l'annonce revient en ligne. */
+    public void resumeAfterInsurance() {
+        require(status == ListingStatus.SUSPENDUE && suspendedForInsurance);
+        this.status = ListingStatus.PUBLIEE;
+        this.suspendedForInsurance = false;
     }
 
     /** Le blocage d'achat est terminé sans vente : l'annonce de location revient en ligne. */

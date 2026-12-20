@@ -73,6 +73,17 @@ public class CommissionService {
         }
     }
 
+    /** RG-21 : ramène la commission retenue sur une transaction à {@code target} ; retourne la différence rendue. */
+    public long reduceRetainedTo(
+            UUID parkingId, UUID ownerId, String transactionType, UUID transactionId, int rateBp, long target) {
+        long reduction = commissions.totalRetained(transactionId) - Math.max(0, target);
+        if (reduction <= 0) {
+            return 0;
+        }
+        commissions.save(Commission.adjustment(parkingId, ownerId, transactionType, transactionId, rateBp, reduction));
+        return reduction;
+    }
+
     /** Le client conteste l'encaissement : la commission n'est plus réclamée en attendant le traitement. */
     /** 13.2 : commissions dues à relancer (J+7, réglable). */
     @Transactional(readOnly = true)
@@ -91,6 +102,27 @@ public class CommissionService {
         commissions.findByPaymentIdAndStatus(paymentId, CommissionStatus.A_REGLER).stream()
                 .filter(Commission::isBlocked)
                 .forEach(Commission::unblock);
+    }
+
+    /**
+     * RG-21 : l'encaissement est rendu au client. Une commission encore à régler est annulée ; une commission déjà
+     * réglée devient un crédit de l'établissement au règlement suivant. Retourne le crédit créé.
+     */
+    public long cancelOrCredit(UUID paymentId) {
+        long credit = 0;
+        for (Commission commission : commissions.findByPaymentIdAndStatus(paymentId, CommissionStatus.REGLEE)) {
+            commissions.save(Commission.credit(
+                    commission.getParkingId(),
+                    commission.getOwnerId(),
+                    commission.getTransactionType(),
+                    commission.getTransactionId(),
+                    commission.getAmount()));
+            credit += commission.getAmount();
+        }
+        commissions
+                .findByPaymentIdAndStatus(paymentId, CommissionStatus.A_REGLER)
+                .forEach(Commission::cancel);
+        return credit;
     }
 
     /** 8.4 : encaissement jugé non reçu. Refusé si la commission a déjà été soldée par un règlement. */

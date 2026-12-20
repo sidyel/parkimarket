@@ -1,0 +1,152 @@
+<div class="spots pm-container">
+  <h1 class="heading-1">{{ 'spotSearch.title' | translate }}</h1>
+
+  <form class="spots__filters" (ngSubmit)="search()" data-spot-filters>
+    <label class="spots__field">
+      <span>{{ 'spotSearch.city' | translate }}</span>
+      <select class="pm-input" name="city" data-filter-city [(ngModel)]="city">
+        <option value="">{{ 'spotSearch.allCities' | translate }}</option>
+        @for (item of cities(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="spots__field">
+      <span>{{ 'spotSearch.type' | translate }}</span>
+      <select class="pm-input" name="type" data-filter-type [(ngModel)]="type">
+        <option value="">{{ 'spotSearch.anyType' | translate }}</option>
+        @for (item of types; track item) {
+          <option [value]="item">{{ 'spots.types.' + item | translate }}</option>
+        }
+      </select>
+    </label>
+    <label class="spots__field">
+      <span>{{ 'spotSearch.from' | translate }}</span>
+      <input
+        class="pm-input"
+        type="datetime-local"
+        name="from"
+        data-filter-from
+        [(ngModel)]="from"
+      />
+    </label>
+    <label class="spots__field">
+      <span>{{ 'spotSearch.to' | translate }}</span>
+      <input class="pm-input" type="datetime-local" name="to" data-filter-to [(ngModel)]="to" />
+    </label>
+    <button pmButton variant="secondary" type="submit" data-filter-search>
+      {{ 'spotSearch.search' | translate }}
+    </button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="spots__error" role="alert" data-spot-error>{{ message }}</p>
+  }
+
+  @if (results(); as list) {
+    @if (list.length === 0) {
+      <p class="spots__muted" data-spot-none>{{ 'spotSearch.none' | translate }}</p>
+    } @else {
+      <ul class="spots__list">
+        @for (spot of list; track spot.id) {
+          <li class="spots__card" data-spot-result>
+            <div class="spots__row">
+              <span class="spots__title">{{ spot.parkingName }} · {{ spot.number }}</span>
+              <span class="spots__muted">{{ spot.cityName }} · {{ spot.zoneName }}</span>
+            </div>
+            <span class="spots__muted">
+              {{ 'spots.types.' + spot.type | translate }} ·
+              {{ 'spots.sizes.' + spot.size | translate }}
+            </span>
+            <span class="spots__prices">
+              @if (spot.pricePerHour) {
+                <span>{{
+                  'spotSearch.perHour' | translate: { amount: (spot.pricePerHour | fcfa) }
+                }}</span>
+              }
+              @if (spot.pricePerDay) {
+                <span>{{
+                  'spotSearch.perDay' | translate: { amount: (spot.pricePerDay | fcfa) }
+                }}</span>
+              }
+              @if (spot.pricePerMonth) {
+                <span>{{
+                  'spotSearch.perMonth' | translate: { amount: (spot.pricePerMonth | fcfa) }
+                }}</span>
+              }
+            </span>
+            <button
+              pmButton
+              variant="secondary"
+              type="button"
+              data-spot-choose
+              (click)="choose(spot)"
+            >
+              {{ 'spotSearch.book' | translate }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  @if (chosen(); as spot) {
+    <form class="spots__booking" (ngSubmit)="confirm()" data-spot-booking>
+      <h2 class="heading-2">{{ spot.parkingName }} · {{ spot.number }}</h2>
+      <label class="spots__field">
+        <span>{{ 'spotSearch.unit' | translate }}</span>
+        <select class="pm-input" name="unit" data-booking-unit [(ngModel)]="unit">
+          @for (item of units(spot); track item) {
+            <option [value]="item">{{ 'spotSearch.units.' + item | translate }}</option>
+          }
+        </select>
+      </label>
+      @if (unit !== 'ABONNEMENT' && unit !== 'MOIS') {
+        <label class="spots__field">
+          <span>{{ 'spotSearch.quantity' | translate }}</span>
+          <input
+            class="pm-input"
+            type="number"
+            min="1"
+            name="quantity"
+            data-booking-quantity
+            [(ngModel)]="quantity"
+          />
+        </label>
+      }
+      <label class="spots__field">
+        <span>{{ 'spotSearch.start' | translate }}</span>
+        <input
+          class="pm-input"
+          type="datetime-local"
+          name="start"
+          required
+          data-booking-start
+          [(ngModel)]="start"
+        />
+      </label>
+      <label class="spots__field">
+        <span>{{ 'spotSearch.plate' | translate }}</span>
+        <input
+          class="pm-input"
+          name="plate"
+          required
+          autocomplete="off"
+          data-booking-plate
+          [(ngModel)]="plate"
+        />
+      </label>
+      <label class="spots__field">
+        <span>{{ 'spotSearch.mode' | translate }}</span>
+        <select class="pm-input" name="mode" data-booking-mode [(ngModel)]="mode">
+          @for (item of modes; track item) {
+            <option [value]="item">{{ 'spotSearch.modes.' + item | translate }}</option>
+          }
+        </select>
+      </label>
+      <button pmButton type="submit" [disabled]="busy()" data-booking-confirm>
+        {{ 'spotSearch.confirm' | translate }}
+      </button>
+    </form>
+  }
+</div>

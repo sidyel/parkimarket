@@ -176,6 +176,9 @@ export class OwnerReservations {
         return item.paymentMode === 'EN_LIGNE' ? ['return'] : ['cash', 'return'];
       case 'EN_ATTENTE_PAIEMENT':
         return ['cancel'];
+      case 'EN_LITIGE':
+        // F-CLI-54 : le retour se saisit même pendant un litige ; les fonds restent bloqués.
+        return ['return'];
       case 'TERMINEE':
         return item.cashAwaited ? ['cash'] : [];
       default:

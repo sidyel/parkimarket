@@ -49,6 +49,7 @@ public class VehicleService {
     private final VehicleRepository vehicles;
     private final VehiclePhotoRepository photos;
     private final VehicleDocumentRepository documents;
+    private final DocumentExpiryService expiry;
     private final VehicleViews views;
     private final VehicleListings listings;
     private final ParkingAccess parkings;
@@ -194,8 +195,11 @@ public class VehicleService {
         documents.findByVehicleIdAndDeletedAtIsNullOrderByCreatedAt(id).stream()
                 .filter(document -> document.getType() == type)
                 .forEach(document -> document.replace(clock.instant()));
-        documents.saveAndFlush(
+        VehicleDocument filed = documents.saveAndFlush(
                 new VehicleDocument(id, type, publicId, checked.type().getContentType(), expiresAt));
+        if (type == VehicleDocumentType.ASSURANCE) {
+            expiry.insuranceFiled(id, filed);
+        }
         return views.of(vehicle);
     }
 

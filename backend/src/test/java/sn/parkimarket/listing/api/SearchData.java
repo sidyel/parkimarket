@@ -87,6 +87,11 @@ public final class SearchData {
 
     public static void clear(JdbcClient jdbc) {
         for (String table : new String[] {
+            "cash_blocks",
+            "spot_bookings",
+            "spot_subscriptions",
+            "parking_spots",
+            "parking_zones",
             "commissions",
             "admin_alerts",
             "refunds",

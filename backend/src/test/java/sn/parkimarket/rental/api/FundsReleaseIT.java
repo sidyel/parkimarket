@@ -33,9 +33,8 @@ class FundsReleaseIT extends MoneyIT {
     }
 
     private void giveBack(String reservation) throws Exception {
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/return")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("TERMINEE"));
+        giveBack(token(OWNER), reservation).andExpect(status().isOk());
+        assertThat(statusOf(reservation)).isEqualTo("TERMINEE");
     }
 
     private org.springframework.test.web.servlet.ResultActions balance() throws Exception {
@@ -142,8 +141,7 @@ class FundsReleaseIT extends MoneyIT {
         assertThat(statusOf(reservation)).isEqualTo("EN_COURS");
         // On ne rend pas deux fois, ni avant d'avoir remis.
         giveBack(reservation);
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/return")
-                .andExpect(status().isConflict());
+        giveBack(token(OWNER), reservation).andExpect(status().isConflict());
     }
 
     @Test

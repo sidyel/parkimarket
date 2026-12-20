@@ -37,6 +37,10 @@ export const ownerRoutes: Routes = [
     loadComponent: () => import('./owner-scan').then((m) => m.OwnerScan),
   },
   {
+    path: 'places',
+    loadComponent: () => import('./owner-spots').then((m) => m.OwnerSpots),
+  },
+  {
     path: 'avis',
     loadComponent: () => import('./owner-reviews').then((m) => m.OwnerReviews),
   },

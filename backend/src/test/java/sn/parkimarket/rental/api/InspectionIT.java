@@ -218,8 +218,7 @@ class InspectionIT extends MoneyIT {
         currentReservation = ready();
         checkIn(currentReservation, 6).andExpect(status().isOk());
         // Sans signature, la location suit son cours : rendre le véhicule reste possible.
-        action(token(OWNER), "/api/v1/owner/reservations/" + currentReservation + "/return")
-                .andExpect(status().isOk());
+        giveBack(token(OWNER), currentReservation).andExpect(status().isOk());
 
         jdbc.sql("UPDATE inspections SET sign_until = now() - interval '1 minute'")
                 .update();

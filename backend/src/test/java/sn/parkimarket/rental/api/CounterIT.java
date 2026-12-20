@@ -10,14 +10,18 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 import sn.parkimarket.TestcontainersConfiguration;
+import sn.parkimarket.notification.application.SmsSender;
 
 /**
  * F-PRO-35, F-CLI-43, F-PRO-36 : réservation au guichet (seul le téléphone est obligatoire, compte minimal et SMS
@@ -29,6 +33,9 @@ import sn.parkimarket.TestcontainersConfiguration;
 @SpringBootTest
 @AutoConfigureMockMvc
 class CounterIT extends MoneyIT {
+
+    @MockitoBean
+    private SmsSender sms;
 
     private static final String NEWCOMER = "+221775920055";
 
@@ -66,6 +73,23 @@ class CounterIT extends MoneyIT {
                 .header(HttpHeaders.AUTHORIZATION, token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("code", code))));
+    }
+
+    @Test
+    void fPro35_theSmsCarriesOnlyTheReferenceAndTheActivationLink() throws Exception {
+        counter(token(OWNER), NEWCOMER, null).andExpect(status().isCreated());
+        String reference = jdbc.sql("SELECT reference FROM reservations ORDER BY created_at DESC LIMIT 1")
+                .query(String.class)
+                .single();
+        String vehicle = jdbc.sql("SELECT title FROM listings ORDER BY created_at DESC LIMIT 1")
+                .query(String.class)
+                .single();
+        ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(sms).send(org.mockito.ArgumentMatchers.eq(NEWCOMER), message.capture());
+        String text = message.getValue();
+        assertThat(text).contains(reference).contains("/mot-de-passe-oublie?telephone=");
+        // Ni le véhicule, ni les dates, ni un montant : le client n'a pas encore prouvé son numéro.
+        assertThat(text).doesNotContain(vehicle).doesNotContainPattern("\\d{1,2}/\\d{1,2}|\\d{4}-\\d{2}-\\d{2}|FCFA");
     }
 
     @Test

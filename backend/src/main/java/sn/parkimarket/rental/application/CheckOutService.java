@@ -84,7 +84,10 @@ public class CheckOutService {
                 .lockById(reservationId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
         parkings.require(userId, reservation.getParkingId(), true);
-        if (reservation.getStatus() != ReservationStatus.EN_COURS) {
+        boolean returnedInDispute = reservation.getStatus() == ReservationStatus.EN_LITIGE
+                && reservation.getHandedOverAt() != null
+                && reservation.getReturnedAt() == null;
+        if (reservation.getStatus() != ReservationStatus.EN_COURS && !returnedInDispute) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     OwnerReservationService.INVALID_TRANSITION,

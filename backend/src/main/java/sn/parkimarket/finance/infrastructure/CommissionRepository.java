@@ -21,7 +21,7 @@ public interface CommissionRepository extends JpaRepository<Commission, UUID> {
     @Query("""
             select c from Commission c
             where c.direction = 'DUE_PAR_PROPRIETAIRE' and c.status = 'A_REGLER' and c.blockedAt is null
-              and c.remindedAt is null and c.createdAt <= :cutoff
+              and c.remindedAt is null and c.createdAt <= :cutoff and c.amount > 0
             order by c.createdAt
             """)
     List<Commission> dueForReminder(
@@ -62,6 +62,28 @@ public interface CommissionRepository extends JpaRepository<Commission, UUID> {
             @Param("direction") CommissionDirection direction,
             @Param("status") CommissionStatus status,
             @Param("blocked") boolean blocked);
+
+    /** F-ADM-35 : ce qu'un établissement doit en commissions réclamables (les crédits viennent en déduction). */
+    @Query("""
+            select coalesce(sum(c.amount), 0) from Commission c
+            where c.parkingId = :parking and c.direction = 'DUE_PAR_PROPRIETAIRE'
+              and c.status = 'A_REGLER' and c.blockedAt is null
+            """)
+    long dueForParking(@Param("parking") UUID parkingId);
+
+    /** F-ADM-35 : la plus ancienne commission réclamable d'un établissement. */
+    @Query("""
+            select min(c.createdAt) from Commission c
+            where c.parkingId = :parking and c.direction = 'DUE_PAR_PROPRIETAIRE'
+              and c.status = 'A_REGLER' and c.blockedAt is null and c.amount > 0
+            """)
+    java.time.Instant oldestDueForParking(@Param("parking") UUID parkingId);
+
+    @Query("""
+            select distinct c.parkingId from Commission c
+            where c.direction = 'DUE_PAR_PROPRIETAIRE' and c.status = 'A_REGLER'
+            """)
+    List<UUID> parkingsWithOpenCommissions();
 
     @org.springframework.data.jpa.repository.Query(
             value =

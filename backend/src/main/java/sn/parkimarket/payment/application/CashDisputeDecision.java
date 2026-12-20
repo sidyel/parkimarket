@@ -25,6 +25,7 @@ public class CashDisputeDecision implements AlertDecision {
     private final PaymentRepository payments;
     private final CommissionService commissions;
     private final Clock clock;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
     @Override
     public String type() {
@@ -43,6 +44,7 @@ public class CashDisputeDecision implements AlertDecision {
         if (CANCEL.equals(choice)) {
             commissions.cancel(payment.getId());
             payment.rejectReceipt(clock.instant());
+            events.publishEvent(new CashReceiptCancelled(payment.getTransactionType(), payment.getTransactionId()));
         } else {
             commissions.unblock(payment.getId());
         }

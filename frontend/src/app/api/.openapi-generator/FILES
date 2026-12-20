@@ -47,6 +47,8 @@ api/me-reports.service.ts
 api/me-reservations.service.ts
 api/me-reviews.service.ts
 api/me-sale.service.ts
+api/me-spot-bookings.service.ts
+api/me-spot-qr.service.ts
 api/me-tracking.service.ts
 api/me.service.ts
 api/my-establishments.service.ts
@@ -68,6 +70,9 @@ api/owner-reviews.service.ts
 api/owner-sale.service.ts
 api/owner-settlements.service.ts
 api/owner-sold-elsewhere.service.ts
+api/owner-spot-access.service.ts
+api/owner-spot-bookings.service.ts
+api/owner-spots.service.ts
 api/owner-statements.service.ts
 api/owner-vehicles.service.ts
 api/owner-workspace.service.ts
@@ -81,6 +86,7 @@ api/public-map.service.ts
 api/public-parkings.service.ts
 api/public-reviews.service.ts
 api/public-seo-files.service.ts
+api/public-spots.service.ts
 api/public-tracking.service.ts
 api/purchase-voucher.service.ts
 api/referentials.service.ts
@@ -179,6 +185,7 @@ model/new-model-request.ts
 model/notification-center.ts
 model/notification-item.ts
 model/notification-preferences.ts
+model/occupancy-cell.ts
 model/open-client-conversation.ts
 model/open-conversation.ts
 model/opened-conversation.ts
@@ -186,6 +193,7 @@ model/opening-day.ts
 model/owner-balance.ts
 model/owner-dashboard.ts
 model/owner-movement.ts
+model/owner-spot.ts
 model/page-response-admin-alert.ts
 model/page-response-admin-parking-summary.ts
 model/page-response-admin-user-summary.ts
@@ -209,6 +217,7 @@ model/propose-test-drive-date.ts
 model/public-listing.ts
 model/public-parking.ts
 model/public-reviews.ts
+model/public-spot.ts
 model/public-vehicle.ts
 model/purchase-block-request.ts
 model/purchase-conclude-request.ts
@@ -267,8 +276,18 @@ model/signature-code-request.ts
 model/simulate-payment-request.ts
 model/sold-elsewhere-request.ts
 model/sold-elsewhere-result.ts
+model/spot-booking-request.ts
+model/spot-booking.ts
+model/spot-cash-received.ts
+model/spot-input.ts
+model/spot-scan-request.ts
+model/spot-scan-result.ts
+model/spot-subscription-request.ts
+model/spot-subscription.ts
+model/spot-zone.ts
 model/statement-line.ts
 model/statement.ts
+model/status-input.ts
 model/status-request.ts
 model/suspension-input.ts
 model/terms.ts
@@ -287,6 +306,7 @@ model/vehicle.ts
 model/verify-otp-request.ts
 model/webhook-result.ts
 model/workspace-parking.ts
+model/zone-input.ts
 param.ts
 provide-api.ts
 query.params.ts

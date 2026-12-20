@@ -119,8 +119,7 @@ class MoneyDocumentsIT extends MoneyIT {
         String reservation = reserve("ESPECES", 0);
         verifyIdentity();
         checkIn(token(OWNER), reservation).andExpect(status().isOk());
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/return")
-                .andExpect(status().isOk());
+        giveBack(token(OWNER), reservation).andExpect(status().isOk());
         as(OWNER, "/owner/parkings/" + parking + "/reservations")
                 .andExpect(jsonPath("$[0].status").value("TERMINEE"))
                 .andExpect(jsonPath("$[0].cashAwaited").value(true));
@@ -144,8 +143,7 @@ class MoneyDocumentsIT extends MoneyIT {
         webhook(gateway.succeed(providerRef(pay(token(CLIENT), reservation, "cle-mixte-tard"))));
         verifyIdentity();
         checkIn(token(OWNER), reservation).andExpect(status().isOk());
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/return")
-                .andExpect(status().isOk());
+        giveBack(token(OWNER), reservation).andExpect(status().isOk());
         // Acompte de 15 000 : 30 % en ont été retenus à la libération, soit 4 500.
         assertThat(count("SELECT sum(amount) FROM commissions WHERE direction = 'RETENUE'"))
                 .isEqualTo(4_500);

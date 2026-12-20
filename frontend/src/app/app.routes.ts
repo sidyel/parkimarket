@@ -67,6 +67,15 @@ export const routes: Routes = [
     loadComponent: () => import('./client/messages/client-messages').then((m) => m.ClientMessages),
   },
   {
+    path: 'place-parking',
+    loadComponent: () => import('./public/spots/spot-search').then((m) => m.SpotSearch),
+  },
+  {
+    path: 'mes-places',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/spots/my-spots').then((m) => m.MySpots),
+  },
+  {
     path: 'mes-reservations',
     canActivate: [authGuard],
     loadComponent: () =>

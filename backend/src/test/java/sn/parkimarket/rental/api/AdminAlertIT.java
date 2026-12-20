@@ -186,9 +186,39 @@ class AdminAlertIT extends MoneyIT {
         verifyIdentity();
         String base = "/api/v1/owner/reservations/" + reservation;
         checkIn(token(OWNER), reservation).andExpect(status().isOk());
-        action(token(OWNER), base + "/return").andExpect(status().isOk());
+        giveBack(token(OWNER), reservation).andExpect(status().isOk());
 
         // Commission de 10 % sur l'acompte seul, et non sur acompte + solde déclaré.
+        assertThat(count("SELECT sum(amount) FROM commissions WHERE direction = 'RETENUE'"))
+                .isEqualTo(deposit / 10);
+        assertThat(count("SELECT sum(amount) FROM payouts")).isEqualTo(deposit - deposit / 10);
+    }
+
+    @Test
+    void rg21_inMixedModeABalanceRejectedAfterTheReleaseRecalculatesTheCommissionAndTheReversal() throws Exception {
+        policy(null, true, 20);
+        String reservation = reserve("MIXTE", 0);
+        webhook(gateway.succeed(providerRef(pay(token(CLIENT), reservation, "cle-mixte-apres"))));
+        long deposit = count("SELECT amount FROM payments WHERE purpose = 'ACOMPTE'")
+                - count("SELECT service_fee FROM reservations");
+        contest(reservation, 60_000);
+        verifyIdentity();
+        checkIn(token(OWNER), reservation).andExpect(status().isOk());
+        giveBack(token(OWNER), reservation).andExpect(status().isOk());
+
+        // Libération faite avec le solde déclaré : commission de 10 % sur 75 000, retenue sur l'acompte.
+        long total = deposit + 60_000;
+        assertThat(count("SELECT sum(amount) FROM commissions WHERE direction = 'RETENUE'"))
+                .isEqualTo(Math.min(deposit, total / 10));
+        assertThat(count("SELECT sum(amount) FROM payouts")).isEqualTo(deposit - Math.min(deposit, total / 10));
+
+        // L'administrateur juge ensuite que le solde n'a jamais été versé.
+        UUID contested = jdbc.sql(
+                        "SELECT id FROM admin_alerts WHERE type = 'CASH_PAYMENT_DISPUTED'" + " AND resolved_at IS NULL")
+                .query(UUID.class)
+                .single();
+        handle(ADMIN, contested, "Solde jamais versé", CANCEL).andExpect(status().isOk());
+
         assertThat(count("SELECT sum(amount) FROM commissions WHERE direction = 'RETENUE'"))
                 .isEqualTo(deposit / 10);
         assertThat(count("SELECT sum(amount) FROM payouts")).isEqualTo(deposit - deposit / 10);

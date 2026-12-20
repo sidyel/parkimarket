@@ -19,6 +19,11 @@
         </span>
       </div>
     </section>
+    @if (b.cashBlocked) {
+      <p class="fin__note" role="alert" data-cash-blocked>
+        {{ 'finances.cashBlocked' | translate }}
+      </p>
+    }
     @if (b.blocked) {
       <p class="fin__note">{{ 'finances.blocked' | translate: { amount: b.blocked | fcfa } }}</p>
     }

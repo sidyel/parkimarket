@@ -425,7 +425,9 @@ public class Reservation extends BaseEntity {
         if (depositStatus != DepositStatus.PERCUE) {
             throw new IllegalStateException("Caution non encaissée ou déjà réglée");
         }
-        if (status != ReservationStatus.EN_COURS && status != ReservationStatus.TERMINEE) {
+        if (status != ReservationStatus.EN_COURS
+                && status != ReservationStatus.TERMINEE
+                && status != ReservationStatus.EN_LITIGE) {
             throw new IllegalStateException("Caution : réservation " + status);
         }
         if (withheld < 0 || withheld > depositAmount) {
@@ -448,6 +450,18 @@ public class Reservation extends BaseEntity {
     public void closeDispute() {
         require(ReservationStatus.EN_LITIGE, "en litige");
         this.status = ReservationStatus.TERMINEE;
+    }
+
+    /**
+     * F-CLI-54 : le véhicule est rendu alors qu'un litige est ouvert. Le retour est enregistré, la location reste en
+     * litige : les fonds ne partent qu'à la décision.
+     */
+    public void returnDuringDispute(Instant when) {
+        require(ReservationStatus.EN_LITIGE, "en litige");
+        if (handedOverAt == null || returnedAt != null) {
+            throw new IllegalStateException("Le véhicule n'est pas remis, ou déjà rendu");
+        }
+        this.returnedAt = when;
     }
 
     /** « Véhicule rendu », ou terminée d'office quand le délai de libération des fonds est passé. */

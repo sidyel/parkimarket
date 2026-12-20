@@ -1,0 +1,111 @@
+<div class="mine pm-container">
+  <h1 class="heading-1">{{ 'mySpots.title' | translate }}</h1>
+
+  @if (error(); as message) {
+    <p class="mine__error" role="alert" data-spot-error>{{ message }}</p>
+  }
+
+  @if (subscriptions().length > 0) {
+    <h2 class="heading-2">{{ 'mySpots.subscriptions' | translate }}</h2>
+    <ul class="mine__list">
+      @for (item of subscriptions(); track item.id) {
+        <li class="mine__item" data-spot-subscription>
+          <div class="mine__row">
+            <span class="mine__title">{{
+              'mySpots.plate' | translate: { plate: item.plateNumber }
+            }}</span>
+            <pm-badge [variant]="item.status === 'ACTIVE' ? 'verified' : 'neutral'">
+              {{
+                (item.status === 'ACTIVE' ? 'mySpots.status.ACTIVE' : 'mySpots.status.TERMINEE_SUB')
+                  | translate
+              }}
+            </pm-badge>
+          </div>
+          <span class="mine__meta">{{ 'mySpots.renewalHint' | translate }}</span>
+          @if (item.status === 'ACTIVE') {
+            <button
+              pmButton
+              variant="ghost"
+              type="button"
+              data-subscription-stop
+              (click)="stop(item)"
+            >
+              {{ 'mySpots.stop' | translate }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <h2 class="heading-2">{{ 'mySpots.bookings' | translate }}</h2>
+  @if (bookings(); as list) {
+    @if (list.length === 0) {
+      <p class="mine__meta" data-spots-empty>{{ 'mySpots.empty' | translate }}</p>
+    } @else {
+      <ul class="mine__list">
+        @for (item of list; track item.id) {
+          <li class="mine__item" data-spot-booking>
+            <div class="mine__row">
+              <span class="mine__title">
+                {{ item.parkingName }} ·
+                {{ 'mySpots.spot' | translate: { number: item.spotNumber } }}
+              </span>
+              <pm-badge [variant]="tone(item.status)">{{
+                'mySpots.status.' + item.status | translate
+              }}</pm-badge>
+            </div>
+            <span class="mine__meta">
+              {{
+                'mySpots.period'
+                  | translate
+                    : {
+                        from: (item.startAt | date: 'd MMM HH:mm'),
+                        to: (item.endAt | date: 'd MMM HH:mm'),
+                      }
+              }}
+            </span>
+            <span class="mine__meta"
+              >{{ 'mySpots.plate' | translate: { plate: item.plateNumber } }} ·
+              {{ item.totalAmount | fcfa }}</span
+            >
+            @if (item.fundsState) {
+              <span class="mine__meta" data-funds>{{
+                'mySpots.funds.' + item.fundsState | translate
+              }}</span>
+            }
+            @if (item.overstayHours > 0) {
+              <span class="mine__meta" data-overstay>
+                {{
+                  'mySpots.overstay'
+                    | translate: { hours: item.overstayHours, amount: (item.overstayAmount | fcfa) }
+                }}
+              </span>
+            }
+            @if (item.status === 'CONFIRMEE' || item.status === 'EN_COURS') {
+              <pm-reservation-qr [reservationId]="item.id" kind="spot-bookings" />
+            }
+            <div class="mine__row">
+              @if (payable(item)) {
+                <button pmButton type="button" data-spot-pay (click)="pay(item)">
+                  {{ 'mySpots.pay' | translate: { amount: (item.onlineAmount | fcfa) } }}
+                </button>
+              }
+              @if (cancellable(item)) {
+                <button
+                  pmButton
+                  variant="ghost"
+                  type="button"
+                  data-spot-cancel
+                  (click)="cancel(item)"
+                >
+                  {{ 'mySpots.cancel' | translate }}
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

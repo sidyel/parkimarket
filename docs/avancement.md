@@ -9,7 +9,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (17/12/2026). Reports validés : agrégateur de paiement réel (avant la mise en production), notification « Blocage des espèces » et RG-15 à 17 (lot 5), avis récents de F-PRO-60 (lot 4). Voir `docs/bilan-lot3.md` |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | Terminé et validé (18/12/2026), après vos tests à la main. Reports : test de la carte avec une vraie clé Geoapify (vous, avant la mise en production), lecture des conversations par l'admin F-ADM-41 et écran complet des litiges de location (lot 5). Voir `docs/bilan-lot4.md` |
-| 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | En cours : 5.1 à 5.5 faites (état des lieux, caution, retour et frais, litiges, guichet et QR code), 5.6 à 5.12 à faire, détail dans `docs/bilan-lot5.md` |
+| 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | Terminé, en attente de votre validation : 5.1 à 5.12 faites (état des lieux, caution, retour et frais, litiges, guichet et QR code, reports du lot 3, alertes de documents, blocage des espèces, places, réservations et abonnements, QR code et dépassement), clôture avec tableau de vérification, détail dans `docs/bilan-lot5.md` |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
 | 7 | Appels d'offres | À faire |
 | 8 | Vente internationale | À faire |
@@ -115,3 +115,10 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 19/12/2026 · 5.3 : retour avec état des lieux, frais de retard, kilométrage, carburant et dégâts, règlement par la caution, en espèces ou en ligne (RG-15 à RG-17, F-PRO-33)
 - 19/12/2026 · 5.4 : litiges de location, reversements bloqués, décision de l'administrateur, dette au règlement suivant, dossier et conversation (F-CLI-54, F-ADM-40, F-ADM-41)
 - 19/12/2026 · 5.5 : réservation au guichet avec compte minimal et SMS d'activation, QR code à jeton opaque et scan par le personnel (F-PRO-35, F-CLI-43, F-PRO-36)
+- 20/12/2026 · Corrections de 5.2 à 5.5 (RG-21 recalculée après litige, retour pendant un litige, `/return` fermé, lecture admin journalisée, favori stabilisé) et 5.6 annulation après encaissement direct, mode mixte recalculé (RG-21, RG-22)
+- 20/12/2026 · 5.7 alertes d'expiration des documents et suspension de l'annonce sans assurance (F-PRO-13)
+- 20/12/2026 · 5.8 blocage des espèces au-delà du plafond de dette ou d'ancienneté (F-ADM-35)
+- 20/12/2026 · 5.9 places : zones, places, tarifs et plan d'occupation (F-PRO-50 à 52)
+- 20/12/2026 · 5.10 réservation de place, paiement comme une location, abonnement mensuel avec rappel (F-CLI-40 à 42, 8.7)
+- 20/12/2026 · 5.11 QR code des places, entrées et sorties, dépassement facturé à l'heure entamée (F-CLI-43, F-PRO-36, F-PRO-53)
+- 20/12/2026 · 5.12 clôture du lot : parcours Playwright des places et tableau de vérification (`docs/bilan-lot5.md`)

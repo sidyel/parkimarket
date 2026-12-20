@@ -61,6 +61,7 @@ public class SettlementService {
     private final UserService users;
     private final ContactChannels contacts;
     private final MessageSource messages;
+    private final CashBlockService cashBlocks;
 
     @Transactional(readOnly = true)
     public Preview preview(UUID ownerId) {
@@ -149,6 +150,8 @@ public class SettlementService {
                         "commissions", preview.commissions()),
                 ip);
         notify(ownerId, "SETTLEMENT_RECORDED", "settlement.recorded", settlement);
+        // F-ADM-35 : une dette réglée rétablit le paiement direct.
+        cashBlocks.refresh();
         return settlement;
     }
 
@@ -187,6 +190,7 @@ public class SettlementService {
                 Map.of("amount", inverse.getAmount(), "reason", reason),
                 ip);
         notify(original.getOwnerId(), "SETTLEMENT_REVERSED", "settlement.reversed", inverse);
+        cashBlocks.refresh();
         return inverse;
     }
 

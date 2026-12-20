@@ -154,6 +154,17 @@ public class Payment extends BaseEntity {
         this.status = PaymentStatus.ANNULE;
     }
 
+    /**
+     * RG-21 : l'établissement annule la réservation et rend les espèces au client ; ce montant ne compte plus parmi
+     * les sommes reçues.
+     */
+    public void cashReturned(Instant when) {
+        if (status != PaymentStatus.ENCAISSE || receiptRejectedAt != null) {
+            throw new IllegalStateException("Aucune somme encaissée à rendre");
+        }
+        this.receiptRejectedAt = when;
+    }
+
     /** 8.4, étape 5 : le client confirme ou conteste ; sans réponse, la confirmation est automatique. */
     public void clientAnswered(boolean paid, boolean automatic, Instant when) {
         if (status != PaymentStatus.ENCAISSE || clientConfirmed != null) {

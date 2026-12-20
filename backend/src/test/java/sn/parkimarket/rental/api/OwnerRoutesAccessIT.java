@@ -189,6 +189,31 @@ class OwnerRoutesAccessIT extends MoneyIT {
                     ops(
                             "{\"listingId\":\"{listing}\",\"start\":\"2030-01-01T10:00:00\",\"end\":\"2030-01-02T10:00:00\",\"phone\":\"+221775920077\"}")),
             Map.entry("POST /parkings/{parkingId}/qr/scan", ops("{\"code\":\"PKM-inconnu\"}")),
+            // Places de parking (F-PRO-50 à 53)
+            Map.entry("GET /parkings/{pid}/zones", ops(null)),
+            Map.entry("POST /parkings/{pid}/zones", ops("{\"name\":\"Zone B\"}")),
+            Map.entry("PUT /zones/{zid}", ops("{\"name\":\"Zone C\"}")),
+            Map.entry("DELETE /zones/{zid}", ops(null)),
+            Map.entry("GET /parkings/{pid}/spots", ops(null)),
+            Map.entry(
+                    "POST /parkings/{pid}/spots",
+                    ops("{\"number\":\"Z1\",\"type\":\"COUVERTE\",\"size\":\"VOITURE\",\"pricePerHour\":500}")),
+            Map.entry(
+                    "POST /zones/{zid}/spots",
+                    ops("{\"number\":\"Z1\",\"type\":\"COUVERTE\",\"size\":\"VOITURE\",\"pricePerHour\":500}")),
+            Map.entry(
+                    "PUT /spots/{sid}",
+                    ops("{\"number\":\"Z1\",\"type\":\"COUVERTE\",\"size\":\"VOITURE\",\"pricePerHour\":500}")),
+            Map.entry("PUT /spots/{sid}/status", ops("{\"status\":\"HORS_SERVICE\"}")),
+            Map.entry("DELETE /spots/{sid}", ops(null)),
+            Map.entry("GET /parkings/{pid}/occupancy", ops(null)),
+            Map.entry("GET /parkings/{pid}/spot-bookings", ops(null)),
+            Map.entry("POST /spot-bookings/{id}/cash-received", ops("{\"amount\":1000}")),
+            Map.entry("POST /spot-bookings/{id}/cancel", ops(null)),
+            Map.entry("POST /parkings/{pid}/spot-bookings/scan", ops("{\"code\":\"PKP-inconnu\"}")),
+            Map.entry("GET /parkings/{pid}/spot-bookings/by-plate", ops(null)),
+            Map.entry("POST /spot-bookings/{id}/entry", ops(null)),
+            Map.entry("POST /spot-bookings/{id}/exit", ops(null)),
             Map.entry("GET /reservations/{id}/receipt", ops(null)),
             Map.entry("GET /parkings/{parkingId}/statement", own(null)),
             Map.entry("GET /parkings/{parkingId}/statement.pdf", own(null)),
@@ -306,6 +331,10 @@ class OwnerRoutesAccessIT extends MoneyIT {
                     "GET /parkings/{parkingId}/purchases",
                     "GET /parkings/{parkingId}/reviews",
                     "GET /parkings/{parkingId}/purchase-hold",
+                    "GET /parkings/{pid}/zones",
+                    "GET /parkings/{pid}/spots",
+                    "GET /parkings/{pid}/occupancy",
+                    "GET /parkings/{pid}/spot-bookings",
                     "GET /reservations/{reservationId}/client",
                     "GET /workspace")) {
                 assertThat(call(session, key, ROUTES.get(key)))
@@ -343,6 +372,8 @@ class OwnerRoutesAccessIT extends MoneyIT {
                         .replace("/reservations/{id}", "/reservations/" + reservation)
                         .replace("/listings/{id}", "/listings/" + listing)
                         .replace("{id}", UUID.randomUUID().toString())
+                        .replace("{zid}", UUID.randomUUID().toString())
+                        .replace("{sid}", UUID.randomUUID().toString())
                         .replace("{photoId}", UUID.randomUUID().toString())
                         .replace("{messageId}", UUID.randomUUID().toString())
                         .replace("{documentId}", UUID.randomUUID().toString());

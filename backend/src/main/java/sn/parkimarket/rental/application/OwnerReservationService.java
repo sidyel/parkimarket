@@ -171,6 +171,15 @@ public class OwnerReservationService {
                 "La remise du véhicule passe par l'état des lieux de départ.");
     }
 
+    /** F-PRO-33 : le retour passe obligatoirement par {@code check-out} ; l'ancien geste sans constat est refusé. */
+    public void refuseReturnWithoutInspection(UUID ownerId, UUID reservationId) {
+        owned(ownerId, reservationId);
+        throw new ApiException(
+                HttpStatus.CONFLICT,
+                "INSPECTION_REQUIRED",
+                "Le retour du véhicule passe par l'état des lieux de retour.");
+    }
+
     public static final String NO_DEPOSIT = "DEPOSIT_NOT_APPLICABLE";
 
     /** F-PRO-32 : « Caution reçue ». Le montant est celui de la réservation ; il n'entre jamais dans la commission. */

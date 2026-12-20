@@ -22,6 +22,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.ResultActions;
 import sn.parkimarket.TestcontainersConfiguration;
 import sn.parkimarket.common.image.TestImages;
+import sn.parkimarket.finance.domain.CommissionCalculator;
 
 /**
  * F-CLI-54, F-ADM-40, F-ADM-41 : litige sur une location. Ouverture pendant la location ou dans le délai après le
@@ -37,7 +38,8 @@ class DisputeIT extends MoneyIT {
     /** Les décisions écrivent au journal d'audit ; d'autres classes comptent ces lignes. */
     @AfterEach
     void cleanAudit() {
-        jdbc.sql("DELETE FROM audit_logs WHERE action = 'ADMIN_ALERT_HANDLED'").update();
+        jdbc.sql("DELETE FROM audit_logs WHERE action IN ('ADMIN_ALERT_HANDLED', 'ADMIN_CONVERSATION_READ')")
+                .update();
     }
 
     private String running() throws Exception {
@@ -50,8 +52,7 @@ class DisputeIT extends MoneyIT {
     /** Louée, rendue (fonds libérés : un reversement à régler) puis contestée. */
     private String returned() throws Exception {
         String reservation = running();
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/return")
-                .andExpect(status().isOk());
+        giveBack(token(OWNER), reservation).andExpect(status().isOk());
         return reservation;
     }
 
@@ -157,10 +158,141 @@ class DisputeIT extends MoneyIT {
         open(OWNER, reservation, "Client injoignable", "Le véhicule n'est pas rendu")
                 .andExpect(status().isOk());
         assertThat(statusOf(reservation)).isEqualTo("EN_LITIGE");
-        // « Véhicule rendu » est refusé tant que le litige n'est pas tranché.
-        action(token(OWNER), "/api/v1/owner/reservations/" + reservation + "/return")
-                .andExpect(status().is4xxClientError());
         assertThat(payoutStates()).isEmpty();
+    }
+
+    @Test
+    void fCli54_theReturnIsRecordedDuringADisputeAndTheFundsStayBlockedUntilTheDecision() throws Exception {
+        String reservation = running();
+        open(OWNER, reservation, "Client injoignable", "Le véhicule n'est pas rendu")
+                .andExpect(status().isOk());
+        // « Véhicule rendu » reste possible : le constat de retour est enregistré, la location reste en litige.
+        giveBack(token(OWNER), reservation).andExpect(status().isOk());
+        assertThat(statusOf(reservation)).isEqualTo("EN_LITIGE");
+        assertThat(jdbc.sql("SELECT count(*) FROM inspections WHERE type = 'RETOUR' AND reservation_id ="
+                                + " CAST(:id AS uuid)")
+                        .param("id", reservation)
+                        .query(Long.class)
+                        .single())
+                .isEqualTo(1);
+        assertThat(jdbc.sql("SELECT returned_at IS NOT NULL FROM reservations WHERE id = CAST(:id AS uuid)")
+                        .param("id", reservation)
+                        .query(Boolean.class)
+                        .single())
+                .isTrue();
+        assertThat(payoutStates()).isEmpty();
+        // Un seul retour.
+        giveBack(token(OWNER), reservation).andExpect(status().isConflict());
+
+        handle(reservation, "REJET", null, "Le constat de retour est conforme").andExpect(status().isOk());
+        assertThat(statusOf(reservation)).isEqualTo("TERMINEE");
+        assertThat(payoutStates()).startsWith("A_REVERSER");
+    }
+
+    @Test
+    void fAdm41_theAdminReadsTheConversationWithoutMaskingAndEveryReadIsLogged() throws Exception {
+        String reservation = running();
+        String conversation = json.readTree(mvc.perform(post("/api/v1/me/conversations")
+                                .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"listingId\":\"" + listing + "\"}"))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString())
+                .get("id")
+                .asString();
+        String text = "Appelez-moi au +221 77 123 45 67 ou client@example.com";
+        mvc.perform(multipart("/api/v1/me/conversations/" + conversation + "/messages")
+                        .param("body", text)
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT)))
+                .andExpect(status().isOk());
+        open(CLIENT, reservation, "Dégâts", "Rayure").andExpect(status().isOk());
+        // Sans engagement, les parties verraient les coordonnées masquées : on simule ce cas.
+        jdbc.sql("UPDATE reservations SET status = 'ANNULEE_CLIENT'").update();
+        String seenByClient = mvc.perform(get("/api/v1/me/conversations/" + conversation)
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT)))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(seenByClient).doesNotContain("77 123 45 67").doesNotContain("client@example.com");
+
+        for (int reads = 1; reads <= 2; reads++) {
+            mvc.perform(get("/api/v1/admin/reservations/" + reservation + "/conversation")
+                            .header(HttpHeaders.AUTHORIZATION, token(ADMIN)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.messages[0].body").value(text));
+            assertThat(count("SELECT count(*) FROM audit_logs WHERE action = 'ADMIN_CONVERSATION_READ'"))
+                    .isEqualTo(reads);
+        }
+        // Un autre rôle ne lit pas, et rien n'est journalisé.
+        mvc.perform(get("/api/v1/admin/reservations/" + reservation + "/conversation")
+                        .header(HttpHeaders.AUTHORIZATION, token(OWNER)))
+                .andExpect(status().isForbidden());
+        assertThat(count("SELECT count(*) FROM audit_logs WHERE action = 'ADMIN_CONVERSATION_READ'"))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void rg21_afterARefundTheCommissionAlreadyRetainedFollowsWhatTheParkingKeepsAndTheDifferenceIsItsCredit()
+            throws Exception {
+        String reservation = returned();
+        long paid = paidAmount(reservation);
+        int rate = jdbc.sql("SELECT commission_rate_bp FROM reservations WHERE id = CAST(:id AS uuid)")
+                .param("id", reservation)
+                .query(Integer.class)
+                .single();
+        long before = CommissionCalculator.commission(paid, rate, null);
+        long after = CommissionCalculator.commission(paid - 10_000, rate, null);
+        assertThat(retained()).isEqualTo(before);
+        // Le reversement est déjà réglé : la différence de commission est un crédit, déduit de la dette du litige.
+        jdbc.sql("UPDATE payouts SET status = 'REVERSE'").update();
+        open(CLIENT, reservation, "Rayure", "Rayure").andExpect(status().isOk());
+        handle(reservation, "REMBOURSEMENT_PARTIEL", 10_000L, "Réparation de la portière")
+                .andExpect(status().isOk());
+
+        assertThat(retained()).isEqualTo(after);
+        assertThat(before - after).isPositive();
+        mvc.perform(get("/api/v1/me/reservations/" + reservation + "/disputes")
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT)))
+                .andExpect(jsonPath("$[0].commissionCredit").value(before - after))
+                .andExpect(jsonPath("$[0].debtAmount").value(10_000 - (before - after)));
+        assertThat(count("SELECT coalesce(sum(amount), 0) FROM commissions WHERE kind = 'DETTE'"))
+                .isEqualTo(10_000 - (before - after));
+    }
+
+    @Test
+    void rg21_withTheFundsStillBlockedTheCommissionIsRecalculatedAndNoDebtIsCreated() throws Exception {
+        String reservation = returned();
+        long paid = paidAmount(reservation);
+        int rate = jdbc.sql("SELECT commission_rate_bp FROM reservations WHERE id = CAST(:id AS uuid)")
+                .param("id", reservation)
+                .query(Integer.class)
+                .single();
+        long kept = paid - 10_000;
+        long commission = CommissionCalculator.commission(kept, rate, null);
+        open(CLIENT, reservation, "Rayure", "Rayure").andExpect(status().isOk());
+        handle(reservation, "REMBOURSEMENT_PARTIEL", 10_000L, "Réparation de la portière")
+                .andExpect(status().isOk());
+        assertThat(retained()).isEqualTo(commission);
+        // L'établissement reçoit exactement ce qu'il garde moins la commission recalculée.
+        assertThat(count("SELECT coalesce(sum(amount), 0) FROM payouts WHERE status = 'A_REVERSER'"))
+                .isEqualTo(kept - commission);
+        assertThat(count("SELECT count(*) FROM commissions WHERE kind = 'DETTE'"))
+                .isZero();
+    }
+
+    @Test
+    void rg21_aFullRefundCancelsTheRetainedCommissionToo() throws Exception {
+        String reservation = returned();
+        open(CLIENT, reservation, "Non conforme", "Autre véhicule").andExpect(status().isOk());
+        handle(reservation, "REMBOURSEMENT_TOTAL", null, "Non-conformité constatée")
+                .andExpect(status().isOk());
+        assertThat(retained()).isZero();
+    }
+
+    private long retained() {
+        return count("SELECT coalesce(sum(amount), 0) FROM commissions WHERE direction = 'RETENUE'");
     }
 
     @Test
@@ -196,8 +328,9 @@ class DisputeIT extends MoneyIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.disputes[0].description").value("La rayure existait à la remise"))
                 .andExpect(jsonPath("$.disputes[0].response").exists())
-                .andExpect(jsonPath("$.inspections.length()").value(1))
-                .andExpect(jsonPath("$.inspections[0].type").value("DEPART"));
+                .andExpect(jsonPath("$.inspections.length()").value(2))
+                .andExpect(jsonPath("$.inspections[0].type").value("DEPART"))
+                .andExpect(jsonPath("$.inspections[1].type").value("RETOUR"));
         // F-ADM-41 : la conversation (vide tant qu'il n'y a pas de message).
         mvc.perform(get("/api/v1/admin/reservations/" + reservation + "/conversation")
                         .header(HttpHeaders.AUTHORIZATION, token(ADMIN)))
@@ -214,6 +347,24 @@ class DisputeIT extends MoneyIT {
         handle(reservation, null, null, "Photos vues").andExpect(status().isBadRequest());
         handle(reservation, "REMBOURSEMENT_PARTIEL", null, "Photos vues").andExpect(status().isBadRequest());
         assertThat(statusOf(reservation)).isEqualTo("EN_LITIGE");
+    }
+
+    @Test
+    void s13_2_bothPartiesAreToldWhenADisputeIsOpenedAndWhenItIsDecided() throws Exception {
+        String reservation = returned();
+        open(CLIENT, reservation, "Rayure", "Rayure").andExpect(status().isOk());
+        // Le client a ouvert : l'établissement est prévenu (une seule fois par personne), pas le client lui-même.
+        assertThat(count("SELECT count(*) FROM notifications WHERE type = 'RENTAL_DISPUTE_OPENED'"))
+                .isPositive();
+        long toClient = count("SELECT count(*) FROM notifications WHERE type = 'RENTAL_DISPUTE_DECIDED'");
+        assertThat(toClient).isZero();
+
+        handle(reservation, "REJET", null, "Les photos de départ montrent déjà la rayure")
+                .andExpect(status().isOk());
+        assertThat(count("SELECT count(*) FROM notifications WHERE type = 'RENTAL_DISPUTE_DECIDED'"))
+                .isGreaterThanOrEqualTo(2);
+        assertThat(count("SELECT count(DISTINCT user_id) FROM notifications WHERE type = 'RENTAL_DISPUTE_DECIDED'"))
+                .isGreaterThanOrEqualTo(2);
     }
 
     @Test

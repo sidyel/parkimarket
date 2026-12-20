@@ -53,6 +53,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class ReservationQr implements OnDestroy {
   readonly reservationId = input.required<string>();
+  /** `reservations` pour une location, `spot-bookings` pour une place de parking. */
+  readonly kind = input<'reservations' | 'spot-bookings'>('reservations');
 
   private readonly http = inject(HttpClient);
   private readonly sanitizer = inject(DomSanitizer);
@@ -63,7 +65,7 @@ export class ReservationQr implements OnDestroy {
     effect(() => {
       const id = this.reservationId();
       untracked(() =>
-        this.http.get(`/api/v1/me/reservations/${id}/qr`, { responseType: 'blob' }).subscribe({
+        this.http.get(`/api/v1/me/${this.kind()}/${id}/qr`, { responseType: 'blob' }).subscribe({
           next: (blob) => {
             this.release();
             this.url = URL.createObjectURL(blob);

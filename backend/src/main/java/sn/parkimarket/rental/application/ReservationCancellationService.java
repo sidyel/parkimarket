@@ -40,6 +40,7 @@ public class ReservationCancellationService {
     private final CancellationScales scales;
     private final ParkingAccess parkings;
     private final PaymentService payments;
+    private final sn.parkimarket.finance.application.CommissionService commissions;
     private final AdminAlertService alerts;
     private final SettingService settings;
     private final ReservationNotices notices;
@@ -84,6 +85,7 @@ public class ReservationCancellationService {
         long refunded = payments.cancelTransaction(
                 TransactionType.LOCATION, reservation.getId(), 100, RefundReason.CANCELLED_BY_PARKING);
         notices.cancelledByParking(reservation, refunded);
+        returnCash(reservation);
         reservations.flush();
         long recent = reservations.countCancelledByParking(
                 reservation.getParkingId(),
@@ -97,6 +99,29 @@ public class ReservationCancellationService {
                     recent + " annulations par l'établissement sur la période : à examiner (RG-20)");
         }
         return ready(reservation);
+    }
+
+    /**
+     * RG-21 : un paiement direct déjà encaissé est rendu au client par l'établissement. La commission suit ce que
+     * l'établissement garde : annulée si elle est à régler, crédit au règlement suivant si elle est déjà réglée. Un
+     * administrateur en est averti, car la plateforme ne voit pas les espèces rendues.
+     */
+    private void returnCash(Reservation reservation) {
+        var returned = payments.returnCollectedCash(TransactionType.LOCATION, reservation.getId(), clock.instant());
+        returned.forEach(cash -> commissions.cancelOrCredit(cash.paymentId()));
+        long total = returned.stream()
+                .mapToLong(sn.parkimarket.payment.application.PaymentService.ReturnedCash::amount)
+                .sum();
+        if (total > 0) {
+            notices.cashToReturn(reservation, total);
+            alerts.open(
+                    "CASH_CANCELLED",
+                    "RESERVATION",
+                    reservation.getId(),
+                    reservation.getParkingId(),
+                    "Réservation " + reservation.getReference() + " annulée après encaissement : " + total
+                            + " FCFA à rendre au client en espèces");
+        }
     }
 
     private int clientPercent(Reservation reservation) {

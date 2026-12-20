@@ -76,6 +76,20 @@ public class ParkingAccess {
         parkings.findById(parkingId).orElseThrow().changePurchaseHoldHours(hours);
     }
 
+    /** F-CLI-40 : les établissements validés d'une ville, ou de toutes les villes si {@code cityId} est vide. */
+    public List<Info> openIn(UUID cityId) {
+        return parkings.findOpen(cityId, org.springframework.data.domain.PageRequest.of(0, 200)).stream()
+                .map(parking -> info(parking.getId()))
+                .toList();
+    }
+
+    /** Les établissements d'un propriétaire. */
+    public List<UUID> idsOwnedBy(UUID ownerId) {
+        return parkings.findByOwnerIdAndDeletedAtIsNullOrderByCreatedAtDesc(ownerId).stream()
+                .map(sn.parkimarket.parking.domain.Parking::getId)
+                .toList();
+    }
+
     /** Propriétaire de l'établissement, pour le prévenir. */
     public UUID ownerOf(UUID parkingId) {
         return parkings.findById(parkingId).orElseThrow().getOwnerId();

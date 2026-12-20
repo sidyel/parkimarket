@@ -30,6 +30,7 @@ public class OwnerBalanceController {
 
     private final BalanceService balances;
     private final PayoutService payouts;
+    private final sn.parkimarket.finance.application.CashBlockService cashBlocks;
 
     @Schema(name = "OwnerBalance")
     public record BalanceResponse(
@@ -54,7 +55,12 @@ public class OwnerBalanceController {
             long net,
 
             @Schema(description = "Ancienneté de la plus ancienne commission due")
-            Instant oldestDebt) {}
+            Instant oldestDebt,
+
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "F-ADM-35 : le paiement direct est coupé pour un de vos établissements")
+            boolean cashBlocked) {}
 
     @Schema(name = "PayoutAccount")
     public record AccountResponse(String method, String account, String holderName) {}
@@ -72,7 +78,12 @@ public class OwnerBalanceController {
     public BalanceResponse balance() {
         var balance = balances.of(CurrentUser.id().orElseThrow());
         return new BalanceResponse(
-                balance.platformOwes(), balance.ownerOwes(), balance.blocked(), balance.net(), balance.oldestDebt());
+                balance.platformOwes(),
+                balance.ownerOwes(),
+                balance.blocked(),
+                balance.net(),
+                balance.oldestDebt(),
+                cashBlocks.hasBlockedParking(CurrentUser.id().orElseThrow()));
     }
 
     @GetMapping(value = "/payout-account", produces = MediaType.APPLICATION_JSON_VALUE)

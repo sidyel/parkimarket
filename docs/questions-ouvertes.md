@@ -239,3 +239,16 @@ valeur par défaut qu'il a appliquée en attendant.
 ## Lot 5 – réservation au guichet et QR code (5.5)
 - Lien d'activation du compte créé au guichet : défaut appliqué, il ouvre « Mot de passe oublié » avec le téléphone prérempli (le client reçoit un code SMS à ce moment-là, jamais au guichet). Un lien à usage unique dédié reste possible. À confirmer.
 - SMS envoyé au numéro saisi au guichet même s'il n'est pas prouvé : défaut appliqué (client présent). À confirmer.
+
+## Lot 5 – corrections du 20/12/2026 et étapes 5.6 à 5.8
+- Commission recalculée après un remboursement de litige (RG-21) : validé le 20/12/2026 ; mise en œuvre par une ligne d'ajustement négative, le crédit étant imputé à la dette du règlement suivant. Remplace le défaut du 19/12/2026 (« commission non recalculée »).
+- Annulation par l'établissement après encaissement en direct (5.6) : l'espèce rendue au client n'est pas visible de la plateforme ; une alerte `CASH_CANCELLED` l'enregistre. À confirmer.
+- Assurance expirée (5.7) : seule l'annonce de location est suspendue ; un véhicule sans pièce d'assurance n'est pas suspendu. À confirmer.
+- Blocage des espèces (5.8) : le calcul porte sur les commissions « à régler » non contestées d'un établissement ; une commission contestée (bloquée) ne compte pas. À confirmer.
+
+## Lot 5 – places de parking (5.9 à 5.11)
+- Annulation d'une réservation de place : remboursée à 100 % jusqu'au début (le cahier des charges ne fixe pas de barème pour les places). À confirmer.
+- Statuts d'une réservation de place : repris par analogie avec la location (EN_ATTENTE_PAIEMENT, CONFIRMEE, EN_COURS, TERMINEE, ANNULEE_CLIENT, ANNULEE_PARKING, EXPIREE), absents de 9.6. À confirmer.
+- Aucun frais de service sur une place : seule la commission « place » s'applique. À confirmer.
+- Renouvellement d'un abonnement : crée une réservation EN_ATTENTE_PAIEMENT qui expire au début du mois suivant ; l'abonnement se termine si la place est prise, hors service ou sans tarif mensuel. À confirmer.
+- Dépassement d'une place sans tarif horaire : prix du jour réparti sur 24 h, sinon prix du mois réparti sur 720 h, arrondis au-dessus. À confirmer.

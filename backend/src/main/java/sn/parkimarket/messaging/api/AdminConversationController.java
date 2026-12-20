@@ -2,6 +2,7 @@ package sn.parkimarket.messaging.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -26,7 +27,10 @@ public class AdminConversationController {
     @Operation(
             operationId = "getReservationConversation",
             summary = "La conversation du client avec l'établissement (vide si aucun message)")
-    public MessagingResponses.Thread get(@PathVariable UUID id) {
-        return messaging.threadForAdmin(id).map(MessagingResponses.Thread::of).orElse(null);
+    public MessagingResponses.Thread get(@PathVariable UUID id, HttpServletRequest http) {
+        return messaging
+                .threadForAdmin(id, http.getRemoteAddr())
+                .map(MessagingResponses.Thread::of)
+                .orElse(null);
     }
 }
