@@ -115,6 +115,9 @@ public class SpotBooking extends BaseEntity {
     private Instant enteredAt;
     private Instant exitedAt;
 
+    /** 8.5 : heure à laquelle un encaissement direct manquant est signalé ; vide une fois contrôlé. */
+    private Instant uncollectedAlertAt;
+
     @Column(nullable = false)
     private int overstayHours;
 
@@ -204,6 +207,16 @@ public class SpotBooking extends BaseEntity {
         this.exitedAt = when;
         this.overstayHours = overstayHours;
         this.overstayAmount = overstayAmount;
+    }
+
+    /** 8.5 : à la fin de la réservation, démarre le délai après lequel un encaissement manquant est signalé. */
+    public void startUncollectedCountdown(Instant at) {
+        require(status == SpotBookingStatus.TERMINEE);
+        this.uncollectedAlertAt = at;
+    }
+
+    public void uncollectedChecked() {
+        this.uncollectedAlertAt = null;
     }
 
     /** La période est finie sans entrée : la réservation se termine (les fonds sont libérés). */

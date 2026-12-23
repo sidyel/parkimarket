@@ -38,6 +38,7 @@ public class SpotLifecycleService {
     private final PayoutService payouts;
     private final ParkingAccess parkings;
     private final SpotNotices notices;
+    private final SpotCashFollowUp followUp;
     private final Clock clock;
 
     /** Montants du paiement en ligne gardés par l'établissement, avant puis après la commission. */
@@ -74,6 +75,7 @@ public class SpotLifecycleService {
             SpotBooking booking = bookings.lockById(ended.getId()).orElseThrow();
             if (booking.getStatus() == SpotBookingStatus.CONFIRMEE) {
                 booking.completeUnused();
+                followUp.completed(booking);
                 done++;
             }
         }

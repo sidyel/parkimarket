@@ -14,6 +14,7 @@ class SpotLifecycleJob {
 
     private final SpotLifecycleService lifecycle;
     private final SpotSubscriptionService subscriptions;
+    private final SpotCashFollowUp followUp;
 
     @Scheduled(fixedDelayString = "${app.jobs.spots-delay:PT5M}", initialDelayString = "PT2M")
     @SchedulerLock(name = "spot-lifecycle", lockAtMostFor = "PT20M", lockAtLeastFor = "PT20S")
@@ -21,6 +22,7 @@ class SpotLifecycleJob {
         lifecycle.expireDue();
         lifecycle.completeEnded();
         lifecycle.releaseEnded();
+        followUp.alertUncollected();
         subscriptions.renewDue();
     }
 }

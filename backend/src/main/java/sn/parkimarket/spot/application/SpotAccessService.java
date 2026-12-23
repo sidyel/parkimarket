@@ -52,6 +52,7 @@ public class SpotAccessService {
     private final PaymentService payments;
     private final CommissionService commissions;
     private final SpotNotices notices;
+    private final SpotCashFollowUp followUp;
     private final Clock clock;
 
     /** Le contenu du QR code du client : un préfixe et un jeton opaque de 192 bits, jamais l'identifiant. */
@@ -125,6 +126,7 @@ public class SpotAccessService {
         ParkingSpot spot = spots.findById(booking.getSpotId()).orElseThrow();
         long amount = hours * hourlyPrice(spot);
         booking.exit(now, hours, amount);
+        followUp.completed(booking);
         if (amount > 0) {
             collectOverstay(staffId, booking, amount, now);
             notices.overstay(booking, spot, hours, amount);

@@ -231,6 +231,7 @@ export class OwnerCheckOut {
   protected notes = '';
   protected readonly photos = signal<File[]>([]);
   protected readonly preview = signal<ReturnFeesPreview | null>(null);
+  private latestPreview = 0;
   protected readonly settlement = signal<Settlement>(this.depositHeld ? 'CAUTION' : 'ESPECES');
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -258,13 +259,21 @@ export class OwnerCheckOut {
       return;
     }
     this.error.set(null);
+    // Une réponse plus ancienne ne doit jamais remplacer l'aperçu d'une saisie plus récente.
+    const call = ++this.latestPreview;
     this.api
       .previewReturnFees(this.id, this.mileage, this.fuel, this.damagesAmount ?? 0)
       .subscribe({
-        next: (fees) => this.preview.set(fees),
+        next: (fees) => {
+          if (call === this.latestPreview) {
+            this.preview.set(fees);
+          }
+        },
         error: (failure: unknown) => {
-          this.preview.set(null);
-          this.error.set(this.message(failure));
+          if (call === this.latestPreview) {
+            this.preview.set(null);
+            this.error.set(this.message(failure));
+          }
         },
       });
   }

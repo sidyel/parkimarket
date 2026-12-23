@@ -90,6 +90,8 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | 5.11 | Fait (`SpotAccessIT`, `SpotAccessServiceTest`, parcours `lot5.e2e.ts`) |
 | 5.12 | Fait (tableau ci-dessous, parcours `lot5.e2e.ts`) |
 | 5.13 (validation du 22/12/2026) | Fait (`SpotCancellationIT`, `SpotCancellationTermsTest`, parcours `lot5-location.e2e.ts`) |
+| Lot 5, validation de l'utilisateur | Lot 5 (5.1 à 5.15) validé le 23/12/2026 après essais à la main ; les deux points à confirmer de la 5.15 sont validés |
+| 6.0 (report du lot 5, 23/12/2026) | Fait (`SpotUncollectedIT`, `UnfinishedRentalIT`) |
 | 5.15 (validation du 23/12/2026) | Fait (`UnfinishedRentalIT`, `reservation-detail.spec.ts`) |
 | 5.14 (validation du 23/12/2026) | Fait (`CancellationIT`, `NoShowIT`, `PaymentIT`, `DirectPaymentIT`, `MoneyDocumentsIT`) |
 
@@ -338,4 +340,17 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | Seul un administrateur décide | Fait | `UnfinishedRentalIT.sec_onlyAnAdministrator…` |
 | « Absence annulée » affiché | Fait | `reservation-detail.spec.ts` |
 | Transition ajoutée à 9.6 et notée en questions ouvertes | Fait | `docs/cahier-des-charges.md`, `docs/questions-ouvertes.md` |
+
+## Validation du lot 5 et report 6.0 (23/12/2026)
+
+Le lot 5 (étapes 5.1 à 5.15) est validé le 23/12/2026, après les essais à la main. Les deux points à confirmer de la 5.15 sont validés.
+
+| Fonctionnalité ou règle (report accepté) | État | Preuve |
+| --- | --- | --- |
+| 8.5 Place en paiement direct, véhicule entré puis sorti, sans encaissement : alerte après 24 h, une seule | Fait | `SpotUncollectedIT.s8_5_aDirectPlaceWhoseVehicleCameAndLeft…` |
+| 8.5 Place en paiement direct, période finie sans entrée : alerte après 24 h | Fait | `SpotUncollectedIT.s8_5_aDirectPlaceWhosePeriodEnded…` |
+| 8.5 Place en mode mixte, solde non encaissé : alerte ; solde encaissé : aucune | Fait | `SpotUncollectedIT.s8_5_aMixedPlace…` |
+| 8.5 Place payée en ligne : aucune alerte | Fait | `SpotUncollectedIT.s8_5_anOnlinePlaceNeverRaisesTheAlert` |
+| Location mixte jugée tenue puis solde de 60 000 : commission totale 7 500, dont 6 000 dus | Fait | `UnfinishedRentalIT.rg21_aMixedRentalJudgedHeld…` |
+| Location directe jugée tenue, jamais encaissée : alerte `RENTAL_NOT_COLLECTED` | Fait | `UnfinishedRentalIT.s8_5_aDirectRentalJudgedHeld…` |
 

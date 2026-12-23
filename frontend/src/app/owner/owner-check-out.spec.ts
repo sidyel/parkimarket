@@ -84,6 +84,20 @@ describe('Véhicule rendu : état des lieux de retour et frais (F-PRO-33, RG-15 
     expect(element.querySelector<HTMLButtonElement>('[data-submit]')!.disabled).toBe(false);
   });
 
+  it('une réponse plus ancienne ne remplace jamais l’aperçu d’une saisie plus récente', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const { fixture, element } = await open();
+    await fill(fixture);
+    const calls = http.match((r) => r.url.endsWith('/check-out/preview'));
+    expect(calls.length).toBeGreaterThan(1);
+    // La dernière saisie répond d'abord (30 000), l'ancienne ensuite (10 000) : l'écran garde 30 000.
+    calls[calls.length - 1].flush(preview(30000));
+    calls.slice(0, -1).forEach((call) => call.flush(preview(10000)));
+    fixture.detectChanges();
+    expect(element.querySelector('[data-preview]')?.textContent).toContain('30');
+    expect(element.querySelector('[data-preview]')?.textContent).not.toContain('10 000');
+  });
+
   it('règle par défaut en espèces sans caution reçue, sur la caution sinon', async () => {
     const without = await open();
     await fill(without.fixture);

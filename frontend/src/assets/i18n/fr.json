@@ -1761,6 +1761,7 @@
       "PARKING_CANCELLATIONS": "Annulations répétées par un établissement",
       "PAYOUT_DETAILS_MISSING": "Coordonnées de reversement manquantes",
       "RENTAL_NOT_COLLECTED": "Location terminée sans encaissement confirmé",
+      "SPOT_NOT_COLLECTED": "Place terminée sans encaissement confirmé",
       "CASH_CANCELLED": "Réservation annulée après encaissement en espèces",
       "RENTAL_DISPUTE": "Litige sur une location",
       "RENTAL_NO_SHOW_CONTESTED": "Absence contestée par le client",

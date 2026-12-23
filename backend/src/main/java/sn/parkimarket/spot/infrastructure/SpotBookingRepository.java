@@ -61,6 +61,14 @@ public interface SpotBookingRepository extends JpaRepository<SpotBooking, UUID> 
             """)
     List<SpotBooking> expired(@Param("now") Instant now, Pageable page);
 
+    /** 8.5 : places terminées dont l'encaissement est à contrôler. */
+    @Query("""
+            select b from SpotBooking b
+            where b.uncollectedAlertAt <= :now
+            order by b.uncollectedAlertAt
+            """)
+    List<SpotBooking> dueForCollectionCheck(@Param("now") Instant now, Pageable page);
+
     /** Période finie sans entrée. */
     @Query("""
             select b from SpotBooking b

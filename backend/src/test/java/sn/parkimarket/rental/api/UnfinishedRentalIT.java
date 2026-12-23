@@ -40,6 +40,9 @@ class UnfinishedRentalIT extends MoneyIT {
     @Autowired
     private UnfinishedRentalService unfinished;
 
+    @Autowired
+    private sn.parkimarket.rental.application.CashFollowUpService followUp;
+
     @MockitoBean
     private SmsSender sms;
 
@@ -206,6 +209,44 @@ class UnfinishedRentalIT extends MoneyIT {
         assertThat(released()).isEqualTo(13_500);
         assertThat(count("SELECT count(*) FROM commissions WHERE direction = 'DUE_PAR_PROPRIETAIRE'"))
                 .isZero();
+    }
+
+    @Test
+    void rg21_aMixedRentalJudgedHeldThenItsBalanceOf60000CollectedOwesATotalCommissionOf7500WithSixThousandDue()
+            throws Exception {
+        policy("SOUPLE", null, 20);
+        String reservation = reserve("MIXTE", 0);
+        webhook(gateway.succeed(providerRef(pay(token(CLIENT), reservation, "cle-fin-010"))));
+        endedHoursAgo(reservation, 25, 1);
+        unfinished.alertDue();
+        decide(reservation, "LOCATION_TENUE", "Location effectuée").andExpect(status().isOk());
+        // Acompte de 15 000 : commission 1 500 retenue dessus.
+        assertThat(retained()).isEqualTo(1_500);
+
+        cash(token(OWNER), reservation, 60_000).andExpect(status().isOk());
+        // Commission totale 10 % de 75 000 = 7 500 : 1 500 déjà retenus, 6 000 dus par l'établissement.
+        assertThat(count("SELECT sum(amount) FROM commissions WHERE direction = 'DUE_PAR_PROPRIETAIRE'"))
+                .isEqualTo(6_000);
+        assertThat(retained() + count("SELECT sum(amount) FROM commissions WHERE direction = 'DUE_PAR_PROPRIETAIRE'"))
+                .isEqualTo(7_500);
+        assertThat(released()).isEqualTo(13_500);
+    }
+
+    @Test
+    void s8_5_aDirectRentalJudgedHeldAndNeverCollectedRaisesTheNotCollectedAlert() throws Exception {
+        String reservation = reserve("ESPECES", 0);
+        endedHoursAgo(reservation, 25, 1);
+        unfinished.alertDue();
+        decide(reservation, "LOCATION_TENUE", "Location effectuée").andExpect(status().isOk());
+        // La décision lance le compte à rebours de 24 h de 8.5 ; rien n'est signalé avant.
+        assertThat(count("SELECT count(*) FROM reservations WHERE uncollected_alert_at IS NOT NULL"))
+                .isEqualTo(1);
+        assertThat(followUp.alertUncollected()).isZero();
+        jdbc.sql("UPDATE reservations SET uncollected_alert_at = now() - interval '1 minute'")
+                .update();
+        assertThat(followUp.alertUncollected()).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM admin_alerts WHERE type = 'RENTAL_NOT_COLLECTED'"))
+                .isEqualTo(1);
     }
 
     @Test
