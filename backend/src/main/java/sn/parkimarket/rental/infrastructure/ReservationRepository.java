@@ -38,6 +38,10 @@ public interface ReservationRepository
 
     boolean existsByVehicleIdAndStatus(UUID vehicleId, ReservationStatus status);
 
+    boolean existsByClientIdAndStatusIn(UUID clientId, java.util.Collection<ReservationStatus> statuses);
+
+    boolean existsByParkingIdAndStatusIn(UUID parkingId, java.util.Collection<ReservationStatus> statuses);
+
     List<Reservation> findByVehicleIdAndStatusInAndEndAtGreaterThanOrderByStartAt(
             UUID vehicleId, Collection<ReservationStatus> statuses, Instant after);
 

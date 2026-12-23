@@ -1,0 +1,40 @@
+<section class="est__close" aria-labelledby="close-title">
+  <h2 id="close-title" class="est__subtitle">{{ 'closure.title' | translate }}</h2>
+  @if (!open()) {
+    <p>{{ 'closure.intro' | translate }}</p>
+    <button pmButton variant="secondary" type="button" data-close-start (click)="start()">
+      {{ 'closure.start' | translate }}
+    </button>
+  } @else if (reasons(); as list) {
+    @if (list.length) {
+      <p role="alert">{{ 'closure.blocked' | translate }}</p>
+      <ul data-reasons>
+        @for (reason of list; track reason) {
+          <li>{{ 'deletion.reasons.' + reason | translate }}</li>
+        }
+      </ul>
+      <button pmButton variant="secondary" type="button" (click)="cancel()">
+        {{ 'deletion.close' | translate }}
+      </button>
+    } @else {
+      <p>{{ 'closure.warning' | translate: { name: name() } }}</p>
+      <form [formGroup]="form" (ngSubmit)="confirm()" novalidate>
+        <pm-field [label]="'closure.confirmName' | translate">
+          <input pmInput formControlName="confirmName" maxlength="200" />
+        </pm-field>
+        @if (failure()) {
+          <p role="alert">{{ failure() }}</p>
+        }
+        <button pmButton variant="primary" type="submit" data-close-confirm [disabled]="busy()">
+          {{ 'closure.confirm' | translate }}
+        </button>
+        <button pmButton variant="ghost" type="button" (click)="cancel()">
+          {{ 'deletion.cancel' | translate }}
+        </button>
+      </form>
+    }
+  }
+  @if (failure() && !reasons()) {
+    <p role="alert">{{ failure() }}</p>
+  }
+</section>

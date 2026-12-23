@@ -174,6 +174,14 @@ public class Parking extends BaseEntity {
     }
 
     /** Contrôle terminé, sans toucher au badge. */
+    /** F-CLI-06 : fermeture par le propriétaire ; l'établissement disparaît partout (RG-04), l'historique reste. */
+    public void close(Instant when) {
+        if (deletedAt != null) {
+            throw new IllegalStateException("Établissement déjà fermé");
+        }
+        this.deletedAt = when;
+    }
+
     public void dismissRecheck() {
         if (recheckRequestedAt == null) {
             throw new IllegalStateException("Aucun contrôle demandé");

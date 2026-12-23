@@ -283,3 +283,9 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Acceptation des CGU** : la révision affichée au moment de la demande d'inscription est celle qui est enregistrée, avec la date de validation du code. Le texte exact de chaque révision est conservé.
 - **Durée légale de conservation des pièces d'identité** : à demander au juriste (utile pour 6.2, suppression du compte). À confirmer.
 
+## Lot 6 – étape 6.2 : suppression du compte (23/12/2026)
+- **Pièces d'identité** : les fichiers sont supprimés et le numéro effacé à la suppression du compte. Si le juriste impose une durée de conservation, il faudra les garder (chiffrées) jusqu'à son terme : question déjà notée ci-dessus. À confirmer.
+- **Argent dû** : le solde est tenu par propriétaire, pas par établissement. Fermer un établissement est donc refusé tant que le propriétaire a de l'argent à recevoir, à régler ou bloqué sur n'importe lequel de ses établissements. À confirmer.
+- **Autres données** : avis, messages et signalements restent, affichés sous le nom « Utilisateur supprimé ». Les notifications d'un compte supprimé ne sont plus envoyées (plus de numéro). À confirmer.
+- **Gestionnaires** : à la suppression de son compte, une personne cesse de gérer tout établissement.
+

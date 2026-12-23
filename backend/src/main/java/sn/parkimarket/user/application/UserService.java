@@ -66,6 +66,11 @@ public class UserService {
         return saved;
     }
 
+    /** F-CLI-06 : anonymise le compte ; les contrôles et les autres modules sont faits par l'appelant. */
+    public void anonymize(UUID id, String unusablePasswordHash, Instant when) {
+        users.findById(id).orElseThrow().anonymize(unusablePasswordHash, when);
+    }
+
     /** F-CLI-01 : version des CGU affichée à l'inscription. */
     public void recordTermsAcceptance(UUID id, int revision, Instant at) {
         users.findById(id).orElseThrow().acceptTerms(revision, at);

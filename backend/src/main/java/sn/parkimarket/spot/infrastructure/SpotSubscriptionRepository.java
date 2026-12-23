@@ -13,4 +13,8 @@ public interface SpotSubscriptionRepository extends JpaRepository<SpotSubscripti
     List<SpotSubscription> active(Pageable page);
 
     List<SpotSubscription> findByClientIdOrderByCreatedAtDesc(UUID clientId);
+
+    boolean existsByClientIdAndStatus(UUID clientId, sn.parkimarket.spot.domain.SubscriptionStatus status);
+
+    boolean existsByParkingIdAndStatus(UUID parkingId, sn.parkimarket.spot.domain.SubscriptionStatus status);
 }

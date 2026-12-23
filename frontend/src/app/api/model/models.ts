@@ -1,3 +1,5 @@
+export * from './account-deletion-check';
+export * from './account-deletion-request';
 export * from './admin-alert';
 export * from './admin-alert-link';
 export * from './admin-features';
@@ -44,6 +46,8 @@ export * from './email-change';
 export * from './email-change-request';
 export * from './email-confirmation-request';
 export * from './establishment';
+export * from './establishment-closure-check';
+export * from './establishment-closure-request';
 export * from './establishment-document';
 export * from './establishment-input';
 export * from './establishment-photo';

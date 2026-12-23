@@ -1,0 +1,52 @@
+<h2 class="account__subtitle">{{ 'deletion.title' | translate }}</h2>
+@if (!open()) {
+  <p class="account__fact">{{ 'deletion.intro' | translate }}</p>
+  <button pmButton variant="secondary" block type="button" data-delete-start (click)="start()">
+    {{ 'deletion.start' | translate }}
+  </button>
+} @else {
+  @if (reasons(); as list) {
+    @if (list.length) {
+      <p class="account__fact" role="alert">{{ 'deletion.blocked' | translate }}</p>
+      <ul data-reasons>
+        @for (reason of list; track reason) {
+          <li>{{ 'deletion.reasons.' + reason | translate }}</li>
+        }
+      </ul>
+      <button pmButton variant="secondary" block type="button" (click)="cancel()">
+        {{ 'deletion.close' | translate }}
+      </button>
+    } @else {
+      <p class="account__fact">{{ 'deletion.warning' | translate }}</p>
+      <form [formGroup]="form" (ngSubmit)="confirm()" novalidate>
+        <pm-field [label]="'deletion.password' | translate">
+          <input
+            pmInput
+            formControlName="password"
+            type="password"
+            autocomplete="current-password"
+          />
+        </pm-field>
+        @if (failure()) {
+          <p class="auth__alert" role="alert">{{ failure() }}</p>
+        }
+        <button
+          pmButton
+          variant="primary"
+          block
+          type="submit"
+          data-delete-confirm
+          [disabled]="busy()"
+        >
+          {{ 'deletion.confirm' | translate }}
+        </button>
+        <button pmButton variant="ghost" block type="button" (click)="cancel()">
+          {{ 'deletion.cancel' | translate }}
+        </button>
+      </form>
+    }
+  }
+  @if (failure() && !reasons()) {
+    <p class="auth__alert" role="alert">{{ failure() }}</p>
+  }
+}

@@ -3,6 +3,7 @@
 README.md
 api.base.service.ts
 api.module.ts
+api/account.service.ts
 api/admin-alerts.service.ts
 api/admin-audit.service.ts
 api/admin-balances.service.ts
@@ -97,6 +98,8 @@ configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/account-deletion-check.ts
+model/account-deletion-request.ts
 model/admin-alert-link.ts
 model/admin-alert.ts
 model/admin-features.ts
@@ -142,6 +145,8 @@ model/driver-request.ts
 model/email-change-request.ts
 model/email-change.ts
 model/email-confirmation-request.ts
+model/establishment-closure-check.ts
+model/establishment-closure-request.ts
 model/establishment-document.ts
 model/establishment-input.ts
 model/establishment-photo.ts

@@ -197,7 +197,10 @@
     "MESSAGE_RATE_LIMIT": "Trop de messages envoyés. Patientez une minute.",
     "MESSAGE_OWN_ESTABLISHMENT": "Vous ne pouvez pas écrire à votre propre établissement.",
     "SLUG_TAKEN": "Une page utilise déjà cette adresse.",
-    "SLUG_INVALID": "L’adresse de la page n’est pas valide."
+    "SLUG_INVALID": "L’adresse de la page n’est pas valide.",
+    "ACCOUNT_NOT_DELETABLE": "Ce compte ne peut pas être supprimé pour le moment.",
+    "ESTABLISHMENT_NOT_CLOSABLE": "Cet établissement ne peut pas être fermé pour le moment.",
+    "CONFIRMATION_MISMATCH": "Le nom recopié ne correspond pas."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -2382,5 +2385,36 @@
     "guides": "Guides pratiques",
     "guidesDescription": "Conseils pour louer, acheter et importer un véhicule au Sénégal.",
     "noGuides": "Aucun guide pour le moment."
+  },
+  "deletion": {
+    "title": "Supprimer mon compte",
+    "intro": "Vos données personnelles seront effacées. L’historique financier est conservé, sans votre nom.",
+    "start": "Supprimer mon compte",
+    "blocked": "Votre compte ne peut pas être supprimé pour le moment :",
+    "warning": "Cette action est définitive. Entrez votre mot de passe pour confirmer.",
+    "password": "Mot de passe",
+    "confirm": "Supprimer définitivement mon compte",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "reasons": {
+      "OPEN_RENTAL": "Une location est en cours ou à venir.",
+      "OPEN_PURCHASE": "Un achat est en cours.",
+      "OPEN_SPOT": "Une place de parking est réservée.",
+      "OPEN_SPOT_SUBSCRIPTION": "Un abonnement de place est actif.",
+      "OPEN_DISPUTE": "Un litige est ouvert.",
+      "MONEY_OWED_TO_YOU": "De l’argent doit encore vous être versé ou remboursé.",
+      "MONEY_OWED_BY_YOU": "Une somme reste à régler à ParkiMarket.",
+      "ESTABLISHMENT_OPEN": "Vous avez un établissement ouvert : fermez-le d’abord.",
+      "LAST_SUPER_ADMIN": "Vous êtes le dernier super-administrateur."
+    }
+  },
+  "closure": {
+    "title": "Fermer mon établissement",
+    "intro": "L’établissement et ses annonces disparaissent du site. L’historique reste conservé.",
+    "start": "Fermer mon établissement",
+    "blocked": "L’établissement ne peut pas être fermé pour le moment :",
+    "warning": "Fermer « {{name}} » est définitif. Recopiez son nom pour confirmer.",
+    "confirmName": "Nom de l’établissement",
+    "confirm": "Fermer définitivement"
   }
 }

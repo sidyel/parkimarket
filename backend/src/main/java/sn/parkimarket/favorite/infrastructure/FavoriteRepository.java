@@ -7,6 +7,8 @@ import sn.parkimarket.favorite.domain.Favorite;
 
 public interface FavoriteRepository extends JpaRepository<Favorite, UUID> {
 
+    void deleteByUserId(UUID userId);
+
     List<Favorite> findTop200ByUserIdOrderByCreatedAtDesc(UUID userId);
 
     boolean existsByUserIdAndListingId(UUID userId, UUID listingId);

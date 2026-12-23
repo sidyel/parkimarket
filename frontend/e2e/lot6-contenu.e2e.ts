@@ -32,6 +32,8 @@ test('l’administrateur publie les CGU et un guide, le public les lit', async (
   // Les CGU : texte écrit puis publié.
   await open(admin, '/admin/pages');
   await admin.getByRole('link', { name: /Conditions générales d.utilisation/ }).click();
+  // Le formulaire se remplit à l'arrivée de la page : on attend avant d'écrire.
+  await expect(admin.locator('[data-title]')).toHaveValue(/Conditions générales d.utilisation/);
   await admin.locator('textarea').fill('## Article 1\n\nTexte des CGU de test <b>pas de HTML</b>');
   await admin.getByLabel('Publier cette page').check();
   await admin.getByRole('button', { name: 'Enregistrer' }).click();
@@ -61,7 +63,8 @@ test('l’administrateur publie les CGU et un guide, le public les lit', async (
   await admin.locator('textarea').fill('Conseils pour louer à l’aéroport.');
   await admin.getByLabel('Publier cette page').check();
   await admin.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(admin.getByRole('status')).toHaveCount(0);
+  // La création renvoie vers la page du guide : on attend cette adresse avant de lire côté public.
+  await expect(admin).toHaveURL(/\/admin\/pages\/[0-9a-f-]{36}$/);
   await expect(admin.locator('[data-title]')).toHaveValue('Louer une voiture à l’aéroport AIBD');
 
   await visitor.goto('/guides');
@@ -72,6 +75,8 @@ test('l’administrateur publie les CGU et un guide, le public les lit', async (
   // Remise en brouillon des CGU pour ne pas changer les autres parcours.
   await open(admin, '/admin/pages');
   await admin.getByRole('link', { name: /Conditions générales d.utilisation/ }).click();
+  // Le formulaire se remplit à l'arrivée de la page : on attend avant d'écrire.
+  await expect(admin.locator('[data-title]')).toHaveValue(/Conditions générales d.utilisation/);
   await admin.getByLabel('Publier cette page').uncheck();
   await admin.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(admin.getByRole('status')).toContainText('Page enregistrée.');

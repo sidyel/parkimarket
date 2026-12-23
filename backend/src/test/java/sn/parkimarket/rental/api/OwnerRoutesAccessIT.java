@@ -173,6 +173,8 @@ class OwnerRoutesAccessIT extends MoneyIT {
             Map.entry("GET /parkings/{parkingId}/reviews", ops(null)),
             Map.entry("POST /parkings/{parkingId}/reviews/{id}/reply", ops("{\"text\":\"Merci\"}")),
             // Gestionnaires
+            Map.entry("GET /parkings/{pid}/closure-check", own(null)),
+            Map.entry("POST /parkings/{pid}/close", own("{\"confirmName\":\"x\"}")),
             Map.entry("GET /parkings/{pid}/managers", own(null)),
             Map.entry("POST /parkings/{pid}/managers", own("{\"phone\":\"+221775920099\"}")),
             Map.entry("DELETE /parkings/{pid}/managers/{id}", own(null)),

@@ -22,6 +22,12 @@ public interface SpotBookingRepository extends JpaRepository<SpotBooking, UUID> 
 
     List<SpotBooking> findTop50ByClientIdOrderByCreatedAtDesc(UUID clientId);
 
+    boolean existsByClientIdAndStatusIn(
+            UUID clientId, java.util.Collection<sn.parkimarket.spot.domain.SpotBookingStatus> statuses);
+
+    boolean existsByParkingIdAndStatusIn(
+            UUID parkingId, java.util.Collection<sn.parkimarket.spot.domain.SpotBookingStatus> statuses);
+
     List<SpotBooking> findTop100ByParkingIdOrderByStartAtDesc(UUID parkingId);
 
     @Query(value = "select nextval('spot_booking_number_seq')", nativeQuery = true)

@@ -85,6 +85,26 @@ public class User extends BaseEntity {
         }
     }
 
+    /** F-CLI-06 : les données personnelles disparaissent, l'identifiant reste pour l'historique financier. */
+    public void anonymize(String unusablePasswordHash, Instant when) {
+        this.firstName = "Utilisateur";
+        this.lastName = "supprimé";
+        // 16 caractères au plus, jamais un numéro E.164 (pas de « + ») : le vrai numéro redevient libre.
+        this.phone = "x" + getId().toString().replace("-", "").substring(0, 15);
+        this.email = null;
+        this.passwordHash = unusablePasswordHash;
+        this.avatarPublicId = null;
+        this.address = null;
+        this.city = null;
+        this.birthDate = null;
+        this.licenseDate = null;
+        this.phoneVerified = false;
+        this.emailVerified = false;
+        this.identityVerified = false;
+        this.status = UserStatus.SUPPRIME;
+        this.deletedAt = when;
+    }
+
     public void acceptTerms(int revision, java.time.Instant at) {
         this.termsRevision = revision;
         this.termsAcceptedAt = at;

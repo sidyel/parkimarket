@@ -7,6 +7,7 @@ import { AuthSession } from '../../core/auth/auth-session';
 import { IdentityDocuments } from '../identity/identity-documents';
 import { Button } from '../../shared/ui/button/button';
 import { EmailSection } from './email-section';
+import { DeleteAccountSection } from './delete-account-section';
 import { PhotoSection } from './photo-section';
 import { ProfileSection } from './profile-section';
 
@@ -17,6 +18,7 @@ import { ProfileSection } from './profile-section';
     Button,
     EmailSection,
     IdentityDocuments,
+    DeleteAccountSection,
     PhotoSection,
     ProfileSection,
     RouterLink,

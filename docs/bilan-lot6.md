@@ -54,3 +54,22 @@ Migration V67 : `content_pages`, `content_page_revisions`, colonnes `terms_revis
 | Parcours : publication, lecture publique, pied de page, inscription | Fait | `e2e/lot6-contenu.e2e.ts` |
 
 Champs obligatoires : le titre (identifie la page). Adresse, texte et « publiée » sont facultatifs.
+
+## 6.2 Suppression du compte et fermeture d'un établissement (23/12/2026)
+
+Migration V68 : la contrainte « numéro E.164 » ne s'applique plus aux comptes `SUPPRIME` (leur numéro devient un identifiant anonyme qui libère le vrai numéro).
+Chaque module répond par son propre service (`AccountBlocker`, `ParkingBlocker`, `AccountEraser`) : aucun module n'appelle le dépôt d'un autre.
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| F-CLI-06 mot de passe exigé ; un faux mot de passe ne supprime rien | Fait | `AccountDeletionIT.fCli06_aWrongPasswordDeletesNothing`, `delete-account-section.spec.ts` |
+| F-CLI-06 refus : location en cours (et vérification qui dit pourquoi) | Fait | `AccountDeletionIT.fCli06_aRentalInProgressBlocks…` |
+| F-CLI-06 refus : achat, place, abonnement de place, litige, remboursement dû | Fait | `PurchaseBlockersTest`, `SpotBlockersTest`, `RefundBlockerTest`, `RentalBlockers` (litige : requête `openForClient`) |
+| F-CLI-06 refus : argent dû à la personne ou par elle, établissement ouvert | Fait | `AccountDeletionIT.fCli06_anOwnerOwedMoney…` |
+| F-CLI-06 le dernier super-administrateur ne se supprime pas | Fait | `AccountDeletionIT.fCli06_theLastSuperAdministrator…` |
+| F-CLI-06 anonymisation : nom, numéro, pièces d'identité (fichiers et numéro), favoris, gestion ; historique financier conservé ; audit | Fait | `AccountDeletionIT.fCli06_anAccountWithoutOpenBusiness…` |
+| F-CLI-06 « Fermer mon établissement » : mêmes refus, nom à recopier, propriétaire seulement, l'établissement disparaît | Fait | `AccountDeletionIT.fCli06_closing…`, `…aClosedEstablishmentDisappears…`, `…moneyOwedToTheEstablishmentBlocks…`, `close-establishment.spec.ts` |
+| Parcours : suppression puis connexion refusée | Fait | `e2e/lot6-compte.e2e.ts` |
+
+Champs obligatoires : le mot de passe (confirmation d'une action irréversible, SEC-01) et, pour fermer un établissement, son nom recopié (même raison).
+
