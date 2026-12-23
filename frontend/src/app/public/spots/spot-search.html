@@ -144,6 +144,15 @@
           }
         </select>
       </label>
+      @if ((unit === 'MOIS' || unit === 'ABONNEMENT') && terms(); as rule) {
+        <p class="spots__muted" data-cancel-terms>
+          {{
+            'spotSearch.terms'
+              | translate
+                : { before: rule.beforePercent, hours: rule.windowHours, after: rule.afterPercent }
+          }}
+        </p>
+      }
       <button pmButton type="submit" [disabled]="busy()" data-booking-confirm>
         {{ 'spotSearch.confirm' | translate }}
       </button>

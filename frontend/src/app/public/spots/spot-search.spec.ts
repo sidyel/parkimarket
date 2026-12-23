@@ -40,6 +40,9 @@ describe('SpotSearch', () => {
     fixture.detectChanges();
     http.expectOne((req) => req.url === `${API}/public/referentials/cities`).flush([]);
     http.expectOne((req) => req.url === `${API}/public/spots/search`).flush([spot]);
+    http
+      .expectOne(`${API}/public/spots/cancellation-terms`)
+      .flush({ windowHours: 24, beforePercent: 100, afterPercent: 50 });
     fixture.detectChanges();
     return { fixture, http, root: fixture.nativeElement as HTMLElement };
   }
@@ -68,5 +71,19 @@ describe('SpotSearch', () => {
       new Event('submit'),
     );
     expect(navigate).toHaveBeenCalledWith(['/connexion'], expect.anything());
+  });
+
+  it('F-CLI-41 : la règle d’annulation d’un mois est montrée avant de réserver, pas pour l’heure', async () => {
+    const { root, fixture } = render(true);
+    (root.querySelector('[data-spot-choose]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable(); // ngModel écrit sa valeur de départ après le premier affichage
+    expect(root.querySelector('[data-cancel-terms]')).toBeNull();
+    const select = root.querySelector('[data-booking-unit]') as HTMLSelectElement;
+    select.selectedIndex = 1; // MOIS
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-cancel-terms]')?.textContent).toContain('spotSearch.terms');
   });
 });

@@ -74,6 +74,7 @@ public class SpotBookingService {
     private final CashBlockService cashBlocks;
     private final FeatureService features;
     private final SettingService settings;
+    private final SpotCancellationTerms cancellationTerms;
     private final SpotNotices notices;
     private final Clock clock;
 
@@ -136,6 +137,7 @@ public class SpotBookingService {
             throw overlap();
         }
         var rate = rates.resolve(CommissionType.PLACE, parkingId);
+        var terms = request.unit() == SpotUnit.MOIS ? cancellationTerms.current() : null;
         SpotBooking booking = new SpotBooking(new SpotBooking.Draft(
                 reference(),
                 request.clientId(),
@@ -154,7 +156,10 @@ public class SpotBookingService {
                 online,
                 rate.id(),
                 rate.rateBp(),
-                paymentExpiresAt));
+                paymentExpiresAt,
+                terms == null ? null : terms.windowHours(),
+                terms == null ? null : terms.beforePercent(),
+                terms == null ? null : terms.afterPercent()));
         try {
             booking = bookings.saveAndFlush(booking);
         } catch (DataIntegrityViolationException ex) {

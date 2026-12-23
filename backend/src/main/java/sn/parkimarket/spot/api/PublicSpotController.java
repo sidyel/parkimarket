@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import sn.parkimarket.spot.application.PublicSpotService;
+import sn.parkimarket.spot.application.SpotCancellationTerms;
 import sn.parkimarket.spot.domain.SpotSize;
 import sn.parkimarket.spot.domain.SpotType;
 
@@ -25,6 +26,26 @@ import sn.parkimarket.spot.domain.SpotType;
 public class PublicSpotController {
 
     private final PublicSpotService spots;
+    private final SpotCancellationTerms cancellationTerms;
+
+    /** F-CLI-41 : la règle d'annulation d'une place au mois, montrée avant le paiement. */
+    @Schema(name = "SpotCancellationTerms")
+    public record TermsResponse(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            int windowHours,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            int beforePercent,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            int afterPercent) {}
+
+    @GetMapping(value = "/cancellation-terms", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getSpotCancellationTerms", summary = "Règle d'annulation d'une place au mois")
+    public TermsResponse terms() {
+        var terms = cancellationTerms.current();
+        return new TermsResponse(terms.windowHours(), terms.beforePercent(), terms.afterPercent());
+    }
 
     @Schema(name = "PublicSpot")
     public record SpotResponse(

@@ -42,7 +42,10 @@ public class SpotBooking extends BaseEntity {
             long onlineAmount,
             UUID commissionRateId,
             int commissionRateBp,
-            Instant paymentExpiresAt) {}
+            Instant paymentExpiresAt,
+            Integer cancellationWindowHours,
+            Integer cancellationBeforePercent,
+            Integer cancellationAfterPercent) {}
 
     @Column(nullable = false, updatable = false)
     private String reference;
@@ -99,6 +102,15 @@ public class SpotBooking extends BaseEntity {
 
     private Instant paymentExpiresAt;
 
+    @Column(updatable = false)
+    private Integer cancellationWindowHours;
+
+    @Column(updatable = false)
+    private Integer cancellationBeforePercent;
+
+    @Column(updatable = false)
+    private Integer cancellationAfterPercent;
+
     private String qrToken;
     private Instant enteredAt;
     private Instant exitedAt;
@@ -131,6 +143,9 @@ public class SpotBooking extends BaseEntity {
         this.commissionRateId = draft.commissionRateId();
         this.commissionRateBp = draft.commissionRateBp();
         this.paymentExpiresAt = draft.paymentExpiresAt();
+        this.cancellationWindowHours = draft.cancellationWindowHours();
+        this.cancellationBeforePercent = draft.cancellationBeforePercent();
+        this.cancellationAfterPercent = draft.cancellationAfterPercent();
     }
 
     /** Montant de l'acompte en ligne d'un paiement mixte ; zéro sinon. */

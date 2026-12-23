@@ -85,7 +85,7 @@ class CounterIT extends MoneyIT {
                 .query(String.class)
                 .single();
         ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
-        Mockito.verify(sms).send(org.mockito.ArgumentMatchers.eq(NEWCOMER), message.capture());
+        Mockito.verify(sms, Mockito.timeout(5_000)).send(org.mockito.ArgumentMatchers.eq(NEWCOMER), message.capture());
         String text = message.getValue();
         assertThat(text).contains(reference).contains("/mot-de-passe-oublie?telephone=");
         // Ni le véhicule, ni les dates, ni un montant : le client n'a pas encore prouvé son numéro.

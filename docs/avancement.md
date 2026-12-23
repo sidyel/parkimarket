@@ -9,7 +9,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 2 | Catalogue : établissements, véhicules, annonces, recherche, modération | Terminé et validé (16/12/2026) |
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (17/12/2026). Reports validés : agrégateur de paiement réel (avant la mise en production), notification « Blocage des espèces » et RG-15 à 17 (lot 5), avis récents de F-PRO-60 (lot 4). Voir `docs/bilan-lot3.md` |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | Terminé et validé (18/12/2026), après vos tests à la main. Reports : test de la carte avec une vraie clé Geoapify (vous, avant la mise en production), lecture des conversations par l'admin F-ADM-41 et écran complet des litiges de location (lot 5). Voir `docs/bilan-lot4.md` |
-| 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | Terminé, en attente de votre validation : 5.1 à 5.12 faites (état des lieux, caution, retour et frais, litiges, guichet et QR code, reports du lot 3, alertes de documents, blocage des espèces, places, réservations et abonnements, QR code et dépassement), clôture avec tableau de vérification, détail dans `docs/bilan-lot5.md` |
+| 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | Terminé, en attente de votre validation : 5.1 à 5.13 faites (état des lieux, caution, retour et frais, litiges, guichet et QR code, reports du lot 3, alertes de documents, blocage des espèces, places, réservations et abonnements, QR code et dépassement), clôture avec tableau de vérification, détail dans `docs/bilan-lot5.md` |
 | 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
 | 7 | Appels d'offres | À faire |
 | 8 | Vente internationale | À faire |
@@ -122,3 +122,4 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 20/12/2026 · 5.10 réservation de place, paiement comme une location, abonnement mensuel avec rappel (F-CLI-40 à 42, 8.7)
 - 20/12/2026 · 5.11 QR code des places, entrées et sorties, dépassement facturé à l'heure entamée (F-CLI-43, F-PRO-36, F-PRO-53)
 - 20/12/2026 · 5.12 clôture du lot : parcours Playwright des places et tableau de vérification (`docs/bilan-lot5.md`)
+- 22/12/2026 · 5.13 parcours Playwright de location, annulation d'une place au mois (barème SOUPLE, commission sur la part gardée, montant recalculé côté serveur) et règle montrée avant le paiement

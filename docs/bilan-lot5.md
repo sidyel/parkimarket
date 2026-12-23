@@ -24,6 +24,7 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | **5.10** | Réservation de place et abonnement mensuel avec rappel | F-CLI-40 à 42, 8.7 |
 | **5.11** | QR code des places, entrées et sorties, dépassement facturé | F-CLI-43, F-PRO-36, F-PRO-53 |
 | **5.12** | Clôture : parcours Playwright et tableau de vérification | |
+| **5.13** | Ajoutée à la validation du 22/12/2026 : parcours Playwright de location, annulation d'une place au mois (barème SOUPLE), règle montrée avant le paiement | F-CLI-41, F-CLI-42, RG-21, RG-22, RG-17 |
 
 **Changements par rapport au plan proposé** (19/12/2026)
 
@@ -86,6 +87,7 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | 5.10 | Fait (`SpotBookingIT`) |
 | 5.11 | Fait (`SpotAccessIT`, `SpotAccessServiceTest`, parcours `lot5.e2e.ts`) |
 | 5.12 | Fait (tableau ci-dessous, parcours `lot5.e2e.ts`) |
+| 5.13 (validation du 22/12/2026) | Fait (`SpotCancellationIT`, `SpotCancellationTermsTest`, parcours `lot5-location.e2e.ts`) |
 
 ## 5.1 État des lieux au départ (F-PRO-32, F-CLI-28, 10.3)
 
@@ -250,3 +252,31 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 
 - Aucune ligne du lot n'est reportée. Les choix par défaut à confirmer sont dans `docs/questions-ouvertes.md` (sections « Lot 5 »).
 - Les étapes 5.6 à 5.11 ont été livrées dans un seul commit groupé : les fichiers partagés (`fr.json`, client généré, `SearchData`) rendaient des commits séparés impossibles à faire passer chacun au vert.
+
+## 5.13 Ajoutée à la validation du 22/12/2026
+
+- **Parcours Playwright de location** (`frontend/e2e/lot5-location.e2e.ts`) : réservation de 2 jours à 40 000 FCFA, paiement en ligne (80 000), identité validée, check-in avec 6 photos et caution de 100 000 notée reçue, check-out avec carburant (2 huitièmes à 5 000 = 10 000) et dégâts (20 000) retenus sur la caution (30 000), commission due de 1 000 sur le carburant seul (RG-17), fonds libérés (commission 8 000, reversement 72 000), litige ouvert par le client (reversement bloqué), puis remboursement partiel de 10 000 décidé par l'administrateur : commission recalculée à 7 000 et reversement de 63 000 (RG-21). Les montants sont vérifiés à l'écran (aperçu des frais, décision vue par le client et par l'établissement) puis en base. Raccourcis SQL pour la mise en place seulement : établissement, annonce, pièces d'identité validées (leur parcours existe aux lots 2 et 3). Il doit tourner après `lot1.e2e.ts` (il utilise le compte administrateur dont le mot de passe y est changé), comme `lot3.e2e.ts`.
+- **Annulation d'une place par le client** (`SpotCancellationService`, `SpotCancellationTerms`, V63) :
+  - à l'heure et au jour : 100 % jusqu'au début (inchangé) ;
+  - au mois, renouvellements compris : barème SOUPLE lu dans `settings` (`cancellation.souple.*` : 100 % jusqu'à 24 h avant, puis 50 %), sans nouvelle clé, figé sur la réservation à sa création ; un mois commencé reste refusé (`CANCEL_TOO_LATE`) ;
+  - pas encore payée (réservation ou renouvellement) : sans frais, le paiement commencé est annulé ;
+  - commission : la part gardée est reversée à l'annulation, commission calculée sur elle seule au taux figé (RG-21) ; paiement direct non encaissé : rien n'est dû, aucune commission (RG-22) ; mode mixte : le barème s'applique à l'acompte payé en ligne.
+- **Montant toujours recalculé côté serveur** : `GET /me/spot-bookings/{id}/cancel-quote` donne le montant remboursé ; `POST .../cancel` exige `expectedRefundAmount` ; un écart donne 409 `REFUND_CHANGED` sans annuler, et l'écran affiche le nouveau montant. Test avec une horloge pilotée (`MutableClock`).
+- **Écrans** : « Mes places » montre le remboursement avant de confirmer ; la règle du mois (valeurs lues dans les réglages par `GET /public/spots/cancellation-terms`, texte dans `fr.json`) est affichée avant la réservation (recherche) et à côté du bouton « Payer » d'un mois en attente.
+- **Constat sur la location, laissé à votre décision** : une annulation partielle d'une location par le client (50 %) ne libère jamais la part gardée par l'établissement (ni reversement ni commission retenue). Le correctif existe (libérer la part gardée à l'annulation, comme pour les places) mais il change l'attente d'un test existant (`CancellationIT.r9_3_inMixedModeTheScaleAppliesToTheDepositOnly` : « aucune commission »). Je ne l'ai pas appliqué ; voir `docs/questions-ouvertes.md`.
+- Tests : `SpotCancellationIT` (14), `SpotCancellationTermsTest` (2), `my-spots.spec.ts` (+3), `spot-search.spec.ts` (+1), `lot5-location.e2e.ts`. `SpotBookingIT` : les trois annulations envoient maintenant le montant attendu (aucun montant attendu modifié).
+
+### Tableau de clôture : lignes ajoutées ou modifiées par 5.13
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| F-CLI-41 Annulation à l'heure et au jour : 100 % jusqu'au début | Fait | `SpotCancellationIT.fCli41_anHourOrADayStaysRefundedInFull…`, `SpotBookingIT.fCli41_cancellingAPaidBooking…` |
+| F-CLI-41, F-CLI-42 Annulation au mois (renouvellement compris) : barème SOUPLE des réglages, figé | Fait | `SpotCancellationIT.fCli41_aMonthCancelledMoreThan24Hours…`, `rg21_aMonthCancelledWithin24Hours…`, `fCli42_aSubscriptionMonthAndItsRenewal…`, `fCli41_theTermsAreFrozen…`, `SpotCancellationTermsTest` |
+| RG-21 La commission suit le montant non remboursé (places) | Fait | `SpotCancellationIT.rg21_aMonthCancelledWithin24Hours…` (3 000 sur 30 000, reversement 27 000) |
+| RG-22 Paiement direct non encaissé : rien n'est dû | Fait | `SpotCancellationIT.rg22_aDirectMonthNotCollected…` |
+| Mode mixte : le barème s'applique à l'acompte en ligne | Fait | `SpotCancellationIT.rg21_inMixedModeTheScaleAppliesToTheDeposit…` |
+| Pas encore payé : annulation sans frais | Fait | `SpotCancellationIT.fCli41_aMonthNotPaidYetIsCancelledWithoutFee…` |
+| Montant recalculé côté serveur, 409 si le montant affiché a changé | Fait | `SpotCancellationIT.fCli41_ifTheRefundChangedSince…` (horloge pilotée), `…aClientCannotForceAnAmount…`, `…theExpectedAmountIsRequired`, `my-spots.spec.ts` |
+| Règle d'annulation montrée avant le paiement, valeurs des réglages | Fait | `SpotCancellationIT.fCli41_theMonthlyRuleShownBeforePayment…`, `spot-search.spec.ts`, `my-spots.spec.ts` |
+| Location de bout en bout dans le navigateur (réservation à litige tranché, montants à l'écran) | Fait | `frontend/e2e/lot5-location.e2e.ts` |
+| Annulation partielle d'une location : part gardée libérée (RG-21) | **Non fait, à décider** | Voir « Constat sur la location » ci-dessus |

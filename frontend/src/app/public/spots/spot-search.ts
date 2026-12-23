@@ -9,6 +9,7 @@ import {
   MePaymentsService,
   MeSpotBookingsService,
   PublicSpot,
+  SpotCancellationTerms,
   PublicSpotsService,
   ReferentialItem,
   ReferentialsService,
@@ -54,6 +55,8 @@ export class SpotSearch {
   protected to = '';
 
   protected unit = 'HEURE';
+  /** F-CLI-41 : la règle d'annulation d'une place au mois, lue dans les réglages et montrée avant de payer. */
+  protected readonly terms = signal<SpotCancellationTerms | null>(null);
   protected quantity = 1;
   protected start = '';
   protected plate = '';
@@ -66,6 +69,7 @@ export class SpotSearch {
       content: this.translate.instant('spotSearch.description'),
     });
     this.referentials.listReferential('cities').subscribe((list) => this.cities.set(list));
+    this.spotsApi.getSpotCancellationTerms().subscribe((terms) => this.terms.set(terms));
     this.search();
   }
 

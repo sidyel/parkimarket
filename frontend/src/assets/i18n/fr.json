@@ -134,6 +134,7 @@
     "UNIT_NOT_AVAILABLE": "Cette place ne se réserve pas pour cette durée. Choisissez une autre durée.",
     "PLATE_REQUIRED": "Indiquez l’immatriculation du véhicule.",
     "CANCEL_TOO_LATE": "Cette réservation ne peut plus être annulée.",
+    "REFUND_CHANGED": "Le montant remboursé a changé : vérifiez le nouveau montant avant d’annuler.",
     "RESERVATION_OVERLAP": "Cette place est déjà réservée sur cette période. Choisissez une autre période.",
     "CASH_BLOCKED": "Le paiement direct est momentanément fermé pour cet établissement. Choisissez le paiement en ligne.",
     "CASH_NOT_ACCEPTED": "Cet établissement n’accepte pas le paiement direct.",
@@ -1249,6 +1250,7 @@
     "another": "Nouvelle réservation"
   },
   "spotSearch": {
+    "terms": "Annulation d’une place au mois : remboursée à {{before}} % jusqu’à {{hours}} h avant le début, puis à {{after}} %. À l’heure et au jour : remboursée à 100 % jusqu’au début.",
     "metaTitle": "Louer une place de parking – ParkiMarket",
     "description": "Réservez une place de parking à l’heure, au jour ou au mois auprès d’établissements vérifiés.",
     "title": "Une place de parking, à l’heure, au jour ou au mois",
@@ -1293,6 +1295,13 @@
     "plate": "Immatriculation : {{plate}}",
     "pay": "Payer {{amount}}",
     "cancel": "Annuler",
+    "cancelFree": "Rien n’a été payé : l’annulation est sans frais.",
+    "cancelFull": "Vous serez remboursé de {{amount}}.",
+    "cancelPartial": "Vous serez remboursé de {{amount}} ({{percent}} % de ce que vous avez payé en ligne). L’établissement garde {{kept}}.",
+    "cancelConfirm": "Confirmer l’annulation",
+    "keep": "Garder ma réservation",
+    "refundChanged": "Le montant remboursé a changé : vous serez maintenant remboursé de {{amount}} FCFA. Vérifiez-le puis confirmez.",
+    "terms": "Annulation d’une place au mois : remboursée à {{before}} % jusqu’à {{hours}} h avant le début, puis à {{after}} %.",
     "stop": "Arrêter l’abonnement",
     "renewalHint": "Le mois suivant se paie depuis le rappel : sans paiement à l’échéance, l’abonnement se termine.",
     "funds": {

@@ -278,6 +278,9 @@ model/sold-elsewhere-request.ts
 model/sold-elsewhere-result.ts
 model/spot-booking-request.ts
 model/spot-booking.ts
+model/spot-cancel-request.ts
+model/spot-cancellation-quote.ts
+model/spot-cancellation-terms.ts
 model/spot-cash-received.ts
 model/spot-input.ts
 model/spot-scan-request.ts

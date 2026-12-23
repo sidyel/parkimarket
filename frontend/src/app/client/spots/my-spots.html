@@ -85,6 +85,54 @@
             @if (item.status === 'CONFIRMEE' || item.status === 'EN_COURS') {
               <pm-reservation-qr [reservationId]="item.id" kind="spot-bookings" />
             }
+            @if (showTerms(item); as _) {
+              @let rule = terms()!;
+              <span class="mine__meta" data-cancel-terms>{{
+                'mySpots.terms'
+                  | translate
+                    : {
+                        before: rule.beforePercent,
+                        hours: rule.windowHours,
+                        after: rule.afterPercent,
+                      }
+              }}</span>
+            }
+            @if (cancelling() === item.id) {
+              @let q = quote()!;
+              <section class="mine__cancel" role="alertdialog" data-cancel-panel>
+                <p data-cancel-amount>
+                  @if (q.refundAmount === 0 && q.keptAmount === 0) {
+                    {{ 'mySpots.cancelFree' | translate }}
+                  } @else if (q.keptAmount === 0) {
+                    {{ 'mySpots.cancelFull' | translate: { amount: (q.refundAmount | fcfa) } }}
+                  } @else {
+                    {{
+                      'mySpots.cancelPartial'
+                        | translate
+                          : {
+                              amount: (q.refundAmount | fcfa),
+                              percent: q.refundPercent,
+                              kept: (q.keptAmount | fcfa),
+                            }
+                    }}
+                  }
+                </p>
+                <button
+                  pmButton
+                  variant="secondary"
+                  block
+                  type="button"
+                  [disabled]="busy()"
+                  data-cancel-confirm
+                  (click)="confirmCancel(item)"
+                >
+                  {{ 'mySpots.cancelConfirm' | translate }}
+                </button>
+                <button pmButton variant="ghost" block type="button" (click)="keep()">
+                  {{ 'mySpots.keep' | translate }}
+                </button>
+              </section>
+            }
             <div class="mine__row">
               @if (payable(item)) {
                 <button pmButton type="button" data-spot-pay (click)="pay(item)">
@@ -97,7 +145,7 @@
                   variant="ghost"
                   type="button"
                   data-spot-cancel
-                  (click)="cancel(item)"
+                  (click)="askCancel(item)"
                 >
                   {{ 'mySpots.cancel' | translate }}
                 </button>

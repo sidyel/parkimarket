@@ -8,7 +8,9 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -111,10 +113,42 @@ public class MeSpotBookingController {
         return SpotBookingResponse.of(views.of(bookings.mine(user(), id)));
     }
 
-    @PostMapping(value = "/spot-bookings/{id}/cancel", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(operationId = "cancelMySpotBooking")
-    public SpotBookingResponse cancel(@PathVariable UUID id) {
-        return SpotBookingResponse.of(views.of(cancellations.cancelByClient(user(), id)));
+    /** Le montant que l'écran a montré au client : un écart avec le calcul du serveur refuse l'annulation (409). */
+    @Schema(name = "SpotCancelRequest")
+    public record CancelRequest(@NotNull @PositiveOrZero Long expectedRefundAmount) {}
+
+    @Schema(name = "SpotCancellationQuote")
+    public record QuoteResponse(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            int refundPercent,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long refundAmount,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long keptAmount,
+
+            @Schema(description = "Place au mois : dernier instant du remboursement à 100 %")
+            Instant fullRefundUntil) {}
+
+    @GetMapping(value = "/spot-bookings/{id}/cancel-quote", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getSpotCancellationQuote", summary = "Ce que je récupère si j'annule maintenant")
+    public QuoteResponse quote(@PathVariable UUID id) {
+        var quote = cancellations.quote(user(), id);
+        return new QuoteResponse(
+                quote.refundPercent(), quote.refundAmount(), quote.keptAmount(), quote.fullRefundUntil());
+    }
+
+    @PostMapping(
+            value = "/spot-bookings/{id}/cancel",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "cancelMySpotBooking",
+            summary = "409 REFUND_CHANGED si le montant affiché n'est plus le bon")
+    public SpotBookingResponse cancel(@PathVariable UUID id, @Valid @RequestBody CancelRequest request) {
+        return SpotBookingResponse.of(
+                views.of(cancellations.cancelByClient(user(), id, request.expectedRefundAmount())));
     }
 
     @PostMapping(

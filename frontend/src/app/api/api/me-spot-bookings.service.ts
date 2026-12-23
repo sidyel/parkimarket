@@ -21,6 +21,10 @@ import { SpotBooking } from '../model/spot-booking';
 // @ts-ignore
 import { SpotBookingRequest } from '../model/spot-booking-request';
 // @ts-ignore
+import { SpotCancelRequest } from '../model/spot-cancel-request';
+// @ts-ignore
+import { SpotCancellationQuote } from '../model/spot-cancellation-quote';
+// @ts-ignore
 import { SpotSubscription } from '../model/spot-subscription';
 // @ts-ignore
 import { SpotSubscriptionRequest } from '../model/spot-subscription-request';
@@ -42,18 +46,23 @@ export class MeSpotBookingsService extends BaseService {
     }
 
     /**
+     * 409 REFUND_CHANGED si le montant affiché n\&#39;est plus le bon
      * @endpoint post /api/v1/me/spot-bookings/{id}/cancel
      * @param id 
+     * @param spotCancelRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public cancelMySpotBooking(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<SpotBooking>;
-    public cancelMySpotBooking(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<SpotBooking>>;
-    public cancelMySpotBooking(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<SpotBooking>>;
-    public cancelMySpotBooking(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public cancelMySpotBooking(id: string, spotCancelRequest: SpotCancelRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<SpotBooking>;
+    public cancelMySpotBooking(id: string, spotCancelRequest: SpotCancelRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<SpotBooking>>;
+    public cancelMySpotBooking(id: string, spotCancelRequest: SpotCancelRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<SpotBooking>>;
+    public cancelMySpotBooking(id: string, spotCancelRequest: SpotCancelRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling cancelMySpotBooking.');
+        }
+        if (spotCancelRequest === null || spotCancelRequest === undefined) {
+            throw new Error('Required parameter spotCancelRequest was null or undefined when calling cancelMySpotBooking.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -69,6 +78,15 @@ export class MeSpotBookingsService extends BaseService {
 
         const localVarTransferCache: boolean = options?.transferCache ?? true;
 
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
 
         let responseType_: 'text' | 'json' | 'blob' = 'json';
         if (localVarHttpHeaderAcceptSelected) {
@@ -86,6 +104,7 @@ export class MeSpotBookingsService extends BaseService {
         return this.httpClient.request<SpotBooking>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                body: spotCancelRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -269,6 +288,62 @@ export class MeSpotBookingsService extends BaseService {
         let localVarPath = `/api/v1/me/spot-bookings/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<SpotBooking>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Ce que je récupère si j\&#39;annule maintenant
+     * @endpoint get /api/v1/me/spot-bookings/{id}/cancel-quote
+     * @param id 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getSpotCancellationQuote(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<SpotCancellationQuote>;
+    public getSpotCancellationQuote(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<SpotCancellationQuote>>;
+    public getSpotCancellationQuote(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<SpotCancellationQuote>>;
+    public getSpotCancellationQuote(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling getSpotCancellationQuote.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/me/spot-bookings/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/cancel-quote`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<SpotCancellationQuote>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,

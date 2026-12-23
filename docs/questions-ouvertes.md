@@ -229,26 +229,31 @@ valeur par défaut qu'il a appliquée en attendant.
 | Signaler une personne (F-CLI-53, 4.13) | Le client n'a jamais l'identifiant d'une autre personne : il signale un message reçu, l'admin voit la personne visée et peut l'avertir ou la suspendre | Validé (18/12/2026), sauf objection après les tests à la main |
 | Tri par distance (F-CLI-12, F-CLI-13, 4.13) | `sort=DISTANCE&lat&lng`, distance en km (haversine) ; sans position ou sans coordonnées de l'établissement, retombe sur « plus récentes » | Validé (18/12/2026), sauf objection après les tests à la main |
 | API Conversions pour `AddToWishlist` et `Lead` (MKT-10, 4.13) | Seul `Purchase` est envoyé par le serveur ; le navigateur envoie un `event_id` pour les autres. Décision (4.14) : même mécanisme que Purchase pour `AddToWishlist` et `Lead`, seulement avec accord de la publicité, identifiant haché | Validé (18/12/2026) |
-| Remise sans état des lieux par l'API (F-PRO-32, 5.1) | L'écran passe par le check-in (6 photos, kilométrage, carburant) ; l'ancienne route `/handover` reste active pour ne pas casser les tests et l'API. Pour rendre l'état des lieux obligatoire partout, il faudrait la retirer | À valider (19/12/2026) |
+| Remise sans état des lieux par l'API (F-PRO-32, 5.1) | Depuis le 19/12/2026, la route `/handover` est fermée (409 `INSPECTION_REQUIRED`) : la remise passe par le check-in (6 photos, kilométrage, carburant). Le retour suit la même règle depuis le 20/12/2026 (`/return` fermée, 409) | Validé (22/12/2026) |
 | Signature de l'état des lieux (F-CLI-28, 5.1) | Non bloquante, badge « Non signé », signature par case et code SMS dans les 24 h (`inspection.signature_hours`) ; photos privées visibles du client, de l'établissement et de l'admin | Validé en principe (19/12/2026), à confirmer après vos tests |
 
 ## Lot 5 – litiges de location (5.4)
-- Commission déjà retenue sur un reversement remboursé en partie par un litige : défaut appliqué, la commission n'est pas recalculée (seul le reversement l'est). À confirmer.
-- Retenue sur caution décidée par l'administrateur : notée seulement, aucun mouvement d'argent (caution jamais chez la plateforme). À confirmer.
+- Commission après un remboursement de litige : recalculée sur ce que l'établissement garde depuis le 20/12/2026 (RG-21) ; le défaut « pas de recalcul » du 19/12 est abandonné. Validé le 20/12/2026.
+- Retenue sur caution décidée par l'administrateur : notée seulement, aucun mouvement d'argent (caution jamais chez la plateforme). Validé le 22/12/2026.
 
 ## Lot 5 – réservation au guichet et QR code (5.5)
-- Lien d'activation du compte créé au guichet : défaut appliqué, il ouvre « Mot de passe oublié » avec le téléphone prérempli (le client reçoit un code SMS à ce moment-là, jamais au guichet). Un lien à usage unique dédié reste possible. À confirmer.
-- SMS envoyé au numéro saisi au guichet même s'il n'est pas prouvé : défaut appliqué (client présent). À confirmer.
+- Lien d'activation du compte créé au guichet : défaut appliqué, il ouvre « Mot de passe oublié » avec le téléphone prérempli (le client reçoit un code SMS à ce moment-là, jamais au guichet). Un lien à usage unique dédié reste possible. Validé le 22/12/2026.
+- SMS envoyé au numéro saisi au guichet même s'il n'est pas prouvé : défaut appliqué (client présent). Validé le 22/12/2026.
 
 ## Lot 5 – corrections du 20/12/2026 et étapes 5.6 à 5.8
 - Commission recalculée après un remboursement de litige (RG-21) : validé le 20/12/2026 ; mise en œuvre par une ligne d'ajustement négative, le crédit étant imputé à la dette du règlement suivant. Remplace le défaut du 19/12/2026 (« commission non recalculée »).
-- Annulation par l'établissement après encaissement en direct (5.6) : l'espèce rendue au client n'est pas visible de la plateforme ; une alerte `CASH_CANCELLED` l'enregistre. À confirmer.
-- Assurance expirée (5.7) : seule l'annonce de location est suspendue ; un véhicule sans pièce d'assurance n'est pas suspendu. À confirmer.
-- Blocage des espèces (5.8) : le calcul porte sur les commissions « à régler » non contestées d'un établissement ; une commission contestée (bloquée) ne compte pas. À confirmer.
+- Annulation par l'établissement après encaissement en direct (5.6) : l'espèce rendue au client n'est pas visible de la plateforme ; une alerte `CASH_CANCELLED` l'enregistre. Validé le 22/12/2026.
+- Assurance expirée (5.7) : seule l'annonce de location est suspendue ; un véhicule sans pièce d'assurance n'est pas suspendu. Validé le 22/12/2026.
+- Blocage des espèces (5.8) : le calcul porte sur les commissions « à régler » non contestées d'un établissement ; une commission contestée (bloquée) ne compte pas. Validé le 22/12/2026.
 
 ## Lot 5 – places de parking (5.9 à 5.11)
-- Annulation d'une réservation de place : remboursée à 100 % jusqu'au début (le cahier des charges ne fixe pas de barème pour les places). À confirmer.
-- Statuts d'une réservation de place : repris par analogie avec la location (EN_ATTENTE_PAIEMENT, CONFIRMEE, EN_COURS, TERMINEE, ANNULEE_CLIENT, ANNULEE_PARKING, EXPIREE), absents de 9.6. À confirmer.
-- Aucun frais de service sur une place : seule la commission « place » s'applique. À confirmer.
-- Renouvellement d'un abonnement : crée une réservation EN_ATTENTE_PAIEMENT qui expire au début du mois suivant ; l'abonnement se termine si la place est prise, hors service ou sans tarif mensuel. À confirmer.
-- Dépassement d'une place sans tarif horaire : prix du jour réparti sur 24 h, sinon prix du mois réparti sur 720 h, arrondis au-dessus. À confirmer.
+- Annulation d'une réservation de place (règle du 22/12/2026, remplace le défaut du 20/12) : à l'heure et au jour, 100 % jusqu'au début ; au mois, renouvellements compris, barème SOUPLE lu dans les réglages `cancellation.souple.*` (100 % jusqu'à 24 h avant, puis 50 %), figé sur la réservation à sa création ; pas encore payée : sans frais ; un mois commencé ne s'annule plus (`CANCEL_TOO_LATE`). La commission suit le montant non remboursé (RG-21) ; rien n'est dû pour une somme non encaissée (RG-22). Le montant est recalculé côté serveur : l'écran envoie celui qu'il affiche, un écart donne 409 `REFUND_CHANGED` sans annuler. Validé le 22/12/2026.
+- Statuts d'une réservation de place : repris par analogie avec la location (EN_ATTENTE_PAIEMENT, CONFIRMEE, EN_COURS, TERMINEE, ANNULEE_CLIENT, ANNULEE_PARKING, EXPIREE), absents de 9.6. Validé le 22/12/2026.
+- Aucun frais de service sur une place : seule la commission « place » s'applique. Validé le 22/12/2026.
+- Renouvellement d'un abonnement : crée une réservation EN_ATTENTE_PAIEMENT qui expire au début du mois suivant ; l'abonnement se termine si la place est prise, hors service ou sans tarif mensuel. Validé le 22/12/2026.
+- Dépassement d'une place sans tarif horaire : prix du jour réparti sur 24 h, sinon prix du mois réparti sur 720 h, arrondis au-dessus. Validé le 22/12/2026.
+
+## Lot 5 – étape 5.13 (22/12/2026)
+- Barème d'annulation d'une place au mois : figé sur la réservation à sa création (colonnes `cancellation_*`, migration V63) plutôt que relu à chaque annulation, comme pour une location (9.3) : le client a vu la règle avant de payer, un changement de réglage ne la modifie pas. À confirmer.
+- Montant attendu obligatoire à l'annulation d'une place (`expectedRefundAmount`) : une demande sans lui est refusée (400). À confirmer.
+- **Constat sur la location, non corrigé (à décider)** : quand le client annule une location confirmée avec un remboursement partiel (barème 9.3, par exemple 50 %), la part gardée par l'établissement n'est jamais libérée : ni reversement ni commission retenue ne sont créés (seuls les fonds d'une location terminée sont libérés). C'est contraire à RG-21. Pour les places, la part gardée est reversée à l'annulation, commission calculée sur elle seule (`SpotCancellationIT`). Pour les locations, le correctif (libérer la part gardée à l'annulation) change l'attente de `CancellationIT.r9_3_inMixedModeTheScaleAppliesToTheDepositOnly`, qui affirme qu'aucune commission n'existe après une annulation partielle en mode mixte : je ne l'ai pas modifié sans votre accord.

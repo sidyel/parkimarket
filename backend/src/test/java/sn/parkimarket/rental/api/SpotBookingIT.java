@@ -202,7 +202,9 @@ class SpotBookingIT extends MoneyIT {
     void rg10_aCancelledOrExpiredBookingFreesTheSpot() throws Exception {
         String first = booking(bookSpot(token(CLIENT), "HEURE", 3, in(2, 9), null));
         mvc.perform(post("/api/v1/me/spot-bookings/" + first + "/cancel")
-                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT)))
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"expectedRefundAmount\":0}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ANNULEE_CLIENT"));
         String second = booking(bookSpot(token(CLIENT), "HEURE", 3, in(2, 9), null));
@@ -218,7 +220,10 @@ class SpotBookingIT extends MoneyIT {
     void fCli41_cancellingAPaidBookingRefundsEverything() throws Exception {
         String id = booking(bookSpot(token(CLIENT), "JOUR", 1, in(5, 8), null));
         String reference = payPlace(id);
-        mvc.perform(post("/api/v1/me/spot-bookings/" + id + "/cancel").header(HttpHeaders.AUTHORIZATION, token(CLIENT)))
+        mvc.perform(post("/api/v1/me/spot-bookings/" + id + "/cancel")
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"expectedRefundAmount\":4000}"))
                 .andExpect(status().isOk());
         assertThat(jdbc.sql("SELECT status FROM payments WHERE reference = :r")
                         .param("r", reference)
@@ -251,7 +256,10 @@ class SpotBookingIT extends MoneyIT {
     void s8_4_afterACashCollectionOnlyTheEstablishmentCancelsAndReturnsTheCash() throws Exception {
         String id = booking(bookSpot(token(CLIENT), "JOUR", 1, in(3, 8), "ESPECES"));
         spotCash(id, 4_000).andExpect(status().isOk());
-        mvc.perform(post("/api/v1/me/spot-bookings/" + id + "/cancel").header(HttpHeaders.AUTHORIZATION, token(CLIENT)))
+        mvc.perform(post("/api/v1/me/spot-bookings/" + id + "/cancel")
+                        .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"expectedRefundAmount\":0}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CANCEL_AFTER_COLLECTION"));
         mvc.perform(post("/api/v1/owner/spot-bookings/" + id + "/cancel")
@@ -318,7 +326,7 @@ class SpotBookingIT extends MoneyIT {
         String subscription = json.readTree(mvc.perform(post("/api/v1/me/spot-subscriptions")
                                 .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"spotId\":\"" + spot + "\",\"start\":\"" + in(0, 23)
+                                .content("{\"spotId\":\"" + spot + "\",\"start\":\"" + in(1, 8)
                                         + "\",\"plateNumber\":\"DK-1-A\"}"))
                         .andExpect(status().isCreated())
                         .andReturn()
@@ -355,7 +363,7 @@ class SpotBookingIT extends MoneyIT {
         mvc.perform(post("/api/v1/me/spot-subscriptions")
                         .header(HttpHeaders.AUTHORIZATION, token(CLIENT))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"spotId\":\"" + spot + "\",\"start\":\"" + in(0, 23)
+                        .content("{\"spotId\":\"" + spot + "\",\"start\":\"" + in(1, 8)
                                 + "\",\"plateNumber\":\"DK-1-A\"}"))
                 .andExpect(status().isCreated());
         String firstMonth =
