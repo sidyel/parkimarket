@@ -1126,6 +1126,8 @@
     "cancelRefund": "Annuler maintenant : vous récupérez {{amount}} ({{percent}} % des sommes payées en ligne).",
     "noShowContest": "Vous avez été déclaré absent. Vous pouvez contester cette absence jusqu’au {{until}} : la part gardée reste bloquée jusque-là.",
     "noShowContestButton": "Contester mon absence",
+    "noShowCancelled": "Absence annulée",
+    "afterEnd": "La date de fin prévue est passée : vous ne pouvez plus annuler vous-même. Contactez l’établissement.",
     "noShowContested": "Votre contestation est enregistrée. La part gardée reste bloquée : l’administrateur va décider.",
     "missing": "Cette réservation est introuvable.",
     "status": {
@@ -1151,6 +1153,7 @@
       "RESERVATION_NOT_CANCELLABLE": "Cette réservation ne peut plus être annulée.",
       "CANCEL_AFTER_COLLECTION": "L’établissement a déjà encaissé : contactez-le pour annuler.",
       "NO_SHOW_CONTEST_CLOSED": "Le délai pour contester cette absence est passé.",
+      "CANCEL_AFTER_END": "La date de fin prévue est passée : contactez l’établissement.",
       "RESERVATION_NOT_PAYABLE": "Cette réservation n’attend plus de paiement.",
       "PAYMENT_PROVIDER_UNAVAILABLE": "Le paiement est momentanément indisponible. Réessayez dans un instant."
     },
@@ -1734,7 +1737,9 @@
       "RETENUE_CAUTION": "Retenue sur la caution (notée, sans mouvement d’argent)",
       "REJET": "Rejeter le litige : les fonds vont à l’établissement",
       "ABSENCE_CONFIRMEE": "Confirmer l’absence : l’établissement reçoit la part gardée, moins sa commission",
-      "ABSENCE_ANNULEE": "Annuler l’absence : le client est remboursé à 100 %, sans commission"
+      "ABSENCE_ANNULEE": "Annuler l’absence : le client est remboursé à 100 %, sans commission",
+      "LOCATION_TENUE": "La location a eu lieu : fonds libérés, avec la commission",
+      "LOCATION_NON_TENUE": "La location n’a pas eu lieu : client remboursé à 100 %, sans commission"
     },
     "decision": {
       "DEBLOQUER_COMMISSION": "Commission débloquée : encaissement confirmé",
@@ -1746,7 +1751,9 @@
       "RETENUE_CAUTION": "Retenue sur la caution",
       "REJET": "Litige rejeté",
       "ABSENCE_CONFIRMEE": "Absence confirmée : fonds libérés à l’établissement",
-      "ABSENCE_ANNULEE": "Absence annulée : client remboursé à 100 %"
+      "ABSENCE_ANNULEE": "Absence annulée : client remboursé à 100 %",
+      "LOCATION_TENUE": "Location jugée effectuée : fonds libérés",
+      "LOCATION_NON_TENUE": "Location jugée non effectuée : client remboursé à 100 %"
     },
     "type": {
       "CASH_PAYMENT_DISPUTED": "Paiement direct contesté par le client",
@@ -1757,6 +1764,7 @@
       "CASH_CANCELLED": "Réservation annulée après encaissement en espèces",
       "RENTAL_DISPUTE": "Litige sur une location",
       "RENTAL_NO_SHOW_CONTESTED": "Absence contestée par le client",
+      "RENTAL_UNFINISHED": "Location restée confirmée après sa fin prévue",
       "PAYMENT_WEBHOOK_MISMATCH": "Notification de paiement incohérente",
       "PURCHASE_DISPUTED": "Remise du véhicule contestée par le client",
       "PURCHASE_DESIST_CONTESTED": "Désistement contesté par l’établissement",

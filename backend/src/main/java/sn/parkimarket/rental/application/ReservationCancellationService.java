@@ -32,6 +32,7 @@ public class ReservationCancellationService {
 
     public static final String NOT_CANCELLABLE = "RESERVATION_NOT_CANCELLABLE";
     public static final String CANCEL_AFTER_COLLECTION = "CANCEL_AFTER_COLLECTION";
+    public static final String CANCEL_AFTER_END = "CANCEL_AFTER_END";
 
     /** @param refundPercent part des sommes payées en ligne qui sera remboursée */
     public record Quote(int refundPercent, long refundAmount) {}
@@ -92,6 +93,7 @@ public class ReservationCancellationService {
                 TransactionType.LOCATION, reservation.getId(), 100, RefundReason.CANCELLED_BY_PARKING);
         notices.cancelledByParking(reservation, refunded);
         returnCash(reservation);
+        alerts.resolve(UnfinishedRentalService.TYPE, reservation.getId()); // 9.6 : l'alerte n'a plus d'objet
         reservations.flush();
         long recent = reservations.countCancelledByParking(
                 reservation.getParkingId(),
@@ -130,10 +132,32 @@ public class ReservationCancellationService {
         }
     }
 
+    /**
+     * 9.6, décision de l'administrateur : la location restée confirmée après sa fin n'a pas eu lieu. Le client est
+     * remboursé à 100 %, aucune commission ; le paiement direct en attente est annulé (RG-22), un encaissement déjà fait
+     * est rendu comme à l'annulation par l'établissement. Elle ne compte pas dans l'alerte d'annulations répétées.
+     */
+    void cancelNotHeld(Reservation reservation, String reason) {
+        reservation.cancelByParking(reason, clock.instant());
+        long refunded = payments.cancelTransaction(
+                TransactionType.LOCATION, reservation.getId(), 100, RefundReason.CANCELLED_BY_PARKING);
+        notices.cancelledByParking(reservation, refunded);
+        returnCash(reservation);
+    }
+
     private int clientPercent(Reservation reservation) {
         return switch (reservation.getStatus()) {
             case EN_ATTENTE_PAIEMENT, EN_ATTENTE_CONFIRMATION -> 100; // encore en attente : sans frais
-            case CONFIRMEE -> scales.of(reservation).refundPercent(reservation.getStartAt(), clock.instant());
+            case CONFIRMEE -> {
+                if (clock.instant().isAfter(reservation.getEndAt())) {
+                    // 9.6 : la fin prévue est passée, l'établissement et l'administrateur règlent la suite.
+                    throw new ApiException(
+                            HttpStatus.CONFLICT,
+                            CANCEL_AFTER_END,
+                            "La location est terminée : contactez l'établissement.");
+                }
+                yield scales.of(reservation).refundPercent(reservation.getStartAt(), clock.instant());
+            }
             default ->
                 throw new ApiException(
                         HttpStatus.CONFLICT, NOT_CANCELLABLE, "Cette réservation ne peut plus être annulée.");

@@ -37,7 +37,10 @@ public record ReservationSummary(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Caution, payée à part (8.2)")
         long depositAmount,
 
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) sn.parkimarket.rental.domain.DepositStatus depositStatus) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) sn.parkimarket.rental.domain.DepositStatus depositStatus,
+
+        @Schema(description = "CONFIRMEE ou ANNULEE quand l'absence est réglée (8.4)")
+        String noShowDecision) {
 
     ReservationSummary clientAnswered() {
         var d = deadlines;
@@ -65,7 +68,8 @@ public record ReservationSummary(
                 createdAt,
                 cashAwaited,
                 depositAmount,
-                depositStatus);
+                depositStatus,
+                noShowDecision);
     }
 
     ReservationSummary withCashAwaited(boolean awaited) {
@@ -86,7 +90,8 @@ public record ReservationSummary(
                 createdAt,
                 awaited,
                 depositAmount,
-                depositStatus);
+                depositStatus,
+                noShowDecision);
     }
 
     static ReservationSummary of(Reservation reservation, String listingTitle, String clientName) {
@@ -107,6 +112,7 @@ public record ReservationSummary(
                 reservation.getCreatedAt(),
                 false,
                 reservation.getDepositAmount(),
-                reservation.getDepositStatus());
+                reservation.getDepositStatus(),
+                reservation.getNoShowDecision());
     }
 }

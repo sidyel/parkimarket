@@ -24,6 +24,7 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | **5.10** | Réservation de place et abonnement mensuel avec rappel | F-CLI-40 à 42, 8.7 |
 | **5.11** | QR code des places, entrées et sorties, dépassement facturé | F-CLI-43, F-PRO-36, F-PRO-53 |
 | **5.12** | Clôture : parcours Playwright et tableau de vérification | |
+| **5.15** | Ajoutée à la validation du 23/12/2026 : locations restées `CONFIRMEE` après la fin prévue (alerte, décision de l'administrateur, annulation fermée au client) | 9.6, RG-21, RG-22 |
 | **5.14** | Ajoutée à la validation du 23/12/2026 : annulation d'une location avec libération de la part gardée (RG-21), absence du client (8.4) avec contestation, alerte du webhook, lecture des paiements et réponse du client quand un module est coupé | RG-21, RG-22, 8.4, SEC-07, 9.7 |
 | **5.13** | Ajoutée à la validation du 22/12/2026 : parcours Playwright de location, annulation d'une place au mois (barème SOUPLE), règle montrée avant le paiement | F-CLI-41, F-CLI-42, RG-21, RG-22, RG-17 |
 
@@ -89,6 +90,7 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | 5.11 | Fait (`SpotAccessIT`, `SpotAccessServiceTest`, parcours `lot5.e2e.ts`) |
 | 5.12 | Fait (tableau ci-dessous, parcours `lot5.e2e.ts`) |
 | 5.13 (validation du 22/12/2026) | Fait (`SpotCancellationIT`, `SpotCancellationTermsTest`, parcours `lot5-location.e2e.ts`) |
+| 5.15 (validation du 23/12/2026) | Fait (`UnfinishedRentalIT`, `reservation-detail.spec.ts`) |
 | 5.14 (validation du 23/12/2026) | Fait (`CancellationIT`, `NoShowIT`, `PaymentIT`, `DirectPaymentIT`, `MoneyDocumentsIT`) |
 
 ## 5.1 État des lieux au départ (F-PRO-32, F-CLI-28, 10.3)
@@ -311,3 +313,29 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | 9.7 `payment.direct` coupé : réponse « Avez-vous bien payé ? » possible | Fait | `DirectPaymentIT.feature_theClientCanStillAnswer…`, `MoneyDocumentsIT.s9_7_…DirectPayment…` |
 | Écrans : contestation de l'absence et décisions de l'administrateur | Fait | `reservation-detail.spec.ts`, `alerts.spec.ts` |
 | Location restée `CONFIRMEE` après sa fin : que devient l'argent | Constaté, non codé | `questions-ouvertes.md` (proposition à décider) |
+
+
+## 5.15 Ajoutée à la validation du 23/12/2026
+
+- **Alerte** : 24 h après la fin prévue (`rental.unfinished_alert_hours`, V65), une seule alerte « À traiter » `RENTAL_UNFINISHED` par réservation restée `CONFIRMEE`, pour les paiements en ligne, mixte et direct ; l'établissement est prévenu par l'application et par SMS. Rien n'est libéré automatiquement (`UnfinishedRentalJob`, toutes les 30 minutes).
+- **Décision de l'administrateur, motif obligatoire (`AlertDecision`)** : `LOCATION_NON_TENUE` (client remboursé à 100 %, aucune commission, `ANNULEE_PARKING`, paiement direct en attente annulé, RG-22) ou `LOCATION_TENUE` (fonds libérés avec commission au taux figé, `TERMINEE` ; « Paiement reçu » reste possible pour le solde ou le paiement direct). Les deux parties sont prévenues.
+- **Client** : après la fin prévue, annuler donne 409 `CANCEL_AFTER_END` et l'écran dit de contacter l'établissement.
+- **Alerte fermée** quand l'établissement déclare l'absence, annule ou remet le véhicule entre-temps.
+- **Écrans** : « Absence annulée » affiché sur le détail et la liste du client et sur la liste de l'établissement ; choix « a eu lieu / n'a pas eu lieu » dans les alertes.
+- **Cahier des charges** : les transitions `CONFIRMEE` vers `TERMINEE` et `ANNULEE_PARKING` par l'administrateur sont ajoutées à 9.6.
+
+### Tableau de clôture : lignes ajoutées ou modifiées par 5.15
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| Une alerte par réservation 24 h après la fin, tous modes de paiement, établissement prévenu (application, SMS), rien de libéré | Fait | `UnfinishedRentalIT.s9_6_oneAlertIsCreated24HoursAfterTheEnd…` |
+| Location non tenue (en ligne) : 100 % remboursés, aucune commission, `ANNULEE_PARKING`, motif obligatoire | Fait | `UnfinishedRentalIT.s9_6_aRentalThatDidNotTakePlace…` |
+| Location tenue (en ligne) : fonds libérés, commission 7 500, reversement 67 500, `TERMINEE` | Fait | `UnfinishedRentalIT.rg21_aRentalThatTookPlace…` |
+| Paiement direct : « Paiement reçu » encore possible, commission créée ; non tenue : annulé, rien dû | Fait | `UnfinishedRentalIT.rg22_aDirectRentalThatTookPlace…` |
+| Mode mixte : acompte remboursé ou gardé (commission sur l'acompte seul) | Fait | `UnfinishedRentalIT.rg22_inMixedMode…` |
+| Après la fin prévue, le client ne peut plus annuler (409) | Fait | `UnfinishedRentalIT.s9_6_afterTheEndTheClientCanNoLongerCancel…`, `reservation-detail.spec.ts` |
+| L'alerte se ferme si l'établissement déclare l'absence ou annule | Fait | `UnfinishedRentalIT.s9_6_theAlertClosesWhen…` |
+| Seul un administrateur décide | Fait | `UnfinishedRentalIT.sec_onlyAnAdministrator…` |
+| « Absence annulée » affiché | Fait | `reservation-detail.spec.ts` |
+| Transition ajoutée à 9.6 et notée en questions ouvertes | Fait | `docs/cahier-des-charges.md`, `docs/questions-ouvertes.md` |
+

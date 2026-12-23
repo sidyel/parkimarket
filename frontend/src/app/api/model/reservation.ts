@@ -61,6 +61,10 @@ export interface Reservation {
      */
     fundsState?: string;
     /**
+     * CONFIRMEE ou ANNULEE quand l\'absence est réglée (8.4)
+     */
+    noShowDecision?: string;
+    /**
      * Encaissement direct en attente de la réponse du client (8.4, étape 5)
      */
     cashConfirmation?: CashConfirmation;

@@ -40,6 +40,10 @@ export interface ReservationSummary {
      */
     depositAmount: number;
     depositStatus: ReservationSummaryDepositStatusEnum;
+    /**
+     * CONFIRMEE ou ANNULEE quand l\'absence est réglée (8.4)
+     */
+    noShowDecision?: string;
 }
 export enum ReservationSummaryStatusEnum {
     EnAttentePaiement = 'EN_ATTENTE_PAIEMENT',

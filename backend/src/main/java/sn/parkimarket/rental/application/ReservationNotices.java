@@ -130,6 +130,32 @@ class ReservationNotices {
                 sn.parkimarket.sale.application.SaleNotices.date(until));
     }
 
+    /** 9.6 : l'établissement est prévenu (application et SMS) qu'une location restée confirmée est à trancher. */
+    void unfinished(Reservation reservation) {
+        parkings.staffOf(reservation.getParkingId())
+                .forEach(person -> sendWithBody(
+                        person, "RENTAL_UNFINISHED", "reservation.unfinished", STAFF_LINK, reservation.getReference()));
+    }
+
+    /** 9.6 : la décision de l'administrateur sur une location restée confirmée, aux deux parties. */
+    void unfinishedDecided(Reservation reservation, String label) {
+        sendWithBody(
+                reservation.getClientId(),
+                "RENTAL_UNFINISHED_DECIDED",
+                "reservation.unfinished_decided",
+                "/mes-reservations/" + reservation.getId(),
+                reservation.getReference(),
+                label);
+        parkings.staffOf(reservation.getParkingId())
+                .forEach(person -> sendWithBody(
+                        person,
+                        "RENTAL_UNFINISHED_DECIDED",
+                        "reservation.unfinished_decided",
+                        STAFF_LINK,
+                        reservation.getReference(),
+                        label));
+    }
+
     /** 8.4 : le client conteste, l'établissement est prévenu. */
     void noShowContested(Reservation reservation) {
         parkings.staffOf(reservation.getParkingId())

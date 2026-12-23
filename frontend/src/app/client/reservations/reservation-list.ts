@@ -65,7 +65,11 @@ export function tabOf(status: string): Tab {
                 </span>
                 <span class="mine__row">
                   <pm-badge [variant]="tone(item.status)">
-                    {{ 'reservations.status.' + item.status | translate }}
+                    {{
+                      item.noShowDecision === 'ANNULEE'
+                        ? 'reservations.noShowCancelled'
+                        : ('reservations.status.' + item.status | translate)
+                    }}
                   </pm-badge>
                   <strong>{{ item.totalAmount | fcfa }}</strong>
                 </span>

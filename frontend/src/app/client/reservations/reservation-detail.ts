@@ -84,10 +84,16 @@ export class ReservationDetail {
   protected readonly awaitingPayment = computed(
     () => this.reservation()?.status === 'EN_ATTENTE_PAIEMENT',
   );
-  protected readonly cancellable = computed(() =>
-    ['EN_ATTENTE_PAIEMENT', 'EN_ATTENTE_CONFIRMATION', 'CONFIRMEE'].includes(
-      this.reservation()?.status ?? '',
-    ),
+  /** 9.6 : la fin prévue est passée sans remise ni absence : le client ne peut plus annuler lui-même. */
+  protected readonly ended = computed(() => {
+    const r = this.reservation();
+    return r?.status === 'CONFIRMEE' && new Date(r.end) < new Date();
+  });
+  protected readonly cancellable = computed(
+    () =>
+      ['EN_ATTENTE_PAIEMENT', 'EN_ATTENTE_CONFIRMATION', 'CONFIRMEE'].includes(
+        this.reservation()?.status ?? '',
+      ) && !this.ended(),
   );
 
   constructor() {

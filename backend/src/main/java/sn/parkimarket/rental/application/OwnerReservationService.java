@@ -49,6 +49,7 @@ public class OwnerReservationService {
     private final ReservationDeadlines deadlines;
     private final ReservationNotices notices;
     private final NoShowService noShows;
+    private final sn.parkimarket.admin.application.AdminAlertService alerts;
     private final Clock clock;
 
     /** F-PRO-31 : en confirmation manuelle, l'établissement accepte. */
@@ -156,6 +157,7 @@ public class OwnerReservationService {
             identity.requireVerified(reservation.getClientId(), reservation.getParkingId());
         }
         transition(() -> reservation.handOver(clock.instant()));
+        alerts.resolve(UnfinishedRentalService.TYPE, reservation.getId()); // 9.6 : la location a bien eu lieu
         deadlines.handedOver(reservation);
         return ready(reservation);
     }
@@ -225,6 +227,7 @@ public class OwnerReservationService {
         transition(reservation::markNoShow);
         payments.cancelCash(TransactionType.LOCATION, reservation.getId());
         users.registerNoShow(reservation.getClientId());
+        alerts.resolve(UnfinishedRentalService.TYPE, reservation.getId()); // 9.6 : l'alerte n'a plus d'objet
         noShows.declared(
                 reservation); // 8.4 : part remboursable rendue, part gardée bloquée le temps de la contestation
         return ready(reservation);

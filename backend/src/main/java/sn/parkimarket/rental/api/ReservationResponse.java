@@ -51,6 +51,9 @@ public record ReservationResponse(
         @Schema(description = "BLOQUES, LIBERES ou REMBOURSES ; vide sans paiement en ligne (8.7)")
         String fundsState,
 
+        @Schema(description = "CONFIRMEE ou ANNULEE quand l'absence est réglée (8.4)")
+        String noShowDecision,
+
         @Schema(description = "Encaissement direct en attente de la réponse du client (8.4, étape 5)")
         CashConfirmation cashConfirmation,
 
@@ -106,6 +109,7 @@ public record ReservationResponse(
                 reservation.getConfirmationDeadline(),
                 ReservationDeadlinesView.of(reservation),
                 fundsState,
+                reservation.getNoShowDecision(),
                 cashConfirmation,
                 reservation.getOptions().stream()
                         .map(option -> new Option(option.name(), option.amount()))

@@ -64,6 +64,16 @@ public interface ReservationRepository
             """)
     List<Reservation> dueForNoShowSettlement(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
 
+    /** 9.6 : locations restées confirmées après leur fin prévue, sans alerte déjà créée. */
+    @Query("""
+            select r from Reservation r
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.CONFIRMEE
+              and r.unfinishedAlertedAt is null and r.endAt <= :cutoff
+            order by r.endAt
+            """)
+    List<Reservation> dueForUnfinishedAlert(
+            @Param("cutoff") Instant cutoff, org.springframework.data.domain.Pageable page);
+
     /** Réservations dont le délai de paiement est dépassé. */
     @Query("""
             select r from Reservation r

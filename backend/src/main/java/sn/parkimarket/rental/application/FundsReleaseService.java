@@ -146,6 +146,13 @@ public class FundsReleaseService {
         release(reservation, 100);
     }
 
+    /** 9.6 : l'administrateur juge qu'une location restée confirmée après sa fin a eu lieu : terminée, fonds libérés. */
+    void completeHeld(Reservation reservation) {
+        reservation.completeByAdmin(clock.instant());
+        deadlines.completed(reservation, clock.instant());
+        release(reservation, 100);
+    }
+
     /** Longue location : la moitié des fonds, 24 h après « Véhicule remis » (réglable). */
     public int releaseFirstHalves() {
         int done = 0;

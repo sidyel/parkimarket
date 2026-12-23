@@ -7,7 +7,7 @@ import { ReservationDetail } from './reservation-detail';
 
 const BASE = 'http://localhost:8080/api/v1/me/reservations/r1';
 
-const reservation = (deadlines: object) => ({
+const reservation = (deadlines: object, extra: object = {}) => ({
   id: 'r1',
   reference: 'RES-2026-000001',
   status: 'NON_PRESENTE',
@@ -16,11 +16,13 @@ const reservation = (deadlines: object) => ({
   onlineAmount: 75000,
   options: [],
   deadlines,
+  end: '2030-01-01T00:00:00Z',
+  ...extra,
 });
 
 /** 8.4 : le client peut contester son absence avant l'heure limite. */
 describe('ReservationDetail : contester une absence', () => {
-  function render(deadlines: object) {
+  function render(deadlines: object, extra: object = {}) {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -36,7 +38,7 @@ describe('ReservationDetail : contester une absence', () => {
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(ReservationDetail);
     fixture.detectChanges();
-    http.expectOne(BASE).flush(reservation(deadlines));
+    http.expectOne(BASE).flush(reservation(deadlines, extra));
     fixture.detectChanges();
     return { fixture, http, root: fixture.nativeElement as HTMLElement };
   }
@@ -55,5 +57,26 @@ describe('ReservationDetail : contester une absence', () => {
     const { root } = render({});
     expect(root.querySelector('[data-no-show-contest]')).toBeNull();
     expect(root.querySelector('[data-contest-no-show]')).toBeNull();
+  });
+
+  it('affiche « Absence annulée » quand l’administrateur a annulé l’absence', () => {
+    const { root } = render({}, { noShowDecision: 'ANNULEE' });
+    expect(root.textContent).toContain('reservations.noShowCancelled');
+    expect(root.textContent).not.toContain('reservations.status.NON_PRESENTE');
+  });
+
+  it('après la fin prévue, plus d’annulation et un message vers l’établissement (9.6)', () => {
+    const { root } = render(
+      {},
+      { status: 'CONFIRMEE', end: '2020-01-01T00:00:00Z', start: '2019-12-30T00:00:00Z' },
+    );
+    expect(root.querySelector('[data-cancel-after-end]')).not.toBeNull();
+    expect(root.textContent).not.toContain('reservations.cancel');
+  });
+
+  it('avant la fin prévue, l’annulation reste proposée', () => {
+    const { root } = render({}, { status: 'CONFIRMEE' });
+    expect(root.querySelector('[data-cancel-after-end]')).toBeNull();
+    expect(root.textContent).toContain('reservations.cancel');
   });
 });

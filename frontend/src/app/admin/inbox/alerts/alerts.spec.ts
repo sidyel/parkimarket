@@ -98,6 +98,39 @@ describe('Alertes : décision sur un achat contesté (13.2)', () => {
     request.flush({});
   });
 
+  it('location restée confirmée : elle a eu lieu ou non, sans montant, avec le motif (9.6)', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AdminAlerts);
+    http
+      .expectOne((r) => r.url === ALERTS)
+      .flush({
+        content: [{ ...alert('RENTAL_UNFINISHED'), entityType: 'RESERVATION' }],
+        totalElements: 1,
+      });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    (element.querySelector('.alerts__item button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const choices = Array.from(element.querySelectorAll<HTMLInputElement>('input[type=radio]'));
+    expect(choices.map((c) => c.value)).toEqual(['LOCATION_TENUE', 'LOCATION_NON_TENUE']);
+    expect(element.querySelector('input[type=number]')).toBeNull();
+    choices[0].click();
+    fixture.detectChanges();
+    const note = element.querySelector<HTMLTextAreaElement>('textarea')!;
+    note.value = 'Le client a rendu le véhicule';
+    note.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    element.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+    const request = http.expectOne(`${ALERTS}/a1/handle`);
+    expect(request.request.body).toEqual({
+      note: 'Le client a rendu le véhicule',
+      decision: 'LOCATION_TENUE',
+    });
+    request.flush({});
+  });
+
   it('litige de location : quatre décisions, un montant obligatoire pour une retenue ou un remboursement partiel (F-ADM-40)', async () => {
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(AdminAlerts);

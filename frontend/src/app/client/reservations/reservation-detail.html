@@ -6,7 +6,9 @@
     </h1>
     <p>
       <pm-badge [variant]="tone(r.status)">{{
-        'reservations.status.' + r.status | translate
+        r.noShowDecision === 'ANNULEE'
+          ? 'reservations.noShowCancelled'
+          : ('reservations.status.' + r.status | translate)
       }}</pm-badge>
     </p>
 
@@ -165,6 +167,10 @@
     }
     @if (contested()) {
       <p role="status" data-no-show-contested>{{ 'reservations.noShowContested' | translate }}</p>
+    }
+
+    @if (ended()) {
+      <p data-cancel-after-end>{{ 'reservations.afterEnd' | translate }}</p>
     }
 
     @if (cancellable() && !cancelling()) {

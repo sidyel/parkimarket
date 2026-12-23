@@ -186,6 +186,9 @@ public class Reservation extends BaseEntity {
 
     private Instant noShowSettledAt;
 
+    /** 9.6 : l'alerte « restée confirmée après la fin prévue » est déjà créée, une seule fois. */
+    private Instant unfinishedAlertedAt;
+
     /** CONFIRMEE (part gardée libérée) ou ANNULEE (absence annulée par l'administrateur). */
     private String noShowDecision;
 
@@ -509,6 +512,22 @@ public class Reservation extends BaseEntity {
         if (!automatic) {
             this.returnedAt = when;
         }
+    }
+
+    /** 9.6, décision du 23/12/2026 : l'administrateur juge qu'une location restée confirmée après sa fin a eu lieu. */
+    public void completeByAdmin(Instant when) {
+        require(ReservationStatus.CONFIRMEE, "confirmée");
+        this.status = ReservationStatus.TERMINEE;
+        this.returnedAt = when;
+    }
+
+    /** 9.6 : l'alerte de location restée confirmée est créée. */
+    public boolean isUnfinishedAlerted() {
+        return unfinishedAlertedAt != null;
+    }
+
+    public void unfinishedAlerted(Instant when) {
+        this.unfinishedAlertedAt = when;
     }
 
     /** 9.3 : annulation par le client, tant que la location n'a pas commencé. */

@@ -130,7 +130,9 @@
           <div class="resv__head">
             <strong>{{ item.listingTitle }}</strong>
             <pm-badge [variant]="tone(item.status)">{{
-              'reservations.status.' + item.status | translate
+              item.noShowDecision === 'ANNULEE'
+                ? 'reservations.noShowCancelled'
+                : ('reservations.status.' + item.status | translate)
             }}</pm-badge>
           </div>
           <p class="resv__meta">

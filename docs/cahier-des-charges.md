@@ -575,6 +575,8 @@ Ces règles sont la référence des tests métier : chaque règle RG-xx doit avo
 | `CONFIRMEE` | Annulation | `ANNULEE_CLIENT` / `ANNULEE_PARKING` | Client / Parking |
 | `CONFIRMEE` | Check-in | `EN_COURS` | Parking |
 | `CONFIRMEE` | Absence 2 h après le début | `NON_PRESENTE` | Parking |
+| `CONFIRMEE` | Location restée confirmée 24 h (réglage `rental.unfinished_alert_hours`) après la fin prévue : l'administrateur juge qu'elle a eu lieu, avec un motif (décision du 23/12/2026) | `TERMINEE` | Administrateur |
+| `CONFIRMEE` | Même situation : l'administrateur juge qu'elle n'a pas eu lieu, avec un motif ; client remboursé à 100 %, aucune commission (décision du 23/12/2026) | `ANNULEE_PARKING` | Administrateur |
 | `EN_COURS` | Check-out | `TERMINEE` | Parking |
 | `EN_COURS` / `TERMINEE` | Ouverture d'un litige | `EN_LITIGE` | Client / Parking |
 | `EN_LITIGE` | Décision de l'admin | `TERMINEE` | Admin |
