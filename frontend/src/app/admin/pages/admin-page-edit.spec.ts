@@ -56,6 +56,7 @@ describe('Pages de contenu côté administrateur (F-ADM-51, SEO-21)', () => {
 
   it('seul le titre est obligatoire : sans lui, rien n’est envoyé', async () => {
     const http = setup('nouveau');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(AdminPageEdit);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
@@ -69,7 +70,7 @@ describe('Pages de contenu côté administrateur (F-ADM-51, SEO-21)', () => {
     expect(request.request.body.title).toBe('Guide');
     expect(request.request.body.slug).toBe('guide');
     request.flush({ id: 'p1', slug: 'guide' });
-    expect(TestBed.inject(Router)).toBeTruthy();
+    expect(navigate).toHaveBeenCalledWith(['/admin/pages', 'p1']);
   });
 
   it('une adresse déjà prise est signalée', async () => {
