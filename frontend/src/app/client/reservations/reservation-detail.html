@@ -142,6 +142,31 @@
       </button>
     }
 
+    @if (r.deadlines?.noShowContest; as until) {
+      <section class="mine__cancel" data-no-show-contest>
+        <p>
+          {{
+            'reservations.noShowContest'
+              | translate: { until: until | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar' }
+          }}
+        </p>
+        <button
+          pmButton
+          variant="secondary"
+          block
+          type="button"
+          data-contest-no-show
+          [disabled]="busy()"
+          (click)="contestNoShow()"
+        >
+          {{ 'reservations.noShowContestButton' | translate }}
+        </button>
+      </section>
+    }
+    @if (contested()) {
+      <p role="status" data-no-show-contested>{{ 'reservations.noShowContested' | translate }}</p>
+    }
+
     @if (cancellable() && !cancelling()) {
       <button
         pmButton

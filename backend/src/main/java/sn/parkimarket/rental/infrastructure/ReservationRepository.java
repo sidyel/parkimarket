@@ -54,6 +54,16 @@ public interface ReservationRepository
 
     java.util.Optional<Reservation> findByQrToken(String qrToken);
 
+    /** 8.4 : absences non contestées dont le délai de contestation est passé. */
+    @Query("""
+            select r from Reservation r
+            where r.status = sn.parkimarket.rental.domain.ReservationStatus.NON_PRESENTE
+              and r.noShowSettledAt is null and r.noShowContestedAt is null
+              and r.noShowContestUntil <= :now
+            order by r.noShowContestUntil
+            """)
+    List<Reservation> dueForNoShowSettlement(@Param("now") Instant now, org.springframework.data.domain.Pageable page);
+
     /** Réservations dont le délai de paiement est dépassé. */
     @Query("""
             select r from Reservation r

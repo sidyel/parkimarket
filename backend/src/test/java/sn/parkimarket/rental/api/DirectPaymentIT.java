@@ -205,7 +205,28 @@ class DirectPaymentIT {
         String reference = jdbc.sql("SELECT reference FROM payments WHERE mode = 'ESPECES' LIMIT 1")
                 .query(String.class)
                 .single();
-        confirm(client, reference, true).andExpect(status().isNotFound());
+        // 5.14 : répondre « Avez-vous bien payé ? » n'est plus fermé ; ici le paiement n'est pas encore encaissé.
+        confirm(client, reference, true).andExpect(status().isConflict());
+    }
+
+    @Test
+    void feature_theClientCanStillAnswerForACashPaymentAlreadyRecordedWhenDirectPaymentIsDisabled() throws Exception {
+        String client = token(CLIENT);
+        String reservation =
+                book(client, "ESPECES", 0, null).andReturn().getResponse().getContentAsString();
+        String id = json.readTree(reservation).get("id").asText();
+        String reference = jdbc.sql("SELECT reference FROM payments WHERE mode = 'ESPECES' LIMIT 1")
+                .query(String.class)
+                .single();
+        cash(token(OWNER), id, 75_000).andExpect(status().isOk());
+        features(true, false);
+        try {
+            confirm(client, reference, true).andExpect(status().isOk());
+            // Un autre client n'y a pas accès.
+            confirm(token(OTHER_OWNER), reference, true).andExpect(status().isNotFound());
+        } finally {
+            features(true, true);
+        }
     }
 
     @Test

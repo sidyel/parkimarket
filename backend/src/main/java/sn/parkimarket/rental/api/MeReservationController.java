@@ -41,6 +41,7 @@ public class MeReservationController {
     private final sn.parkimarket.rental.application.FundsReleaseService funds;
     private final sn.parkimarket.rental.application.ReservationCancellationService cancellation;
     private final sn.parkimarket.payment.application.PaymentService payments;
+    private final sn.parkimarket.rental.application.NoShowService noShows;
 
     @Schema(name = "CreateReservationRequest")
     public record CreateRequest(
@@ -219,6 +220,16 @@ public class MeReservationController {
             @Valid @org.springframework.web.bind.annotation.RequestBody(required = false) CancelRequest request) {
         return ReservationResponse.of(
                 cancellation.cancelByClient(user(), id, request == null ? null : request.reason()));
+    }
+
+    @org.springframework.web.bind.annotation.PostMapping(
+            value = "/{id}/no-show-contest",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "contestMyNoShow",
+            summary = "Conteste une absence déclarée, avant l'heure limite : les fonds gardés restent bloqués")
+    public ReservationResponse contestNoShow(@PathVariable UUID id) {
+        return ReservationResponse.of(noShows.contest(user(), id));
     }
 
     private static UUID user() {

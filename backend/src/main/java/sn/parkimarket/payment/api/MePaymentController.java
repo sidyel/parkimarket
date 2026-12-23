@@ -25,11 +25,13 @@ import sn.parkimarket.payment.application.PaymentService;
 import sn.parkimarket.payment.domain.PaymentChannel;
 import sn.parkimarket.payment.domain.TransactionType;
 
-/** Paiement en ligne d'une réservation de location (8.6). Fermé quand le paiement sécurisé est désactivé (9.7). */
+/**
+ * Paiement en ligne d'une réservation de location (8.6). Démarrer un paiement est fermé quand le paiement sécurisé est
+ * désactivé (9.7) ; lire ses paiements existants reste possible.
+ */
 @RestController
 @RequestMapping("/api/v1/me/payments")
 @PreAuthorize("isAuthenticated()")
-@RequiresFeature(Feature.PAYMENT_SECURE)
 @RequiredArgsConstructor
 @Tag(name = "MePayments")
 public class MePaymentController {
@@ -46,6 +48,7 @@ public class MePaymentController {
             @Schema(description = "LOCATION par défaut ; VENTE pour l'acompte ou le solde d'un achat")
             TransactionType transactionType) {}
 
+    @RequiresFeature(Feature.PAYMENT_SECURE)
     @PostMapping(
             consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE,

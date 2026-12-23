@@ -78,6 +78,7 @@ export class ReservationDetail {
   );
   protected readonly quote = signal<CancellationQuote | null>(null);
   protected readonly cancelling = signal(false);
+  protected readonly contested = signal(false);
   private readonly key = crypto.randomUUID();
 
   protected readonly awaitingPayment = computed(
@@ -177,6 +178,20 @@ export class ReservationDetail {
       next: (reservation) => {
         this.reservation.set(reservation);
         this.cancelling.set(false);
+        this.busy.set(false);
+      },
+      error: (failure) => this.fail(failure),
+    });
+  }
+
+  /** 8.4 : le client conteste son absence avant l'heure limite ; les fonds gardés restent bloqués. */
+  protected contestNoShow(): void {
+    this.busy.set(true);
+    this.error.set(null);
+    this.reservations.contestMyNoShow(this.id).subscribe({
+      next: (reservation) => {
+        this.reservation.set(reservation);
+        this.contested.set(true);
         this.busy.set(false);
       },
       error: (failure) => this.fail(failure),

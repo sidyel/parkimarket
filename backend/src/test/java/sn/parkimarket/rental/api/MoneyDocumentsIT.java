@@ -222,6 +222,60 @@ class MoneyDocumentsIT extends MoneyIT {
                 .andExpect(jsonPath("$.deposits[0].status").value("NON_PERCUE"));
     }
 
+    // ----- 5.14, 9.7 : modules fermés, lecture des paiements existants -----
+
+    private void features(boolean secure, boolean direct) throws Exception {
+        java.util.Map<String, Boolean> state = new java.util.LinkedHashMap<>();
+        state.put("subscriptions", false);
+        state.put("promotions", false);
+        state.put("tenders", false);
+        state.put("imports", false);
+        state.put("paymentSecure", secure);
+        state.put("paymentDirect", direct);
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/v1/admin/features")
+                        .header(HttpHeaders.AUTHORIZATION, token(ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(state)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void s9_7_thePaymentHistoryAndTheReceiptsStayReadableWhenSecurePaymentIsDisabled() throws Exception {
+        String reservation = paid(0);
+        features(false, true);
+        try {
+            as(CLIENT, "/me/payment-history")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.payments.length()").value(1));
+            String text = textOf(bytes(CLIENT, "/me/reservations/" + reservation + "/receipt"));
+            assertThat(text).contains("Reçu de réservation", "75 000 FCFA");
+            as(CLIENT, "/me/reservations/" + reservation).andExpect(status().isOk());
+            String reference = jdbc.sql("SELECT reference FROM payments")
+                    .query(String.class)
+                    .single();
+            as(CLIENT, "/me/payments/" + reference).andExpect(status().isOk());
+            as(OTHER_OWNER, "/me/payments/" + reference).andExpect(status().isNotFound());
+        } finally {
+            features(true, true);
+        }
+    }
+
+    @Test
+    void s9_7_thePaymentHistoryAndTheReceiptsStayReadableWhenDirectPaymentIsDisabled() throws Exception {
+        String reservation = reserve("ESPECES", 0);
+        cash(token(OWNER), reservation, 70_000).andExpect(status().isOk());
+        features(true, false);
+        try {
+            as(CLIENT, "/me/payment-history")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.payments.length()").value(1));
+            String text = textOf(bytes(OWNER, "/owner/reservations/" + reservation + "/receipt"));
+            assertThat(text).contains("Espèces", "70 000 FCFA");
+        } finally {
+            features(true, true);
+        }
+    }
+
     // ----- F-PRO-61 : relevé -----
 
     private void rate(int basisPoints) {

@@ -117,6 +117,49 @@ class ReservationNotices {
                 amount(amount));
     }
 
+    /** 8.4 : le client est prévenu de son absence, de ce qui lui est remboursé et gardé, et de l'heure limite. */
+    void noShow(Reservation reservation, long refunded, long kept, java.time.Instant until) {
+        sendWithBody(
+                reservation.getClientId(),
+                "NO_SHOW_DECLARED",
+                "reservation.no_show",
+                "/mes-reservations/" + reservation.getId(),
+                reservation.getReference(),
+                amount(refunded),
+                amount(kept),
+                sn.parkimarket.sale.application.SaleNotices.date(until));
+    }
+
+    /** 8.4 : le client conteste, l'établissement est prévenu. */
+    void noShowContested(Reservation reservation) {
+        parkings.staffOf(reservation.getParkingId())
+                .forEach(person -> sendWithBody(
+                        person,
+                        "NO_SHOW_CONTESTED",
+                        "reservation.no_show_contested",
+                        STAFF_LINK,
+                        reservation.getReference()));
+    }
+
+    /** 8.4 : la décision de l'administrateur sur une absence contestée, aux deux parties. */
+    void noShowDecided(Reservation reservation, String label) {
+        sendWithBody(
+                reservation.getClientId(),
+                "NO_SHOW_DECIDED",
+                "reservation.no_show_decided",
+                "/mes-reservations/" + reservation.getId(),
+                reservation.getReference(),
+                label);
+        parkings.staffOf(reservation.getParkingId())
+                .forEach(person -> sendWithBody(
+                        person,
+                        "NO_SHOW_DECIDED",
+                        "reservation.no_show_decided",
+                        STAFF_LINK,
+                        reservation.getReference(),
+                        label));
+    }
+
     /** F-PRO-33 : une part de la caution est retenue pour des frais. */
     void depositWithheld(Reservation reservation, long returned, long withheld) {
         toClient(
@@ -245,6 +288,20 @@ class ReservationNotices {
                         ? null
                         : contacts.smsNumber(user).orElse(null),
                 text(key + ".body")));
+    }
+
+    /** Comme {@code send}, mais le SMS porte lui aussi les valeurs (montants, heure limite). */
+    private void sendWithBody(UUID userId, String type, String key, String link, Object... arguments) {
+        User user = users.findById(userId).orElseThrow();
+        notifications.send(new Notice(
+                user.getId(),
+                type,
+                text(key + ".title"),
+                text(key + ".detail", arguments),
+                link,
+                contacts.verifiedEmail(user).orElse(null),
+                contacts.smsNumber(user).orElse(null),
+                text(key + ".body", arguments)));
     }
 
     private static String amount(long value) {

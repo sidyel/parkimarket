@@ -23,6 +23,7 @@ import sn.parkimarket.payment.infrastructure.WebhookEvents;
 public class PaymentWebhookService {
 
     public static final String INVALID_SIGNATURE = "INVALID_SIGNATURE";
+    public static final String ALERT_TYPE = "PAYMENT_WEBHOOK_MISMATCH";
 
     public enum Result {
         PROCESSED,
@@ -33,6 +34,7 @@ public class PaymentWebhookService {
     private final PaymentGateways gateways;
     private final WebhookEvents events;
     private final PaymentService payments;
+    private final sn.parkimarket.admin.application.AdminAlertService alerts;
 
     public Result handle(String provider, byte[] body, String signature) {
         PaymentGateway gateway = gateways.named(provider)
@@ -52,7 +54,8 @@ public class PaymentWebhookService {
         }
         Payment payment = payments.lock(event.reference());
         if (payment == null || payment.getProviderRef() == null) {
-            return ignored(gateway, event, "Référence inconnue");
+            return ignored(
+                    gateway, event, "Référence inconnue", "attendu : aucun paiement connu sous cette référence", null);
         }
         PaymentGateway.Verified verified = gateway.fetch(payment.getProviderRef());
         if (verified == null
@@ -62,15 +65,36 @@ public class PaymentWebhookService {
             log.warn(
                     "Webhook de paiement ignoré : montant, référence ou identifiant différents ({})",
                     event.reference());
-            return ignored(gateway, event, "Montant, référence ou identifiant différents de l'agrégateur");
+            return ignored(
+                    gateway,
+                    event,
+                    "Montant, référence ou identifiant différents de l'agrégateur",
+                    "montant attendu : " + payment.getAmount() + " FCFA",
+                    verified == null ? null : verified.amount());
         }
         payments.settle(payment.getReference(), verified);
         events.processed(gateway.provider(), event.eventId());
         return Result.PROCESSED;
     }
 
-    private Result ignored(PaymentGateway gateway, PaymentGateway.Event event, String error) {
+    /**
+     * 8.6, SEC-07 : un événement signé mais incohérent est gardé et signalé « À traiter », une seule fois : l'événement
+     * n'est enregistré qu'une fois, un rejeu donne {@code DUPLICATE}. L'alerte ne contient aucune donnée personnelle.
+     */
+    private Result ignored(
+            PaymentGateway gateway, PaymentGateway.Event event, String error, String expected, Long received) {
         events.failed(gateway.provider(), event.eventId(), error);
+        String reference = event.reference() == null
+                ? "?"
+                : event.reference().substring(0, Math.min(60, event.reference().length()));
+        alerts.open(
+                ALERT_TYPE,
+                "WEBHOOK",
+                java.util.UUID.nameUUIDFromBytes(
+                        (gateway.provider() + ":" + event.eventId()).getBytes(StandardCharsets.UTF_8)),
+                null,
+                "Notification de paiement incohérente, référence " + reference + " : " + expected + ", montant reçu : "
+                        + (received == null ? "inconnu" : received + " FCFA"));
         return Result.IGNORED;
     }
 }

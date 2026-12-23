@@ -24,6 +24,7 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | **5.10** | Réservation de place et abonnement mensuel avec rappel | F-CLI-40 à 42, 8.7 |
 | **5.11** | QR code des places, entrées et sorties, dépassement facturé | F-CLI-43, F-PRO-36, F-PRO-53 |
 | **5.12** | Clôture : parcours Playwright et tableau de vérification | |
+| **5.14** | Ajoutée à la validation du 23/12/2026 : annulation d'une location avec libération de la part gardée (RG-21), absence du client (8.4) avec contestation, alerte du webhook, lecture des paiements et réponse du client quand un module est coupé | RG-21, RG-22, 8.4, SEC-07, 9.7 |
 | **5.13** | Ajoutée à la validation du 22/12/2026 : parcours Playwright de location, annulation d'une place au mois (barème SOUPLE), règle montrée avant le paiement | F-CLI-41, F-CLI-42, RG-21, RG-22, RG-17 |
 
 **Changements par rapport au plan proposé** (19/12/2026)
@@ -88,6 +89,7 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | 5.11 | Fait (`SpotAccessIT`, `SpotAccessServiceTest`, parcours `lot5.e2e.ts`) |
 | 5.12 | Fait (tableau ci-dessous, parcours `lot5.e2e.ts`) |
 | 5.13 (validation du 22/12/2026) | Fait (`SpotCancellationIT`, `SpotCancellationTermsTest`, parcours `lot5-location.e2e.ts`) |
+| 5.14 (validation du 23/12/2026) | Fait (`CancellationIT`, `NoShowIT`, `PaymentIT`, `DirectPaymentIT`, `MoneyDocumentsIT`) |
 
 ## 5.1 État des lieux au départ (F-PRO-32, F-CLI-28, 10.3)
 
@@ -279,4 +281,33 @@ Les écrans du gestionnaire (check-in, check-out, scan, encaissement) sont pens�
 | Montant recalculé côté serveur, 409 si le montant affiché a changé | Fait | `SpotCancellationIT.fCli41_ifTheRefundChangedSince…` (horloge pilotée), `…aClientCannotForceAnAmount…`, `…theExpectedAmountIsRequired`, `my-spots.spec.ts` |
 | Règle d'annulation montrée avant le paiement, valeurs des réglages | Fait | `SpotCancellationIT.fCli41_theMonthlyRuleShownBeforePayment…`, `spot-search.spec.ts`, `my-spots.spec.ts` |
 | Location de bout en bout dans le navigateur (réservation à litige tranché, montants à l'écran) | Fait | `frontend/e2e/lot5-location.e2e.ts` |
-| Annulation partielle d'une location : part gardée libérée (RG-21) | **Non fait, à décider** | Voir « Constat sur la location » ci-dessus |
+| Annulation partielle d'une location : part gardée libérée (RG-21) | Fait à l'étape 5.14 | `CancellationIT.rg21_…` |
+
+## 5.14 Ajoutée à la validation du 23/12/2026
+
+- **Annulation d'une location par le client (RG-21, RG-22)** : après le remboursement, si moins de 100 % est rendu, la part gardée est libérée tout de suite par `FundsReleaseService` : commission au taux figé sur ce qui est gardé, reversement du reste. Mode mixte : seul l'acompte gardé compte, rien n'est dû sur le solde non encaissé. La seule attente modifiée est celle de `CancellationIT.r9_3_inMixedModeTheScaleAppliesToTheDepositOnly` (autorisée) ; aucune autre attente de cette classe ne contredisait RG-21.
+- **Client non présenté (8.4, option A, V64)** : barème « après le début » de la politique figée ; la part remboursable part tout de suite ; la part gardée reste bloquée `rental.no_show_contest_hours` (48 h, réglage) ; le client est prévenu par l'application et par SMS (remboursé, gardé, heure limite) ; sans contestation, `NoShowJob` libère la part gardée (commission au taux figé, RG-21) ; avec contestation (`POST /me/reservations/{id}/no-show-contest`), alerte « À traiter » `RENTAL_NO_SHOW_CONTESTED` et décision de l'administrateur avec motif : `ABSENCE_CONFIRMEE` (fonds libérés) ou `ABSENCE_ANNULEE` (client remboursé à 100 %, aucune commission, compteur d'absences corrigé). Paiement direct non encaissé : rien n'est dû, l'absence peut quand même être contestée.
+- **Webhook (SEC-07)** : un événement signé dont le montant, la référence ou l'identifiant ne correspond pas, ou dont la référence est inconnue, crée une alerte `PAYMENT_WEBHOOK_MISMATCH`, une seule par événement, sans donnée personnelle. Une signature fausse n'en crée jamais.
+- **Modules coupés (9.7)** : `payment.secure` coupé, le client lit encore ses paiements, son historique et ses reçus ; `payment.direct` coupé, il répond encore à « Avez-vous bien payé ? ». Deux attentes de tests contraires à la règle ont été remplacées (`PaymentIT.feature_onlinePayment…` : lecture 200 au lieu de 404 ; `DirectPaymentIT.feature_theChoiceOfMode…` : la réponse n'est plus refusée par le module, elle donne 409 tant que rien n'est encaissé).
+- **Vérifié sans coder** : une location payée en ligne restée `CONFIRMEE` après sa fin, sans remise ni absence déclarée, n'est traitée par aucune tâche ; l'argent reste bloqué sans alerte (voir `questions-ouvertes.md`).
+- Écrans : bouton « Contester mon absence » sur le détail de la réservation ; choix « Confirmer / Annuler l'absence » dans les alertes de l'administrateur.
+
+### Tableau de clôture : lignes ajoutées ou modifiées par 5.14
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| RG-21 Annulation d'une location à 100 % : rien n'est libéré | Fait | `CancellationIT.rg21_cancellingAtOneHundredPercent…` |
+| RG-21 Annulation à 50 % : part gardée libérée, commission 3 750, reversement 33 750 | Fait | `CancellationIT.rg21_cancellingAtFiftyPercent…` |
+| RG-21 Annulation à 0 % (stricte) : tout est gardé, commission 7 500, reversement 67 500 | Fait | `CancellationIT.rg21_aStrictPolicyCancelled…` |
+| RG-21, RG-22 Mode mixte : seul l'acompte gardé compte (750 et 6 750) | Fait | `CancellationIT.r9_3_inMixedMode…` |
+| 8.4 Absence : barème des trois politiques, part remboursable rendue, part gardée bloquée 48 h | Fait | `NoShowIT.r8_4_aSoftPolicy…`, `…aModeratePolicy…`, `…aStrictPolicy…` |
+| 8.4 Fin du délai avec l'horloge : libération, commission au taux figé, une seule fois | Fait | `NoShowIT.r8_4_withoutContestation…` |
+| 8.4 Client prévenu (application, SMS) : remboursé, gardé, heure limite | Fait | `NoShowIT.r8_4_theClientIsTold…` |
+| RG-22 Mode mixte et paiement direct non encaissé en cas d'absence | Fait | `NoShowIT.rg22_inMixedMode…`, `NoShowIT.rg22_aDirectPayment…` |
+| 8.4 Contestation : fonds bloqués, une alerte ; décision confirmée ou annulée avec motif | Fait | `NoShowIT.r8_4_aContestedAbsence…`, `…theAdministratorConfirms…`, `…theAdministratorCancels…` |
+| Accès à la contestation réservé au client de la réservation | Fait | `NoShowIT.sec_onlyTheClient…` |
+| SEC-07 Webhook incohérent ou référence inconnue : une alerte par événement ; signature fausse : aucune | Fait | `PaymentIT.sec07_aSignedWebhook…`, `PaymentIT.sec07_aWrongSignature…` |
+| 9.7 `payment.secure` coupé : paiements, historique et reçus lisibles | Fait | `PaymentIT.feature_onlinePayment…`, `MoneyDocumentsIT.s9_7_…SecurePayment…` |
+| 9.7 `payment.direct` coupé : réponse « Avez-vous bien payé ? » possible | Fait | `DirectPaymentIT.feature_theClientCanStillAnswer…`, `MoneyDocumentsIT.s9_7_…DirectPayment…` |
+| Écrans : contestation de l'absence et décisions de l'administrateur | Fait | `reservation-detail.spec.ts`, `alerts.spec.ts` |
+| Location restée `CONFIRMEE` après sa fin : que devient l'argent | Constaté, non codé | `questions-ouvertes.md` (proposition à décider) |

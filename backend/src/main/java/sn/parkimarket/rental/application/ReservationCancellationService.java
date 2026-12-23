@@ -44,6 +44,7 @@ public class ReservationCancellationService {
     private final AdminAlertService alerts;
     private final SettingService settings;
     private final ReservationNotices notices;
+    private final FundsReleaseService funds;
     private final Clock clock;
 
     /** Ce que le client récupérerait s'il annulait maintenant (sans rien changer). */
@@ -66,6 +67,11 @@ public class ReservationCancellationService {
         reservation.cancelByClient(reason, clock.instant());
         long refunded = payments.cancelTransaction(
                 TransactionType.LOCATION, reservation.getId(), percent, RefundReason.CANCELLED_BY_CLIENT);
+        if (percent < 100) {
+            // RG-21 : la part gardée est libérée tout de suite, commission au taux figé sur ce qui est gardé ;
+            // en mode mixte seul l'acompte gardé compte, rien n'est dû sur le solde non encaissé (RG-22).
+            funds.release(reservation, 100);
+        }
         notices.cancelledByClient(reservation, refunded);
         return ready(reservation);
     }

@@ -183,7 +183,55 @@ class CancellationIT extends MoneyIT {
                         .query(String.class)
                         .single())
                 .isEqualTo("ANNULE");
+        // RG-21, RG-22 : seul l'acompte gardé compte. Acompte 20 % de 75 000 = 15 000, rendu à moitié : 7 500 gardés,
+        // commission 10 % = 750 retenue sur eux, reversement 6 750. Rien n'est dû sur le solde non encaissé.
+        assertThat(deposit).isEqualTo(15_000);
+        assertThat(count("SELECT sum(amount) FROM commissions WHERE direction = 'RETENUE'"))
+                .isEqualTo(750);
+        assertThat(count("SELECT count(*) FROM commissions WHERE direction = 'DUE_PAR_PROPRIETAIRE'"))
+                .isZero();
+        assertThat(count("SELECT sum(amount) FROM payouts")).isEqualTo(6_750);
+    }
+
+    @Test
+    void rg21_cancellingAtOneHundredPercentReleasesNothingAndOwesNoCommission() throws Exception {
+        policy("SOUPLE", null, null);
+        String reservation = paid(0);
+        startsIn(reservation, 48);
+        cancel(token(CLIENT), reservation).andExpect(status().isOk());
+        assertThat(count("SELECT count(*) FROM payouts")).isZero();
         assertThat(count("SELECT count(*) FROM commissions")).isZero();
+    }
+
+    @Test
+    void rg21_cancellingAtFiftyPercentReleasesTheKeptHalfWithItsCommissionAtTheFrozenRate() throws Exception {
+        policy("SOUPLE", null, null);
+        String reservation = paid(0);
+        startsIn(reservation, 10);
+        // Le taux change après la réservation : le taux figé sur elle reste celui qui s'applique.
+        cancel(token(CLIENT), reservation).andExpect(status().isOk());
+        assertThat(count("SELECT sum(amount) FROM refunds")).isEqualTo(37_500);
+        // Gardé : 37 500. Commission 10 % arrondie à l'unité inférieure : 3 750. Reversement : 33 750.
+        assertThat(jdbc.sql("SELECT direction || ' ' || amount || ' ' || rate_bp FROM commissions")
+                        .query(String.class)
+                        .single())
+                .isEqualTo("RETENUE 3750 1000");
+        assertThat(jdbc.sql("SELECT status || ' ' || amount FROM payouts")
+                        .query(String.class)
+                        .single())
+                .isEqualTo("A_REVERSER 33750");
+    }
+
+    @Test
+    void rg21_aStrictPolicyCancelledInTheLastDaysRefundsNothingAndTheWholeAmountIsKept() throws Exception {
+        policy("STRICTE", null, null);
+        String reservation = paid(0);
+        startsIn(reservation, 24 * 3);
+        cancel(token(CLIENT), reservation).andExpect(status().isOk());
+        assertThat(count("SELECT count(*) FROM refunds")).isZero();
+        assertThat(count("SELECT sum(amount) FROM commissions WHERE direction = 'RETENUE'"))
+                .isEqualTo(7_500);
+        assertThat(count("SELECT sum(amount) FROM payouts")).isEqualTo(67_500);
     }
 
     @Test

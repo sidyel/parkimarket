@@ -34,5 +34,9 @@ export interface ReservationDeadlines {
      * Libération des fonds au plus tard, sans « Véhicule rendu » (8.7)
      */
     release?: string;
+    /**
+     * Le client peut contester son absence jusqu\'à cette heure (8.4)
+     */
+    noShowContest?: string;
 }
 

@@ -111,6 +111,10 @@ public class UserService {
         users.findById(id).orElseThrow().registerNoShow();
     }
 
+    public void cancelNoShow(UUID id) {
+        users.findById(id).orElseThrow().cancelNoShow();
+    }
+
     public int noShowCount(UUID id) {
         return users.findById(id).map(User::getNoShowCount).orElse(0);
     }

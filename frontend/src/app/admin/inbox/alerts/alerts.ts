@@ -14,6 +14,8 @@ const CASH_CHOICES = ['DEBLOQUER_COMMISSION', 'ANNULER_COMMISSION'];
 const PURCHASE_CHOICES: Record<string, string[]> = {
   PURCHASE_DISPUTED: ['LIBERER', 'REMBOURSER'],
   PURCHASE_DESIST_CONTESTED: ['LIBERER', 'REMBOURSER'],
+  /** 8.4 : absence contestée par le client ; le motif est obligatoire. */
+  RENTAL_NO_SHOW_CONTESTED: ['ABSENCE_CONFIRMEE', 'ABSENCE_ANNULEE'],
 };
 /** F-ADM-40 : litige de location ; un montant est obligatoire pour un remboursement partiel et une retenue. */
 const RENTAL = 'RENTAL_DISPUTE';

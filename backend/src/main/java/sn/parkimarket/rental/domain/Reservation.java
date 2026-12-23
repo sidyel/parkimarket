@@ -179,6 +179,16 @@ public class Reservation extends BaseEntity {
     /** 8.4 : à partir de cette heure, l'établissement peut déclarer le client non présenté. */
     private Instant noShowAt;
 
+    /** 8.4 : jusqu'à cette heure, le client peut contester l'absence ; la part gardée reste bloquée. */
+    private Instant noShowContestUntil;
+
+    private Instant noShowContestedAt;
+
+    private Instant noShowSettledAt;
+
+    /** CONFIRMEE (part gardée libérée) ou ANNULEE (absence annulée par l'administrateur). */
+    private String noShowDecision;
+
     /** 8.4, étape 5 : sans réponse du client à cette heure, l'encaissement direct est considéré comme confirmé. */
     private Instant clientConfirmationDeadline;
 
@@ -359,6 +369,34 @@ public class Reservation extends BaseEntity {
     public void markNoShow() {
         require(ReservationStatus.CONFIRMEE, "confirmée");
         this.status = ReservationStatus.NON_PRESENTE;
+    }
+
+    /** 8.4 : après l'absence, démarre le délai pendant lequel le client peut la contester. */
+    public void startNoShowContest(Instant until) {
+        require(ReservationStatus.NON_PRESENTE, "non présentée");
+        this.noShowContestUntil = until;
+    }
+
+    /** 8.4 : le client conteste son absence, dans le délai ; les fonds restent bloqués jusqu'à la décision. */
+    public void contestNoShow(Instant when) {
+        require(ReservationStatus.NON_PRESENTE, "non présentée");
+        if (noShowContestUntil == null || noShowSettledAt != null || noShowContestedAt != null) {
+            throw new IllegalStateException("Aucune absence à contester");
+        }
+        if (when.isAfter(noShowContestUntil)) {
+            throw new IllegalStateException("Le délai de contestation est passé");
+        }
+        this.noShowContestedAt = when;
+    }
+
+    /** 8.4 : l'absence est réglée, sans contestation (délai passé) ou par décision de l'administrateur. */
+    public void settleNoShow(String decision, Instant when) {
+        require(ReservationStatus.NON_PRESENTE, "non présentée");
+        if (noShowSettledAt != null) {
+            throw new IllegalStateException("Absence déjà réglée");
+        }
+        this.noShowDecision = decision;
+        this.noShowSettledAt = when;
     }
 
     public void attribution(String source, String campaign, boolean adsConsent) {

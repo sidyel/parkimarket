@@ -48,6 +48,7 @@ public class OwnerReservationService {
     private final FundsReleaseService funds;
     private final ReservationDeadlines deadlines;
     private final ReservationNotices notices;
+    private final NoShowService noShows;
     private final Clock clock;
 
     /** F-PRO-31 : en confirmation manuelle, l'établissement accepte. */
@@ -208,8 +209,8 @@ public class OwnerReservationService {
     }
 
     /**
-     * 8.4 : le client ne s'est pas présenté, 2 h (réglable) après le début. Aucune commission n'est due ; le paiement
-     * direct en attente est annulé et l'absence compte contre le client.
+     * 8.4 : le client ne s'est pas présenté, 2 h (réglable) après le début. Le paiement direct en attente est annulé
+     * (rien n'est dû dessus, RG-22) et l'absence compte contre le client ; l'argent payé en ligne suit {@link NoShowService}.
      */
     public Reservation noShow(UUID ownerId, UUID reservationId) {
         Reservation reservation = owned(ownerId, reservationId);
@@ -224,6 +225,8 @@ public class OwnerReservationService {
         transition(reservation::markNoShow);
         payments.cancelCash(TransactionType.LOCATION, reservation.getId());
         users.registerNoShow(reservation.getClientId());
+        noShows.declared(
+                reservation); // 8.4 : part remboursable rendue, part gardée bloquée le temps de la contestation
         return ready(reservation);
     }
 

@@ -126,6 +126,7 @@ class PaymentIT {
         jdbc.sql("DELETE FROM refunds").update();
         jdbc.sql("DELETE FROM payments").update();
         jdbc.sql("DELETE FROM payment_webhook_events").update();
+        jdbc.sql("DELETE FROM admin_alerts").update();
         jdbc.sql("DELETE FROM reservations").update();
         jdbc.sql("DELETE FROM notifications").update();
         jdbc.sql("UPDATE settings SET value = '3' WHERE key = 'payment.max_pending_per_client'")
@@ -632,6 +633,56 @@ class PaymentIT {
     }
 
     @Test
+    void sec07_aSignedWebhookThatDoesNotMatchRaisesOneAlertPerEventWithoutPersonalData() throws Exception {
+        String token = token(CLIENT);
+        String reference = pay(token, reserve(token, 0), "cle-0020-a");
+        // Montant différent de celui de l'agrégateur : une alerte, une seule, même si l'événement est rejoué.
+        SignedEvent mismatch = gateway.succeed(providerRef(reference));
+        jdbc.sql("UPDATE payments SET amount = amount + 1 WHERE reference = :r")
+                .param("r", reference)
+                .update();
+        webhook(mismatch).andExpect(jsonPath("$.result").value("IGNORED"));
+        webhook(mismatch).andExpect(jsonPath("$.result").value("DUPLICATE"));
+        assertThat(count("SELECT count(*) FROM admin_alerts WHERE type = 'PAYMENT_WEBHOOK_MISMATCH'"))
+                .isEqualTo(1);
+        String detail =
+                jdbc.sql("SELECT detail FROM admin_alerts").query(String.class).single();
+        assertThat(detail).contains(reference).contains("montant attendu").contains("montant reçu");
+        assertThat(detail).doesNotContain(CLIENT).doesNotContain("@");
+
+        // Référence inconnue : une alerte aussi, par événement.
+        for (String eventId : new String[] {"evt-inconnu-1", "evt-inconnu-2"}) {
+            String body = json.writeValueAsString(Map.of("eventId", eventId, "reference", "PAY-2026-999999"));
+            mvc.perform(post(WEBHOOK)
+                            .header("X-Signature", gateway.sign(body.getBytes()))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(jsonPath("$.result").value("IGNORED"));
+        }
+        assertThat(count("SELECT count(*) FROM admin_alerts WHERE detail LIKE '%PAY-2026-999999%'"))
+                .isEqualTo(2);
+        assertThat(count("SELECT count(*) FROM admin_alerts")).isEqualTo(3);
+    }
+
+    @Test
+    void sec07_aWrongSignatureNeverRaisesAnAlert() throws Exception {
+        String token = token(CLIENT);
+        String reference = pay(token, reserve(token, 0), "cle-0021-a");
+        SignedEvent event = gateway.succeed(providerRef(reference));
+        jdbc.sql("UPDATE payments SET amount = amount + 1 WHERE reference = :r")
+                .param("r", reference)
+                .update();
+        mvc.perform(post(WEBHOOK)
+                        .header("X-Signature", "0".repeat(64))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(event.body()))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post(WEBHOOK).contentType(MediaType.APPLICATION_JSON).content(event.body()))
+                .andExpect(status().isUnauthorized());
+        assertThat(count("SELECT count(*) FROM admin_alerts")).isZero();
+    }
+
+    @Test
     void feature_onlinePaymentIsClosedWhenSecurePaymentIsDisabledButPendingWebhooksStillWork() throws Exception {
         String token = token(CLIENT);
         String adminToken = token(ADMIN);
@@ -643,8 +694,10 @@ class PaymentIT {
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.code").value("FEATURE_DISABLED"));
             initiate(token, reservation, "cle-0014-b").andExpect(status().isNotFound());
+            // 5.14 : lire ses paiements existants reste possible ; seul le démarrage d'un paiement est fermé.
             mvc.perform(get("/api/v1/me/payments/" + reference).header(HttpHeaders.AUTHORIZATION, token))
-                    .andExpect(status().isNotFound());
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.reference").value(reference));
             // Un paiement déjà engagé n'est pas perdu.
             webhook(gateway.succeed(providerRef(reference)))
                     .andExpect(jsonPath("$.result").value("PROCESSED"));

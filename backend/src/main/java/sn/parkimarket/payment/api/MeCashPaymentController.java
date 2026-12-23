@@ -14,16 +14,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import sn.parkimarket.admin.application.RequiresFeature;
-import sn.parkimarket.admin.domain.Feature;
 import sn.parkimarket.common.security.CurrentUser;
 import sn.parkimarket.payment.application.PaymentService;
 
-/** 8.4, étape 5 : « Avez-vous bien payé X FCFA ? ». Un « non » alerte l'administrateur et bloque la commission. */
+/**
+ * 8.4, étape 5 : « Avez-vous bien payé X FCFA ? ». Un « non » alerte l'administrateur et bloque la commission. Sans
+ * {@code @RequiresFeature} : couper le paiement direct ne doit pas empêcher de répondre pour un paiement déjà enregistré.
+ */
 @RestController
 @RequestMapping("/api/v1/me/payments/{reference}/cash-confirmation")
 @PreAuthorize("isAuthenticated()")
-@RequiresFeature(Feature.PAYMENT_DIRECT)
 @RequiredArgsConstructor
 @Tag(name = "MeCashPayments")
 public class MeCashPaymentController {

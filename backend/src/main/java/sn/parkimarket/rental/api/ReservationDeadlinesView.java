@@ -25,12 +25,18 @@ public record ReservationDeadlinesView(
         Integer firstReleasePercent,
 
         @Schema(description = "Libération des fonds au plus tard, sans « Véhicule rendu » (8.7)")
-        Instant release) {
+        Instant release,
+
+        @Schema(description = "Le client peut contester son absence jusqu'à cette heure (8.4)")
+        Instant noShowContest) {
 
     static ReservationDeadlinesView of(Reservation reservation) {
         ReservationStatus status = reservation.getStatus();
         boolean running = status == ReservationStatus.EN_COURS;
         boolean online = running && reservation.getPaymentMode() != PaymentMode.ESPECES;
+        boolean contestable = status == ReservationStatus.NON_PRESENTE
+                && reservation.getNoShowSettledAt() == null
+                && reservation.getNoShowContestedAt() == null;
         Instant firstRelease = online ? reservation.getFirstReleaseAt() : null;
         return new ReservationDeadlinesView(
                 status == ReservationStatus.EN_ATTENTE_CONFIRMATION ? reservation.getConfirmationDeadline() : null,
@@ -38,6 +44,7 @@ public record ReservationDeadlinesView(
                 reservation.getClientConfirmationDeadline(),
                 firstRelease,
                 firstRelease == null ? null : reservation.getFirstReleasePercent(),
-                online ? reservation.getAutoReleaseAt() : null);
+                online ? reservation.getAutoReleaseAt() : null,
+                contestable ? reservation.getNoShowContestUntil() : null);
     }
 }

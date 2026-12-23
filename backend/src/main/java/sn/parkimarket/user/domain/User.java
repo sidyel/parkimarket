@@ -73,6 +73,13 @@ public class User extends BaseEntity {
     private int noShowCount;
 
     /** 8.4 : une absence à une réservation confirmée. */
+    /** 8.4 : l'administrateur annule une absence contestée à raison. */
+    public void cancelNoShow() {
+        if (noShowCount > 0) {
+            this.noShowCount--;
+        }
+    }
+
     public void registerNoShow() {
         this.noShowCount++;
     }
