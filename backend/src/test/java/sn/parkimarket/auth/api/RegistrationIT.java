@@ -88,6 +88,38 @@ class RegistrationIT {
         jdbc.sql("DELETE FROM pending_registrations").update();
     }
 
+    @org.junit.jupiter.api.AfterEach
+    void termsBackToDraft() {
+        jdbc.sql("UPDATE content_pages SET published = false WHERE slug = 'cgu'")
+                .update();
+    }
+
+    @Test
+    void fCli01_noTermsAreRecordedWhileTheyAreNotPublished() throws Exception {
+        mvc.perform(get("/api/v1/public/registration-options"))
+                .andExpect(jsonPath("$.termsPublished").value(false));
+        String id = registrationId(register(PHONE, null).andExpect(status().isCreated()));
+        verifyCode(id, lastSmsCode(PHONE)).andExpect(status().isNoContent());
+
+        assertThat(column("terms_revision")).isNull();
+    }
+
+    @Test
+    void fCli01_signingUpRecordsTheRevisionOfThePublishedTermsWithoutAnyCheckbox() throws Exception {
+        jdbc.sql("UPDATE content_pages SET published = true, revision = 4 WHERE slug = 'cgu'")
+                .update();
+        mvc.perform(get("/api/v1/public/registration-options"))
+                .andExpect(jsonPath("$.termsPublished").value(true));
+        String id = registrationId(register(PHONE, null).andExpect(status().isCreated()));
+        // Les CGU changent entre la demande et le code : c'est la version affichée à l'inscription qui compte.
+        jdbc.sql("UPDATE content_pages SET revision = 5 WHERE slug = 'cgu'").update();
+        verifyCode(id, lastSmsCode(PHONE)).andExpect(status().isNoContent());
+
+        assertThat(column("terms_revision")).isEqualTo("4");
+        assertThat(column("terms_accepted_at")).isNotNull();
+        jdbc.sql("UPDATE content_pages SET revision = 1 WHERE slug = 'cgu'").update();
+    }
+
     @Test
     void fCli01_registersThenValidatesThePhoneWithTheSmsCode() throws Exception {
         String id = registrationId(register(PHONE, "awa@example.sn")
@@ -459,7 +491,8 @@ class RegistrationIT {
 
     private String column(String name) {
         return jdbc.sql("SELECT CAST(" + name + " AS text) FROM users")
-                .query(String.class)
-                .single();
+                .query((row, index) -> row.getString(1))
+                .list()
+                .getFirst();
     }
 }

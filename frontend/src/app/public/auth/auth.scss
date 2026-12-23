@@ -28,6 +28,12 @@
   color: var(--ink-muted);
 }
 
+.auth__terms {
+  margin: 0 0 var(--space-4);
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
 .auth__form {
   display: flex;
   flex-direction: column;

@@ -9,7 +9,9 @@
         <nav class="footer__column" [attr.aria-label]="column.title | translate">
           <strong class="footer__title">{{ column.title | translate }}</strong>
           @for (link of column.links; track link.label) {
-            <a class="footer__link" [routerLink]="link.path">{{ link.label | translate }}</a>
+            <a class="footer__link" [routerLink]="link.path">{{
+              link.text ?? (link.label | translate)
+            }}</a>
           }
         </nav>
       }

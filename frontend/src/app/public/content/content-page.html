@@ -1,0 +1,16 @@
+<div class="content pm-container">
+  @if (page(); as page) {
+    <pm-breadcrumb [crumbs]="crumbs()" />
+    <article class="content__article">
+      <h1 class="heading-1">{{ page.title }}</h1>
+      <div class="content__body" [innerHTML]="page.bodyHtml"></div>
+    </article>
+  } @else if (missing()) {
+    <div class="content__gone">
+      <h1 class="heading-1">{{ 'content.missingTitle' | translate }}</h1>
+      <a routerLink="/">{{ 'content.backHome' | translate }}</a>
+    </div>
+  } @else {
+    <p role="status">{{ 'content.loading' | translate }}</p>
+  }
+</div>

@@ -13,5 +13,9 @@ export interface RegistrationOptions {
     smsCountries: Array<string>;
     passwordMinLength: number;
     otpLength: number;
+    /**
+     * Les CGU sont publiées : l\'inscription vaut acceptation
+     */
+    termsPublished: boolean;
 }
 

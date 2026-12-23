@@ -17,6 +17,7 @@ import sn.parkimarket.auth.domain.PendingRegistration;
 import sn.parkimarket.auth.infrastructure.PendingRegistrationRepository;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.phone.PhoneNumber;
+import sn.parkimarket.content.application.ContentPageService;
 import sn.parkimarket.notification.application.OtpNotifier;
 import sn.parkimarket.user.application.NewAccount;
 import sn.parkimarket.user.application.UserService;
@@ -48,11 +49,16 @@ public class RegistrationService {
     private final PasswordRules passwords;
     private final SettingService settings;
     private final PasswordEncoder passwordEncoder;
+    private final ContentPageService content;
     private final Clock clock;
 
     @Transactional(readOnly = true)
     public RegistrationOptions options() {
-        return new RegistrationOptions(smsCountries(), passwords.minLength(), settings.getInt(OtpService.LENGTH));
+        return new RegistrationOptions(
+                smsCountries(),
+                passwords.minLength(),
+                settings.getInt(OtpService.LENGTH),
+                content.currentTermsRevision().isPresent());
     }
 
     /** @param address adresse IP de l'appelant (SEC-04) */
@@ -73,6 +79,7 @@ public class RegistrationService {
                 email,
                 passwordEncoder.encode(command.password()),
                 channel));
+        pending.acceptTerms(content.currentTermsRevision().orElse(null));
         return send(pending, address);
     }
 
@@ -95,7 +102,7 @@ public class RegistrationService {
             // Aucun code n'a été envoyé pour ce cas : le refus est celui d'un code faux.
             throw OtpService.invalid();
         }
-        users.create(new NewAccount(
+        User created = users.create(new NewAccount(
                 pending.getFirstName(),
                 pending.getLastName(),
                 pending.getPhone(),
@@ -103,6 +110,9 @@ public class RegistrationService {
                 pending.getPasswordHash(),
                 proven == OtpChannel.SMS,
                 proven == OtpChannel.EMAIL));
+        if (pending.getTermsRevision() != null) {
+            users.recordTermsAcceptance(created.getId(), pending.getTermsRevision(), clock.instant());
+        }
         registrations.deleteByPhone(pending.getPhone());
     }
 

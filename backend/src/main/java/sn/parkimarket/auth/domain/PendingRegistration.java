@@ -36,6 +36,10 @@ public class PendingRegistration extends BaseEntity {
     @Column(nullable = false)
     private OtpChannel channel;
 
+    /** Révision des CGU publiée quand l'inscription a été demandée ; vide si elles ne l'étaient pas. */
+    @Column
+    private Integer termsRevision;
+
     public PendingRegistration(
             String firstName, String lastName, String phone, String email, String passwordHash, OtpChannel channel) {
         this.firstName = firstName;
@@ -44,6 +48,10 @@ public class PendingRegistration extends BaseEntity {
         this.email = email;
         this.passwordHash = passwordHash;
         this.channel = channel;
+    }
+
+    public void acceptTerms(Integer revision) {
+        this.termsRevision = revision;
     }
 
     /** Coordonnée à laquelle part le code, et que sa saisie prouvera. */

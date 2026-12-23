@@ -106,7 +106,9 @@
       "firstName": "Saisissez votre prénom.",
       "lastName": "Saisissez votre nom.",
       "email": "Vérifiez votre adresse e-mail."
-    }
+    },
+    "termsBefore": "En vous inscrivant, vous acceptez les",
+    "termsLink": "conditions générales d’utilisation"
   },
   "verify": {
     "metaTitle": "Valider mon compte – ParkiMarket",
@@ -193,7 +195,9 @@
     "MANAGER_INVITATION_LIMIT": "Vous avez atteint le nombre d’invitations pour aujourd’hui. Réessayez demain.",
     "COMMISSION_ALREADY_SETTLED": "Cette commission est déjà réglée. Corrigez d’abord le règlement, puis traitez l’alerte.",
     "MESSAGE_RATE_LIMIT": "Trop de messages envoyés. Patientez une minute.",
-    "MESSAGE_OWN_ESTABLISHMENT": "Vous ne pouvez pas écrire à votre propre établissement."
+    "MESSAGE_OWN_ESTABLISHMENT": "Vous ne pouvez pas écrire à votre propre établissement.",
+    "SLUG_TAKEN": "Une page utilise déjà cette adresse.",
+    "SLUG_INVALID": "L’adresse de la page n’est pas valide."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -342,7 +346,8 @@
       "reviews": "Avis",
       "counter": "Guichet",
       "scan": "Scanner",
-      "reports": "Signalements"
+      "reports": "Signalements",
+      "pages": "Pages"
     },
     "referentials": {
       "metaTitle": "Référentiels – ParkiMarket",
@@ -519,6 +524,29 @@
       "siteName": "Nom du site",
       "save": "Enregistrer",
       "saved": "Référencement enregistré."
+    },
+    "pages": {
+      "metaTitle": "Pages de contenu – ParkiMarket",
+      "title": "Pages de contenu",
+      "hint": "CGU, CGV, confidentialité, FAQ, à propos, contact et guides. Une page n’apparaît sur le site qu’une fois publiée.",
+      "newGuide": "Nouveau guide",
+      "edit": "Modifier la page",
+      "back": "Retour aux pages",
+      "published": "Publiée",
+      "draft": "Brouillon",
+      "kind": {
+        "LEGAL": "Page juridique",
+        "INFO": "Page d’information",
+        "GUIDE": "Guide"
+      },
+      "fieldTitle": "Titre",
+      "fieldSlug": "Adresse de la page",
+      "fieldSlugHint": "Préremplie d’après le titre. Elle ne change plus une fois le guide créé.",
+      "fieldBody": "Texte",
+      "bodyHint": "## Titre, ### Sous-titre, - liste, **gras**, [texte](adresse). Le HTML n’est pas accepté.",
+      "fieldPublished": "Publier cette page",
+      "save": "Enregistrer",
+      "saved": "Page enregistrée."
     }
   },
   "establishments": {
@@ -1161,7 +1189,10 @@
     "receiptError": "Le reçu n’a pas pu être téléchargé. Réessayez."
   },
   "inspection": {
-    "title": { "DEPART": "État des lieux de départ", "RETOUR": "État des lieux de retour" },
+    "title": {
+      "DEPART": "État des lieux de départ",
+      "RETOUR": "État des lieux de retour"
+    },
     "signedOn": "Signé le {{date}}",
     "unsigned": "Non signé",
     "clientSide": "Votre version",
@@ -1209,8 +1240,14 @@
     "debt": "Ce montant sera déduit de votre prochain règlement : {{amount}}.",
     "credit": "Commission recalculée sur ce que vous gardez : {{amount}} vous sont rendus (déjà déduits ci-dessus).",
     "photoAlt": "Pièce jointe {{n}}",
-    "status": { "OUVERT": "Ouvert", "TRANCHE": "Tranché" },
-    "openedBy": { "CLIENT": "Ouvert par le client", "PARKING": "Ouvert par l’établissement" },
+    "status": {
+      "OUVERT": "Ouvert",
+      "TRANCHE": "Tranché"
+    },
+    "openedBy": {
+      "CLIENT": "Ouvert par le client",
+      "PARKING": "Ouvert par l’établissement"
+    },
     "decisions": {
       "REMBOURSEMENT_TOTAL": "Remboursement total du client",
       "REMBOURSEMENT_PARTIEL": "Remboursement partiel du client",
@@ -1224,7 +1261,10 @@
     "figures": "{{km}} km, carburant {{fuel}}/8",
     "conversation": "Conversation",
     "noMessages": "Aucun message échangé.",
-    "side": { "CLIENT": "Client", "STAFF": "Établissement" }
+    "side": {
+      "CLIENT": "Client",
+      "STAFF": "Établissement"
+    }
   },
   "returnFees": {
     "title": "Frais du retour",
@@ -2334,5 +2374,13 @@
     "nearbyEmpty": "Aucune annonce pour le moment.",
     "distance": "À {{km}} km de vous",
     "nearMeFailed": "Votre position n’a pas pu être déterminée."
+  },
+  "content": {
+    "loading": "Chargement de la page…",
+    "missingTitle": "Cette page n’existe pas.",
+    "backHome": "Retour à l’accueil",
+    "guides": "Guides pratiques",
+    "guidesDescription": "Conseils pour louer, acheter et importer un véhicule au Sénégal.",
+    "noGuides": "Aucun guide pour le moment."
   }
 }

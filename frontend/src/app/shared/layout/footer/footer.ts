@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
+import { ContentService, PublicPageSummary } from '../../../api';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FeaturesService } from '../../../core/features/features.service';
@@ -32,8 +35,6 @@ const COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: 'footer.help.howItWorks', path: '/', soon: true },
       { label: 'footer.help.securePayment', path: '/', feature: 'paymentSecure', soon: true },
-      { label: 'footer.help.contact', path: '/', soon: true },
-      { label: 'footer.help.terms', path: '/', soon: true },
     ],
   },
 ];
@@ -48,13 +49,33 @@ const COLUMNS: readonly FooterColumn[] = [
 })
 export class Footer {
   private readonly features = inject(FeaturesService);
+  private readonly pages = toSignal(
+    inject(ContentService)
+      .listPublicPages()
+      .pipe(catchError(() => of<PublicPageSummary[]>([]))),
+    { initialValue: [] as PublicPageSummary[] },
+  );
 
   protected readonly columns = computed(() =>
     COLUMNS.map((column) => ({
       title: column.title,
-      links: column.links.filter(
-        (link) => !link.soon && (!link.feature || this.features.isEnabled(link.feature)),
-      ),
+      links: [
+        ...column.links.filter(
+          (link) => !link.soon && (!link.feature || this.features.isEnabled(link.feature)),
+        ),
+        // F-ADM-51 : les pages publiées (CGU, FAQ, contact…) rejoignent la colonne d'aide.
+        ...(column.title === 'footer.help.title' ? this.pageLinks() : []),
+      ],
     })),
   );
+
+  private readonly pageLinks = computed<readonly SiteLink[]>(() => {
+    const pages = this.pages();
+    const fixed = pages
+      .filter((page) => page.kind !== 'GUIDE')
+      .map((page) => ({ label: page.slug, text: page.title, path: `/${page.slug}` }));
+    return pages.some((page) => page.kind === 'GUIDE')
+      ? [{ label: 'content.guides', path: '/guides' }, ...fixed]
+      : fixed;
+  });
 }

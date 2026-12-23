@@ -26,6 +26,7 @@ export class AdminLayout {
     { path: '/admin/utilisateurs', label: 'admin.nav.users' },
     { path: '/admin/identites', label: 'admin.nav.identities' },
     { path: '/admin/referencement', label: 'admin.nav.seo' },
+    { path: '/admin/pages', label: 'admin.nav.pages' },
     { path: '/admin/mesure', label: 'admin.nav.tracking' },
     { path: '/admin/modules', label: 'admin.nav.modules' },
     { path: '/admin/parametres', label: 'admin.nav.settings' },

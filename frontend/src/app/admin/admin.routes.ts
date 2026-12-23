@@ -99,6 +99,14 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./seo/seo').then((m) => m.AdminSeo),
   },
   {
+    path: 'pages',
+    loadComponent: () => import('./pages/admin-pages').then((m) => m.AdminPages),
+  },
+  {
+    path: 'pages/:id',
+    loadComponent: () => import('./pages/admin-page-edit').then((m) => m.AdminPageEdit),
+  },
+  {
     path: 'modules',
     loadComponent: () => import('./modules/modules').then((m) => m.AdminModules),
   },

@@ -277,3 +277,9 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Report du lot 5 accepté (étape 6.0, 8.5)** : une place en paiement direct ou mixte, terminée sans encaissement confirmé sous 24 h, crée l'alerte `SPOT_NOT_COLLECTED`, que le véhicule soit entré ou non (la période finie sans entrée compte aussi). Le délai est `payment.uncollected_alert_hours` ; l'heure est enregistrée à la fin de la réservation (V66). Les places terminées avant V66 n'ont pas de compte à rebours (aucune alerte rétroactive). À confirmer.
 - Vérifié : location mixte jugée tenue puis solde de 60 000 saisi = commission totale 7 500, dont 1 500 retenus sur l'acompte et 6 000 dus par l'établissement (`UnfinishedRentalIT.rg21_aMixedRentalJudgedHeld…`) ; location directe jugée tenue et jamais encaissée = alerte `RENTAL_NOT_COLLECTED` créée (`UnfinishedRentalIT.s8_5_aDirectRentalJudgedHeld…`). Aucun défaut trouvé.
 
+## Lot 6 – étape 6.1 : pages de contenu (23/12/2026)
+- **Textes juridiques** : les CGU, CGV et la politique de confidentialité sont des textes provisoires, en brouillon. Les vrais textes sont à fournir ou à faire relire par le juriste avant le lancement ; tant que les CGU ne sont pas publiées, l'inscription n'affiche aucune acceptation.
+- **Format du texte** : un format simple (titres `##`, listes `-`, gras `**`, liens `[texte](adresse)`), converti en HTML par le serveur ; tout HTML saisi est échappé (SEC-09). Pas d'éditeur riche : à revoir si l'équipe en veut un.
+- **Acceptation des CGU** : la révision affichée au moment de la demande d'inscription est celle qui est enregistrée, avec la date de validation du code. Le texte exact de chaque révision est conservé.
+- **Durée légale de conservation des pièces d'identité** : à demander au juriste (utile pour 6.2, suppression du compte). À confirmer.
+

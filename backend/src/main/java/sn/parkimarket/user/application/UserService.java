@@ -1,5 +1,6 @@
 package sn.parkimarket.user.application;
 
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,6 +64,11 @@ public class UserService {
             events.publishEvent(new PhoneProven(saved.getId(), saved.getPhone()));
         }
         return saved;
+    }
+
+    /** F-CLI-01 : version des CGU affichée à l'inscription. */
+    public void recordTermsAcceptance(UUID id, int revision, Instant at) {
+        users.findById(id).orElseThrow().acceptTerms(revision, at);
     }
 
     public void grantManager(UUID id) {

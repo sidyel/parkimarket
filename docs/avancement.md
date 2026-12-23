@@ -10,7 +10,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (17/12/2026). Reports validés : agrégateur de paiement réel (avant la mise en production), notification « Blocage des espèces » et RG-15 à 17 (lot 5), avis récents de F-PRO-60 (lot 4). Voir `docs/bilan-lot3.md` |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | Terminé et validé (18/12/2026), après vos tests à la main. Reports : test de la carte avec une vraie clé Geoapify (vous, avant la mise en production), lecture des conversations par l'admin F-ADM-41 et écran complet des litiges de location (lot 5). Voir `docs/bilan-lot4.md` |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | Validé le 23/12/2026 : 5.1 à 5.15 faites ; report 6.0 fait (état des lieux, caution, retour et frais, litiges, guichet et QR code, reports du lot 3, alertes de documents, blocage des espèces, places, réservations et abonnements, QR code et dépassement), clôture avec tableau de vérification, détail dans `docs/bilan-lot5.md` |
-| 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | À faire |
+| 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | En cours (plan validé le 23/12/2026, voir `bilan-lot6.md`) : 6.0 faite, 6.1 pages de contenu faite |
 | 7 | Appels d'offres | À faire |
 | 8 | Vente internationale | À faire |
 
@@ -126,3 +126,4 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 23/12/2026 · 5.14 annulation d'une location (part gardée libérée, RG-21), absence du client avec contestation de 48 h, alerte du webhook, lecture des paiements et réponse du client quand un module est coupé
 - 23/12/2026 · 5.15 locations restées confirmées après la fin prévue : alerte à traiter, décision de l'administrateur, annulation fermée au client
 - 23/12/2026 · lot 5 validé par l'utilisateur ; 6.0 alerte « terminée sans encaissement » pour les places en paiement direct ou mixte (8.5)
+- 23/12/2026 · 6.1 pages de contenu (CGU, CGV, confidentialité, FAQ, à propos, contact) et guides, acceptation des CGU à l'inscription sans case à cocher (F-ADM-51, SEO-21, SEC-09, F-CLI-01)

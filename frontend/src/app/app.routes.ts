@@ -164,5 +164,19 @@ export const routes: Routes = [
   ...searchRoutes('location-voiture', 'LOCATION'),
   ...searchRoutes('location-4x4', 'LOCATION', '4x4'),
   ...searchRoutes('voiture-a-vendre', 'VENTE'),
+  // F-ADM-51, SEO-21 : pages de contenu et guides.
+  ...['cgu', 'cgv', 'confidentialite', 'faq', 'a-propos', 'contact'].map((slug) => ({
+    path: slug,
+    loadComponent: () => import('./public/content/content-page').then((m) => m.ContentPage),
+    data: { slug },
+  })),
+  {
+    path: 'guides',
+    loadComponent: () => import('./public/content/guides').then((m) => m.Guides),
+  },
+  {
+    path: 'guides/:slug',
+    loadComponent: () => import('./public/content/content-page').then((m) => m.ContentPage),
+  },
   { path: '**', redirectTo: '' },
 ];

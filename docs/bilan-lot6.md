@@ -1,0 +1,56 @@
+# Lot 6 – Monétisation et finitions : plan, décisions et état
+
+Ligne du lot (16.1) : abonnements, mises en avant, tarifs saisonniers, import CSV, statistiques, rapports, alertes de
+recherche, comparateur, prolongation, pages de contenu, bannières, SSR et SEO, suppression de compte.
+**Terminé quand** : toutes les fonctionnalités marquées « 6 » sont couvertes et les parcours Playwright sont verts.
+Puis tableau de clôture (CLAUDE.md, point 6).
+
+## Plan validé le 23/12/2026 (corrigé)
+
+Chaque étape : un commit, une CI verte, puis arrêt pour validation. L'utilisateur a demandé 6.1 à 6.4 d'affilée.
+
+| Étape | Contenu | Règles et fonctionnalités |
+| --- | --- | --- |
+| **6.0** | Report du lot 5 : alerte « terminée sans encaissement » des places (faite, voir `bilan-lot5.md`) | 8.5 |
+| **6.1** | Pages de contenu (CGU, CGV, confidentialité, FAQ, à propos, contact) et guides ; acceptation des CGU à l'inscription | F-ADM-51, SEO-21, SEC-09, F-CLI-01 |
+| **6.2** | Suppression du compte et fermeture d'un établissement | F-CLI-06 |
+| **6.3** | Polices hébergées par nous, plus d'appel à Google avant consentement, image de partage générée | UX-20, 15.6, SEO-04, MKT-13 |
+| **6.4** | Pages ville × catégorie, texte construit sur les vraies données | SEO-20 |
+| 6.5 | Tarifs saisonniers (plan court avant : argent) | F-PRO-23, RG-13 |
+| 6.6 | Prolongation (plan court avant : argent) | F-CLI-27 |
+| 6.7 | Import CSV de véhicules | F-PRO-16 |
+| 6.8 | Statistiques de l'établissement | F-PRO-65 |
+| 6.9 | Alertes de recherche (application et e-mail, 10 par client) | F-CLI-17, 13.2 |
+| 6.10 | Comparateur et liens UTM | F-CLI-18, MKT-15 |
+| 6.11 | Comptes administrateurs (code envoyé au titulaire, aucun mot de passe temporaire) | F-ADM-14 |
+| 6.12 | Changement de numéro de téléphone (code sur le nouveau numéro, alerte sur l'ancien) | F-CLI-04 (profil) |
+| 6.13 | Bannières, rapports mensuels PDF, conversions Google Ads | F-ADM-52, F-ADM-38, MKT-04 |
+| 6.14 | Abonnements (plan court avant : argent) | F-ADM-37, F-PRO-64, RG-70 à RG-75 |
+| 6.15 | Mises en avant, F-PRO-25 seulement (plan court avant : argent) | F-PRO-25 |
+| 6.16 | Clôture : parcours Playwright, tableau de vérification de la ligne du lot | 16.1 |
+
+Décisions de l'utilisateur (23/12/2026) : l'import CSV n'a aucun drapeau ; Excel est reporté (le CSV accepte « ; » et
+« , », UTF-8 et Windows-1252) ; l'import crée des véhicules, pas des annonces (marque, modèle, plaque ou VIN si non
+immatriculé obligatoires ; lignes valides importées, autres listées avec leur erreur) ; tarifs saisonniers sans
+chevauchement, un jour en saison est facturé au prix saisonnier même pour une longue location ; prolongation : bloque
+le calendrier seulement à l'acceptation (nouveau contrôle), en ligne elle ne vaut qu'une fois payée, supplément = prix
+de la durée totale moins le prix déjà fixé (jamais négatif), 12 h de délai ou la fin de la location si elle arrive
+avant ; alertes de recherche : 10 par client, application et e-mail seulement, pas de SMS ; F-PRO-26 n'existe pas.
+
+## 6.1 Pages de contenu et guides (23/12/2026)
+
+Migration V67 : `content_pages`, `content_page_revisions`, colonnes `terms_revision` / `terms_accepted_at`.
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| F-ADM-51 six pages existent en brouillon, invisibles du public | Fait | `ContentPageIT.fAdm51_theSixPagesExist…` |
+| F-ADM-51 page publiée lue par tous, texte nettoyé (SEC-09) | Fait | `ContentPageIT.fAdm51_aPublishedPage…`, `ContentRendererTest` |
+| F-ADM-51 chaque changement garde une révision et est journalisé | Fait | `ContentPageIT.fAdm51_everyChange…` |
+| SEC-02 seul l'administrateur écrit | Fait | `ContentPageIT.sec02_…` |
+| SEO-21 guide : adresse tirée du titre, unicité, titre seul obligatoire | Fait | `ContentPageIT.seo21_…`, `fAdm51_titleIsTheOnlyRequiredField…`, `admin-page-edit.spec.ts` |
+| SEO-05 pages et guides publiés dans le plan du site | Fait | `ContentPageIT.seo05_…` |
+| SEO-03 modèle de titre « content » modifiable par l'administrateur | Fait | migration V67, `content-page.spec.ts` |
+| F-CLI-01 inscription : acceptation sans case à cocher, révision enregistrée | Fait | `RegistrationIT.fCli01_signingUpRecords…`, `register.spec.ts` |
+| Parcours : publication, lecture publique, pied de page, inscription | Fait | `e2e/lot6-contenu.e2e.ts` |
+
+Champs obligatoires : le titre (identifie la page). Adresse, texte et « publiée » sont facultatifs.

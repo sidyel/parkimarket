@@ -1,0 +1,37 @@
+<section class="users" aria-labelledby="page-title">
+  <h1 id="page-title" class="users__title">
+    {{ (creating ? 'admin.pages.newGuide' : 'admin.pages.edit') | translate }}
+  </h1>
+  <a routerLink="/admin/pages">{{ 'admin.pages.back' | translate }}</a>
+
+  <form class="users__panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <pm-field [label]="'admin.pages.fieldTitle' | translate">
+      <input pmInput formControlName="title" maxlength="160" data-title />
+    </pm-field>
+    @if (creating) {
+      <pm-field
+        [label]="'admin.pages.fieldSlug' | translate"
+        [hint]="'admin.pages.fieldSlugHint' | translate"
+      >
+        <input pmInput formControlName="slug" maxlength="80" (input)="touchSlug()" data-slug />
+      </pm-field>
+    }
+    <pm-field
+      [label]="'admin.pages.fieldBody' | translate"
+      [hint]="'admin.pages.bodyHint' | translate"
+    >
+      <textarea class="pm-input" formControlName="body" rows="16" maxlength="100000"></textarea>
+    </pm-field>
+    <label>
+      <input type="checkbox" formControlName="published" />
+      {{ 'admin.pages.fieldPublished' | translate }}
+    </label>
+    @if (notice()) {
+      <p role="status">{{ notice() }}</p>
+    }
+    @if (failure()) {
+      <p class="users__alert" role="alert">{{ failure() }}</p>
+    }
+    <button pmButton variant="primary" type="submit">{{ 'admin.pages.save' | translate }}</button>
+  </form>
+</section>

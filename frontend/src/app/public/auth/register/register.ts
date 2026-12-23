@@ -9,7 +9,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CountryCode, parsePhoneNumberFromString } from 'libphonenumber-js';
 import { RegistrationOptions, RegistrationService } from '../../../api';
@@ -36,7 +36,7 @@ const ERROR_FIELDS: Readonly<Record<string, FieldName>> = {
 /** F-CLI-01 : inscription. Le serveur reste seul juge des règles (SEC-01, SEC-03). */
 @Component({
   selector: 'pm-register',
-  imports: [Button, Field, FieldControl, ReactiveFormsModule, TranslatePipe],
+  imports: [Button, Field, FieldControl, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './register.html',
   styleUrl: '../auth.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +71,7 @@ export class Register {
     const options = this.options();
     return !!options && !options.smsCountries.includes(this.country());
   });
+  protected readonly termsPublished = computed(() => this.options()?.termsPublished === true);
   protected readonly passwordLength = computed(() => this.options()?.passwordMinLength);
 
   protected readonly errors = signal<FieldErrors>({});

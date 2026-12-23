@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.admin.application.SeoService;
 import sn.parkimarket.common.text.Slugs;
+import sn.parkimarket.content.application.ContentPageService;
 import sn.parkimarket.listing.infrastructure.ListingSearchRepository;
 import sn.parkimarket.listing.infrastructure.ListingSearchRepository.SitemapRow;
 
@@ -32,6 +33,7 @@ public class SitemapService {
 
     private final ListingSearchRepository repository;
     private final SeoService seo;
+    private final ContentPageService content;
 
     public String robots() {
         StringBuilder text = new StringBuilder("User-agent: *\n");
@@ -60,6 +62,10 @@ public class SitemapService {
         }
         for (SitemapRow row : repository.sitemapListings()) {
             entry(xml, site + "/vehicule/" + Slugs.of(row.slug()) + "-" + row.code(), row.updatedAt());
+        }
+        for (ContentPageService.View page : content.allPublished()) {
+            String base = page.kind() == sn.parkimarket.content.domain.ContentKind.GUIDE ? "/guides/" : "/";
+            entry(xml, site + base + page.slug(), page.updatedAt());
         }
         return xml.append("</urlset>\n").toString();
     }

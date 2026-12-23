@@ -52,6 +52,13 @@
         <p class="auth__alert" role="alert">{{ failure() }}</p>
       }
 
+      @if (termsPublished()) {
+        <p class="auth__terms" data-terms>
+          {{ 'register.termsBefore' | translate }}
+          <a routerLink="/cgu" target="_blank">{{ 'register.termsLink' | translate }}</a>.
+        </p>
+      }
+
       <button pmButton variant="primary" size="lg" block type="submit" [disabled]="sending()">
         {{ (sending() ? 'register.sending' : 'register.submit') | translate }}
       </button>

@@ -72,12 +72,22 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private int noShowCount;
 
+    /** F-CLI-01 : révision des CGU affichée à l'inscription, et quand. */
+    private Integer termsRevision;
+
+    private java.time.Instant termsAcceptedAt;
+
     /** 8.4 : une absence à une réservation confirmée. */
     /** 8.4 : l'administrateur annule une absence contestée à raison. */
     public void cancelNoShow() {
         if (noShowCount > 0) {
             this.noShowCount--;
         }
+    }
+
+    public void acceptTerms(int revision, java.time.Instant at) {
+        this.termsRevision = revision;
+        this.termsAcceptedAt = at;
     }
 
     public void registerNoShow() {

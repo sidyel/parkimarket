@@ -27,6 +27,7 @@ api/admin-users.service.ts
 api/admin-vehicles.service.ts
 api/api.ts
 api/auth.service.ts
+api/content.service.ts
 api/dev-payments.service.ts
 api/email.service.ts
 api/features.service.ts
@@ -102,6 +103,7 @@ model/admin-features.ts
 model/admin-inbox.ts
 model/admin-indicators.ts
 model/admin-owner-balance.ts
+model/admin-page.ts
 model/admin-parking-summary.ts
 model/admin-parking.ts
 model/admin-reservation-payment.ts
@@ -148,6 +150,7 @@ model/favorite-item.ts
 model/features-update.ts
 model/features.ts
 model/forgot-password-request.ts
+model/guide-creation.ts
 model/handle-alert-request.ts
 model/home-city.ts
 model/home-parking.ts
@@ -198,6 +201,7 @@ model/page-response-admin-alert.ts
 model/page-response-admin-parking-summary.ts
 model/page-response-admin-user-summary.ts
 model/page-response-identity.ts
+model/page-update.ts
 model/parking-manager.ts
 model/payment-history-line.ts
 model/payment-history.ts
@@ -215,6 +219,8 @@ model/profile-input.ts
 model/profile-options.ts
 model/propose-test-drive-date.ts
 model/public-listing.ts
+model/public-page-summary.ts
+model/public-page.ts
 model/public-parking.ts
 model/public-reviews.ts
 model/public-spot.ts

@@ -20,7 +20,7 @@ import sn.parkimarket.common.error.ErrorCode;
 public class SeoService {
 
     public static final List<String> PAGES =
-            List.of("home", "search_rent", "search_sale", "listing_rent", "listing_sale", "parking");
+            List.of("home", "search_rent", "search_sale", "listing_rent", "listing_sale", "parking", "content");
 
     private static final int MAX_LENGTH = 300;
 

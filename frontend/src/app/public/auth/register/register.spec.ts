@@ -23,10 +23,10 @@ describe('Register (F-CLI-01)', () => {
     });
   });
 
-  async function render() {
+  async function render(options: object = OPTIONS) {
     const fixture = TestBed.createComponent(Register);
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/v1/public/registration-options').flush(OPTIONS);
+    http.expectOne('/api/v1/public/registration-options').flush(options);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
 
@@ -51,6 +51,22 @@ describe('Register (F-CLI-01)', () => {
     };
     return { fixture, http, element, control, type, submit, errors, fill };
   }
+
+  it('F-CLI-01 : une fois les CGU publiées, l’inscription vaut acceptation, sans case à cocher', async () => {
+    const { element } = await render({ ...OPTIONS, termsPublished: true });
+
+    expect(element.querySelector('[data-terms]')?.textContent).toContain(
+      'En vous inscrivant, vous acceptez les',
+    );
+    expect(element.querySelector('[data-terms] a')?.getAttribute('href')).toBe('/cgu');
+    expect(element.querySelector('input[type=checkbox]')).toBeNull();
+  });
+
+  it('F-CLI-01 : sans CGU publiées, aucune mention d’acceptation', async () => {
+    const { element } = await render({ ...OPTIONS, termsPublished: false });
+
+    expect(element.querySelector('[data-terms]')).toBeNull();
+  });
 
   it('propose le Sénégal et son indicatif par défaut', async () => {
     const { element, control } = await render();
