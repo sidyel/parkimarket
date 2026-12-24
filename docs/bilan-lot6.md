@@ -159,3 +159,20 @@ Jour 25 000, semaine 140 000, commission 10 % (taux figé sur la réservation).
 | Parcours Playwright de la prolongation | Reporté | à la clôture du lot (6.16) |
 
 Aucun champ obligatoire nouveau, hors la nouvelle date de fin elle-même.
+
+## 6.7 Import de véhicules par fichier CSV (F-PRO-16)
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| Fichier modèle téléchargeable (CSV, séparateur « ; », UTF-8 avec BOM), qui s'importe tel quel | Fait | `VehicleImportIT.fPro16_theTemplateIsDownloadable` |
+| Aperçu avant l'import : rien n'est créé, chaque ligne a son état | Fait | `VehicleImportIT.fPro16_thePreviewCreatesNothingAndListsEveryLine`, `vehicle-import.spec.ts` |
+| Lignes valides importées, les autres listées avec leur erreur (jamais « tout ou rien ») | Fait | `VehicleImportIT.fPro16_validLinesAreImportedAndTheOthersListedWithTheirError` |
+| Obligatoires : marque, modèle, immatriculation (ou châssis pour un non immatriculé) ; tout le reste facultatif | Fait | `VehicleImportIT.fPro16_anUnregisteredVehicleNeedsItsChassisNumberOnly` |
+| Plaques en double signalées (dans le fichier et avec les véhicules existants), RG-03 | Fait | `VehicleImportIT.rg03_duplicatePlatesAreFlagged…` |
+| Modèle inconnu : importé en saisie libre, listé chez l'administrateur (« à traiter », F-ADM-02) ; modèle connu : catégorie préremplie | Fait | `VehicleImportIT.fPro16_validLinesAreImported…` |
+| Séparateurs « ; » et « , », UTF-8 et Windows-1252 | Fait | `VehicleImportIT.fPro16_acceptsCommasAndWindows1252FilesFromExcel` |
+| 500 lignes au plus (réglage `vehicles.import_max_rows`) | Fait | `VehicleImportIT.fPro16_aFileOverTheLimitIsRefusedWhole` |
+| Fichier des lignes refusées protégé contre les formules Excel (`=`, `+`, `-`, `@`) | Fait | `VehicleImportIT.sec06_theErrorFileCannotRunAFormulaInExcel`, `CsvTable.safe` |
+| Accès : l'établissement du fichier seulement (propriétaire ou gestionnaire actif) | Fait | `VehicleImportIT.sec03_onlyTheEstablishmentOfTheFileCanImport`, `OwnerRoutesAccessIT` |
+| Écran : modèle, choix du fichier, aperçu, import, lignes refusées | Fait | `vehicle-import.spec.ts` |
+| Import Excel (.xlsx) | Reporté | décision du 23/12/2026 : le CSV suffit au lancement |

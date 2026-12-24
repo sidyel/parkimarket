@@ -219,6 +219,8 @@ export * from './update-profile-request';
 export * from './user-history-entry';
 export * from './vehicle';
 export * from './vehicle-document';
+export * from './vehicle-import-result';
+export * from './vehicle-import-row';
 export * from './vehicle-inbox';
 export * from './vehicle-input';
 export * from './vehicle-photo';

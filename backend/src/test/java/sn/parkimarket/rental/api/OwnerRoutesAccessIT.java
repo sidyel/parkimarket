@@ -81,6 +81,9 @@ class OwnerRoutesAccessIT extends MoneyIT {
             // Véhicules
             Map.entry("GET /parkings/{pid}/vehicles", ops(null)),
             Map.entry("POST /parkings/{pid}/vehicles", ops(JSON_EMPTY)),
+            Map.entry("GET /parkings/{pid}/vehicles/import/template", ops(null)),
+            Map.entry("POST /parkings/{pid}/vehicles/import", ops(MULTIPART)),
+            Map.entry("POST /parkings/{pid}/vehicles/import/errors", ops(MULTIPART)),
             Map.entry("GET /vehicles/{vid}", ops(null)),
             Map.entry("PUT /vehicles/{vid}", ops(JSON_EMPTY)),
             Map.entry("PUT /vehicles/{vid}/status", ops("{\"status\":\"INACTIF\"}")),

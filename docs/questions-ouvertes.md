@@ -311,3 +311,9 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Direct déjà encaissé** : si le solde direct est déjà encaissé quand la prolongation est acceptée, le supplément devient un nouvel encaissement attendu (commission sur ce seul montant, au taux figé).
 - **Longue location** : une prolongation qui rend la location « longue » (`payment.long_rental_days`) ne crée pas après coup de première libération anticipée ; seule la libération finale suit la nouvelle fin.
 - **Véhicule pris entre la demande et la réponse** : l'acceptation est refusée (409 `RESERVATION_OVERLAP`), la demande reste en attente ; l'établissement peut la refuser ou elle expire.
+
+## Lot 6 – étape 6.7 (24/12/2026)
+- **Import** : l'import crée des véhicules, pas des annonces (décision du 23/12/2026) ; sans drapeau de fonctionnalité. Les photos et documents se déposent ensuite, véhicule par véhicule.
+- **Colonnes** : Marque, Modèle, Immatriculation, Année, Couleur, Carburant, Boîte, Places, Portes, Kilométrage, Climatisation (oui/non), Version, Châssis. Les noms sont reconnus sans accent ni majuscule. Catégorie et places viennent du modèle quand il est dans le référentiel.
+- **Valeur invalide dans une colonne facultative** (année hors limites, carburant inconnu) : la ligne est refusée avec la raison, plutôt que de supprimer la valeur en silence.
+- **Modèle inconnu** : importé en saisie libre ; il apparaît dans la liste « à traiter » de l'administrateur, sans notification supplémentaire.

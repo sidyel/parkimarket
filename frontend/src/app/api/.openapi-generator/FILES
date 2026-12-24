@@ -320,6 +320,8 @@ model/tracking-meta.ts
 model/update-profile-request.ts
 model/user-history-entry.ts
 model/vehicle-document.ts
+model/vehicle-import-result.ts
+model/vehicle-import-row.ts
 model/vehicle-inbox.ts
 model/vehicle-input.ts
 model/vehicle-photo.ts

@@ -205,7 +205,10 @@
     "EXTENSION_NOT_ALLOWED": "La prolongation se demande pendant la location, avant la date de retour prévue.",
     "EXTENSION_PENDING": "Une demande de prolongation est déjà en cours.",
     "EXTENSION_NOT_OPEN": "Cette demande de prolongation n’attend plus de réponse.",
-    "ABOVE_MAX_DAYS": "Cette durée dépasse celle permise pour ce véhicule."
+    "ABOVE_MAX_DAYS": "Cette durée dépasse celle permise pour ce véhicule.",
+    "IMPORT_TOO_MANY_ROWS": "Le fichier a trop de lignes : découpez-le en plusieurs fichiers.",
+    "IMPORT_EMPTY_FILE": "Le fichier ne contient aucun véhicule.",
+    "IMPORT_MISSING_COLUMNS": "Le fichier doit avoir au moins les colonnes Marque et Modèle : utilisez le fichier modèle."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -2499,6 +2502,29 @@
       "accept": "Accepter la prolongation",
       "refuse": "Refuser",
       "answerBy": "Répondez avant le {{date}}."
+    }
+  },
+  "vehicleImport": {
+    "title": "Importer des véhicules (fichier CSV)",
+    "hint": "Remplissez le fichier modèle (Excel, « Enregistrer sous » CSV). Seuls la marque, le modèle et l’immatriculation sont nécessaires. Un modèle absent de notre liste est envoyé à l’administrateur.",
+    "template": "Télécharger le fichier modèle",
+    "choose": "Choisir mon fichier",
+    "preview": "{{valid}} ligne(s) prête(s) sur {{total}}. Rien n’est encore créé.",
+    "confirm": "Importer les {{count}} lignes valides",
+    "done": "{{imported}} véhicule(s) importé(s) sur {{total}} ligne(s).",
+    "unknownModels": "Modèles absents de la liste, envoyés à l’administrateur : {{models}}.",
+    "line": "Ligne {{line}} : {{reason}}",
+    "errorsFile": "Télécharger les lignes refusées",
+    "reason": {
+      "MISSING_BRAND": "marque manquante",
+      "MISSING_MODEL": "modèle manquant",
+      "PLATE_OR_VIN_REQUIRED": "immatriculation manquante (ou châssis pour un véhicule non immatriculé)",
+      "INVALID_NUMBER": "nombre invalide (année, places, portes ou kilométrage)",
+      "INVALID_FUEL": "carburant inconnu",
+      "INVALID_GEARBOX": "boîte inconnue",
+      "PLATE_TAKEN": "immatriculation déjà enregistrée ou répétée",
+      "VIN_TAKEN": "numéro de châssis déjà enregistré ou répété",
+      "OTHER": "ligne refusée"
     }
   }
 }

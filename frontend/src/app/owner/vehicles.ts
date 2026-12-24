@@ -15,13 +15,14 @@ import { errorMessage } from '../core/errors/error-message';
 import { problemCode } from '../core/errors/problem';
 import { Button } from '../shared/ui/button/button';
 import { OwnerContext } from './owner-context';
+import { VehicleImport } from './vehicle-import';
 
 const MANUAL = ['DISPONIBLE', 'INACTIF', 'VENDU'] as const;
 
 /** F-PRO-10, F-PRO-14 : les véhicules de l'établissement choisi. */
 @Component({
   selector: 'pm-owner-vehicles',
-  imports: [Button, RouterLink, TranslatePipe],
+  imports: [Button, RouterLink, TranslatePipe, VehicleImport],
   templateUrl: './vehicles.html',
   styleUrls: ['../client/establishments/establishments.scss', './vehicles.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +69,14 @@ export class OwnerVehicles {
         this.load(id);
       },
     });
+  }
+
+  /** Après un import : la liste est relue. */
+  protected reload(): void {
+    const id = this.context.selectedId();
+    if (id) {
+      this.load(id);
+    }
   }
 
   private load(parkingId: string): void {

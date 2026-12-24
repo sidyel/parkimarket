@@ -13,6 +13,10 @@
     </p>
   }
 
+  @if (context.current()?.status === 'VALIDE' && context.selectedId(); as parkingId) {
+    <pm-vehicle-import [parkingId]="parkingId" (imported)="reload()" />
+  }
+
   @if (failure()) {
     <p class="est__alert" role="alert">{{ failure() }}</p>
   }
