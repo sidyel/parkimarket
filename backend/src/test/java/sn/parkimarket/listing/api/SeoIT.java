@@ -58,10 +58,15 @@ class SeoIT {
         SearchData.clear(jdbc);
         jdbc.sql("UPDATE settings SET value = 'http://localhost:4200' WHERE key = 'seo.site_url'")
                 .update();
+        jdbc.sql("UPDATE settings SET value = '3' WHERE key = 'seo.city_category.min_listings'")
+                .update();
     }
 
     @Test
     void seo05_theSitemapListsOnlyVisiblePages() throws Exception {
+        // SEO-20 : une seule annonce ici ; le seuil est abaissé pour que la page ville entre dans le plan.
+        jdbc.sql("UPDATE settings SET value = '1' WHERE key = 'seo.city_category.min_listings'")
+                .update();
         String xml = mvc.perform(get("/api/v1/public/sitemap.xml"))
                 .andExpect(status().isOk())
                 .andReturn()

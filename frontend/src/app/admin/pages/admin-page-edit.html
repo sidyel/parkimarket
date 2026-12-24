@@ -1,6 +1,6 @@
 <section class="users" aria-labelledby="page-title">
   <h1 id="page-title" class="users__title">
-    {{ (creating ? 'admin.pages.newGuide' : 'admin.pages.edit') | translate }}
+    {{ (creating() ? 'admin.pages.newGuide' : 'admin.pages.edit') | translate }}
   </h1>
   <a routerLink="/admin/pages">{{ 'admin.pages.back' | translate }}</a>
 
@@ -8,7 +8,7 @@
     <pm-field [label]="'admin.pages.fieldTitle' | translate">
       <input pmInput formControlName="title" maxlength="160" data-title />
     </pm-field>
-    @if (creating) {
+    @if (creating()) {
       <pm-field
         [label]="'admin.pages.fieldSlug' | translate"
         [hint]="'admin.pages.fieldSlugHint' | translate"

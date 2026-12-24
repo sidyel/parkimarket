@@ -98,6 +98,7 @@ public class User extends BaseEntity {
         this.city = null;
         this.birthDate = null;
         this.licenseDate = null;
+        this.locale = "fr";
         this.phoneVerified = false;
         this.emailVerified = false;
         this.identityVerified = false;

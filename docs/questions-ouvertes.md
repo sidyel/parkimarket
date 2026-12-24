@@ -295,3 +295,7 @@ valeur par défaut qu'il a appliquée en attendant.
 - **« Voitures importées de Belgique »** (SEO-20) : demande une origine d'import par véhicule, qui n'existe pas dans le modèle. Reporté ; à décider avec les vendeurs internationaux (lot 8).
 - **Excel** : l'import de véhicules en Excel est reporté ; le CSV (séparateur « ; » ou « , », UTF-8 ou Windows-1252) suffit au lancement.
 
+## Lot 6 – étape 6.4 bis (24/12/2026)
+- **Messages, avis, journal d'audit après suppression d'un compte** : les messages et les avis écrits restent, rattachés au compte anonyme et affichés sous « Utilisateur supprimé » (l'autre partie et les litiges en ont besoin ; les coordonnées y sont déjà masquées à l'affichage). Le journal d'audit est conservé tel quel : il ne contient que des statuts et des motifs saisis par l'équipe, jamais le numéro, l'e-mail ni le nom (vérifié par le test). À confirmer, notamment si le texte libre d'un message doit aussi être effacé.
+- **Adresses** : les pages « ville × catégorie » de SEO-20 sont les adresses de SEO-02 (`/location-4x4/saint-louis`). Une vente n'a pas de page par catégorie, seulement `/voiture-a-vendre/{ville}`. Toutes ces pages suivent le même seuil d'indexation (3 annonces actives).
+

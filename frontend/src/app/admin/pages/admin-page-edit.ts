@@ -26,10 +26,14 @@ export class AdminPageEdit {
   private readonly api = inject(ContentService);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
-  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? 'nouveau';
+  private readonly route = inject(ActivatedRoute);
+  private id = 'nouveau';
 
-  protected readonly creating = this.id === 'nouveau';
-  protected readonly slugEditable = signal(this.creating);
+  /**
+   * Après la création, l'adresse passe de `nouveau` à l'identifiant sans que le composant soit recréé : l'identifiant
+   * se relit à chaque changement d'adresse, sinon un second « Enregistrer » créerait un doublon au lieu de modifier.
+   */
+  protected readonly creating = signal(true);
   protected readonly notice = signal<string | null>(null);
   protected readonly failure = signal<string | null>(null);
   protected readonly form = new FormGroup({
@@ -43,11 +47,20 @@ export class AdminPageEdit {
   constructor() {
     inject(Title).setTitle(this.translate.instant('admin.pages.metaTitle'));
     this.form.controls.title.valueChanges.subscribe((title) => {
-      if (this.creating && !this.slugTouched) {
+      if (this.creating() && !this.slugTouched) {
         this.form.controls.slug.setValue(slugify(title), { emitEvent: false });
       }
     });
-    if (!this.creating) {
+    this.route.paramMap.subscribe((params) => {
+      this.id = params.get('id') ?? 'nouveau';
+      this.creating.set(this.id === 'nouveau');
+      this.notice.set(null);
+      this.failure.set(null);
+      if (this.creating()) {
+        this.slugTouched = false;
+        this.form.reset();
+        return;
+      }
       this.api.getAdminPage(this.id).subscribe({
         next: (page) =>
           this.form.setValue({
@@ -58,7 +71,7 @@ export class AdminPageEdit {
           }),
         error: (error: unknown) => this.fail(error),
       });
-    }
+    });
   }
 
   protected touchSlug(): void {
@@ -73,7 +86,7 @@ export class AdminPageEdit {
       return;
     }
     const value = this.form.getRawValue();
-    if (this.creating) {
+    if (this.creating()) {
       this.api
         .createGuide({
           title: value.title,

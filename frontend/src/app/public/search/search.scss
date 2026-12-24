@@ -164,3 +164,24 @@
     display: none;
   }
 }
+
+.search__intro {
+  max-width: 760px;
+  margin-block: var(--space-6) 0;
+  line-height: 1.7;
+}
+
+.search__faq {
+  max-width: 760px;
+  margin-top: var(--space-8);
+}
+
+.search__question {
+  border-bottom: 1px solid var(--line);
+  padding-block: var(--space-3);
+}
+
+.search__question summary {
+  cursor: pointer;
+  font-weight: 700;
+}

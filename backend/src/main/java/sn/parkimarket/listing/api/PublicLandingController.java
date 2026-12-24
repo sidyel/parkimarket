@@ -56,10 +56,13 @@ public class PublicLandingController {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
             String path) {}
 
-    @GetMapping(value = "/{type}/{category}/{city}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/{type}/{city}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getLanding", summary = "SEO-20 : inventaire et texte d'une page ville × catégorie")
-    public Response get(@PathVariable String type, @PathVariable String category, @PathVariable String city) {
-        var landing = landings.of(type, category, city)
+    public Response get(
+            @PathVariable String type,
+            @PathVariable String city,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String category) {
+        var landing = landings.of(type, city, category)
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.NOT_FOUND, sn.parkimarket.common.error.ErrorCode.NOT_FOUND, "Introuvable."));
         return new Response(

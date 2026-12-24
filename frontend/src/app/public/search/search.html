@@ -228,6 +228,22 @@
             </button>
           </div>
         }
+        @if (landing(); as page) {
+          @if (page.intro && !filteredPage()) {
+            <p class="search__intro" data-landing-intro>{{ page.intro }}</p>
+          }
+        }
+        @if (faq().length && !filteredPage()) {
+          <section class="search__faq" aria-labelledby="search-faq">
+            <h2 id="search-faq" class="heading-2">{{ 'landing.faqTitle' | translate }}</h2>
+            @for (entry of faq(); track entry.question) {
+              <details class="search__question">
+                <summary>{{ entry.question }}</summary>
+                <p>{{ entry.answer }}</p>
+              </details>
+            }
+          </section>
+        }
         @if (pages() > 1) {
           <nav class="search__pages" [attr.aria-label]="'search.pages' | translate">
             @if (found.page > 1) {

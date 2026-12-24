@@ -24,7 +24,7 @@ import sn.parkimarket.TestcontainersConfiguration;
 @AutoConfigureMockMvc
 class LandingIT {
 
-    private static final String PAGE = "/api/v1/public/landings/location/minibus/dakar";
+    private static final String PAGE = "/api/v1/public/landings/location/dakar?category=minibus";
 
     @Autowired
     private MockMvc mvc;
@@ -68,7 +68,7 @@ class LandingIT {
                 .andExpect(jsonPath("$.establishments").value(1))
                 .andExpect(jsonPath("$.minPrice").value(40_000))
                 .andExpect(jsonPath("$.indexable").value(false));
-        assertThat(sitemap()).doesNotContain("/location/minibus/dakar");
+        assertThat(sitemap()).doesNotContain("/location-minibus/dakar");
     }
 
     @Test
@@ -80,8 +80,8 @@ class LandingIT {
         mvc.perform(get(PAGE))
                 .andExpect(jsonPath("$.listings").value(3))
                 .andExpect(jsonPath("$.indexable").value(true))
-                .andExpect(jsonPath("$.path").value("/location/minibus/dakar"));
-        assertThat(sitemap()).contains("/location/minibus/dakar");
+                .andExpect(jsonPath("$.path").value("/location-minibus/dakar"));
+        assertThat(sitemap()).contains("/location-minibus/dakar");
     }
 
     @Test
@@ -91,7 +91,7 @@ class LandingIT {
                 .update();
 
         mvc.perform(get(PAGE)).andExpect(jsonPath("$.indexable").value(true));
-        assertThat(sitemap()).contains("/location/minibus/dakar");
+        assertThat(sitemap()).contains("/location-minibus/dakar");
     }
 
     @Test
@@ -120,8 +120,68 @@ class LandingIT {
 
     @Test
     void seo20_anUnknownCityCategoryOrTypeIsNotFound() throws Exception {
-        mvc.perform(get("/api/v1/public/landings/location/minibus/atlantide")).andExpect(status().isNotFound());
-        mvc.perform(get("/api/v1/public/landings/location/vaisseau/dakar")).andExpect(status().isNotFound());
-        mvc.perform(get("/api/v1/public/landings/echange/minibus/dakar")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/public/landings/location/atlantide?category=minibus"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/public/landings/location/dakar?category=vaisseau"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/public/landings/echange/dakar")).andExpect(status().isNotFound());
+        // Une vente n'a pas de page par catégorie (SEO-02).
+        mvc.perform(get("/api/v1/public/landings/vente/dakar?category=minibus")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void seo02_eachContentHasOneAddressInTheSeo02Format() throws Exception {
+        hiace(40_000);
+        hiace(55_000);
+        hiace(70_000);
+        SearchData.listing(
+                jdbc,
+                "parc-seo",
+                "Hiace",
+                "VENTE",
+                "Hiace à vendre",
+                9_000_000,
+                2020,
+                "DIESEL",
+                "MANUELLE",
+                true,
+                null);
+        SearchData.listing(
+                jdbc,
+                "parc-seo",
+                "Hiace",
+                "VENTE",
+                "Hiace à vendre 2",
+                9_500_000,
+                2020,
+                "DIESEL",
+                "MANUELLE",
+                true,
+                null);
+        SearchData.listing(
+                jdbc,
+                "parc-seo",
+                "Hiace",
+                "VENTE",
+                "Hiace à vendre 3",
+                9_700_000,
+                2020,
+                "DIESEL",
+                "MANUELLE",
+                true,
+                null);
+
+        mvc.perform(get("/api/v1/public/landings/location/dakar"))
+                .andExpect(jsonPath("$.path").value("/location-voiture/dakar"))
+                .andExpect(jsonPath("$.listings").value(3));
+        mvc.perform(get("/api/v1/public/landings/vente/dakar"))
+                .andExpect(jsonPath("$.path").value("/voiture-a-vendre/dakar"));
+        String xml = sitemap();
+        assertThat(xml)
+                .contains("<loc>http://localhost:4200/location-voiture/dakar</loc>")
+                .contains("<loc>http://localhost:4200/location-minibus/dakar</loc>")
+                .contains("<loc>http://localhost:4200/voiture-a-vendre/dakar</loc>")
+                .doesNotContain("/location/")
+                .doesNotContain("/vente/");
     }
 }

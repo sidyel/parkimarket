@@ -78,7 +78,7 @@ class ContentPageIT {
     }
 
     @Test
-    void sec02_onlyAnAdministratorReadsAndWritesPages() throws Exception {
+    void sec03_onlyAnAdministratorReadsAndWritesPages() throws Exception {
         mvc.perform(get(PAGES)).andExpect(status().isUnauthorized());
         mvc.perform(get(PAGES).header(HttpHeaders.AUTHORIZATION, token(CLIENT))).andExpect(status().isForbidden());
         mvc.perform(post(PAGES)

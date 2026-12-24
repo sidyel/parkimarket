@@ -42,22 +42,27 @@ public class LandingService {
             String intro,
             String path) {}
 
-    /** @param type {@code location} ou {@code vente}, comme dans l'adresse */
+    /**
+     * L'adresse de SEO-02, la seule : {@code /location-voiture/dakar}, {@code /location-4x4/saint-louis},
+     * {@code /voiture-a-vendre/dakar}. Une vente n'a pas de page par catégorie.
+     */
     public static String path(String type, String categorySlug, String citySlug) {
-        return "/" + (type.equals("VENTE") || type.equals("vente") ? "vente" : "location") + "/" + categorySlug + "/"
-                + citySlug;
+        if (type.equals("VENTE")) {
+            return "/voiture-a-vendre/" + citySlug;
+        }
+        return "/location-" + (categorySlug == null ? "voiture" : categorySlug) + "/" + citySlug;
     }
 
     /** @return vide si la ville, la catégorie ou le type n'existent pas */
-    public java.util.Optional<Landing> of(String typeSegment, String categorySlug, String citySlug) {
+    public java.util.Optional<Landing> of(String typeSegment, String citySlug, String categorySlug) {
         String type = switch (typeSegment) {
             case "location" -> "LOCATION";
             case "vente" -> "VENTE";
             default -> null;
         };
         Referential city = find(ReferentialType.CITIES, citySlug);
-        Referential category = find(ReferentialType.CATEGORIES, categorySlug);
-        if (type == null || city == null || category == null) {
+        Referential category = categorySlug == null ? null : find(ReferentialType.CATEGORIES, categorySlug);
+        if (type == null || city == null || (categorySlug != null && (category == null || type.equals("VENTE")))) {
             return java.util.Optional.empty();
         }
         var stats = repository.landingStats(type, categorySlug, citySlug);
@@ -65,7 +70,7 @@ public class LandingService {
         String template = sale ? "city_category_sale" : "city_category_rent";
         Map<String, String> values = Map.of(
                 "categorie",
-                category.getName(),
+                category == null ? "voiture" : category.getName(),
                 "lieu",
                 "à " + city.getName(),
                 "ville",
@@ -83,7 +88,7 @@ public class LandingService {
                 type,
                 city.getName(),
                 citySlug,
-                category.getName(),
+                category == null ? null : category.getName(),
                 categorySlug,
                 stats.listings(),
                 stats.establishments(),

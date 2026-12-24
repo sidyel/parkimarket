@@ -2,13 +2,17 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { provideApi } from '../../api';
 import { provideI18n } from '../../core/i18n/provide-i18n';
 import { AdminPageEdit } from './admin-page-edit';
 import { slugify } from './slugify';
 
 describe('Pages de contenu côté administrateur (F-ADM-51, SEO-21)', () => {
+  const params = new BehaviorSubject(convertToParamMap({}));
+
   function setup(id: string) {
+    params.next(convertToParamMap({ id }));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -18,7 +22,7 @@ describe('Pages de contenu côté administrateur (F-ADM-51, SEO-21)', () => {
         provideApi(''),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ id }) } },
+          useValue: { paramMap: params },
         },
       ],
     });
@@ -88,5 +92,33 @@ describe('Pages de contenu côté administrateur (F-ADM-51, SEO-21)', () => {
     expect(element.querySelector('[role=alert]')?.textContent).toContain(
       'Une page utilise déjà cette adresse.',
     );
+  });
+
+  it('après la création, un second « Enregistrer » modifie la page au lieu d’en créer une autre', async () => {
+    const http = setup('nouveau');
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(AdminPageEdit);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    type(element, '[data-title]', 'Guide');
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    http.expectOne('/api/v1/admin/pages').flush({ id: 'p1', slug: 'guide' });
+
+    // L'adresse devient /admin/pages/p1 : le composant n'est pas recréé.
+    params.next(convertToParamMap({ id: 'p1' }));
+    http.expectOne('/api/v1/admin/pages/p1').flush({
+      id: 'p1',
+      slug: 'guide',
+      title: 'Guide',
+      body: '',
+      published: false,
+    });
+    fixture.detectChanges();
+    expect(element.querySelector('[data-slug]')).toBeNull();
+
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    const update = http.expectOne('/api/v1/admin/pages/p1');
+    expect(update.request.method).toBe('PUT');
+    update.flush({});
   });
 });

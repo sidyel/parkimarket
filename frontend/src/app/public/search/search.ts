@@ -12,13 +12,17 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, combineLatest, map, of, shareReplay, startWith, switchMap } from 'rxjs';
 import {
+  Landing,
+  PublicLandingsService,
   PublicListingsService,
   ReferentialItem,
   ReferentialsService,
   SearchResult,
 } from '../../api';
+import { injectPageStatus } from '../../core/http/page-status';
 import { injectTransferred } from '../../core/http/transferred';
 import { Seo } from '../../core/seo/seo';
+import { fcfa } from '../../shared/pipes/fcfa.pipe';
 import { Tracking } from '../../core/tracking/tracking';
 import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
 import { Button } from '../../shared/ui/button/button';
@@ -65,6 +69,8 @@ const flag = () => new FormControl(false, { nonNullable: true });
 export class Search {
   private readonly api = inject(PublicListingsService);
   private readonly referentials = inject(ReferentialsService);
+  private readonly landings = inject(PublicLandingsService);
+  private readonly status = injectPageStatus();
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
@@ -86,16 +92,22 @@ export class Search {
     this.route.data,
     this.route.paramMap,
     this.route.queryParamMap,
+    this.route.url,
   ]).pipe(
-    map(([data, params, query]): Place => {
+    map(([data, params, query, url]): Place => {
       const filters = readFilters(query);
-      const category = data['category'] as string | undefined;
+      // SEO-02 : `location-4x4/saint-louis` porte la catégorie dans son premier segment.
+      const first = url[0]?.path ?? '';
+      const fromAddress = /^location-(.+)$/.exec(first)?.[1];
+      const category =
+        (data['category'] as string | undefined) ??
+        (fromAddress && fromAddress !== 'voiture' ? fromAddress : undefined);
       if (category && !filters.categories.length) {
         filters.categories = [category];
       }
       return {
         type: data['type'] as OfferType,
-        base: data['base'] as string,
+        base: first || (data['base'] as string),
         category,
         city: params.get('ville'),
         district: params.get('quartier'),
@@ -122,6 +134,54 @@ export class Search {
     { initialValue: { result: null, failed: false } as State },
   );
 
+  /**
+   * SEO-02, SEO-20 : une page ville (ou ville × catégorie) sans filtre porte un texte construit sur ses vraies
+   * données, une FAQ et son propre seuil d'indexation. `missing` : la catégorie n'existe pas.
+   */
+  private readonly landingState = toSignal(
+    toObservable(this.place).pipe(
+      switchMap((place) => {
+        if (!place.city || place.district) {
+          return of<{ landing: Landing | null; missing: boolean }>({
+            landing: null,
+            missing: false,
+          });
+        }
+        const type = place.type === 'VENTE' ? 'vente' : 'location';
+        return this.transferred(
+          `landing:${type}:${place.city}:${place.category ?? ''}`,
+          this.landings.getLanding(type, place.city, place.category),
+        ).pipe(
+          map((landing) => ({ landing, missing: false })),
+          catchError((error: { status?: number }) =>
+            of({ landing: null, missing: error.status === 404 && !!place.category }),
+          ),
+        );
+      }),
+    ),
+    { initialValue: { landing: null as Landing | null, missing: false } },
+  );
+
+  protected readonly landing = computed(() => this.landingState().landing);
+
+  protected readonly faq = computed(() => {
+    const landing = this.landing();
+    if (!landing || landing.listings === 0) {
+      return [];
+    }
+    const kind = landing.type === 'VENTE' ? 'sale' : 'rent';
+    const params = {
+      category: landing.categoryName ?? this.translate.instant('landing.anyCategory'),
+      city: landing.cityName,
+      price: landing.minPrice === undefined ? '' : fcfa(landing.minPrice),
+      count: landing.listings,
+    };
+    return ['price', 'book', 'payment'].map((key) => ({
+      question: this.translate.instant(`landing.faq.${kind}.${key}.q`, params),
+      answer: this.translate.instant(`landing.faq.${kind}.${key}.a`, params),
+    }));
+  });
+
   protected readonly result = computed(() => this.state().result);
   protected readonly failed = computed(() => this.state().failed);
 
@@ -132,11 +192,38 @@ export class Search {
     () => this.districts().find((item) => item.slug === this.place().district)?.name ?? null,
   );
 
+  /** SEO-04 : un filtre ou un tri sort la page de l'index. */
+  protected readonly filteredPage = computed(() => {
+    const place = this.place();
+    return (
+      place.filters.sort !== 'RECENT' ||
+      !!(
+        place.filters.brand ||
+        place.filters.model ||
+        place.filters.fuel ||
+        place.filters.gearbox
+      ) ||
+      [
+        place.filters.yearMin,
+        place.filters.yearMax,
+        place.filters.priceMin,
+        place.filters.priceMax,
+        place.filters.seats,
+        place.filters.keyword,
+      ].some((value) => !!value) ||
+      place.filters.chauffeur ||
+      place.filters.airConditioning ||
+      place.filters.categories.length > (place.category ? 1 : 0)
+    );
+  });
+
   protected readonly heading = computed(() => {
     const place = this.place();
     const where = this.districtName() ?? this.cityName();
-    const key = `search.heading.${place.category === '4x4' ? '4x4' : place.type}`;
-    const heading: string = this.translate.instant(key);
+    const category = this.categories().find((item) => item.slug === place.category)?.name;
+    const heading: string = category
+      ? this.translate.instant('search.headingCategory', { category })
+      : this.translate.instant(`search.heading.${place.type}`);
     return where ? this.translate.instant('search.headingAt', { heading, where }) : heading;
   });
 
@@ -177,40 +264,58 @@ export class Search {
         return;
       }
       const where = this.districtName() ?? this.cityName();
-      const filtered =
-        place.filters.sort !== 'RECENT' ||
-        !!(
-          place.filters.brand ||
-          place.filters.model ||
-          place.filters.fuel ||
-          place.filters.gearbox
-        ) ||
-        [
-          place.filters.yearMin,
-          place.filters.yearMax,
-          place.filters.priceMin,
-          place.filters.priceMax,
-          place.filters.seats,
-          place.filters.keyword,
-        ].some((value) => !!value) ||
-        place.filters.chauffeur ||
-        place.filters.airConditioning ||
-        place.filters.categories.length > (place.category ? 1 : 0);
+      const filtered = this.filteredPage();
       const path = `/${place.base}${place.city ? `/${place.city}` : ''}${place.district ? `/${place.district}` : ''}`;
       // MKT-02, MKT-11 : recherche affichée (`search`, `Search`).
       this.tracking.event('search', { search_term: place.filters.keyword ?? '' });
+      const { landing, missing } = this.landingState();
+      if (missing) {
+        this.status.notFound();
+        this.seo.hide();
+        return;
+      }
+      const count = this.translate.instant(`search.count.${found.total === 1 ? 'one' : 'many'}`, {
+        count: found.total,
+      });
+      const faq = this.faq();
+      const kind = place.type === 'VENTE' ? 'sale' : 'rent';
+      // SEO-20 : sans filtre, la page ville utilise les modèles « ville × catégorie » et son seuil d'indexation.
+      const useLanding = !!landing && !filtered;
       this.seo.apply({
-        template: place.type === 'VENTE' ? 'search_sale' : 'search_rent',
-        vars: {
-          lieu: where ? ` à ${where}` : '',
-          nombre: this.translate.instant(`search.count.${found.total === 1 ? 'one' : 'many'}`, {
-            count: found.total,
-          }),
-        },
+        template: useLanding
+          ? `city_category_${kind}`
+          : place.type === 'VENTE'
+            ? 'search_sale'
+            : 'search_rent',
+        vars: useLanding
+          ? {
+              categorie: landing.categoryName ?? this.translate.instant('landing.anyCategory'),
+              lieu: `à ${landing.cityName}`,
+              annonces: this.translate.instant(
+                `landing.count.${landing.listings === 1 ? 'one' : 'many'}`,
+                { count: landing.listings },
+              ),
+              prix: landing.minPrice === undefined ? '' : fcfa(landing.minPrice),
+            }
+          : { lieu: where ? ` à ${where}` : '', nombre: count },
         path: place.filters.page > 1 && !filtered ? `${path}?page=${place.filters.page}` : path,
         // SEO-04 : les filtres et les tris ne s'indexent pas ; la pagination, oui.
-        noindex: filtered || found.total === 0,
+        noindex: filtered || (useLanding ? !landing.indexable : found.total === 0),
         breadcrumbs: this.crumbs(),
+        jsonLd:
+          useLanding && faq.length
+            ? [
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'FAQPage',
+                  mainEntity: faq.map((entry) => ({
+                    '@type': 'Question',
+                    name: entry.question,
+                    acceptedAnswer: { '@type': 'Answer', text: entry.answer },
+                  })),
+                },
+              ]
+            : [],
       });
     });
     this.place$.pipe(takeUntilDestroyed()).subscribe((place) => this.fill(place));
@@ -270,9 +375,7 @@ export class Search {
     // L'adresse d'une catégorie ne vaut que pour elle : sinon on revient à la location.
     const place = this.place();
     const base =
-      place.base === 'location-4x4' && !this.selected().has('4x4')
-        ? 'location-voiture'
-        : place.base;
+      place.category && !this.selected().has(place.category) ? 'location-voiture' : place.base;
     return ['/', base, ...(city ? [city] : []), ...(city && district ? [district] : [])];
   }
 
@@ -285,8 +388,7 @@ export class Search {
   private go(filters: Filters, city = this.place().city, district = this.place().district): void {
     const category = this.place().category;
     const kept = category && filters.categories.length === 1 && filters.categories[0] === category;
-    const base =
-      this.place().base === 'location-4x4' && !kept ? 'location-voiture' : this.place().base;
+    const base = category && !kept ? 'location-voiture' : this.place().base;
     void this.router.navigate(
       ['/', base, ...(city ? [city] : []), ...(city && district ? [district] : [])],
       {

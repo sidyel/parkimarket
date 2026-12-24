@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Routes, UrlSegment } from '@angular/router';
 import { authGuard, guestGuard, roleGuard } from './core/auth/guards';
 
 /** Adresses de recherche lisibles (SEO-02) : type d'offre, puis ville et quartier. */
@@ -7,6 +7,33 @@ function searchRoutes(base: string, type: 'LOCATION' | 'VENTE', category?: strin
     path: base + place,
     loadComponent: () => import('./public/search/search').then((m) => m.Search),
     data: { type, base, category },
+  }));
+}
+
+/**
+ * SEO-02 : `/location-{catégorie}/{ville}` (location-4x4/saint-louis, location-minibus/dakar…). `location-voiture` est
+ * la page de toutes les catégories ; une catégorie inconnue répond 404 (voir la page de recherche).
+ */
+function categorySearchRoutes(): Routes {
+  return ['', '/:ville', '/:ville/:quartier'].map((place) => ({
+    matcher: (segments: UrlSegment[]) => {
+      const wanted = place === '' ? 1 : place === '/:ville' ? 2 : 3;
+      const first = segments[0]?.path ?? '';
+      const slug = /^location-(.+)$/.exec(first)?.[1];
+      if (!slug || slug === 'voiture' || segments.length !== wanted) {
+        return null;
+      }
+      const posParams: Record<string, UrlSegment> = {};
+      if (wanted > 1) {
+        posParams['ville'] = segments[1];
+      }
+      if (wanted > 2) {
+        posParams['quartier'] = segments[2];
+      }
+      return { consumed: segments, posParams };
+    },
+    loadComponent: () => import('./public/search/search').then((m) => m.Search),
+    data: { type: 'LOCATION', base: 'location-:categorie' },
   }));
 }
 
@@ -162,19 +189,19 @@ export const routes: Routes = [
     loadComponent: () => import('./public/parking/parking-page').then((m) => m.ParkingPage),
   },
   ...searchRoutes('location-voiture', 'LOCATION'),
-  ...searchRoutes('location-4x4', 'LOCATION', '4x4'),
-  // SEO-20 : pages ville × catégorie.
+  // SEO-02 : anciennes adresses de l'étape 6.4, redirigées en 301.
   {
     path: 'location/:categorie/:ville',
-    loadComponent: () => import('./public/landing/landing-page').then((m) => m.LandingPage),
+    loadComponent: () => import('./public/redirect/moved-landing').then((m) => m.MovedLanding),
     data: { type: 'location' },
   },
   {
     path: 'vente/:categorie/:ville',
-    loadComponent: () => import('./public/landing/landing-page').then((m) => m.LandingPage),
+    loadComponent: () => import('./public/redirect/moved-landing').then((m) => m.MovedLanding),
     data: { type: 'vente' },
   },
   ...searchRoutes('voiture-a-vendre', 'VENTE'),
+  ...categorySearchRoutes(),
   // F-ADM-51, SEO-21 : pages de contenu et guides.
   ...['cgu', 'cgv', 'confidentialite', 'faq', 'a-propos', 'contact'].map((slug) => ({
     path: slug,

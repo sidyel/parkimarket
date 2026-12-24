@@ -974,7 +974,8 @@
     "pages": "Pages de résultats",
     "previous": "Page précédente",
     "next": "Page suivante",
-    "pageOf": "Page {{page}} sur {{pages}}"
+    "pageOf": "Page {{page}} sur {{pages}}",
+    "headingCategory": "Location {{category}}"
   },
   "listing": {
     "back": "Voir les véhicules à {{city}}",
@@ -2418,16 +2419,10 @@
     "confirm": "Fermer définitivement"
   },
   "landing": {
-    "heading": {
-      "LOCATION": "Location {{category}} à {{city}}",
-      "VENTE": "{{category}} à vendre à {{city}}"
-    },
     "count": {
       "one": "{{count}} annonce",
       "many": "{{count}} annonces"
     },
-    "empty": "Aucune annonce de ce type pour le moment dans cette ville.",
-    "seeAll": "Toutes les annonces à {{city}}",
     "faqTitle": "Questions fréquentes",
     "faq": {
       "rent": {
@@ -2458,6 +2453,7 @@
           "a": "Vous pouvez bloquer l’acompte en ligne en toute sécurité, ou régler directement à l’établissement."
         }
       }
-    }
+    },
+    "anyCategory": "voiture"
   }
 }

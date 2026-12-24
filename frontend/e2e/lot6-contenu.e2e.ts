@@ -58,14 +58,8 @@ test('l’administrateur publie les CGU et un guide, le public les lit', async (
   // Un guide : l'adresse se préremplit d'après le titre.
   await open(admin, '/admin/pages');
   await admin.getByRole('link', { name: 'Nouveau guide' }).click();
-  // Avant la fin de l'hydratation la saisie peut être perdue : on recommence jusqu'à ce que l'adresse se remplisse.
-  await expect(async () => {
-    await admin.locator('[data-title]').fill('');
-    await admin.locator('[data-title]').fill('Louer une voiture à l’aéroport AIBD');
-    await expect(admin.locator('[data-slug]')).toHaveValue('louer-une-voiture-a-l-aeroport-aibd', {
-      timeout: 1_500,
-    });
-  }).toPass({ timeout: 20_000 });
+  await admin.locator('[data-title]').fill('Louer une voiture à l’aéroport AIBD');
+  await expect(admin.locator('[data-slug]')).toHaveValue('louer-une-voiture-a-l-aeroport-aibd');
   await admin.locator('textarea').fill('Conseils pour louer à l’aéroport.');
   await admin.getByLabel('Publier cette page').check();
   await admin.getByRole('button', { name: 'Enregistrer' }).click();

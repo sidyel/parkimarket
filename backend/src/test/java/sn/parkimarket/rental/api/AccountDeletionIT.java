@@ -126,6 +126,94 @@ class AccountDeletionIT extends MoneyIT {
     }
 
     @Test
+    void fCli06_everyPersonalFieldIsErasedAndEverySessionClosed() throws Exception {
+        String reservation = paid(10);
+        finish(reservation);
+        UUID client = id(CLIENT);
+        byte[] png = java.util.Base64.getDecoder()
+                .decode(
+                        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+        String avatar = storage.upload(
+                sn.parkimarket.common.storage.Folders.identity(client),
+                png,
+                sn.parkimarket.common.storage.FileType.PNG,
+                sn.parkimarket.common.storage.Visibility.PRIVATE);
+        jdbc.sql("""
+                UPDATE users SET email = 'awa.secret@example.sn', email_verified = true, avatar_public_id = :avatar,
+                       address = 'Rue 10, Médina', city = 'Dakar', birth_date = '1990-05-01',
+                       license_date = '2015-06-01', locale = 'en'
+                WHERE id = :id
+                """).param("avatar", avatar).param("id", client).update();
+        jdbc.sql(
+                        "INSERT INTO payout_accounts (owner_id, method, account, holder_name) VALUES (:id, 'WAVE', '771234567', 'Awa Secret')")
+                .param("id", client)
+                .update();
+        jdbc.sql(
+                        "INSERT INTO notification_preferences (user_id, sms_enabled, email_enabled) VALUES (:id, false, false)")
+                .param("id", client)
+                .update();
+        jdbc.sql("INSERT INTO email_changes (user_id, new_email) VALUES (:id, 'nouveau.secret@example.sn')")
+                .param("id", client)
+                .update();
+        String clientToken = token(CLIENT);
+        assertThat(count("SELECT count(*) FROM refresh_tokens WHERE revoked_at IS NULL AND user_id = '" + client + "'"))
+                .isPositive();
+
+        deleteAccount(clientToken, PASSWORD).andExpect(status().isNoContent());
+
+        var row = jdbc.sql("""
+                        SELECT concat_ws('|', email, avatar_public_id, address, city, birth_date, license_date, locale,
+                                         email_verified, phone_verified, identity_verified) FROM users WHERE id = :id
+                        """).param("id", client).query(String.class).single();
+        assertThat(row).isEqualTo("fr|f|f|f");
+        assertThat(count("SELECT count(*) FROM payout_accounts WHERE owner_id = '" + client + "'"))
+                .isZero();
+        assertThat(count("SELECT count(*) FROM notification_preferences WHERE user_id = '" + client + "'"))
+                .isZero();
+        assertThat(count("SELECT count(*) FROM email_changes WHERE user_id = '" + client + "'"))
+                .isZero();
+        assertThat(count("SELECT count(*) FROM refresh_tokens WHERE revoked_at IS NULL AND user_id = '" + client + "'"))
+                .isZero();
+        // L'ancien jeton d'accès ne rouvre rien : le compte n'existe plus pour l'application.
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/me")
+                        .header("Authorization", "Bearer " + clientToken))
+                .andExpect(status().isUnauthorized());
+        // Ni le numéro, ni l'e-mail, ni le nom ne subsistent dans le journal d'audit.
+        assertThat(count("SELECT count(*) FROM audit_logs WHERE CAST(\"before\" AS text) || CAST(\"after\" AS text) "
+                        + "ILIKE ANY (ARRAY['%awa.secret%', '%" + CLIENT.substring(1) + "%', '%771234567%'])"))
+                .isZero();
+        // Les avis et les messages écrits par la personne restent (litiges, autre partie), sous « Utilisateur supprimé
+        // ».
+        assertThat(count("SELECT count(*) FROM reservations WHERE client_id = '" + client + "'"))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void fCli06_anOpenDisputeBlocksTheDeletionOfTheAccount() throws Exception {
+        String reservation = paid(10);
+        finish(reservation);
+        jdbc.sql("""
+                INSERT INTO rental_disputes (reservation_id, opened_by, opened_by_side, reason, description)
+                VALUES (CAST(:reservation AS uuid), :client, 'CLIENT', 'DOMMAGE', 'Rayure contestée')
+                """)
+                .param("reservation", reservation)
+                .param("client", id(CLIENT))
+                .update();
+
+        deleteAccount(token(CLIENT), PASSWORD)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.reasons[?(@ == 'OPEN_DISPUTE')]").exists())
+                .andExpect(jsonPath("$.reasons[?(@ == 'OPEN_RENTAL')]").doesNotExist());
+        assertThat(count("SELECT count(*) FROM users WHERE status = 'SUPPRIME'"))
+                .isZero();
+
+        // Une fois le litige tranché, la suppression est possible.
+        jdbc.sql("UPDATE rental_disputes SET status = 'TRANCHE', decision = 'REJET', decided_at = now()")
+                .update();
+        deleteAccount(token(CLIENT), PASSWORD).andExpect(status().isNoContent());
+    }
+
+    @Test
     void fCli06_anOwnerOwedMoneyAndWithAnOpenEstablishmentCannotDeleteTheAccount() throws Exception {
         owed();
 

@@ -46,7 +46,7 @@ Migration V67 : `content_pages`, `content_page_revisions`, colonnes `terms_revis
 | F-ADM-51 six pages existent en brouillon, invisibles du public | Fait | `ContentPageIT.fAdm51_theSixPagesExist…` |
 | F-ADM-51 page publiée lue par tous, texte nettoyé (SEC-09) | Fait | `ContentPageIT.fAdm51_aPublishedPage…`, `ContentRendererTest` |
 | F-ADM-51 chaque changement garde une révision et est journalisé | Fait | `ContentPageIT.fAdm51_everyChange…` |
-| SEC-02 seul l'administrateur écrit | Fait | `ContentPageIT.sec02_…` |
+| SEC-03 seul l'administrateur écrit (contrôle d'accès côté serveur) | Fait | `ContentPageIT.sec03_…` |
 | SEO-21 guide : adresse tirée du titre, unicité, titre seul obligatoire | Fait | `ContentPageIT.seo21_…`, `fAdm51_titleIsTheOnlyRequiredField…`, `admin-page-edit.spec.ts` |
 | SEO-05 pages et guides publiés dans le plan du site | Fait | `ContentPageIT.seo05_…` |
 | SEO-03 modèle de titre « content » modifiable par l'administrateur | Fait | migration V67, `content-page.spec.ts` |
@@ -101,4 +101,17 @@ Adresses : `/location/:categorie/:ville` et `/vente/:categorie/:ville`. Migratio
 | « Voitures importées de Belgique » (SEO-20) | Reporté | Demande une origine d'import sur les véhicules, absente du modèle : voir questions-ouvertes |
 
 Aucun champ obligatoire nouveau.
+
+## 6.4 bis Corrections (24/12/2026)
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| SEO-02 : une seule adresse par contenu, au format `/location-voiture/dakar`, `/location-{catégorie}/{ville}`, `/voiture-a-vendre/dakar` ; 301 depuis `/location/{catégorie}/{ville}` et `/vente/{catégorie}/{ville}` ; canonical, plan du site et liens internes sur cette adresse | Fait | `LandingIT.seo02_eachContentHasOneAddressInTheSeo02Format`, `e2e/lot6-pages-ville.e2e.ts` (200, 301, 404) |
+| Pages ville : texte, FAQ et seuil d'indexation portés par la page de recherche, sans filtre | Fait | `LandingIT`, `e2e/lot6-pages-ville.e2e.ts` |
+| Édition d'une page de contenu : après la création, un second « Enregistrer » modifie la page au lieu de créer un doublon (bug réel : le composant n'était pas recréé) | Fait | `admin-page-edit.spec.ts` |
+| Suppression du compte : e-mail, photo, adresse, ville, date de naissance, date du permis, langue, coordonnées de reversement, préférences de notification, notifications, changement d'e-mail en attente, événements de mesure, sessions | Fait | `AccountDeletionIT.fCli06_everyPersonalFieldIsErasedAndEverySessionClosed` |
+| Refus de suppression avec un litige ouvert (et acceptée une fois le litige tranché) | Fait | `AccountDeletionIT.fCli06_anOpenDisputeBlocksTheDeletionOfTheAccount` |
+| og:image dans le HTML rendu par le serveur, et image servie | Fait | `e2e/lot6-pages-ville.e2e.ts` |
+| Image de partage servie par le conteneur Docker (`docker compose --profile app up --build`) | Fait | exemple : `docs/exemples/image-de-partage-titre-long.png` |
+| Contrôle d'accès administrateur des pages (SEC-03, et non SEC-02) | Fait | `ContentPageIT.sec03_onlyAnAdministratorReadsAndWritesPages` |
 

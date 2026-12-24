@@ -69,12 +69,14 @@ public class ListingSearchRepository {
     public record LandingRow(
             String type, String categorySlug, String citySlug, long listings, java.time.Instant updatedAt) {}
 
+    /** @param categorySlug {@code null} pour toutes les catégories */
     public LandingStats landingStats(String type, String categorySlug, String citySlug) {
         return jdbc.sql("""
                         SELECT count(*) AS listings, count(DISTINCT s.parking_id) AS establishments,
                                min(s.price) AS min_price, max(l.updated_at) AS updated_at
                         FROM listing_search s JOIN listings l ON l.id = s.id
-                        WHERE s.type = :type AND s.category_slug = :category AND s.city_slug = :city
+                        WHERE s.type = :type AND s.city_slug = :city
+                          AND (CAST(:category AS text) IS NULL OR s.category_slug = :category)
                         """)
                 .param("type", type)
                 .param("category", categorySlug)
@@ -83,14 +85,21 @@ public class ListingSearchRepository {
                 .single();
     }
 
-    /** Toutes les combinaisons qui ont des annonces actives, pour le plan du site. */
+    /**
+     * Les pages ville (toutes catégories) et ville × catégorie qui ont des annonces actives, pour le plan du site
+     * (SEO-02, SEO-20). Une location a les deux, une vente seulement la page ville.
+     */
     public List<LandingRow> landings() {
         return jdbc.sql("""
-                        SELECT s.type, s.category_slug, s.city_slug, count(*) AS listings, max(l.updated_at) AS updated_at
+                        SELECT s.type, NULL AS category_slug, s.city_slug, count(*) AS listings, max(l.updated_at) AS updated_at
                         FROM listing_search s JOIN listings l ON l.id = s.id
-                        WHERE s.category_slug IS NOT NULL
+                        GROUP BY s.type, s.city_slug
+                        UNION ALL
+                        SELECT s.type, s.category_slug, s.city_slug, count(*), max(l.updated_at)
+                        FROM listing_search s JOIN listings l ON l.id = s.id
+                        WHERE s.type = 'LOCATION' AND s.category_slug IS NOT NULL
                         GROUP BY s.type, s.category_slug, s.city_slug
-                        ORDER BY s.type, s.category_slug, s.city_slug
+                        ORDER BY 1, 2 NULLS FIRST, 3
                         """).query(LandingRow.class).list();
     }
 
@@ -118,15 +127,6 @@ public class ListingSearchRepository {
                         FROM listing_search s JOIN listings l ON l.id = s.id
                         GROUP BY s.parking_slug
                         ORDER BY s.parking_slug
-                        """).query(SitemapRow.class).list();
-    }
-
-    public List<SitemapRow> sitemapCities() {
-        return jdbc.sql("""
-                        SELECT s.type, s.city_slug AS slug, NULL AS code, max(l.updated_at) AS updated_at
-                        FROM listing_search s JOIN listings l ON l.id = s.id
-                        GROUP BY s.type, s.city_slug
-                        ORDER BY s.city_slug
                         """).query(SitemapRow.class).list();
     }
 
