@@ -208,7 +208,8 @@
     "ABOVE_MAX_DAYS": "Cette durée dépasse celle permise pour ce véhicule.",
     "IMPORT_TOO_MANY_ROWS": "Le fichier a trop de lignes : découpez-le en plusieurs fichiers.",
     "IMPORT_EMPTY_FILE": "Le fichier ne contient aucun véhicule.",
-    "IMPORT_MISSING_COLUMNS": "Le fichier doit avoir au moins les colonnes Marque et Modèle : utilisez le fichier modèle."
+    "IMPORT_MISSING_COLUMNS": "Le fichier doit avoir au moins les colonnes Marque et Modèle : utilisez le fichier modèle.",
+    "ALERT_LIMIT": "Vous avez atteint le nombre maximal d’alertes : supprimez-en une pour en créer une autre."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -695,7 +696,8 @@
       "messages": "Messages",
       "sales": "Ventes",
       "reviews": "Avis",
-      "visibility": "Visibilité"
+      "visibility": "Visibilité",
+      "stats": "Statistiques"
     },
     "visibility": {
       "title": "Être trouvé sur Google",
@@ -2525,6 +2527,59 @@
       "PLATE_TAKEN": "immatriculation déjà enregistrée ou répétée",
       "VIN_TAKEN": "numéro de châssis déjà enregistré ou répété",
       "OTHER": "ligne refusée"
+    }
+  },
+  "ownerStats": {
+    "metaTitle": "Statistiques – ParkiMarket",
+    "title": "Statistiques",
+    "from": "Du",
+    "to": "Au",
+    "apply": "Afficher",
+    "revenue": "Encaissé sur la période",
+    "revenueShort": "Encaissé",
+    "rentals": "Locations",
+    "cancellation": "Taux d’annulation",
+    "cancellationNote": "{{count}} annulée(s) par le client ou l’établissement",
+    "rating": "Note moyenne",
+    "noReview": "Pas encore d’avis",
+    "views": "Vues des annonces",
+    "viewsNote": "Sans les robots ni votre équipe, sans donnée personnelle",
+    "topVehicles": "Véhicules les plus loués",
+    "noVehicle": "Aucun véhicule pour le moment.",
+    "vehicle": "Véhicule",
+    "cancelled": "Annulées",
+    "listingViews": "Vues par annonce",
+    "noListing": "Aucune annonce pour le moment.",
+    "perDay": "Vues par jour",
+    "noViews": "Aucune vue sur cette période."
+  },
+  "alerts": {
+    "metaTitle": "Mes alertes – ParkiMarket",
+    "title": "Mes alertes",
+    "intro": "Un seul message par jour au plus, dans l’application et par e-mail si votre adresse est confirmée. Jamais de SMS.",
+    "empty": "Vous n’avez pas encore d’alerte.",
+    "seeSearch": "Faire une recherche",
+    "since": "depuis le",
+    "delete": "Supprimer",
+    "create": "Me prévenir des nouvelles annonces",
+    "createLogin": "Connectez-vous pour être prévenu des nouvelles annonces",
+    "created": "Alerte créée : un seul message par jour au plus.",
+    "manage": "Mes alertes",
+    "type": {
+      "LOCATION": "Location",
+      "VENTE": "Vente"
+    },
+    "inCity": "à {{city}}",
+    "inDistrict": "quartier {{district}}",
+    "category": "{{category}}",
+    "budget": "{{min}} à {{max}} FCFA",
+    "keyword": "« {{q}} »",
+    "stop": {
+      "metaTitle": "Arrêter une alerte – ParkiMarket",
+      "title": "Arrêter cette alerte",
+      "hint": "Vous ne recevrez plus de message pour cette recherche. Vos autres alertes ne changent pas.",
+      "confirm": "Arrêter l’alerte",
+      "done": "C’est fait : vous ne recevrez plus de message pour cette alerte."
     }
   }
 }

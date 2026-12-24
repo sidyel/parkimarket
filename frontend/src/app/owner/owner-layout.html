@@ -29,6 +29,13 @@
             {{ 'owner.menu.dashboard' | translate }}
           </a>
           <a
+            routerLink="/espace/statistiques"
+            routerLinkActive="space__link--on"
+            class="space__link"
+          >
+            {{ 'owner.menu.stats' | translate }}
+          </a>
+          <a
             routerLink="/espace"
             routerLinkActive="space__link--on"
             [routerLinkActiveOptions]="{ exact: true }"

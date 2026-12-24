@@ -199,3 +199,49 @@ Correction de robustesse (F-ADM-51, 6.1) : le formulaire d'une page de contenu s
 | `./mvnw verify` complet sur le code actuel | voir le compte rendu final | `/tmp/verify14.log` |
 
 Un test de 6.7 bis a révélé un vrai défaut : un supplément confirmé après le délai était toujours remboursé, même quand le véhicule était libre ; il est maintenant rétabli (application corrigée, pas le test).
+
+## 6.8 Statistiques de l'établissement (F-PRO-65)
+
+Migration V73 : table `listing_view_days` (annonce, jour, compteur : rien d'autre), réglages `stats.bot_user_agents`, `stats.top_vehicles` (10), `stats.max_days` (366).
+Écran : `espace/statistiques` (période par défaut : le mois en cours, comme le tableau de bord).
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| Revenus : même définition que le tableau de bord (une seule classe, `RentalRevenue`), par véhicule et au total | Fait | `OwnerStatsIT.fPro65_theRevenueIsTheDashboardRevenueSplitPerVehicle` (145 000 = 75 000 + 70 000, après commission égal à celui du tableau de bord) ; `OwnerOverviewIT` (inchangé, passe) |
+| Revenus invisibles pour un gestionnaire (absents du JSON, côté serveur) | Fait | `OwnerStatsIT.fPro65_aManagerSeesTheStatisticsWithoutAnyRevenue`, `owner-stats.spec.ts` |
+| Véhicules les plus loués (classement, plafonné par réglage) | Fait | `OwnerStatsIT.fPro65_theMostRentedVehicleComesFirst…` |
+| Taux d'annulation : annulées sur (annulées + louées) | Fait | même test (1 sur 4 = 25 %) |
+| Note moyenne de l'établissement | Fait | `OwnerStatsIT` (contrat), `owner-stats.spec.ts` ; calcul : `ReviewIT` |
+| Période choisie, bornes contrôlées (fin avant début, plus de 366 jours : 400) | Fait | `OwnerStatsIT.fPro65_thePeriodLimitsWhatIsCounted`, `owner-stats.spec.ts` |
+| Vues par annonce et par jour, sans donnée personnelle (ni IP, ni agent, ni personne conservés) | Fait | `OwnerStatsIT.fPro65_aViewIsCountedPerListingAndPerDayWithoutAnyPersonalData` (la table n'a que 3 colonnes) |
+| Robots connus non comptés (liste dans les réglages), visite sans agent non comptée | Fait | `OwnerStatsIT.fPro65_knownBotsAndVisitsWithoutAnAgentAreNotCounted` |
+| Équipe de l'établissement (propriétaire, gestionnaires) non comptée ; propriétaire d'un autre établissement compté | Fait | `OwnerStatsIT.fPro65_theEstablishmentTeamIsNotCounted` |
+| Annonce cachée : aucune vue | Fait | `OwnerStatsIT.fPro65_aHiddenListingGetsNoViews` |
+| Accès : autre établissement 404, sans connexion 401 ; route classée | Fait | `OwnerStatsIT.sec03_anotherEstablishmentCannotReadTheStatistics`, `OwnerRoutesAccessIT` |
+| La vue est signalée par le navigateur, pas par le rendu serveur | Fait | `e2e/lot6-statistiques.e2e.ts` (CI) |
+
+Aucun champ obligatoire.
+
+## 6.9 Alertes de recherche (F-CLI-17)
+
+Migration V74 : tables `search_alerts` (critères en JSON, jeton d'arrêt unique) et `search_alert_sends` (un jour d'envoi par client), réglages `alerts.max_per_client` (10), `alerts.send_hour` (8), `alerts.max_listed` (5).
+Écrans : bouton « Me prévenir des nouvelles annonces » sur la recherche, `mes-alertes`, page `alertes/arreter/:token`.
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| Créer, lister, supprimer ses alertes ; nom facultatif | Fait | `SearchAlertIT.fCli17_aClientCreatesListsAndDeletesItsAlerts`, `alerts.spec.ts` |
+| 10 alertes au plus par client, plafond lu dans les réglages (409 `ALERT_LIMIT`) | Fait | `SearchAlertIT.fCli17_aClientHasTenAlertsAtMostAndTheLimitIsASetting` |
+| Une alerte n'est supprimable que par son propriétaire (404), connexion exigée (401) | Fait | `SearchAlertIT.fCli17_onlyTheOwnerOfAnAlertDeletesIt` |
+| Une nouvelle annonce correspondante : un message dans l'application et par e-mail si l'adresse est prouvée | Fait | `SearchAlertIT.fCli17_aNewMatchingListingGivesOneMessage…` |
+| E-mail non prouvé : application seulement | Fait | `SearchAlertIT.fCli17_withoutAProvenEmailTheMessageStaysInTheApp` |
+| Jamais de SMS | Fait | `SearchAlertIT.fCli17_neverBySmsEvenWithAPhoneNumber…` |
+| Un seul message groupé par jour, plusieurs alertes ; la même annonce n'est citée qu'une fois ; rien de plus le même jour | Fait | `SearchAlertIT.fCli17_severalAlertsGiveOneGroupedMessageAPerDay` |
+| Sans nouvelle annonce : pas de message, la journée reste libre | Fait | `SearchAlertIT.fCli17_nothingNewMeansNoMessage…` |
+| Seules les annonces correspondant aux critères, jamais une annonce cachée | Fait | `SearchAlertIT.fCli17_onlyListingsMatchingTheCriteriaAreSent`, `…aHiddenListingIsNeverSent` |
+| Heure d'envoi lue dans les réglages | Fait | `SearchAlertIT.fCli17_theMessageDoesNotGoOutBeforeTheConfiguredHour` |
+| Lien pour arrêter l'alerte : sans connexion, même réponse si le jeton est inconnu, jeton long et propre à chaque alerte, jamais renvoyé par la liste | Fait | `SearchAlertIT.fCli17_theStopLinkWorks…`, `…theTokenIsLongAndDifferent…` |
+| La page d'arrêt n'agit qu'au clic (un aperçu de lien ne supprime rien) | Fait | `alerts.spec.ts` |
+| Suppression du compte : alertes effacées | Fait | `SearchAlertIT.fCli06_theAlertsOfADeletedAccountAreErased` |
+| Tâche planifiée toutes les heures (verrou ShedLock) | Fait (code) | `SearchAlertJob` ; désactivée en test, l'envoi est prouvé par `sendDue()` |
+
+Aucun champ obligatoire.

@@ -323,3 +323,18 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Compte supprimé et journal d'audit** : les lignes du journal restent (traçabilité) avec l'identifiant anonyme ; elles ne contiennent ni nom, ni numéro, ni e-mail. Les adresses IP des actions de la personne restent. Défaut proposé : effacer l'IP des lignes dont l'acteur est le compte supprimé. À confirmer.
 - **Messages et avis d'un compte supprimé** : conservés, auteur « Utilisateur supprimé ». Le texte que la personne a elle-même écrit n'est pas modifié.
 - **Paiement tardif d'une prolongation** : rétablie seulement si l'ancienne demande est la dernière de la réservation, en ligne, sa nouvelle fin pas dépassée, et le calendrier libre ; sinon remboursement complet.
+
+## Lot 6 – étape 6.8 (24/12/2026)
+- **Louée** = commencée dans la période et confirmée, en cours, terminée ou en litige. **Annulée** = annulée par le client ou par l'établissement (ni refusée, ni expirée, ni non présentée). Taux = annulées / (annulées + louées), arrondi vers le bas.
+- **Revenus par période** : encaissé (paiement confirmé ou espèces reçues) dans la période, comme le tableau de bord ; les locations se comptent, elles, par date de début. Le total vaut donc le tableau de bord quand la période est le mois ; la somme par véhicule peut être plus petite si l'établissement a aussi encaissé des places ou des ventes (non rattachées à un véhicule de location).
+- **Note moyenne** : celle de l'établissement, sur tous ses avis (pas seulement la période).
+- **Vues** : comptées par le navigateur après affichage de la fiche (une vue par ouverture de page, y compris pour un visiteur qui revient) ; jour de Dakar ; aucune donnée conservée sur la personne. Les robots sont écartés par morceaux d'agent (réglage modifiable) : un robot qui se fait passer pour un navigateur est compté.
+
+## Lot 6 – étape 6.9 (24/12/2026)
+- **Heure d'envoi** : 8 h (heure de Dakar), réglage `alerts.send_hour`. La tâche passe toutes les heures ; un client reçoit son message au premier passage après cette heure, s'il y a du nouveau.
+- **« Nouveau »** = publié depuis la dernière vérification de l'alerte. Une alerte créée aujourd'hui ne signale donc que les annonces publiées après sa création.
+- **Message** : au plus 5 annonces citées (réglage `alerts.max_listed`), puis « … et d'autres » ; un lien d'arrêt par alerte concernée.
+- **Alerte de vente et de location** : le type d'offre est toujours celui de la recherche enregistrée (location par défaut).
+- **Page d'arrêt** : le lien ouvre une page qui demande un clic de confirmation, pour qu'un aperçu de lien ou un antivirus ne supprime pas l'alerte sans le vouloir.
+- **Préférences de notification** : le type `SEARCH_ALERT` suit les règles générales (application toujours, e-mail si prouvé). À confirmer : faut-il une option pour couper l'e-mail sans supprimer l'alerte ?
+

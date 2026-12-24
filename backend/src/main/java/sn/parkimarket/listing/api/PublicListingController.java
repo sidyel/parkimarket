@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,6 +32,7 @@ public class PublicListingController {
 
     private final PublicListingService listings;
     private final SearchService search;
+    private final sn.parkimarket.listing.application.ListingViewCounter viewCounter;
     private final ImageUrls images;
     private final sn.parkimarket.listing.application.ShareImageService shareImages;
 
@@ -90,6 +92,24 @@ public class PublicListingController {
     @Operation(operationId = "getPublicListing")
     public PublicListingResponse get(@PathVariable UUID id) {
         return PublicListingResponse.of(listings.byId(id), images);
+    }
+
+    /**
+     * F-PRO-65 : le navigateur signale qu'une personne a ouvert la fiche (jamais le rendu côté serveur, qui
+     * compterait aussi les robots). Rien n'est conservé de la personne ; robots et équipe de l'établissement sont
+     * écartés. Toujours 204 : le visiteur n'a pas à savoir si sa vue a compté.
+     */
+    @PostMapping("/{id}/view")
+    @Operation(operationId = "recordListingView")
+    public org.springframework.http.ResponseEntity<Void> view(
+            @PathVariable UUID id,
+            @org.springframework.web.bind.annotation.RequestHeader(
+                            value = org.springframework.http.HttpHeaders.USER_AGENT,
+                            required = false)
+                    String userAgent) {
+        viewCounter.record(
+                id, userAgent, sn.parkimarket.common.security.CurrentUser.id().orElse(null));
+        return org.springframework.http.ResponseEntity.noContent().build();
     }
 
     /** SEO-04, MKT-13 : image de partage 1 200 × 630 (photo, titre, prix, nom de la plateforme). */

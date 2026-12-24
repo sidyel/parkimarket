@@ -57,6 +57,15 @@ export const routes: Routes = [
     loadComponent: () => import('./client/booking/booking').then((m) => m.Booking),
   },
   {
+    path: 'mes-alertes',
+    canActivate: [authGuard],
+    loadComponent: () => import('./client/alerts/my-alerts').then((m) => m.MyAlerts),
+  },
+  {
+    path: 'alertes/arreter/:token',
+    loadComponent: () => import('./client/alerts/stop-alert').then((m) => m.StopAlert),
+  },
+  {
     path: 'mes-favoris',
     canActivate: [authGuard],
     loadComponent: () => import('./client/favorites/my-favorites').then((m) => m.MyFavorites),

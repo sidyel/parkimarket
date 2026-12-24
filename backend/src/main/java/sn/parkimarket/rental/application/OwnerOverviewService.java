@@ -19,9 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import sn.parkimarket.common.error.ApiException;
 import sn.parkimarket.common.error.ErrorCode;
 import sn.parkimarket.common.time.BusinessTime;
-import sn.parkimarket.finance.domain.CommissionCalculator;
 import sn.parkimarket.parking.application.ParkingAccess;
-import sn.parkimarket.payment.application.ParkingCollections;
 import sn.parkimarket.rental.domain.MaintenancePeriod;
 import sn.parkimarket.rental.domain.Reservation;
 import sn.parkimarket.rental.domain.ReservationStatus;
@@ -82,7 +80,7 @@ public class OwnerOverviewService {
     private final VehicleService vehicleService;
     private final ReservationRepository reservations;
     private final MaintenanceRepository maintenance;
-    private final ParkingCollections collections;
+    private final RentalRevenue rentalRevenue;
     private final UserService users;
     private final sn.parkimarket.review.application.ReviewService reviews;
     private final Clock clock;
@@ -151,7 +149,7 @@ public class OwnerOverviewService {
                 .toList();
 
         boolean owner = parkings.ownerOf(parkingId).equals(userId);
-        Revenue revenue = owner ? revenue(parkingId, monthStart, monthEnd) : null;
+        RentalRevenue.Result revenue = owner ? rentalRevenue.of(parkingId, monthStart, monthEnd) : null;
         return new Dashboard(
                 revenue == null ? null : revenue.collected(),
                 revenue == null ? null : revenue.afterCommission(),
@@ -162,39 +160,6 @@ public class OwnerOverviewService {
                 returns,
                 reviews.summary(parkingId),
                 reviews.recent(userId, parkingId, RECENT_REVIEWS));
-    }
-
-    private record Revenue(long collected, long afterCommission) {}
-
-    /** Encaissé sur la période, en ligne et en direct, hors frais de service (ils reviennent à la plateforme). */
-    private Revenue revenue(UUID parkingId, Instant from, Instant to) {
-        List<ParkingCollections.Online> online = collections.online(parkingId, from, to);
-        List<ParkingCollections.Cash> cash = collections.cash(parkingId, from, to);
-        Set<UUID> ids = new HashSet<>();
-        online.forEach(payment -> ids.add(payment.transactionId()));
-        cash.forEach(payment -> ids.add(payment.transactionId()));
-        Map<UUID, Reservation> paidFor = reservations.findAllById(ids).stream()
-                .collect(Collectors.toMap(Reservation::getId, Function.identity()));
-
-        Map<UUID, Long> perReservation = new java.util.HashMap<>();
-        cash.forEach(payment -> perReservation.merge(payment.transactionId(), payment.received(), Long::sum));
-        for (ParkingCollections.Online payment : online) {
-            Reservation reservation = paidFor.get(payment.transactionId());
-            long kept = payment.paid() - payment.refunded();
-            long fee = reservation == null ? 0 : reservation.getServiceFee();
-            // Après un remboursement partiel, la part de frais suit la part gardée, comme à la libération (8.7).
-            perReservation.merge(payment.transactionId(), kept * (payment.paid() - fee) / payment.paid(), Long::sum);
-        }
-        long collected = 0;
-        long commission = 0;
-        for (var line : perReservation.entrySet()) {
-            collected += line.getValue();
-            Reservation reservation = paidFor.get(line.getKey());
-            if (reservation != null) {
-                commission += CommissionCalculator.commission(line.getValue(), reservation.getCommissionRateBp(), null);
-            }
-        }
-        return new Revenue(collected, collected - commission);
     }
 
     private int occupancy(UUID parkingId, Set<UUID> fleet, YearMonth month) {

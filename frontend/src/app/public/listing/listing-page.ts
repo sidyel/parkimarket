@@ -1,5 +1,12 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  PLATFORM_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -51,6 +58,7 @@ export class ListingPage {
   private readonly translate = inject(TranslateService);
   private readonly status = injectPageStatus();
   private readonly transferred = injectTransferred();
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly state = toSignal(
     inject(ActivatedRoute).paramMap.pipe(
@@ -102,6 +110,10 @@ export class ListingPage {
 
   /** SEO-01, SEO-03, 15.2 : titre, description, partage et fiche `Car` avec son offre. */
   private describe(listing: PublicListing): void {
+    // F-PRO-65 : une vue est signalée par le navigateur seulement (le rendu serveur compterait les robots).
+    if (this.browser) {
+      this.api.recordListingView(listing.id).subscribe({ error: () => undefined });
+    }
     const sale = listing.type === 'VENTE';
     const price = sale ? listing.sale?.price : listing.rental?.pricePerDay;
     const crumbs = this.crumbsOf(listing);

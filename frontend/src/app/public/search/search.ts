@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, combineLatest, map, of, shareReplay, startWith, switchMap } from 'rxjs';
 import {
+  AlertCriteria,
   Landing,
   PublicLandingsService,
   PublicListingsService,
@@ -26,6 +27,7 @@ import { fcfa } from '../../shared/pipes/fcfa.pipe';
 import { Tracking } from '../../core/tracking/tracking';
 import { Breadcrumb } from '../../shared/ui/breadcrumb/breadcrumb';
 import { Button } from '../../shared/ui/button/button';
+import { CreateAlert } from './create-alert';
 import { Field } from '../../shared/ui/field/field';
 import { FieldControl } from '../../shared/ui/field/field-control';
 import { ListingCard } from '../../shared/ui/listing-card/listing-card';
@@ -55,6 +57,7 @@ const flag = () => new FormControl(false, { nonNullable: true });
   imports: [
     Breadcrumb,
     Button,
+    CreateAlert,
     Field,
     FieldControl,
     ListingCard,
@@ -183,6 +186,30 @@ export class Search {
   });
 
   protected readonly result = computed(() => this.state().result);
+
+  /** F-CLI-17 : la recherche en cours, telle qu'elle serait enregistrée comme alerte. */
+  protected readonly alertCriteria = computed<AlertCriteria>(() => {
+    const place = this.place();
+    const f = place.filters;
+    return {
+      type: place.type as AlertCriteria['type'],
+      city: place.city ?? undefined,
+      district: place.district ?? undefined,
+      brand: f.brand,
+      model: f.model,
+      category: f.categories.length ? f.categories : undefined,
+      yearMin: f.yearMin,
+      yearMax: f.yearMax,
+      priceMin: f.priceMin,
+      priceMax: f.priceMax,
+      fuel: f.fuel,
+      gearbox: f.gearbox,
+      seats: f.seats,
+      chauffeur: f.chauffeur || undefined,
+      airConditioning: f.airConditioning || undefined,
+      q: f.keyword,
+    };
+  });
   protected readonly failed = computed(() => this.state().failed);
 
   protected readonly cityName = computed(

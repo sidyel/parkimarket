@@ -180,6 +180,26 @@ public class ListingSearchRepository {
                 .list();
     }
 
+    /** Une annonce correspondant à une recherche (F-CLI-17). */
+    public record Match(UUID id, String title, String shortCode, long price, String cityName) {}
+
+    /** Annonces visibles qui correspondent à la recherche et ont été publiées après {@code after}, jusqu'à {@code until}. */
+    public List<Match> publishedBetween(
+            SearchCriteria criteria, java.time.Instant after, java.time.Instant until, int size) {
+        Where where = where(criteria);
+        where.values.put("after", java.sql.Timestamp.from(after));
+        where.values.put("until", java.sql.Timestamp.from(until));
+        where.values.put("size", size);
+        return jdbc.sql("""
+                        SELECT s.id, s.title, s.short_code, s.price, s.city_name
+                        FROM listing_search s""" + where.sql
+                        + " AND s.published_at > :after AND s.published_at <= :until"
+                        + " ORDER BY s.published_at DESC, s.id LIMIT :size")
+                .params(where.values)
+                .query(Match.class)
+                .list();
+    }
+
     private record Where(String sql, Map<String, Object> values) {}
 
     private static Where where(SearchCriteria criteria) {

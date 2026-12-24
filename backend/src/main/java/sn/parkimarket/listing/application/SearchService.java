@@ -34,6 +34,12 @@ public class SearchService {
         return new Result(hits(search.page(criteria, size)), search.count(criteria), criteria.page(), size);
     }
 
+    /** F-CLI-17 : les annonces publiées dans l'intervalle (après {@code after}, jusqu'à {@code until}) qui correspondent. */
+    public List<ListingSearchRepository.Match> publishedBetween(
+            SearchCriteria criteria, java.time.Instant after, java.time.Instant until, int size) {
+        return search.publishedBetween(criteria, after, until, size);
+    }
+
     /** Première page de {@code size} résultats, sans compter le total. */
     public List<Hit> featured(SearchCriteria criteria, int size) {
         return hits(search.page(criteria, size));

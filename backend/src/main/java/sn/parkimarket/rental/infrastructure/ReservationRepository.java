@@ -31,6 +31,10 @@ public interface ReservationRepository
     List<Reservation> findByParkingIdAndStatusInAndStartAtLessThanAndEndAtGreaterThanOrderByStartAt(
             UUID parkingId, Collection<ReservationStatus> statuses, Instant to, Instant from);
 
+    /** Réservations d'un établissement qui commencent dans [from, to[ (F-PRO-65). */
+    List<Reservation> findByParkingIdAndStatusInAndStartAtGreaterThanEqualAndStartAtLessThan(
+            UUID parkingId, Collection<ReservationStatus> statuses, Instant from, Instant to);
+
     /** Locations en cours d'un établissement, même au-delà de leur fin prévue : le véhicule n'est pas rentré. */
     List<Reservation> findByParkingIdAndStatus(UUID parkingId, ReservationStatus status);
 

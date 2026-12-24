@@ -9,6 +9,9 @@
         }}
       }
     </p>
+    @if (result()) {
+      <pm-create-alert [criteria]="alertCriteria()" />
+    }
     <div class="search__bar">
       <div class="search__types" role="group" [attr.aria-label]="'search.offer' | translate">
         @for (type of ['LOCATION', 'VENTE']; track type) {
