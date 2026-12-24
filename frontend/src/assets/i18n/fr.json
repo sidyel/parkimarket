@@ -2416,5 +2416,48 @@
     "warning": "Fermer « {{name}} » est définitif. Recopiez son nom pour confirmer.",
     "confirmName": "Nom de l’établissement",
     "confirm": "Fermer définitivement"
+  },
+  "landing": {
+    "heading": {
+      "LOCATION": "Location {{category}} à {{city}}",
+      "VENTE": "{{category}} à vendre à {{city}}"
+    },
+    "count": {
+      "one": "{{count}} annonce",
+      "many": "{{count}} annonces"
+    },
+    "empty": "Aucune annonce de ce type pour le moment dans cette ville.",
+    "seeAll": "Toutes les annonces à {{city}}",
+    "faqTitle": "Questions fréquentes",
+    "faq": {
+      "rent": {
+        "price": {
+          "q": "Combien coûte la location d’un véhicule de type {{category}} à {{city}} ?",
+          "a": "Les prix démarrent à {{price}} par jour pour {{count}} annonce(s) actuellement en ligne. Le tarif exact dépend du véhicule et de la durée."
+        },
+        "book": {
+          "q": "Comment réserver à {{city}} ?",
+          "a": "Choisissez un véhicule, indiquez vos dates et réservez en ligne. L’établissement confirme et vous recevez votre code de réservation."
+        },
+        "payment": {
+          "q": "Comment payer ?",
+          "a": "Vous payez en ligne en toute sécurité, l’argent n’est versé à l’établissement qu’une fois le véhicule remis, ou directement à l’établissement si celui-ci l’accepte."
+        }
+      },
+      "sale": {
+        "price": {
+          "q": "Quel est le prix d’un véhicule de type {{category}} à {{city}} ?",
+          "a": "Les prix démarrent à {{price}} pour {{count}} annonce(s) actuellement en ligne."
+        },
+        "book": {
+          "q": "Comment acheter à {{city}} ?",
+          "a": "Choisissez un véhicule et contactez l’établissement depuis l’annonce : vous pouvez réserver le véhicule le temps de finaliser l’achat."
+        },
+        "payment": {
+          "q": "Comment payer ?",
+          "a": "Vous pouvez bloquer l’acompte en ligne en toute sécurité, ou régler directement à l’établissement."
+        }
+      }
+    }
   }
 }

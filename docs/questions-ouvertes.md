@@ -289,3 +289,9 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Autres données** : avis, messages et signalements restent, affichés sous le nom « Utilisateur supprimé ». Les notifications d'un compte supprimé ne sont plus envoyées (plus de numéro). À confirmer.
 - **Gestionnaires** : à la suppression de son compte, une personne cesse de gérer tout établissement.
 
+## Lot 6 – étapes 6.3 et 6.4 (24/12/2026)
+- **Image de partage** : dessinée par le serveur (1 200 × 630) avec la première photo, le titre, le prix (par jour en location), la ville et le nom du site. Pour une annonce sans photo, texte seul sur fond sable. À valider visuellement avec une vraie annonce.
+- **Pages ville × catégorie** : adresses `/location/{catégorie}/{ville}` et `/vente/{catégorie}/{ville}` (les anciennes `location-4x4` restent). Seuil d'indexation 3 annonces (`seo.city_category.min_listings`).
+- **« Voitures importées de Belgique »** (SEO-20) : demande une origine d'import par véhicule, qui n'existe pas dans le modèle. Reporté ; à décider avec les vendeurs internationaux (lot 8).
+- **Excel** : l'import de véhicules en Excel est reporté ; le CSV (séparateur « ; » ou « , », UTF-8 ou Windows-1252) suffit au lancement.
+

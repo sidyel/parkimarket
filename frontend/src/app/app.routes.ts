@@ -163,6 +163,17 @@ export const routes: Routes = [
   },
   ...searchRoutes('location-voiture', 'LOCATION'),
   ...searchRoutes('location-4x4', 'LOCATION', '4x4'),
+  // SEO-20 : pages ville × catégorie.
+  {
+    path: 'location/:categorie/:ville',
+    loadComponent: () => import('./public/landing/landing-page').then((m) => m.LandingPage),
+    data: { type: 'location' },
+  },
+  {
+    path: 'vente/:categorie/:ville',
+    loadComponent: () => import('./public/landing/landing-page').then((m) => m.LandingPage),
+    data: { type: 'vente' },
+  },
   ...searchRoutes('voiture-a-vendre', 'VENTE'),
   // F-ADM-51, SEO-21 : pages de contenu et guides.
   ...['cgu', 'cgv', 'confidentialite', 'faq', 'a-propos', 'contact'].map((slug) => ({

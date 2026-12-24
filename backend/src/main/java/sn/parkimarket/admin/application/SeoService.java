@@ -19,8 +19,16 @@ import sn.parkimarket.common.error.ErrorCode;
 @Transactional(readOnly = true)
 public class SeoService {
 
-    public static final List<String> PAGES =
-            List.of("home", "search_rent", "search_sale", "listing_rent", "listing_sale", "parking", "content");
+    public static final List<String> PAGES = List.of(
+            "home",
+            "search_rent",
+            "search_sale",
+            "listing_rent",
+            "listing_sale",
+            "parking",
+            "content",
+            "city_category_rent",
+            "city_category_sale");
 
     private static final int MAX_LENGTH = 300;
 

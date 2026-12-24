@@ -85,3 +85,20 @@ Champs obligatoires : le mot de passe (confirmation d'une action irréversible, 
 
 Choix : l'image est dessinée par le serveur (Java 2D) avec des polices embarquées, mise en cache 6 h côté navigateur et CDN. Aucun montant ni texte de prix n'est dans le code : le prix vient de l'annonce, le nom du site de `seo.site_name`.
 
+## 6.4 Pages ville × catégorie (24/12/2026)
+
+Adresses : `/location/:categorie/:ville` et `/vente/:categorie/:ville`. Migration V69 : seuil `seo.city_category.min_listings` (3 au départ), modèles `seo.city_category_rent|sale.title|description|intro`, tous modifiables par l'administrateur.
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| SEO-20 inventaire réel de la ville et de la catégorie (annonces visibles seulement) | Fait | `LandingIT.seo20_aSuspendedEstablishmentDoesNotCount`, `landing-page.spec.ts` |
+| SEO-20 texte d'introduction construit sur les vraies données (nombre d'annonces, établissements, prix de départ) : deux pages n'ont jamais le même texte | Fait | `LandingIT.seo20_theIntroUsesTheRealCountAndStartingPriceSoPagesDiffer` |
+| SEO-20 FAQ dont les réponses reprennent les vraies données, avec JSON-LD `FAQPage` | Fait | `landing-page.spec.ts` (3 questions, prix de départ dans la réponse) |
+| SEO-20 indexée à partir du seuil réglable, sinon `noindex, follow` | Fait | `LandingIT.seo20_belowTheThreshold…`, `…fromTheThreshold…`, `…theThresholdComesFromTheSettings`, `landing-page.spec.ts` |
+| SEO-05 la page entre dans le plan du site seulement au-dessus du seuil | Fait | `LandingIT` (plan du site avec et sans la page) |
+| SEO-03 titre et description par modèles | Fait | V69, `SeoService.PAGES` ; `SeoIT` |
+| Ville, catégorie ou type inconnus : 404 | Fait | `LandingIT.seo20_anUnknown…`, `e2e/lot6-pages-ville.e2e.ts` (rendu serveur, 200 et 404) |
+| « Voitures importées de Belgique » (SEO-20) | Reporté | Demande une origine d'import sur les véhicules, absente du modèle : voir questions-ouvertes |
+
+Aucun champ obligatoire nouveau.
+

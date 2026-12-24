@@ -156,8 +156,17 @@ test.describe('Places de parking (F-PRO-50 à 53, F-CLI-40 à 43, 8.7)', () => {
       ),
     ).toBe('100');
 
-    // Le client voit le dépassement sur sa réservation.
-    await open(page, '/mes-places');
+    // Le client voit le dépassement sur sa réservation. Il quitte la page puis y revient pour recharger la liste : passer
+    // par l'espace des établissements, comme `open`, le renvoie là où il est déjà, sans rechargement.
+    const visit = (target: string) =>
+      page.evaluate((url) => {
+        history.pushState({}, '', url);
+        dispatchEvent(new PopStateEvent('popstate'));
+      }, target);
+    await visit('/mes-favoris');
+    await expect(page).toHaveURL(/\/mes-favoris$/);
+    await visit('/mes-places');
+    await expect(page).toHaveURL(/\/mes-places$/);
     await expect(page.locator('[data-overstay]').first()).toContainText('2 h');
     await context.close();
   });

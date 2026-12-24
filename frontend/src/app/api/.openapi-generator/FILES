@@ -83,6 +83,7 @@ api/payment-webhooks.service.ts
 api/profile.service.ts
 api/public-availability.service.ts
 api/public-home.service.ts
+api/public-landings.service.ts
 api/public-listings.service.ts
 api/public-map.service.ts
 api/public-parkings.service.ts
@@ -165,6 +166,7 @@ model/identity.ts
 model/image-set.ts
 model/initiate-payment-request.ts
 model/inspection.ts
+model/landing.ts
 model/listing-card.ts
 model/listing-decision.ts
 model/listing-inbox.ts

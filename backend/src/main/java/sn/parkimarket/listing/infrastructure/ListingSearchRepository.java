@@ -63,6 +63,37 @@ public class ListingSearchRepository {
                         """).param("limit", limit).query(CityCount.class).list();
     }
 
+    /** SEO-20 : ce que compte une page ville × catégorie. */
+    public record LandingStats(long listings, long establishments, Long minPrice, java.time.Instant updatedAt) {}
+
+    public record LandingRow(
+            String type, String categorySlug, String citySlug, long listings, java.time.Instant updatedAt) {}
+
+    public LandingStats landingStats(String type, String categorySlug, String citySlug) {
+        return jdbc.sql("""
+                        SELECT count(*) AS listings, count(DISTINCT s.parking_id) AS establishments,
+                               min(s.price) AS min_price, max(l.updated_at) AS updated_at
+                        FROM listing_search s JOIN listings l ON l.id = s.id
+                        WHERE s.type = :type AND s.category_slug = :category AND s.city_slug = :city
+                        """)
+                .param("type", type)
+                .param("category", categorySlug)
+                .param("city", citySlug)
+                .query(LandingStats.class)
+                .single();
+    }
+
+    /** Toutes les combinaisons qui ont des annonces actives, pour le plan du site. */
+    public List<LandingRow> landings() {
+        return jdbc.sql("""
+                        SELECT s.type, s.category_slug, s.city_slug, count(*) AS listings, max(l.updated_at) AS updated_at
+                        FROM listing_search s JOIN listings l ON l.id = s.id
+                        WHERE s.category_slug IS NOT NULL
+                        GROUP BY s.type, s.category_slug, s.city_slug
+                        ORDER BY s.type, s.category_slug, s.city_slug
+                        """).query(LandingRow.class).list();
+    }
+
     /** @param slug adresse, ou titre pour une annonce (le code court la complète) */
     public record SitemapRow(String type, String slug, String code, java.time.Instant updatedAt) {}
 

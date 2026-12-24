@@ -65,6 +65,7 @@ export * from './identity-document';
 export * from './image-set';
 export * from './initiate-payment-request';
 export * from './inspection';
+export * from './landing';
 export * from './listing';
 export * from './listing-card';
 export * from './listing-decision';

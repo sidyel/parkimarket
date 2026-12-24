@@ -34,6 +34,7 @@ public class SitemapService {
     private final ListingSearchRepository repository;
     private final SeoService seo;
     private final ContentPageService content;
+    private final sn.parkimarket.admin.application.SettingService settings;
 
     public String robots() {
         StringBuilder text = new StringBuilder("User-agent: *\n");
@@ -56,6 +57,13 @@ public class SitemapService {
         for (SitemapRow row : repository.sitemapCities()) {
             String base = row.type().equals("VENTE") ? "/voiture-a-vendre/" : "/location-voiture/";
             entry(xml, site + base + row.slug(), row.updatedAt());
+        }
+        // SEO-20 : seules les pages ville × catégorie assez fournies entrent dans le plan du site.
+        int minimum = settings.getInt("seo.city_category.min_listings");
+        for (var row : repository.landings()) {
+            if (row.listings() >= minimum) {
+                entry(xml, site + LandingService.path(row.type(), row.categorySlug(), row.citySlug()), row.updatedAt());
+            }
         }
         for (SitemapRow row : repository.sitemapParkings()) {
             entry(xml, site + "/etablissement/" + row.slug(), row.updatedAt());
