@@ -99,7 +99,8 @@ public class VehicleImportService {
     private final SettingService settings;
 
     /** Le fichier modèle téléchargeable : en-têtes et une ligne d'exemple, séparateur « ; », UTF-8 avec BOM. */
-    public byte[] template() {
+    public byte[] template(UUID ownerId, UUID parkingId) {
+        parkings.require(ownerId, parkingId, false);
         String sample = "Toyota;Corolla;DK-1234-AB;2020;Blanc;ESSENCE;AUTOMATIQUE;5;4;45000;oui;;";
         String text = "\uFEFF" + String.join(";", TEMPLATE_HEADER) + "\r\n" + sample + "\r\n";
         return text.getBytes(StandardCharsets.UTF_8);

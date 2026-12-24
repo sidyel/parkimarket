@@ -108,7 +108,7 @@ public class OwnerVehicleImportController {
     @GetMapping(value = "/template")
     @Operation(operationId = "downloadVehicleImportTemplate", summary = "Fichier modèle à remplir (CSV)")
     public ResponseEntity<byte[]> template(@PathVariable UUID pid) {
-        return download("modele-import-vehicules.csv", imports.template());
+        return download("modele-import-vehicules.csv", imports.template(user(), pid));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

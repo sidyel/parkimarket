@@ -176,3 +176,5 @@ Aucun champ obligatoire nouveau, hors la nouvelle date de fin elle-même.
 | Accès : l'établissement du fichier seulement (propriétaire ou gestionnaire actif) | Fait | `VehicleImportIT.sec03_onlyTheEstablishmentOfTheFileCanImport`, `OwnerRoutesAccessIT` |
 | Écran : modèle, choix du fichier, aperçu, import, lignes refusées | Fait | `vehicle-import.spec.ts` |
 | Import Excel (.xlsx) | Reporté | décision du 23/12/2026 : le CSV suffit au lancement |
+
+Correction après le premier CI de 6.7 : le téléchargement du fichier modèle ne contrôlait pas l'appartenance de l'établissement ; `OwnerRoutesAccessIT` l'a détecté (SEC-03), le contrôle est ajouté.
