@@ -63,6 +63,26 @@ describe('MySpots', () => {
     expect(root.querySelector('[data-funds]')).not.toBeNull();
   });
 
+  it('relit la liste tant qu’un paiement en ligne n’est pas confirmé (webhook après le retour)', () => {
+    vi.useFakeTimers();
+    try {
+      const { root, http, fixture } = render([booking('EN_ATTENTE_PAIEMENT')]);
+      expect(root.querySelector('[data-spot-pay]')).not.toBeNull();
+
+      vi.advanceTimersByTime(5000);
+      http.expectOne(`${BASE}/spot-bookings`).flush([booking('CONFIRMEE')]);
+      http.expectOne(`${BASE}/spot-subscriptions`).flush([]);
+      fixture.detectChanges();
+
+      expect(root.querySelector('[data-spot-pay]')).toBeNull();
+      // Plus rien à attendre : aucune relecture de plus.
+      vi.advanceTimersByTime(60000);
+      http.expectNone(`${BASE}/spot-bookings`);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('un abonnement actif peut être arrêté', () => {
     const { root, http, fixture } = render(
       [],

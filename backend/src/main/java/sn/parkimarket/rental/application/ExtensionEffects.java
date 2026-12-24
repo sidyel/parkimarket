@@ -25,6 +25,13 @@ class ExtensionEffects {
         notices.extensionPaid(reservation, extension);
     }
 
+    /** Le supplément arrive après le délai mais le véhicule est libre : la prolongation est rétablie. */
+    void paidLate(Reservation reservation, ReservationExtension extension) {
+        extension.paidLate(clock.instant());
+        apply(reservation, extension);
+        notices.extensionPaid(reservation, extension);
+    }
+
     /** La nouvelle fin, la durée et le supplément s'ajoutent ; la libération des fonds suit la nouvelle fin. */
     void apply(Reservation reservation, ReservationExtension extension) {
         reservation.applyExtension(

@@ -317,3 +317,9 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Colonnes** : Marque, Modèle, Immatriculation, Année, Couleur, Carburant, Boîte, Places, Portes, Kilométrage, Climatisation (oui/non), Version, Châssis. Les noms sont reconnus sans accent ni majuscule. Catégorie et places viennent du modèle quand il est dans le référentiel.
 - **Valeur invalide dans une colonne facultative** (année hors limites, carburant inconnu) : la ligne est refusée avec la raison, plutôt que de supprimer la valeur en silence.
 - **Modèle inconnu** : importé en saisie libre ; il apparaît dans la liste « à traiter » de l'administrateur, sans notification supplémentaire.
+
+## 6.7 bis (24/12/2026)
+- **Recherche avec dates (F-CLI-11)** : la recherche publique n'a pas de critère de dates ; ni filtre de disponibilité ni prix de la période. À décider : l'ajouter (la disponibilité et le prix par période viennent du module de location, il faut un port entre `listing` et `rental`, prix de la période calculé par `PricingService` avec les saisons). Je ne l'ai pas construit sans votre accord : c'est un affichage de prix.
+- **Compte supprimé et journal d'audit** : les lignes du journal restent (traçabilité) avec l'identifiant anonyme ; elles ne contiennent ni nom, ni numéro, ni e-mail. Les adresses IP des actions de la personne restent. Défaut proposé : effacer l'IP des lignes dont l'acteur est le compte supprimé. À confirmer.
+- **Messages et avis d'un compte supprimé** : conservés, auteur « Utilisateur supprimé ». Le texte que la personne a elle-même écrit n'est pas modifié.
+- **Paiement tardif d'une prolongation** : rétablie seulement si l'ancienne demande est la dernière de la réservation, en ligne, sa nouvelle fin pas dépassée, et le calendrier libre ; sinon remboursement complet.

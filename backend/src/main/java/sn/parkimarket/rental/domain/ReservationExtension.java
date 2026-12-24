@@ -118,6 +118,13 @@ public class ReservationExtension extends BaseEntity {
         this.decidedAt = now;
     }
 
+    /** Le paiement arrive après le délai, mais la prolongation peut encore avoir lieu : elle est rétablie. */
+    public void paidLate(Instant now) {
+        require(ExtensionStatus.NON_PAYEE, "payée en retard");
+        this.status = ExtensionStatus.APPLIQUEE;
+        this.decidedAt = now;
+    }
+
     /** Délai de paiement dépassé : l'ancienne date de fin revient. */
     public void unpaid(Instant now) {
         require(ExtensionStatus.A_PAYER, "non payée");

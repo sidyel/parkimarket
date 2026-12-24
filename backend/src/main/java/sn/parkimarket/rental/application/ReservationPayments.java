@@ -142,6 +142,9 @@ public class ReservationPayments implements PaymentTransactions {
     private PaidOutcome onExtensionPaid(Reservation reservation) {
         ReservationExtension extension =
                 extensions.lockOpen(reservation.getId()).orElse(null);
+        if (extension == null && reservation.getStatus() == ReservationStatus.EN_COURS) {
+            return lateExtension(reservation);
+        }
         if (extension == null
                 || extension.getStatus() != ExtensionStatus.A_PAYER
                 || reservation.getStatus() != ReservationStatus.EN_COURS) {
@@ -149,6 +152,40 @@ public class ReservationPayments implements PaymentTransactions {
         }
         extensionEffects.paid(reservation, extension);
         return PaidOutcome.PAID;
+    }
+
+    /**
+     * F-CLI-27, comme en 3.5 : le supplément est confirmé après le délai de paiement. La prolongation est rétablie si
+     * la location est toujours en cours, la nouvelle fin pas dépassée et le véhicule encore libre ; sinon le supplément
+     * est remboursé en entier.
+     */
+    private PaidOutcome lateExtension(Reservation reservation) {
+        Instant now = clock.instant();
+        ReservationExtension late = extensions
+                .findFirstByReservationIdOrderByCreatedAtDesc(reservation.getId())
+                .filter(e -> e.getStatus() == ExtensionStatus.NON_PAYEE && e.isOnline())
+                .filter(e -> e.getRequestedEndAt().isAfter(now))
+                .orElse(null);
+        if (late == null) {
+            return PaidOutcome.REFUND_REQUIRED;
+        }
+        calendar.lock(reservation.getVehicleId());
+        Instant until = late.getRequestedEndAt().plusSeconds(reservation.getPreparationMarginMinutes() * 60L);
+        boolean free = !maintenance.overlaps(reservation.getVehicleId(), reservation.blockedUntil(), until)
+                && reservations
+                        .blockingReferences(
+                                reservation.getVehicleId(),
+                                reservation.blockedUntil(),
+                                until,
+                                ReservationStatus.blockingNames())
+                        .stream()
+                        .noneMatch(reference -> !reference.equals(reservation.getReference()));
+        if (!free) {
+            return PaidOutcome.REFUND_REQUIRED;
+        }
+        extensionEffects.paidLate(reservation, late);
+        reservations.flush();
+        return PaidOutcome.REINSTATED;
     }
 
     @Override

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -21,6 +21,9 @@ import { FcfaPipe } from '../../shared/pipes/fcfa.pipe';
 import { ReservationQr } from '../reservations/reservation-qr';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
+
+const REFRESH_MS = 5000;
+const MAX_REFRESHES = 12;
 
 /** F-CLI-41, F-CLI-42 : mes réservations de places et mes abonnements mensuels. */
 @Component({
@@ -48,7 +51,11 @@ export class MySpots {
   /** La règle d'annulation d'une place au mois, lue dans les réglages (F-CLI-41). */
   protected readonly terms = signal<SpotCancellationTerms | null>(null);
 
+  private refresh: ReturnType<typeof setTimeout> | undefined;
+  private refreshes = 0;
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.refresh));
     inject(Title).setTitle(this.translate.instant('mySpots.metaTitle'));
     this.load();
     this.publicApi.getSpotCancellationTerms().subscribe((terms) => this.terms.set(terms));
@@ -164,8 +171,30 @@ export class MySpots {
     });
   }
 
+  /**
+   * Au retour de l'agrégateur, la confirmation du paiement (webhook) peut arriver après l'affichage de la liste : tant
+   * qu'une réservation en ligne attend son paiement, la liste est relue toutes les 5 secondes, une minute au plus.
+   */
+  private watch(list: SpotBooking[]): void {
+    if (
+      this.refresh !== undefined ||
+      this.refreshes >= MAX_REFRESHES ||
+      !list.some((b) => this.payable(b))
+    ) {
+      return;
+    }
+    this.refresh = setTimeout(() => {
+      this.refresh = undefined;
+      this.refreshes++;
+      this.load();
+    }, REFRESH_MS);
+  }
+
   private load(): void {
-    this.api.listMySpotBookings().subscribe((list) => this.bookings.set(list));
+    this.api.listMySpotBookings().subscribe((list) => {
+      this.bookings.set(list);
+      this.watch(list);
+    });
     this.api.listMySpotSubscriptions().subscribe((list) => this.subscriptions.set(list));
   }
 }

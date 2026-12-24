@@ -75,6 +75,12 @@ Mets à jour cette section si tu ajoutes ou changes une commande.
 
 ## Règles qui ne se négocient pas
 
+- **Processus et ports** : n'arrête jamais un programme que tu n'as pas lancé toi-même (arrêt par numéro de processus
+  de ce que tu as démarré, jamais « tout ce qui écoute sur le port »). Si un port est occupé, utilise un autre port
+  pour les tests.
+- **Routes** : après tout ajout de route, lance en local les tests d'accès (`OwnerRoutesAccessIT` et équivalents) avant
+  de pousser.
+
 - **Simplicité** : tout doit être le plus simple possible pour les clients et les établissements.
   - Un champ n'est obligatoire que si une règle du cahier des charges ou la sécurité l'exige. Tout le reste
     est facultatif et peut être complété plus tard.

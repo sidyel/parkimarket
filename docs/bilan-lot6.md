@@ -64,10 +64,12 @@ Chaque module répond par son propre service (`AccountBlocker`, `ParkingBlocker`
 | --- | --- | --- |
 | F-CLI-06 mot de passe exigé ; un faux mot de passe ne supprime rien | Fait | `AccountDeletionIT.fCli06_aWrongPasswordDeletesNothing`, `delete-account-section.spec.ts` |
 | F-CLI-06 refus : location en cours (et vérification qui dit pourquoi) | Fait | `AccountDeletionIT.fCli06_aRentalInProgressBlocks…` |
-| F-CLI-06 refus : achat, place, abonnement de place, litige, remboursement dû | Fait | `PurchaseBlockersTest`, `SpotBlockersTest`, `RefundBlockerTest`, `RentalBlockers` (litige : requête `openForClient`) |
+| F-CLI-06 refus : achat, place, abonnement de place, remboursement dû | Fait | `PurchaseBlockersTest`, `SpotBlockersTest`, `RefundBlockerTest` |
+| F-CLI-06 refus avec un litige ouvert, puis suppression acceptée une fois le litige tranché | Fait | `AccountDeletionIT.fCli06_anOpenDisputeBlocksTheDeletionOfTheAccount` |
 | F-CLI-06 refus : argent dû à la personne ou par elle, établissement ouvert | Fait | `AccountDeletionIT.fCli06_anOwnerOwedMoney…` |
 | F-CLI-06 le dernier super-administrateur ne se supprime pas | Fait | `AccountDeletionIT.fCli06_theLastSuperAdministrator…` |
-| F-CLI-06 anonymisation : nom, numéro, pièces d'identité (fichiers et numéro), favoris, gestion ; historique financier conservé ; audit | Fait | `AccountDeletionIT.fCli06_anAccountWithoutOpenBusiness…` |
+| F-CLI-06 anonymisation : nom, numéro, e-mail, photo, adresse, ville, date de naissance, date du permis, langue, coordonnées de reversement, préférences et notifications, changement d'e-mail en attente, événements de mesure, sessions, pièces d'identité (fichiers et numéro), favoris, gestion ; historique financier conservé | Fait | `AccountDeletionIT.fCli06_everyPersonalFieldIsErasedAndEverySessionClosed`, `…anAccountWithoutOpenBusiness…` |
+| F-CLI-06 les messages et avis écrits restent, sous « Utilisateur supprimé » (autre partie, litiges) ; le journal d'audit reste (traçabilité) avec l'identifiant anonyme, sans nom, numéro ni e-mail ; **les adresses IP du journal restent** | Fait, avec un choix à confirmer | `AccountDeletionIT` (aucun nom, numéro ni e-mail dans le journal) ; voir `questions-ouvertes.md` |
 | F-CLI-06 « Fermer mon établissement » : mêmes refus, nom à recopier, propriétaire seulement, l'établissement disparaît | Fait | `AccountDeletionIT.fCli06_closing…`, `…aClosedEstablishmentDisappears…`, `…moneyOwedToTheEstablishmentBlocks…`, `close-establishment.spec.ts` |
 | Parcours : suppression puis connexion refusée | Fait | `e2e/lot6-compte.e2e.ts` |
 
@@ -81,13 +83,14 @@ Champs obligatoires : le mot de passe (confirmation d'une action irréversible, 
 | SEO-04, MKT-13 image de partage 1 200 × 630 par annonce : photo, titre, prix, ville, nom du site, polices et couleurs de la charte | Fait | `ShareImageServiceTest` (3 + montants), `ShareImageIT` |
 | Annonce cachée : pas d'image | Fait | `ShareImageIT.rg04_aHiddenListingGivesNoImage` |
 | La fiche d'une annonce déclare cette image en `og:image` et `twitter:image` | Fait | `listing-page.ts` (adresse `/api/v1/public/listings/{id}/share-image`) |
-| Image servie avec les polices dans l'image Docker | Fait (non testé ici) | `Dockerfile` : `fontconfig` et `libfreetype6` ; polices dans le jar. À vérifier au premier `docker compose --profile app up --build` |
+| Image servie avec les polices dans l'image Docker | Fait | image construite avec `docker compose --profile app up --build` le 24/12/2026 : `docs/exemples/image-de-partage-titre-long.png` ; `Dockerfile` (`fontconfig`, `libfreetype6`) |
+| `og:image` présent dans le HTML rendu par le serveur | Fait | `e2e/lot6-pages-ville.e2e.ts` |
 
 Choix : l'image est dessinée par le serveur (Java 2D) avec des polices embarquées, mise en cache 6 h côté navigateur et CDN. Aucun montant ni texte de prix n'est dans le code : le prix vient de l'annonce, le nom du site de `seo.site_name`.
 
 ## 6.4 Pages ville × catégorie (24/12/2026)
 
-Adresses : `/location/:categorie/:ville` et `/vente/:categorie/:ville`. Migration V69 : seuil `seo.city_category.min_listings` (3 au départ), modèles `seo.city_category_rent|sale.title|description|intro`, tous modifiables par l'administrateur.
+Adresses (SEO-02, corrigées en 6.4 bis) : `/location-voiture/:ville`, `/location-:categorie/:ville` et `/voiture-a-vendre/:ville` ; les anciennes `/location/:categorie/:ville` et `/vente/:categorie/:ville` redirigent en 301. Migration V69 : seuil `seo.city_category.min_listings` (3 au départ), modèles `seo.city_category_rent|sale.title|description|intro`, tous modifiables par l'administrateur.
 
 | Fonctionnalité ou règle | État | Preuve |
 | --- | --- | --- |
@@ -180,3 +183,19 @@ Aucun champ obligatoire nouveau, hors la nouvelle date de fin elle-même.
 Correction après le premier CI de 6.7 : le téléchargement du fichier modèle ne contrôlait pas l'appartenance de l'établissement ; `OwnerRoutesAccessIT` l'a détecté (SEC-03), le contrôle est ajouté.
 
 Correction de robustesse (F-ADM-51, 6.1) : le formulaire d'une page de contenu se remettait à zéro à chaque émission de l'adresse de route, même inchangée ; sous charge (CI), cela effaçait le titre en cours de saisie et faisait échouer par intermittence le parcours `lot6-contenu`. La remise à zéro n'a plus lieu que si l'identifiant change (`admin-page-edit.spec.ts`).
+
+## 6.7 bis Vérifications (24/12/2026)
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| Supplément de prolongation payé après `payment.expiry_minutes` : prolongation rétablie si le véhicule est libre et la location en cours | Fait | `ReservationExtensionIT.fCli27_aSupplementPaidAfterTheDelayRestoresTheExtensionWhenTheVehicleIsStillFree` |
+| Sinon (véhicule pris, ou location terminée) : supplément remboursé en entier (50 000) et client prévenu, comme en 3.5 | Fait | `…IsRefundedInFullWhenTheVehicleWasTakenMeanwhile`, `…IsRefundedWhenTheRentalIsOver` |
+| Litige après prolongation en ligne (RG-21) : 3 jours + 2 = 125 000 payés, 10 000 remboursés, commission 11 500, reversement 103 500 | Fait | `ReservationExtensionIT.rg21_aDisputeAfterAnExtensionWorksOnTheWholeTotalSupplementIncluded` |
+| Kilomètres inclus suivent le nouveau nombre de jours (5 × 200 km, 1 100 km roulés : 100 km en plus) | Fait | `ReservationExtensionIT.fCli27_theKilometresIncludedFollowTheNewNumberOfDays` |
+| Retard compté depuis la nouvelle fin (0 avant, 125 min de retard : 9 375) | Fait | `ReservationExtensionIT.fCli27_theLateFeeCountsFromTheNewEndNotTheOldOne` |
+| Permis valide jusqu'à la nouvelle fin | Fait | `ReservationExtensionIT.fCli27_theLicenceMustBeValidUntilTheNewEnd` |
+| Recherche avec dates : prix tenant compte de la saison | **Non fait** | La recherche publique n'a aucun critère de dates (F-CLI-11, « dates ») : il n'y a donc pas de prix de recherche par période à vérifier. Le prix par dates existe sur la fiche et au devis (6.5, `SeasonalPricingIT`). Voir `questions-ouvertes.md` |
+| « Mes places » à jour après un paiement confirmé tardivement | Fait | `my-spots.spec.ts` (relecture toutes les 5 s, une minute au plus, tant qu'un paiement en ligne est attendu) |
+| `./mvnw verify` complet sur le code actuel | voir le compte rendu final | `/tmp/verify14.log` |
+
+Un test de 6.7 bis a révélé un vrai défaut : un supplément confirmé après le délai était toujours remboursé, même quand le véhicule était libre ; il est maintenant rétabli (application corrigée, pas le test).
