@@ -39,6 +39,9 @@ class ReservationExtensionIT extends MoneyIT {
 
     @org.junit.jupiter.api.AfterEach
     void cleanExtras() {
+        // La décision d'un litige écrit au journal d'audit ; d'autres classes comptent ces lignes (voir DisputeIT).
+        jdbc.sql("DELETE FROM audit_logs WHERE action IN ('ADMIN_ALERT_HANDLED', 'ADMIN_CONVERSATION_READ')")
+                .update();
         jdbc.sql("DELETE FROM maintenance_periods").update();
         jdbc.sql("DELETE FROM cash_blocks").update();
         jdbc.sql("UPDATE settings SET value = '200000' WHERE key = 'finance.cash_debt_max_amount'")
