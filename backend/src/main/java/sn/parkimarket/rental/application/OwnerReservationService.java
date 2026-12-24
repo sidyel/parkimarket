@@ -94,7 +94,8 @@ public class OwnerReservationService {
                 receivedAt(reservation, date));
         long base;
         long due;
-        if (reservation.getPaymentMode() == PaymentMode.MIXTE) {
+        if (reservation.getPaymentMode() == PaymentMode.MIXTE
+                && payment.getPurpose() != sn.parkimarket.payment.domain.PaymentPurpose.FRAIS_SUPPLEMENTAIRES) {
             // La commission porte sur l'acompte et le solde reçus ; l'acompte en couvre d'abord une partie (8.1).
             base = reservation.depositPart() + amount;
             // Après la libération des fonds, l'acompte n'a couvert que ce qui a été effectivement retenu.

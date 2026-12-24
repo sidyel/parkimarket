@@ -53,7 +53,8 @@ public class Payment extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private PaymentChannel channel;
 
-    @Column(nullable = false, updatable = false)
+    /** Fixé à la création ; seul l'encaissement direct attendu peut grandir, par une prolongation (F-CLI-27). */
+    @Column(nullable = false)
     private long amount;
 
     @Enumerated(EnumType.STRING)
@@ -144,6 +145,14 @@ public class Payment extends BaseEntity {
         this.channel = actualChannel;
         this.receivedBy = by;
         this.receivedAt = when;
+    }
+
+    /** F-CLI-27 : une prolongation acceptée ajoute son supplément à l'encaissement direct encore attendu. */
+    public void increaseCashDue(long extra) {
+        if (status != PaymentStatus.EN_ATTENTE_ESPECES) {
+            throw new IllegalStateException("Transition refusée : " + status + " n'attend plus d'encaissement");
+        }
+        this.amount += extra;
     }
 
     /** Réservation refusée, expirée sans réponse ou client absent : plus rien à encaisser. */

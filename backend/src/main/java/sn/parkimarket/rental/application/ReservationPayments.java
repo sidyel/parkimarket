@@ -11,10 +11,13 @@ import sn.parkimarket.common.error.ErrorCode;
 import sn.parkimarket.listing.application.RentalPolicyService;
 import sn.parkimarket.payment.application.PaymentTransactions;
 import sn.parkimarket.payment.domain.TransactionType;
+import sn.parkimarket.rental.domain.ExtensionStatus;
 import sn.parkimarket.rental.domain.PaymentMode;
 import sn.parkimarket.rental.domain.Reservation;
+import sn.parkimarket.rental.domain.ReservationExtension;
 import sn.parkimarket.rental.domain.ReservationStatus;
 import sn.parkimarket.rental.infrastructure.MaintenanceRepository;
+import sn.parkimarket.rental.infrastructure.ReservationExtensionRepository;
 import sn.parkimarket.rental.infrastructure.ReservationRepository;
 import sn.parkimarket.vehicle.application.VehicleCalendarLock;
 
@@ -31,6 +34,8 @@ public class ReservationPayments implements PaymentTransactions {
     private final VehicleCalendarLock calendar;
     private final RentalPolicyService policies;
     private final ReservationDeadlines deadlines;
+    private final ReservationExtensionRepository extensions;
+    private final ExtensionEffects extensionEffects;
     private final ReservationNotices notices;
     private final java.time.Clock clock;
 
@@ -46,6 +51,22 @@ public class ReservationPayments implements PaymentTransactions {
                 .findById(transactionId)
                 .filter(found -> found.getClientId().equals(payerId))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable."));
+        if (reservation.getStatus() == ReservationStatus.EN_COURS) {
+            // F-CLI-27 : le supplément d'une prolongation acceptée, à payer avant l'heure limite.
+            ReservationExtension extension = extensions
+                    .findOpen(reservation.getId())
+                    .filter(open -> open.getStatus() == ExtensionStatus.A_PAYER
+                            && open.getPaymentExpiresAt() != null
+                            && open.getPaymentExpiresAt().isAfter(now))
+                    .orElseThrow(() -> new ApiException(
+                            HttpStatus.CONFLICT, NOT_PAYABLE, "Cette réservation n'attend plus de paiement."));
+            return new Payable(
+                    reservation.getParkingId(),
+                    extension.getSupplement(),
+                    "Prolongation " + reservation.getReference(),
+                    extension.getPaymentExpiresAt(),
+                    sn.parkimarket.payment.domain.PaymentPurpose.FRAIS_SUPPLEMENTAIRES);
+        }
         if (reservation.getPaymentMode() == PaymentMode.ESPECES
                 || reservation.getStatus() != ReservationStatus.EN_ATTENTE_PAIEMENT
                 || reservation.getPaymentExpiresAt() == null
@@ -69,6 +90,9 @@ public class ReservationPayments implements PaymentTransactions {
     @Override
     public PaidOutcome onPaid(UUID transactionId) {
         Reservation reservation = reservations.lockById(transactionId).orElseThrow();
+        if (reservation.getStatus() == ReservationStatus.EN_COURS || isExtensionPayment(reservation)) {
+            return onExtensionPaid(reservation);
+        }
         // Figé à la réservation ; une ligne sans valeur (antérieure à V40) prend la politique du moment.
         boolean autoConfirm = reservation.getAutoConfirm() != null
                 ? reservation.getAutoConfirm()
@@ -102,9 +126,35 @@ public class ReservationPayments implements PaymentTransactions {
         return PaidOutcome.REFUND_REQUIRED;
     }
 
+    /** Un paiement arrive sur une réservation qui n'est plus en attente de paiement : c'est celui d'une prolongation. */
+    private boolean isExtensionPayment(Reservation reservation) {
+        return reservation.getStatus() != ReservationStatus.EN_ATTENTE_PAIEMENT
+                && reservation.getStatus() != ReservationStatus.EXPIREE
+                && extensions
+                        .findFirstByReservationIdOrderByCreatedAtDesc(reservation.getId())
+                        .isPresent();
+    }
+
+    /**
+     * F-CLI-27 : le supplément arrive à temps, la prolongation entre en vigueur. Arrivé trop tard (délai dépassé, location
+     * terminée), il est à rembourser : l'ancienne date de fin est déjà revenue.
+     */
+    private PaidOutcome onExtensionPaid(Reservation reservation) {
+        ReservationExtension extension =
+                extensions.lockOpen(reservation.getId()).orElse(null);
+        if (extension == null
+                || extension.getStatus() != ExtensionStatus.A_PAYER
+                || reservation.getStatus() != ReservationStatus.EN_COURS) {
+            return PaidOutcome.REFUND_REQUIRED;
+        }
+        extensionEffects.paid(reservation, extension);
+        return PaidOutcome.PAID;
+    }
+
     @Override
     public void onFailed(UUID transactionId) {
         Reservation reservation = reservations.lockById(transactionId).orElseThrow();
+        // Un échec sur une prolongation laisse la demande à payer : le client peut réessayer avant l'heure limite.
         if (reservation.getStatus() == ReservationStatus.EN_ATTENTE_PAIEMENT) {
             reservation.expire();
         }

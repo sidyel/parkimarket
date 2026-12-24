@@ -75,14 +75,14 @@ public class Reservation extends BaseEntity {
     @Column(nullable = false, updatable = false)
     private Instant startAt;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private Instant endAt;
 
     /** Copiée de la politique de l'établissement à la création ; la colonne `period` l'utilise. */
     @Column(nullable = false, updatable = false)
     private int preparationMarginMinutes;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private int days;
 
     @Column(nullable = false, updatable = false)
@@ -96,7 +96,7 @@ public class Reservation extends BaseEntity {
     @Column(nullable = false, updatable = false)
     private PaymentMode paymentMode;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private long baseAmount;
 
     @Column(nullable = false, updatable = false)
@@ -114,7 +114,7 @@ public class Reservation extends BaseEntity {
     @Column(nullable = false)
     private long extraFees;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private long totalAmount;
 
     @Column(nullable = false, updatable = false)
@@ -171,7 +171,7 @@ public class Reservation extends BaseEntity {
     private Instant paymentExpiresAt;
 
     /** Part payée en ligne : le total en ligne, l'acompte (frais de service compris) en mode mixte, rien en direct. */
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private long onlineAmount;
 
     /** Heure limite de réponse de l'établissement en confirmation manuelle (RG-18). */
@@ -421,6 +421,53 @@ public class Reservation extends BaseEntity {
 
     public void purchaseTracked(Instant when) {
         this.purchaseTrackedAt = when;
+    }
+
+    /**
+     * F-CLI-27 : la nouvelle fin bloque le calendrier pendant que le client paie son supplément en ligne. La base, le
+     * total et la durée ne changent qu'avec {@link #applyExtension}.
+     */
+    public void holdExtensionEnd(Instant newEnd) {
+        requireInProgress(newEnd);
+        this.endAt = newEnd;
+    }
+
+    /** F-CLI-27 : le supplément n'a pas été payé à temps, l'ancienne date de fin revient. */
+    public void restoreEnd(Instant previousEnd) {
+        this.endAt = previousEnd;
+    }
+
+    /**
+     * F-CLI-27 : la prolongation entre en vigueur. Le supplément s'ajoute à la base de commission ; payé en ligne, il
+     * s'ajoute aussi à la part payée en ligne. Les rappels de fin repartent de la nouvelle date.
+     */
+    public void applyExtension(Instant newEnd, int newDays, long supplement, boolean online) {
+        requireInProgress(newEnd);
+        this.endAt = newEnd;
+        this.days = newDays;
+        this.baseAmount += supplement;
+        this.totalAmount += supplement;
+        if (online) {
+            this.onlineAmount += supplement;
+        }
+        this.endRemindedAt = null;
+        this.unfinishedAlertedAt = null;
+    }
+
+    private void requireInProgress(Instant newEnd) {
+        if (status != ReservationStatus.EN_COURS) {
+            throw new IllegalStateException("Transition refusée : " + status + " n'est pas en cours");
+        }
+        if (!newEnd.isAfter(startAt)) {
+            throw new IllegalStateException("La nouvelle fin précède le début");
+        }
+    }
+
+    /** F-CLI-27 : la libération automatique des fonds suit la nouvelle fin (seulement si elle est déjà programmée). */
+    public void rescheduleAutoRelease(Instant at) {
+        if (this.autoReleaseAt != null) {
+            this.autoReleaseAt = at;
+        }
     }
 
     public void startReminded(Instant when) {

@@ -131,3 +131,31 @@ Aucun champ obligatoire nouveau.
 | Accès : seul le propriétaire ou son équipe modifie les saisons | Fait | `SeasonalPricingIT.fPro23_aClientCannotChangeSeasons` |
 
 Aucun champ obligatoire nouveau (une période n'existe qu'avec ses deux dates et son prix). Maximum de périodes : réglage `listings.max_seasons` (12).
+
+## 6.6 Prolongation (F-CLI-27)
+
+Jour 25 000, semaine 140 000, commission 10 % (taux figé sur la réservation).
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| 3 jours + 2 : supplément 50 000, commission 5 000 | Fait | `ReservationExtensionIT.fCli27_threeDaysPlusTwoCost50000WithACommissionOf5000` |
+| 5 jours + 2 : supplément 15 000, commission 1 500 | Fait | `ReservationExtensionIT.fCli27_fiveDaysPlusTwoReachTheWeekAndCost15000WithACommissionOf1500` |
+| 6 jours + 1 : supplément 0, valable dès l'acceptation, jamais négatif | Fait | `ReservationExtensionIT.fCli27_sixDaysPlusOneCostNothingBecauseTheWeekIsCheaper` |
+| Tarif figé : un prix changé ensuite ne touche pas le supplément | Fait | `ReservationExtensionIT.fCli27_theSupplementUsesThePricesFrozenOnTheReservationNotTodaysPrices` |
+| Demande seulement pendant la location (EN_COURS) et avant la fin prévue | Fait | `ReservationExtensionIT.fCli27_onlyDuringTheRentalAndBeforeThePlannedEnd` |
+| Durée maximale de l'annonce respectée | Fait | `ReservationExtensionIT.fCli27_neverBeyondTheMaximumDurationOfTheListing` |
+| Une demande à la fois (index unique en base) | Fait | `ReservationExtensionIT.fCli27_onlyOneRequestAtATime` |
+| Rien n'est bloqué avant l'acceptation ; nouveau contrôle du calendrier, marge comprise, à l'acceptation | Fait | `ReservationExtensionIT.fCli27_aVehicleTakenMeanwhileMakesTheAcceptanceFail`, `…onlineTheExtensionOnlyCountsOncePaid` |
+| Réponse sous 12 h (réglage `rental.extension_answer_hours`) ou avant la fin de la location si elle arrive avant, sinon expirée | Fait | `ReservationExtensionIT.fCli27_withoutAnAnswerTheRequestExpiresAfterTheDelay`, `…theAnswerIsDueBeforeTheEndOfTheRentalIfItComesFirst` |
+| Refus : la réservation ne change pas | Fait | `ReservationExtensionIT.fCli27_aRefusalLeavesTheReservationUntouched` |
+| En ligne : valable seulement une fois payée, dans `payment.expiry_minutes` ; sinon l'ancienne fin revient | Fait | `ReservationExtensionIT.fCli27_onlineTheExtensionOnlyCountsOncePaid`, `…withoutPaymentInTimeTheOldEndDateComesBack` |
+| Direct ou mixte : supplément payé à l'établissement (encaissement attendu augmenté, ou nouvel encaissement si déjà encaissé) ; commission au taux figé | Fait | `ReservationExtensionIT.fCli27_directTheSupplement…`, `…directWithTheCashAlreadyCollected…` |
+| Encaissement direct coupé : supplément payé en ligne | Fait | `ReservationExtensionIT.fCli27_directWithCashBlockedTheSupplementIsPaidOnline` |
+| Libération automatique des fonds et rappels de fin suivent la nouvelle fin | Fait | `ReservationExtensionIT.fCli27_theAutomaticReleaseOfTheFundsFollowsTheNewEnd` |
+| Retard (RG-15), km inclus et permis suivent la nouvelle fin | Fait | ces calculs lisent `endAt` et `days` de la réservation, mis à jour à l'application ; permis : contrôle à la demande dans `ReservationExtensionService.estimate` |
+| Accès : le client de la réservation, le personnel de l'établissement seulement | Fait | `ReservationExtensionIT.sec03_onlyTheClientOfTheReservation…`, `OwnerRoutesAccessIT` |
+| Transitions de la demande refusées hors du cycle | Fait | `ReservationExtensionTest` |
+| Écrans : client (prix avant la demande, paiement), établissement (accepter, refuser) | Fait | `reservation-extension.spec.ts`, `owner-extension.spec.ts` |
+| Parcours Playwright de la prolongation | Reporté | à la clôture du lot (6.16) |
+
+Aucun champ obligatoire nouveau, hors la nouvelle date de fin elle-même.

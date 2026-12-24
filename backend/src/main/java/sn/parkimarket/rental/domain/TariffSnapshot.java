@@ -15,13 +15,17 @@ public record TariffSnapshot(
         Long pricePerWeek,
         Long pricePerMonth,
         Long chauffeurPricePerDay,
-        List<SeasonSnapshot> seasons) {
+        List<SeasonSnapshot> seasons,
+        List<OptionSnapshot> options) {
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     public record SeasonSnapshot(LocalDate startsOn, LocalDate endsOn, long pricePerDay) {}
 
-    public static TariffSnapshot of(RentalTerms terms, List<Season> seasons) {
+    /** Option retenue par le client, avec son mode de calcul (par jour ou forfait). */
+    public record OptionSnapshot(String name, long price, boolean perDay) {}
+
+    public static TariffSnapshot of(RentalTerms terms, List<Season> seasons, List<OptionSnapshot> options) {
         return new TariffSnapshot(
                 terms.getPricePerDay(),
                 terms.getPricePerWeek(),
@@ -29,7 +33,8 @@ public record TariffSnapshot(
                 terms.getChauffeurPricePerDay(),
                 seasons.stream()
                         .map(season -> new SeasonSnapshot(season.startsOn(), season.endsOn(), season.pricePerDay()))
-                        .toList());
+                        .toList(),
+                options);
     }
 
     public static TariffSnapshot fromJson(String json) {
@@ -50,8 +55,19 @@ public record TariffSnapshot(
                 deposit,
                 minDays,
                 maxDays,
-                seasons.stream()
-                        .map(season -> new Season(season.startsOn(), season.endsOn(), season.pricePerDay()))
-                        .toList());
+                seasons == null
+                        ? List.of()
+                        : seasons.stream()
+                                .map(season -> new Season(season.startsOn(), season.endsOn(), season.pricePerDay()))
+                                .toList());
+    }
+
+    /** Les options retenues, prêtes pour le calcul ; vide pour une réservation sans options ou antérieure à V70. */
+    public List<PricingService.OptionPrice> optionPrices() {
+        return options == null
+                ? List.of()
+                : options.stream()
+                        .map(option -> new PricingService.OptionPrice(option.name(), option.price(), option.perDay()))
+                        .toList();
     }
 }

@@ -13,6 +13,7 @@
     </p>
 
     <pm-cash-question [reservationId]="r.id" />
+    <pm-reservation-extension [reservationId]="r.id" [status]="r.status" />
 
     @if (r.status === 'TERMINEE') {
       <pm-review-form type="LOCATION" [transactionId]="r.id" />

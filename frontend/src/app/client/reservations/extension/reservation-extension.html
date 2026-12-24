@@ -1,0 +1,119 @@
+@if (visible()) {
+  <section class="ext" data-extension [attr.aria-label]="'extension.title' | translate">
+    <h2 class="heading-2">{{ 'extension.title' | translate }}</h2>
+
+    @if (extension(); as e) {
+      <p class="ext__state" role="status" [attr.data-extension-status]="e.status">
+        {{
+          'extension.status.' + e.status
+            | translate
+              : {
+                  end: (e.newEnd | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar'),
+                  answerBy: (e.answerBy | date: 'dd/MM HH:mm' : 'Africa/Dakar'),
+                  amount: e.supplement | fcfa,
+                }
+        }}
+      </p>
+    }
+
+    @if (toPay(); as _) {
+      <fieldset class="pm-paychoice">
+        <legend>
+          {{
+            'extension.payBefore'
+              | translate
+                : {
+                    amount: extension()!.supplement | fcfa,
+                    date: (extension()!.paymentExpiresAt | date: 'HH:mm' : 'Africa/Dakar'),
+                  }
+          }}
+        </legend>
+        @for (item of channels; track item) {
+          <label class="pm-payopt">
+            <input
+              type="radio"
+              name="extension-channel"
+              [value]="item"
+              [checked]="channel() === item"
+              (change)="channel.set(item)"
+            />
+            <span class="pm-payopt__title">{{ 'reservations.channel.' + item | translate }}</span>
+          </label>
+        }
+      </fieldset>
+      <button
+        pmButton
+        variant="accent"
+        size="lg"
+        block
+        type="button"
+        data-extension-pay
+        [disabled]="busy()"
+        (click)="pay()"
+      >
+        {{ 'extension.pay' | translate: { amount: extension()!.supplement | fcfa } }}
+      </button>
+    }
+
+    @if (canRequest()) {
+      <div class="ext__form">
+        <label class="ext__field">
+          {{ 'extension.newEnd' | translate }}
+          <input
+            type="datetime-local"
+            name="extension-end"
+            [ngModel]="end()"
+            (ngModelChange)="changeEnd($event)"
+          />
+        </label>
+        <button
+          pmButton
+          variant="secondary"
+          type="button"
+          data-extension-price
+          [disabled]="busy() || !end()"
+          (click)="price()"
+        >
+          {{ 'extension.seePrice' | translate }}
+        </button>
+      </div>
+
+      @if (quote(); as q) {
+        <div class="ext__quote" data-extension-quote>
+          <p>
+            {{
+              'extension.quote'
+                | translate
+                  : {
+                      end: (q.newEnd | date: 'dd/MM/yyyy HH:mm' : 'Africa/Dakar'),
+                      days: q.days,
+                    }
+            }}
+          </p>
+          <p class="ext__amount">
+            @if (q.supplement > 0) {
+              {{ 'extension.supplement' | translate: { amount: q.supplement | fcfa } }}
+              {{ (q.online ? 'extension.paidOnline' : 'extension.paidDirect') | translate }}
+            } @else {
+              {{ 'extension.free' | translate }}
+            }
+          </p>
+          <button
+            pmButton
+            variant="secondary"
+            type="button"
+            data-extension-request
+            [disabled]="busy()"
+            (click)="request()"
+          >
+            {{ 'extension.request' | translate }}
+          </button>
+        </div>
+      }
+    }
+
+    @if (error(); as message) {
+      <p class="ext__error" role="alert">{{ message }}</p>
+    }
+  </section>
+}

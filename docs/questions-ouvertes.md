@@ -304,3 +304,10 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Recherche et saisons** : la recherche n'a pas de filtre de dates ; elle affiche donc le prix normal. Le prix exact vient du devis (dates choisies), et la fiche liste les périodes de saison. Si une recherche par dates est ajoutée plus tard, elle utilisera le même calcul.
 - **Forfait et saison** : le forfait semaine ou mois est calculé au prorata des seuls jours hors saison, selon la durée totale. Exemple : 10 jours dont 3 en saison, semaine 140 000 → 7 jours hors saison = 140 000. Les jours de saison ne sont jamais remisés. À confirmer.
 - **Nom d'une période** : texte libre, soumis à la règle des options (figé tant qu'une annonce badgée est en ligne).
+
+## Lot 6 – étape 6.6 (24/12/2026)
+- **Frais de service** : une prolongation n'ajoute pas de frais de service (seul le supplément est dû). À confirmer.
+- **Prix « déjà fixé »** : le supplément est le prix de la nouvelle durée totale (chauffeur et options compris, au tarif figé) moins ce que la réservation vaut déjà (base de commission), jamais négatif. Le supplément s'ajoute à la base ; les lignes détaillées (chauffeur, options) de la réservation ne sont pas recalculées. Une réservation antérieure aux tarifs figés (avant 6.5) se prolonge au seul prix par jour figé.
+- **Direct déjà encaissé** : si le solde direct est déjà encaissé quand la prolongation est acceptée, le supplément devient un nouvel encaissement attendu (commission sur ce seul montant, au taux figé).
+- **Longue location** : une prolongation qui rend la location « longue » (`payment.long_rental_days`) ne crée pas après coup de première libération anticipée ; seule la libération finale suit la nouvelle fin.
+- **Véhicule pris entre la demande et la réponse** : l'acceptation est refusée (409 `RESERVATION_OVERLAP`), la demande reste en attente ; l'établissement peut la refuser ou elle expire.

@@ -40,6 +40,11 @@ class ReservationDeadlines {
                 settings.getInt("payment.long_rental_first_release_percent"));
     }
 
+    /** F-CLI-27 : après une prolongation, la libération automatique des fonds suit la nouvelle fin. */
+    void extended(Reservation reservation) {
+        reservation.rescheduleAutoRelease(reservation.getEndAt().plus(hours("payment.auto_release_hours")));
+    }
+
     /** 8.4, étape 5 : à la saisie de l'encaissement, quelle que soit la date déclarée du paiement. */
     void cashRecorded(Reservation reservation, Instant now) {
         reservation.startClientConfirmationCountdown(now.plus(hours("payment.client_confirmation_hours")));

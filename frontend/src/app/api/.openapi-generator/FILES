@@ -152,6 +152,8 @@ model/establishment-document.ts
 model/establishment-input.ts
 model/establishment-photo.ts
 model/establishment.ts
+model/extend-reservation-request.ts
+model/extension-quote.ts
 model/favorite-item.ts
 model/features-update.ts
 model/features.ts
@@ -258,6 +260,7 @@ model/report.ts
 model/resend-otp-request.ts
 model/reservation-client.ts
 model/reservation-deadlines.ts
+model/reservation-extension.ts
 model/reservation-option.ts
 model/reservation-quote.ts
 model/reservation-summary.ts

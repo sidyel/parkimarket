@@ -18,6 +18,7 @@ import { downloadCsv, toCsv } from '../shared/csv/csv';
 import { FcfaPipe } from '../shared/pipes/fcfa.pipe';
 import { Badge } from '../shared/ui/badge/badge';
 import { Button } from '../shared/ui/button/button';
+import { OwnerExtension } from './owner-extension';
 import { ReservationInspections } from '../client/inspections/reservation-inspections';
 import { ReservationReturnFees } from '../client/inspections/reservation-return-fees';
 import { ReservationDisputes } from '../client/disputes/reservation-disputes';
@@ -54,6 +55,7 @@ type Mode = `${ReservationSummary['paymentMode']}`;
     FcfaPipe,
     FormsModule,
     OwnerPlanning,
+    OwnerExtension,
     ReservationInspections,
     ReservationReturnFees,
     ReservationDisputes,

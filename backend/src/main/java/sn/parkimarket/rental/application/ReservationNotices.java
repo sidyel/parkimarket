@@ -11,6 +11,7 @@ import sn.parkimarket.notification.application.Notice;
 import sn.parkimarket.notification.application.NotificationService;
 import sn.parkimarket.parking.application.ParkingAccess;
 import sn.parkimarket.rental.domain.Reservation;
+import sn.parkimarket.rental.domain.ReservationExtension;
 import sn.parkimarket.rental.domain.ReservationStatus;
 import sn.parkimarket.user.application.UserService;
 import sn.parkimarket.user.domain.User;
@@ -277,6 +278,53 @@ class ReservationNotices {
                 "/espace/finances",
                 amount(commission),
                 reservation.getReference());
+    }
+
+    /** F-CLI-27 : le client demande à prolonger ; l'établissement doit répondre (application et SMS). */
+    void extensionRequested(Reservation reservation, ReservationExtension extension) {
+        parkings.staffOf(reservation.getParkingId())
+                .forEach(person -> send(
+                        person,
+                        "EXTENSION_REQUESTED",
+                        "reservation.extension_requested",
+                        STAFF_LINK,
+                        Channels.SMS_ONLY,
+                        reservation.getReference(),
+                        amount(extension.getSupplement())));
+    }
+
+    /** F-CLI-27 : réponse de l'établissement. Acceptée en ligne : le client doit payer avant l'heure limite. */
+    void extensionAnswered(Reservation reservation, ReservationExtension extension) {
+        switch (extension.getStatus()) {
+            case A_PAYER ->
+                toClient(
+                        reservation,
+                        "EXTENSION_TO_PAY",
+                        "reservation.extension_to_pay",
+                        reservation.getReference(),
+                        amount(extension.getSupplement()));
+            case APPLIQUEE ->
+                toClient(
+                        reservation,
+                        "EXTENSION_ACCEPTED",
+                        "reservation.extension_accepted",
+                        reservation.getReference());
+            case REFUSEE ->
+                toClient(reservation, "EXTENSION_REFUSED", "reservation.extension_refused", reservation.getReference());
+            case EXPIREE -> {
+                toClient(reservation, "EXTENSION_EXPIRED", "reservation.extension_expired", reservation.getReference());
+                toStaff(reservation, "EXTENSION_EXPIRED", "reservation.extension_expired_staff");
+            }
+            case NON_PAYEE ->
+                toClient(reservation, "EXTENSION_UNPAID", "reservation.extension_unpaid", reservation.getReference());
+            default -> {}
+        }
+    }
+
+    /** F-CLI-27 : le supplément en ligne est payé, la prolongation est en vigueur. */
+    void extensionPaid(Reservation reservation, ReservationExtension extension) {
+        toClient(reservation, "EXTENSION_ACCEPTED", "reservation.extension_accepted", reservation.getReference());
+        toStaff(reservation, "EXTENSION_PAID", "reservation.extension_paid_staff");
     }
 
     private void toStaff(Reservation reservation, String type, String key) {

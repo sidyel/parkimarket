@@ -201,7 +201,11 @@
     "ACCOUNT_NOT_DELETABLE": "Ce compte ne peut pas être supprimé pour le moment.",
     "ESTABLISHMENT_NOT_CLOSABLE": "Cet établissement ne peut pas être fermé pour le moment.",
     "CONFIRMATION_MISMATCH": "Le nom recopié ne correspond pas.",
-    "SEASON_OVERLAP": "Deux périodes de tarif saisonnier se chevauchent."
+    "SEASON_OVERLAP": "Deux périodes de tarif saisonnier se chevauchent.",
+    "EXTENSION_NOT_ALLOWED": "La prolongation se demande pendant la location, avant la date de retour prévue.",
+    "EXTENSION_PENDING": "Une demande de prolongation est déjà en cours.",
+    "EXTENSION_NOT_OPEN": "Cette demande de prolongation n’attend plus de réponse.",
+    "ABOVE_MAX_DAYS": "Cette durée dépasse celle permise pour ce véhicule."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -2466,5 +2470,35 @@
       }
     },
     "anyCategory": "voiture"
+  },
+  "extension": {
+    "title": "Prolonger la location",
+    "newEnd": "Nouvelle date et heure de retour",
+    "seePrice": "Voir le prix",
+    "quote": "Retour le {{end}} ({{days}} jours au total)",
+    "supplement": "Supplément : {{amount}}",
+    "paidOnline": "à payer en ligne une fois la demande acceptée.",
+    "paidDirect": "à régler directement à l’établissement.",
+    "free": "Aucun supplément : le prix déjà fixé couvre cette durée.",
+    "request": "Demander la prolongation",
+    "payBefore": "Payez {{amount}} avant {{date}}, sinon l’ancienne date de retour revient.",
+    "pay": "Payer {{amount}}",
+    "status": {
+      "DEMANDEE": "Demande envoyée : l’établissement répond avant le {{answerBy}}. Retour demandé le {{end}}.",
+      "A_PAYER": "Prolongation acceptée jusqu’au {{end}}. Supplément à payer : {{amount}}.",
+      "APPLIQUEE": "Prolongation confirmée : retour le {{end}}.",
+      "REFUSEE": "L’établissement a refusé la prolongation. La date de retour ne change pas.",
+      "EXPIREE": "Sans réponse de l’établissement, la demande est annulée. La date de retour ne change pas.",
+      "NON_PAYEE": "Le supplément n’a pas été payé à temps : l’ancienne date de retour est revenue."
+    },
+    "owner": {
+      "title": "Demande de prolongation",
+      "detail": "Retour demandé le {{end}} · supplément {{amount}} (commission {{commission}})",
+      "online": "Le client paiera en ligne après votre acceptation.",
+      "direct": "Le client paiera directement à l’établissement.",
+      "accept": "Accepter la prolongation",
+      "refuse": "Refuser",
+      "answerBy": "Répondez avant le {{date}}."
+    }
   }
 }

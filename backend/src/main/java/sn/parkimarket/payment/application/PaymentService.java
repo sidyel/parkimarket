@@ -394,6 +394,18 @@ public class PaymentService {
         return payments.save(Payment.cashDue(reference(), type, transactionId, payerId, parkingId, purpose, amount));
     }
 
+    /**
+     * F-CLI-27 : le supplément d'une prolongation payé directement à l'établissement. Il s'ajoute à l'encaissement encore
+     * attendu, ou devient un nouvel encaissement (pour ne pas compter deux fois l'acompte d'une réservation mixte).
+     */
+    public void addCashDue(TransactionType type, UUID transactionId, UUID payerId, UUID parkingId, long extra) {
+        payments.lockCash(type, transactionId)
+                .ifPresentOrElse(
+                        payment -> payment.increaseCashDue(extra),
+                        () -> requestCash(
+                                type, transactionId, payerId, parkingId, PaymentPurpose.FRAIS_SUPPLEMENTAIRES, extra));
+    }
+
     /** F-PRO-34, 8.4 étape 3 : « Espèces reçues ». Le montant reçu fait foi. */
     public Payment collectCash(
             TransactionType type,

@@ -269,8 +269,14 @@ public class ReservationService {
                 quote.pricePerDay(), policy.kmIncludedPerDay(), policy.extraKmPrice(), policy.fuelPricePerEighth());
         // Tarif figé : ni un changement de prix ni une nouvelle saison ne touche cette réservation (F-PRO-23,
         // F-CLI-27).
-        reservation.freezeTariff(
-                TariffSnapshot.of(terms, pricingSeasons(listing.getSeasons())).toJson());
+        reservation.freezeTariff(TariffSnapshot.of(
+                        terms,
+                        pricingSeasons(listing.getSeasons()),
+                        chosen.stream()
+                                .map(option -> new TariffSnapshot.OptionSnapshot(
+                                        option.name(), option.price(), option.pricingUnit() == PricingUnit.PAR_JOUR))
+                                .toList())
+                .toJson());
         deadlines.confirmed(reservation);
         if (request.attribution() != null) {
             reservation.attribution(

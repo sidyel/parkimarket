@@ -121,9 +121,13 @@ public class FundsReleaseService {
     /** Calcul pur des parts, d'après les sommes payées et rendues. */
     Shares shares(Reservation reservation, PaymentService.OnlineMoney money) {
         long kept = money.paid() - money.refunded();
-        if (reservation.getPaymentMode() == PaymentMode.MIXTE) {
-            // 8.3 : la commission, calculée sur le total, est retenue d'abord sur l'acompte.
-            long keptDeposit = reservation.depositPart() * kept / money.paid();
+        boolean onlineSupplement = reservation.getPaymentMode() == PaymentMode.ESPECES && money.paid() > 0;
+        if (reservation.getPaymentMode() == PaymentMode.MIXTE || onlineSupplement) {
+            // 8.3 : la commission, calculée sur le total, est retenue d'abord sur l'acompte. Une location payée en
+            // direct
+            // dont le supplément de prolongation a été payé en ligne (F-CLI-27) suit la même règle : ce supplément est
+            // l'acompte.
+            long keptDeposit = onlineSupplement ? kept : reservation.depositPart() * kept / money.paid();
             long total = keptDeposit + money.cashReceived();
             long commission = CommissionCalculator.commission(total, reservation.getCommissionRateBp(), null);
             long retained = Math.min(keptDeposit, commission);

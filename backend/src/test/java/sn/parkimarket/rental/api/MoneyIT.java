@@ -119,6 +119,7 @@ abstract class MoneyIT {
             "refunds",
             "payments",
             "payment_webhook_events",
+            "reservation_extensions",
             "reservations",
             "notifications",
             "notification_preferences",

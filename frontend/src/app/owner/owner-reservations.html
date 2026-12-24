@@ -156,6 +156,9 @@
             </p>
           }
           <pm-deadlines audience="owner" [deadlines]="item.deadlines" />
+          @if (item.status === 'EN_COURS') {
+            <pm-owner-extension [reservationId]="item.id" />
+          }
 
           <div>
             <a

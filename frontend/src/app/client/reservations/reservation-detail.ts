@@ -22,6 +22,7 @@ import { ReservationQr } from './reservation-qr';
 import { ReservationDisputes } from '../disputes/reservation-disputes';
 import { ReservationInspections } from '../inspections/reservation-inspections';
 import { CashQuestion } from './cash-question/cash-question';
+import { ReservationExtensionPanel } from './extension/reservation-extension';
 import { IdentityDocuments } from '../identity/identity-documents';
 
 /**
@@ -44,6 +45,7 @@ import { saveFile } from '../../shared/utils/save-file';
     CashQuestion,
     DatePipe,
     FcfaPipe,
+    ReservationExtensionPanel,
     ReservationInspections,
     ReservationReturnFees,
     ReservationDisputes,
