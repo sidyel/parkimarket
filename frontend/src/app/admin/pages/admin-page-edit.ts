@@ -43,6 +43,7 @@ export class AdminPageEdit {
     published: new FormControl(false, { nonNullable: true }),
   });
   private slugTouched = false;
+  private loaded = false;
 
   constructor() {
     inject(Title).setTitle(this.translate.instant('admin.pages.metaTitle'));
@@ -52,7 +53,13 @@ export class AdminPageEdit {
       }
     });
     this.route.paramMap.subscribe((params) => {
-      this.id = params.get('id') ?? 'nouveau';
+      const next = params.get('id') ?? 'nouveau';
+      // Une même adresse émise deux fois ne doit pas effacer ce que l'administrateur est en train de saisir.
+      if (this.loaded && next === this.id) {
+        return;
+      }
+      this.loaded = true;
+      this.id = next;
       this.creating.set(this.id === 'nouveau');
       this.notice.set(null);
       this.failure.set(null);

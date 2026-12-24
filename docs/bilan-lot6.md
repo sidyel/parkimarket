@@ -178,3 +178,5 @@ Aucun champ obligatoire nouveau, hors la nouvelle date de fin elle-même.
 | Import Excel (.xlsx) | Reporté | décision du 23/12/2026 : le CSV suffit au lancement |
 
 Correction après le premier CI de 6.7 : le téléchargement du fichier modèle ne contrôlait pas l'appartenance de l'établissement ; `OwnerRoutesAccessIT` l'a détecté (SEC-03), le contrôle est ajouté.
+
+Correction de robustesse (F-ADM-51, 6.1) : le formulaire d'une page de contenu se remettait à zéro à chaque émission de l'adresse de route, même inchangée ; sous charge (CI), cela effaçait le titre en cours de saisie et faisait échouer par intermittence le parcours `lot6-contenu`. La remise à zéro n'a plus lieu que si l'identifiant change (`admin-page-edit.spec.ts`).

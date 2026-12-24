@@ -42,6 +42,24 @@ describe('Pages de contenu côté administrateur (F-ADM-51, SEO-21)', () => {
     expect(slugify('Cœur de Dakar !')).toBe('coeur-de-dakar');
   });
 
+  it('une adresse de route émise deux fois n’efface pas la saisie en cours', async () => {
+    setup('nouveau');
+    const fixture = TestBed.createComponent(AdminPageEdit);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    type(element, '[data-title]', 'Louer à l’aéroport');
+    params.next(convertToParamMap({ id: 'nouveau' }));
+    await fixture.whenStable();
+
+    expect(element.querySelector<HTMLInputElement>('[data-title]')!.value).toBe(
+      'Louer à l’aéroport',
+    );
+    expect(element.querySelector<HTMLInputElement>('[data-slug]')!.value).toBe(
+      'louer-a-l-aeroport',
+    );
+  });
+
   it('l’adresse d’un nouveau guide se préremplit d’après le titre, tant qu’on ne la modifie pas', async () => {
     setup('nouveau');
     const fixture = TestBed.createComponent(AdminPageEdit);
