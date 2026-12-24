@@ -58,6 +58,9 @@ test('l’administrateur publie les CGU et un guide, le public les lit', async (
   // Un guide : l'adresse se préremplit d'après le titre.
   await open(admin, '/admin/pages');
   await admin.getByRole('link', { name: 'Nouveau guide' }).click();
+  // Le champ existe avant que le formulaire y soit lié : écrire trop tôt serait effacé à la liaison (classe posée par
+  // Angular une fois le champ lié).
+  await expect(admin.locator('[data-title].ng-pristine')).toBeVisible();
   await admin.locator('[data-title]').fill('Louer une voiture à l’aéroport AIBD');
   await expect(admin.locator('[data-slug]')).toHaveValue('louer-une-voiture-a-l-aeroport-aibd');
   await admin.locator('textarea').fill('Conseils pour louer à l’aéroport.');
