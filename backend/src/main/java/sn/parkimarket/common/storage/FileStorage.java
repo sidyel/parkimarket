@@ -16,6 +16,13 @@ public interface FileStorage {
      */
     String upload(String folder, byte[] content, FileType type, Visibility visibility);
 
+    /**
+     * Image publique à la largeur voulue, lue par le serveur lui-même (image de partage, SEO-04, MKT-13).
+     *
+     * @return vide si le fichier n'existe pas
+     */
+    java.util.Optional<byte[]> publicImage(String id, int width);
+
     /** Contenu d'un fichier privé. L'appelant a contrôlé les droits. */
     byte[] download(String id, FileType type, Duration linkValidity);
 

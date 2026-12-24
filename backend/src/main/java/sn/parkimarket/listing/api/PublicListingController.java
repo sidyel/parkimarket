@@ -32,6 +32,7 @@ public class PublicListingController {
     private final PublicListingService listings;
     private final SearchService search;
     private final ImageUrls images;
+    private final sn.parkimarket.listing.application.ShareImageService shareImages;
 
     private static final int MAX_PAGE = 10_000;
 
@@ -89,6 +90,16 @@ public class PublicListingController {
     @Operation(operationId = "getPublicListing")
     public PublicListingResponse get(@PathVariable UUID id) {
         return PublicListingResponse.of(listings.byId(id), images);
+    }
+
+    /** SEO-04, MKT-13 : image de partage 1 200 × 630 (photo, titre, prix, nom de la plateforme). */
+    @GetMapping(value = "/{id}/share-image", produces = MediaType.IMAGE_PNG_VALUE)
+    @Operation(operationId = "getListingShareImage")
+    public org.springframework.http.ResponseEntity<byte[]> shareImage(@PathVariable UUID id) {
+        return org.springframework.http.ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofHours(6))
+                        .cachePublic())
+                .body(shareImages.of(id));
     }
 
     @GetMapping(value = "/code/{code}", produces = MediaType.APPLICATION_JSON_VALUE)

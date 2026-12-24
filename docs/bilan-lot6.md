@@ -73,3 +73,15 @@ Chaque module répond par son propre service (`AccountBlocker`, `ParkingBlocker`
 
 Champs obligatoires : le mot de passe (confirmation d'une action irréversible, SEC-01) et, pour fermer un établissement, son nom recopié (même raison).
 
+## 6.3 Polices hébergées et image de partage (23/12/2026)
+
+| Fonctionnalité ou règle | État | Preuve |
+| --- | --- | --- |
+| UX-20, 15.6 Syne et Figtree servies par le site (variables, latin et latin étendu, licences OFL jointes), plus aucun appel à Google | Fait | `e2e/lot6-polices.e2e.ts` (aucune requête vers Google ou Meta avant consentement, polices chargées depuis `/fonts`, fichiers présents) |
+| SEO-04, MKT-13 image de partage 1 200 × 630 par annonce : photo, titre, prix, ville, nom du site, polices et couleurs de la charte | Fait | `ShareImageServiceTest` (3 + montants), `ShareImageIT` |
+| Annonce cachée : pas d'image | Fait | `ShareImageIT.rg04_aHiddenListingGivesNoImage` |
+| La fiche d'une annonce déclare cette image en `og:image` et `twitter:image` | Fait | `listing-page.ts` (adresse `/api/v1/public/listings/{id}/share-image`) |
+| Image servie avec les polices dans l'image Docker | Fait (non testé ici) | `Dockerfile` : `fontconfig` et `libfreetype6` ; polices dans le jar. À vérifier au premier `docker compose --profile app up --build` |
+
+Choix : l'image est dessinée par le serveur (Java 2D) avec des polices embarquées, mise en cache 6 h côté navigateur et CDN. Aucun montant ni texte de prix n'est dans le code : le prix vient de l'annonce, le nom du site de `seo.site_name`.
+

@@ -118,7 +118,8 @@ export class ListingPage {
         prix: price === undefined ? '' : fcfa(price),
       },
       path: listing.path,
-      image: largest(listing.photos[0]),
+      // SEO-04, MKT-13 : image de partage générée (photo, titre, prix, nom du site).
+      image: `/api/v1/public/listings/${listing.id}/share-image`,
       breadcrumbs: crumbs,
       jsonLd: [
         {

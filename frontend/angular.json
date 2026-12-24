@@ -41,6 +41,7 @@
             "allowedCommonJsDependencies": ["leaflet"],
             "styles": [
               "node_modules/leaflet/dist/leaflet.css",
+              "src/styles/fonts.css",
               "src/styles/tokens.css",
               "src/styles/charte.css",
               "src/styles.scss"

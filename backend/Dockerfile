@@ -11,6 +11,8 @@ RUN ./mvnw -B -q package -DskipTests -Dspotless.check.skip=true
 
 FROM ${BASE}eclipse-temurin:21-jre
 WORKDIR /app
+# Java 2D (image de partage) a besoin de FreeType et de fontconfig, même avec des polices embarquées.
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig libfreetype6 && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --home-dir /app app && mkdir -p /app/data/uploads /app/secrets && chown -R app /app/data /app/secrets
 COPY --from=build /app/target/backend-*.jar app.jar
 USER app

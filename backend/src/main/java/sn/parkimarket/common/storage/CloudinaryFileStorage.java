@@ -126,6 +126,15 @@ class CloudinaryFileStorage implements FileStorage {
                 .generate(id);
     }
 
+    @Override
+    public java.util.Optional<byte[]> publicImage(String id, int width) {
+        try {
+            return java.util.Optional.of(fetcher.apply(URI.create(imageUrl(id, width, Visibility.PUBLIC))));
+        } catch (RuntimeException ex) {
+            return java.util.Optional.empty();
+        }
+    }
+
     private static String deliveryType(Visibility visibility) {
         return visibility == Visibility.PUBLIC ? "upload" : "authenticated";
     }

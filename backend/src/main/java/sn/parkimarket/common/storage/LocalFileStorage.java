@@ -84,6 +84,11 @@ class LocalFileStorage implements FileStorage {
         return visibility == Visibility.PUBLIC ? url : url + "&sig=" + sign(id, width);
     }
 
+    @Override
+    public Optional<byte[]> publicImage(String id, int width) {
+        return image(id, width, null);
+    }
+
     /** Image redimensionnée ; sans signature juste, seuls les fichiers publics sont lus. */
     Optional<byte[]> image(String id, int width, String signature) {
         if (!Folders.isValid(id) || !ImageUrls.WIDTHS.contains(width)) {
