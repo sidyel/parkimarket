@@ -71,7 +71,25 @@ public record ListingResponse(
             int maxDays,
 
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-            List<Option> options) {}
+            List<Option> options,
+
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "Périodes de tarif saisonnier (F-PRO-23)")
+            List<Season> seasons) {}
+
+    @Schema(name = "ListingSeason")
+    public record Season(
+            String name,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Date de Dakar, comprise")
+            java.time.LocalDate startsOn,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Date de Dakar, comprise")
+            java.time.LocalDate endsOn,
+
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+            long pricePerDay) {}
 
     @Schema(name = "ListingOption")
     public record Option(
@@ -110,6 +128,10 @@ public record ListingResponse(
                         terms.getMaxDays(),
                         listing.getOptions().stream()
                                 .map(option -> new Option(option.name(), option.price(), option.pricingUnit()))
+                                .toList(),
+                        listing.getSeasons().stream()
+                                .map(season -> new Season(
+                                        season.name(), season.startsOn(), season.endsOn(), season.pricePerDay()))
                                 .toList());
     }
 

@@ -10,7 +10,7 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 | 3 | Location et argent : réservations, paiements sécurisé et direct, commissions, règlements | Terminé et validé (17/12/2026). Reports validés : agrégateur de paiement réel (avant la mise en production), notification « Blocage des espèces » et RG-15 à 17 (lot 5), avis récents de F-PRO-60 (lot 4). Voir `docs/bilan-lot3.md` |
 | 4 | Vente et social : essais, offres, achats, avis, messagerie, favoris, carte | Terminé et validé (18/12/2026), après vos tests à la main. Reports : test de la carte avec une vraie clé Geoapify (vous, avant la mise en production), lecture des conversations par l'admin F-ADM-41 et écran complet des litiges de location (lot 5). Voir `docs/bilan-lot4.md` |
 | 5 | Opérations : états des lieux, caution, places, QR code, litiges, relances | Validé le 23/12/2026 : 5.1 à 5.15 faites ; report 6.0 fait (état des lieux, caution, retour et frais, litiges, guichet et QR code, reports du lot 3, alertes de documents, blocage des espèces, places, réservations et abonnements, QR code et dépassement), clôture avec tableau de vérification, détail dans `docs/bilan-lot5.md` |
-| 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | En cours (plan validé le 23/12/2026, voir `bilan-lot6.md`) : 6.0, 6.1 pages de contenu, 6.2 suppression du compte, 6.3 polices et image de partage, 6.4 pages ville × catégorie faites |
+| 6 | Monétisation et finitions : abonnements, mises en avant, statistiques, SEO | En cours (plan validé le 23/12/2026, voir `bilan-lot6.md`) : 6.0, 6.1 pages de contenu, 6.2 suppression du compte, 6.3 polices et image de partage, 6.4 pages ville × catégorie, 6.4 bis corrections, 6.5 tarifs saisonniers faites |
 | 7 | Appels d'offres | À faire |
 | 8 | Vente internationale | À faire |
 
@@ -131,3 +131,4 @@ Claude Code met ce fichier à jour à la fin de chaque fonctionnalité.
 - 23/12/2026 · 6.3 polices Syne et Figtree hébergées (plus d'appel à Google), image de partage 1 200 × 630 générée par annonce (UX-20, 15.6, SEO-04, MKT-13)
 - 24/12/2026 · 6.4 pages ville × catégorie (SEO-20) : seuil d'indexation réglable, texte et FAQ sur les vraies données, plan du site
 
+- 24/12/2026 · 6.5 tarifs saisonniers (F-PRO-23, RG-13) : prix de saison par tranche de 24 h, sans chevauchement, tarif figé sur la réservation

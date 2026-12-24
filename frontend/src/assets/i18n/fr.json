@@ -200,7 +200,8 @@
     "SLUG_INVALID": "L’adresse de la page n’est pas valide.",
     "ACCOUNT_NOT_DELETABLE": "Ce compte ne peut pas être supprimé pour le moment.",
     "ESTABLISHMENT_NOT_CLOSABLE": "Cet établissement ne peut pas être fermé pour le moment.",
-    "CONFIRMATION_MISMATCH": "Le nom recopié ne correspond pas."
+    "CONFIRMATION_MISMATCH": "Le nom recopié ne correspond pas.",
+    "SEASON_OVERLAP": "Deux périodes de tarif saisonnier se chevauchent."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -895,8 +896,17 @@
       "condition": "État",
       "warranty": "Garantie (mois)",
       "history": "Historique d’entretien",
-      "depositAmount": "Acompte demandé"
-    }
+      "depositAmount": "Acompte demandé",
+      "seasons": "Tarifs saisonniers",
+      "seasonsHint": "Un autre prix par jour sur une période (Magal, Tabaski, vacances). Les périodes ne se chevauchent pas. Les autres jours gardent votre prix normal.",
+      "seasonName": "Nom (facultatif)",
+      "seasonFrom": "Du",
+      "seasonTo": "Au (compris)",
+      "seasonPrice": "Prix par jour",
+      "addSeason": "Ajouter une période"
+    },
+    "seasonsOnPage": "Tarifs de saison",
+    "seasonLine": "Du {{from}} au {{to}} : {{price}} par jour"
   },
   "policy": {
     "title": "Conditions de location (facultatif)",
@@ -1115,7 +1125,8 @@
         "6": "S",
         "7": "D"
       }
-    }
+    },
+    "seasonNote": "dont {{days}} jour(s) au tarif de saison"
   },
   "reservations": {
     "metaTitle": "Mes réservations – ParkiMarket",

@@ -146,6 +146,22 @@
                 <dd>{{ rental.pricePerMonth | fcfa }}</dd>
               </div>
             }
+            @for (season of rental.seasons; track $index) {
+              <div data-season-line>
+                <dt>{{ season.name || ('listings.seasonsOnPage' | translate) }}</dt>
+                <dd>
+                  {{
+                    'listings.seasonLine'
+                      | translate
+                        : {
+                            from: (season.startsOn | date: 'dd/MM/yyyy'),
+                            to: (season.endsOn | date: 'dd/MM/yyyy'),
+                            price: (season.pricePerDay | fcfa),
+                          }
+                  }}
+                </dd>
+              </div>
+            }
             @if (rental.chauffeurPricePerDay !== undefined) {
               <div>
                 <dt>{{ 'listings.fields.chauffeurPrice' | translate }}</dt>

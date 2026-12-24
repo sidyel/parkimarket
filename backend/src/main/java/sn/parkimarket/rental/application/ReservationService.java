@@ -26,6 +26,7 @@ import sn.parkimarket.listing.application.PublicListingService;
 import sn.parkimarket.listing.application.PublicListingService.Fiche;
 import sn.parkimarket.listing.application.RentalPolicyService;
 import sn.parkimarket.listing.domain.ListingOption;
+import sn.parkimarket.listing.domain.ListingSeason;
 import sn.parkimarket.listing.domain.PricingUnit;
 import sn.parkimarket.listing.domain.RentalTerms;
 import sn.parkimarket.parking.application.ParkingAccess;
@@ -41,6 +42,7 @@ import sn.parkimarket.rental.domain.PricingService.Tariff;
 import sn.parkimarket.rental.domain.Reservation;
 import sn.parkimarket.rental.domain.ReservationOption;
 import sn.parkimarket.rental.domain.ReservationStatus;
+import sn.parkimarket.rental.domain.TariffSnapshot;
 import sn.parkimarket.rental.infrastructure.MaintenanceRepository;
 import sn.parkimarket.rental.infrastructure.ReservationRepository;
 import sn.parkimarket.user.application.IdentityService;
@@ -203,7 +205,8 @@ public class ReservationService {
                 : rates.resolve(CommissionType.SERVICE_FEE, listing.getParkingId())
                         .rateBp();
         Long deposit = terms.getDeposit() != null ? terms.getDeposit() : policy.deposit();
-        Quote quote = price(terms, deposit, start, end, request.withChauffeur(), chosen, serviceFeeBp);
+        Quote quote =
+                price(terms, listing.getSeasons(), deposit, start, end, request.withChauffeur(), chosen, serviceFeeBp);
 
         ReservationStatus initial = initialStatus(mode, policy.autoConfirm() || counter);
         long onlineAmount = onlineAmount(mode, quote, depositPercent(request, mode, listing.getParkingId(), policy));
@@ -264,6 +267,10 @@ public class ReservationService {
         reservation.freezeConfirmation(policy.autoConfirm() || counter);
         reservation.freezeReturnTerms(
                 quote.pricePerDay(), policy.kmIncludedPerDay(), policy.extraKmPrice(), policy.fuelPricePerEighth());
+        // Tarif figé : ni un changement de prix ni une nouvelle saison ne touche cette réservation (F-PRO-23,
+        // F-CLI-27).
+        reservation.freezeTariff(
+                TariffSnapshot.of(terms, pricingSeasons(listing.getSeasons())).toJson());
         deadlines.confirmed(reservation);
         if (request.attribution() != null) {
             reservation.attribution(
@@ -298,6 +305,7 @@ public class ReservationService {
      */
     private Quote price(
             RentalTerms terms,
+            List<ListingSeason> seasons,
             Long deposit,
             Instant start,
             Instant end,
@@ -313,7 +321,8 @@ public class ReservationService {
                             terms.getChauffeurPricePerDay(),
                             deposit,
                             terms.getMinDays(),
-                            terms.getMaxDays()),
+                            terms.getMaxDays(),
+                            pricingSeasons(seasons)),
                     start,
                     end,
                     withChauffeur,
@@ -325,6 +334,12 @@ public class ReservationService {
         } catch (PricingException ex) {
             throw new ApiException(HttpStatus.BAD_REQUEST, ex.getReason().name(), message(ex.getReason()), ex);
         }
+    }
+
+    private static List<PricingService.Season> pricingSeasons(List<ListingSeason> seasons) {
+        return seasons.stream()
+                .map(season -> new PricingService.Season(season.startsOn(), season.endsOn(), season.pricePerDay()))
+                .toList();
     }
 
     /** Un mode de paiement proposé, avec ce qu'il faut payer en ligne maintenant (F-CLI-23, 8.1). */
@@ -363,7 +378,8 @@ public class ReservationService {
                     ? 0
                     : rates.resolve(CommissionType.SERVICE_FEE, listing.getParkingId())
                             .rateBp();
-            Quote quote = price(terms, deposit, start, end, request.withChauffeur(), chosen, serviceFeeBp);
+            Quote quote = price(
+                    terms, listing.getSeasons(), deposit, start, end, request.withChauffeur(), chosen, serviceFeeBp);
             int percent = depositPercent(asked, mode, listing.getParkingId(), policy);
             offers.add(new ModeOffer(mode, quote.serviceFee(), onlineAmount(mode, quote, percent), percent));
             if (base == null || mode == PaymentMode.EN_LIGNE) {
@@ -371,7 +387,7 @@ public class ReservationService {
             }
         }
         if (base == null) {
-            base = price(terms, deposit, start, end, request.withChauffeur(), chosen, 0);
+            base = price(terms, listing.getSeasons(), deposit, start, end, request.withChauffeur(), chosen, 0);
         }
         return new Preview(base, offers);
     }

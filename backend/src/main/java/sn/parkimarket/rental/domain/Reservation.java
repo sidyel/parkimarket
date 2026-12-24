@@ -127,6 +127,9 @@ public class Reservation extends BaseEntity {
     /** Conditions de retour figées à la réservation (RG-15 à RG-17) ; vides pour une réservation ancienne. */
     private Long dailyPrice;
 
+    @Column(columnDefinition = "text")
+    private String tariffSnapshot;
+
     private Integer kmIncludedPerDay;
     private Long extraKmPrice;
     private Long fuelEighthPrice;
@@ -441,6 +444,11 @@ public class Reservation extends BaseEntity {
         this.kmIncludedPerDay = kmIncludedPerDay;
         this.extraKmPrice = extraKmPrice;
         this.fuelEighthPrice = fuelEighthPrice;
+    }
+
+    /** Tarif vu par le client en réservant (prix, forfaits, chauffeur, saisons), en JSON. */
+    public void freezeTariff(String snapshot) {
+        this.tariffSnapshot = snapshot;
     }
 
     /** F-PRO-32 : la caution est encaissée par l'établissement, avant ou pendant la location (8.2). */

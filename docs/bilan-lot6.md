@@ -115,3 +115,19 @@ Aucun champ obligatoire nouveau.
 | Image de partage servie par le conteneur Docker (`docker compose --profile app up --build`) | Fait | exemple : `docs/exemples/image-de-partage-titre-long.png` |
 | Contrôle d'accès administrateur des pages (SEC-03, et non SEC-02) | Fait | `ContentPageIT.sec03_onlyAnAdministratorReadsAndWritesPages` |
 
+
+## 6.5 Tarifs saisonniers (F-PRO-23, RG-13)
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| Une tranche de 24 h prend le prix de saison de sa date de début, en heure de Dakar | Fait | `PricingServiceTest.fPro23_aSlotTakesThePriceOfItsStartDateInDakar` |
+| 10 jours dont 3 à 35 000, jour 25 000, semaine 140 000 : **245 000 FCFA** | Fait | `PricingServiceTest.fPro23_tenDaysWithThreeAt35000AWeekAt140000Cost245000`, `SeasonalPricingIT.fPro23_tenDaysWithThreeInSeasonCost245000` |
+| Les jours hors saison gardent RG-13 (forfait selon la durée totale, jamais plus cher que le jour) | Fait | `PricingServiceTest.fPro23_aSeasonDayInALongRental…`, `…aPackageDearerThanTheDailyPrice…`, `…withoutSeasonTheQuoteIsUnchanged` |
+| Pas de chevauchement pour une annonce (contrainte `EXCLUDE` PostgreSQL, erreur `SEASON_OVERLAP` 409) | Fait | `SeasonalPricingIT.fPro23_twoOverlappingPeriods…`, `…theDatabaseAlsoRefusesAnOverlap` |
+| Prix figé à la réservation : changer ou supprimer une saison ne touche pas l'existant (`reservations.tariff_snapshot`) | Fait | `SeasonalPricingIT.fPro23_theReservationKeepsItsPrice…` |
+| Frais de retard (RG-15) au prix normal par jour | Fait | `PricingServiceTest.fPro23_lateFeesStayOnTheNormalDailyPrice` |
+| Fiche : prix normal et périodes de saison affichées ; prix exact avec dates dans le devis | Fait | `SeasonalPricingIT.fPro23_publicListingShowsTheSeasons…`, `booking.spec.ts` |
+| Éditeur d'annonce : ajouter, retirer des périodes (facultatif) | Fait | `listing-editor.spec.ts` |
+| Accès : seul le propriétaire ou son équipe modifie les saisons | Fait | `SeasonalPricingIT.fPro23_aClientCannotChangeSeasons` |
+
+Aucun champ obligatoire nouveau (une période n'existe qu'avec ses deux dates et son prix). Maximum de périodes : réglage `listings.max_seasons` (12).

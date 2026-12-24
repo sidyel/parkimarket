@@ -11,13 +11,21 @@ const listing = {
   type: 'LOCATION',
   title: 'Toyota Corolla 2020 à Dakar',
   path: '/vehicule/toyota-corolla-abc123',
-  rental: { pricePerDay: 25000, minDays: 1, maxDays: 30, options: [], chauffeurPricePerDay: 10000 },
+  rental: {
+    pricePerDay: 25000,
+    minDays: 1,
+    maxDays: 30,
+    options: [],
+    seasons: [],
+    chauffeurPricePerDay: 10000,
+  },
 };
 
 const quote = {
   days: 3,
   pricePerDay: 25000,
   rentalAmount: 75000,
+  seasonDays: 0,
   discountAmount: 0,
   chauffeurAmount: 0,
   optionsAmount: 0,

@@ -174,6 +174,8 @@ model/listing-input.ts
 model/listing-option-input.ts
 model/listing-option.ts
 model/listing-reason.ts
+model/listing-season-input.ts
+model/listing-season.ts
 model/listing.ts
 model/login-request.ts
 model/maintenance-period.ts

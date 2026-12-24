@@ -7,9 +7,11 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 import java.util.List;
 import sn.parkimarket.listing.application.ListingService;
 import sn.parkimarket.listing.domain.ListingOption;
+import sn.parkimarket.listing.domain.ListingSeason;
 import sn.parkimarket.listing.domain.PricingUnit;
 import sn.parkimarket.listing.domain.VehicleCondition;
 
@@ -32,7 +34,15 @@ public record ListingInput(
             @Min(0) @Max(MAX_AMOUNT) Long deposit,
             @Min(1) @Max(3650) Integer minDays,
             @Min(1) @Max(3650) Integer maxDays,
-            List<@Valid Option> options) {}
+            List<@Valid Option> options,
+            List<@Valid Season> seasons) {}
+
+    @Schema(name = "ListingSeasonInput")
+    public record Season(
+            @Size(max = 60) String name,
+            @NotNull LocalDate startsOn,
+            @NotNull LocalDate endsOn,
+            @NotNull @Min(1) @Max(MAX_AMOUNT) Long pricePerDay) {}
 
     @Schema(name = "ListingOptionInput")
     public record Option(
@@ -68,6 +78,15 @@ public record ListingInput(
                                         : rental.options().stream()
                                                 .map(option -> new ListingOption(
                                                         option.name().strip(), option.price(), option.pricingUnit()))
+                                                .toList(),
+                                rental.seasons() == null
+                                        ? null
+                                        : rental.seasons().stream()
+                                                .map(season -> new ListingSeason(
+                                                        season.name(),
+                                                        season.startsOn(),
+                                                        season.endsOn(),
+                                                        season.pricePerDay()))
                                                 .toList()),
                 sale == null
                         ? null

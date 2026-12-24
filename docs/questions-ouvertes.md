@@ -299,3 +299,8 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Messages, avis, journal d'audit après suppression d'un compte** : les messages et les avis écrits restent, rattachés au compte anonyme et affichés sous « Utilisateur supprimé » (l'autre partie et les litiges en ont besoin ; les coordonnées y sont déjà masquées à l'affichage). Le journal d'audit est conservé tel quel : il ne contient que des statuts et des motifs saisis par l'équipe, jamais le numéro, l'e-mail ni le nom (vérifié par le test). À confirmer, notamment si le texte libre d'un message doit aussi être effacé.
 - **Adresses** : les pages « ville × catégorie » de SEO-20 sont les adresses de SEO-02 (`/location-4x4/saint-louis`). Une vente n'a pas de page par catégorie, seulement `/voiture-a-vendre/{ville}`. Toutes ces pages suivent le même seuil d'indexation (3 annonces actives).
 
+
+## Lot 6 – étape 6.5 (24/12/2026)
+- **Recherche et saisons** : la recherche n'a pas de filtre de dates ; elle affiche donc le prix normal. Le prix exact vient du devis (dates choisies), et la fiche liste les périodes de saison. Si une recherche par dates est ajoutée plus tard, elle utilisera le même calcul.
+- **Forfait et saison** : le forfait semaine ou mois est calculé au prorata des seuls jours hors saison, selon la durée totale. Exemple : 10 jours dont 3 en saison, semaine 140 000 → 7 jours hors saison = 140 000. Les jours de saison ne sont jamais remisés. À confirmer.
+- **Nom d'une période** : texte libre, soumis à la règle des options (figé tant qu'une annonce badgée est en ligne).

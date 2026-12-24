@@ -74,6 +74,8 @@ export * from './listing-input';
 export * from './listing-option';
 export * from './listing-option-input';
 export * from './listing-reason';
+export * from './listing-season';
+export * from './listing-season-input';
 export * from './login-request';
 export * from './maintenance-period';
 export * from './maintenance-request';

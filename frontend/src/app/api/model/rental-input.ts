@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ListingSeasonInput } from './listing-season-input';
 import { ListingOptionInput } from './listing-option-input';
 
 
@@ -19,5 +20,6 @@ export interface RentalInput {
     minDays?: number;
     maxDays?: number;
     options?: Array<ListingOptionInput>;
+    seasons?: Array<ListingSeasonInput>;
 }
 

@@ -32,6 +32,15 @@ function optionForm(name = '', price = '', pricingUnit = 'PAR_JOUR') {
   });
 }
 
+function seasonForm(name = '', startsOn = '', endsOn = '', price = '') {
+  return new FormGroup({
+    name: new FormControl(name, { nonNullable: true }),
+    startsOn: new FormControl(startsOn, { nonNullable: true }),
+    endsOn: new FormControl(endsOn, { nonNullable: true }),
+    price: new FormControl(price, { nonNullable: true }),
+  });
+}
+
 /** F-PRO-20, F-PRO-21 : formulaire court, seul le prix est obligatoire. */
 @Component({
   selector: 'pm-listing-editor',
@@ -78,6 +87,7 @@ export class ListingEditor {
     minDays: text(),
     maxDays: text(),
     options: new FormArray<ReturnType<typeof optionForm>>([]),
+    seasons: new FormArray<ReturnType<typeof seasonForm>>([]),
     negotiable: flag(),
     condition: text(),
     warrantyMonths: text(),
@@ -107,6 +117,15 @@ export class ListingEditor {
 
   protected addOption(): void {
     this.form.controls.options.push(optionForm());
+  }
+
+  /** F-PRO-23 : tarif saisonnier. */
+  protected addSeason(): void {
+    this.form.controls.seasons.push(seasonForm());
+  }
+
+  protected removeSeason(index: number): void {
+    this.form.controls.seasons.removeAt(index);
   }
 
   protected removeOption(index: number): void {
@@ -195,6 +214,15 @@ export class ListingEditor {
             price: number(option.price) ?? 0,
             pricingUnit: option.pricingUnit as ListingOptionInputPricingUnitEnum,
           })),
+        // F-PRO-23 : une période n'existe qu'avec ses deux dates et son prix.
+        seasons: value.seasons
+          .filter((season) => season.startsOn && season.endsOn && number(season.price))
+          .map((season) => ({
+            name: season.name.trim() || undefined,
+            startsOn: season.startsOn,
+            endsOn: season.endsOn,
+            pricePerDay: number(season.price)!,
+          })),
       },
     };
   }
@@ -240,6 +268,12 @@ export class ListingEditor {
     rental?.options.forEach((option) =>
       this.form.controls.options.push(
         optionForm(option.name, String(option.price), option.pricingUnit),
+      ),
+    );
+    this.form.controls.seasons.clear();
+    rental?.seasons.forEach((season) =>
+      this.form.controls.seasons.push(
+        seasonForm(season.name ?? '', season.startsOn, season.endsOn, String(season.pricePerDay)),
       ),
     );
     this.form.patchValue({

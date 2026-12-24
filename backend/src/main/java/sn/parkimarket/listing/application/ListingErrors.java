@@ -31,6 +31,8 @@ public final class ListingErrors {
         return new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, "Valeur invalide : " + field + ".");
     }
 
+    public static final String SEASON_OVERLAP = "SEASON_OVERLAP";
+
     static ApiException notFound() {
         return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Introuvable.");
     }

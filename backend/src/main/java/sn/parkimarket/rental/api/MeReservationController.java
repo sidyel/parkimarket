@@ -117,6 +117,9 @@ public class MeReservationController {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
             long rentalAmount,
 
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Jours facturés au prix de saison")
+            int seasonDays,
+
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
             long discountAmount,
 
@@ -168,6 +171,7 @@ public class MeReservationController {
                 quote.days(),
                 quote.pricePerDay(),
                 quote.rentalAmount(),
+                quote.seasonDays(),
                 quote.discountAmount(),
                 quote.chauffeurAmount(),
                 quote.optionsAmount(),

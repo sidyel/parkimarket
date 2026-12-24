@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { ListingOption } from './listing-option';
+import { ListingSeason } from './listing-season';
 
 
 export interface Rental { 
@@ -19,5 +20,9 @@ export interface Rental {
     minDays: number;
     maxDays: number;
     options: Array<ListingOption>;
+    /**
+     * Périodes de tarif saisonnier (F-PRO-23)
+     */
+    seasons: Array<ListingSeason>;
 }
 

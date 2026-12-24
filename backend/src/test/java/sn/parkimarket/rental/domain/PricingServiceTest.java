@@ -239,4 +239,97 @@ class PricingServiceTest {
         assertThatThrownBy(() -> quote.options().add(new PricingService.Line("x", 1)))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
+
+    // ----- F-PRO-23 : tarifs saisonniers -----
+
+    private static Tariff seasonal(Long week, Long month, PricingService.Season... seasons) {
+        return new Tariff(25_000, week, month, null, null, 1, 60, List.of(seasons));
+    }
+
+    private static PricingService.Season season(String from, String to, long price) {
+        return new PricingService.Season(java.time.LocalDate.parse(from), java.time.LocalDate.parse(to), price);
+    }
+
+    @Test
+    void fPro23_tenDaysWithThreeAt35000AWeekAt140000Cost245000() {
+        // Du 10 au 19 décembre (Dakar) : le 12, 13 et 14 sont en saison à 35 000.
+        Quote quote = quote(seasonal(140_000L, null, season("2026-12-12", "2026-12-14", 35_000)), Duration.ofDays(10));
+
+        assertThat(quote.days()).isEqualTo(10);
+        assertThat(quote.seasonDays()).isEqualTo(3);
+        // 3 × 35 000 + 7 jours hors saison au forfait semaine (140 000 pour 7 jours).
+        assertThat(quote.rentalAmount()).isEqualTo(3 * 35_000 + 7 * 25_000);
+        assertThat(quote.discountAmount()).isEqualTo(35_000);
+        assertThat(quote.commissionBase()).isEqualTo(245_000);
+        assertThat(quote.totalAmount()).isEqualTo(245_000);
+        assertThat(quote.band()).isEqualTo(Band.WEEK);
+    }
+
+    @Test
+    void fPro23_aSlotTakesThePriceOfItsStartDateInDakar() {
+        // Départ le 11 à 23 h 30 (Dakar = UTC) : la 2e tranche commence le 12 à 23 h 30, donc en saison.
+        Instant lateStart = Instant.parse("2026-12-11T23:30:00Z");
+        Tariff tariff = seasonal(null, null, season("2026-12-12", "2026-12-12", 40_000));
+
+        Quote quote = PricingService.quote(tariff, lateStart, lateStart.plus(Duration.ofDays(2)), false, List.of(), 0);
+
+        // Tranche 1 : début le 11 (hors saison) ; tranche 2 : début le 12 (saison).
+        assertThat(quote.seasonDays()).isEqualTo(1);
+        assertThat(quote.rentalAmount()).isEqualTo(25_000 + 40_000);
+
+        // Départ le 12 à 8 h pour 1 jour : tranche du 12 en saison.
+        Quote one = PricingService.quote(
+                tariff,
+                Instant.parse("2026-12-12T08:00:00Z"),
+                Instant.parse("2026-12-13T08:00:00Z"),
+                false,
+                List.of(),
+                0);
+        assertThat(one.rentalAmount()).isEqualTo(40_000);
+    }
+
+    @Test
+    void fPro23_aSeasonDayInALongRentalKeepsTheSeasonPriceAndTheOtherDaysTheMonthlyRate() {
+        // 30 jours dont 5 en saison à 50 000 ; forfait mois 600 000 (20 000 par jour).
+        Quote quote = quote(seasonal(null, 600_000L, season("2026-12-20", "2026-12-24", 50_000)), Duration.ofDays(30));
+
+        assertThat(quote.seasonDays()).isEqualTo(5);
+        assertThat(quote.band()).isEqualTo(Band.MONTH);
+        // 5 × 50 000 + 25 jours × 20 000 (forfait au prorata des jours hors saison).
+        assertThat(quote.totalAmount()).isEqualTo(5 * 50_000 + 25 * 20_000);
+    }
+
+    @Test
+    void fPro23_aPackageDearerThanTheDailyPriceStillDoesNotApplyToTheOtherDays() {
+        Quote quote = quote(seasonal(200_000L, null, season("2026-12-12", "2026-12-12", 30_000)), Duration.ofDays(7));
+
+        assertThat(quote.band()).isEqualTo(Band.DAY);
+        assertThat(quote.totalAmount()).isEqualTo(30_000 + 6 * 25_000);
+    }
+
+    @Test
+    void fPro23_withoutSeasonTheQuoteIsUnchanged() {
+        Quote plain = quote(tariff(140_000L, null, null, null), Duration.ofDays(10));
+        Quote withNone = quote(seasonal(140_000L, null), Duration.ofDays(10));
+
+        assertThat(withNone).isEqualTo(plain);
+        assertThat(plain.seasonDays()).isZero();
+    }
+
+    @Test
+    void fPro23_lateFeesStayOnTheNormalDailyPrice() {
+        // RG-15 : le prix par jour normal, jamais le prix de saison.
+        PricingService.ReturnTerms terms = new PricingService.ReturnTerms(25_000, 3, null, null, null, 59, 8);
+        PricingService.ReturnReading reading =
+                new PricingService.ReturnReading(START, START.plus(Duration.ofHours(2)), 1000, 1100, 8, 8, 0);
+
+        assertThat(PricingService.returnFees(terms, reading).late()).isEqualTo(2 * (25_000 / 8));
+    }
+
+    @Test
+    void fPro23_aTariffWithoutAnySeasonListPricesAtTheNormalRate() {
+        Tariff noList = new Tariff(25_000, null, null, null, null, 1, 60, null);
+
+        assertThat(quote(noList, Duration.ofDays(2)).totalAmount()).isEqualTo(50_000);
+    }
 }

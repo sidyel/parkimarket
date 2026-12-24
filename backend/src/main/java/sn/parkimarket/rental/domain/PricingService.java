@@ -2,9 +2,11 @@ package sn.parkimarket.rental.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import sn.parkimarket.common.money.Money;
+import sn.parkimarket.common.time.BusinessTime;
 
 /**
  * Prix d'une location (F-CLI-22, RG-12, RG-13). Pur : aucune base, aucune horloge, aucun taux écrit ici.
@@ -24,7 +26,19 @@ public final class PricingService {
 
     private PricingService() {}
 
-    /** Prix de l'annonce (rental_terms). Les prix hebdomadaire, mensuel, chauffeur et la caution sont facultatifs. */
+    /** Période de tarif saisonnier (F-PRO-23) : dates de Dakar, bornes comprises. */
+    public record Season(LocalDate startsOn, LocalDate endsOn, long pricePerDay) {
+
+        boolean covers(LocalDate day) {
+            return !day.isBefore(startsOn) && !day.isAfter(endsOn);
+        }
+    }
+
+    /**
+     * Prix de l'annonce (rental_terms). Les prix hebdomadaire, mensuel, chauffeur et la caution sont facultatifs.
+     *
+     * @param seasons périodes de tarif saisonnier, sans chevauchement
+     */
     public record Tariff(
             long pricePerDay,
             Long pricePerWeek,
@@ -32,7 +46,20 @@ public final class PricingService {
             Long chauffeurPricePerDay,
             Long deposit,
             int minDays,
-            int maxDays) {}
+            int maxDays,
+            List<Season> seasons) {
+
+        public Tariff(
+                long pricePerDay,
+                Long pricePerWeek,
+                Long pricePerMonth,
+                Long chauffeurPricePerDay,
+                Long deposit,
+                int minDays,
+                int maxDays) {
+            this(pricePerDay, pricePerWeek, pricePerMonth, chauffeurPricePerDay, deposit, minDays, maxDays, List.of());
+        }
+    }
 
     /** Option payante choisie par le client (F-CLI-21) : au jour ou au forfait. */
     public record OptionPrice(String name, long price, boolean perDay) {}
@@ -47,7 +74,8 @@ public final class PricingService {
     public record Line(String name, long amount) {}
 
     /**
-     * @param rentalAmount durée × prix par jour, avant remise
+     * @param rentalAmount somme des tranches de 24 h (prix par jour, ou prix de saison), avant remise
+     * @param seasonDays tranches facturées au prix de saison
      * @param discountAmount remise de durée (tarif hebdomadaire ou mensuel), jamais négative
      * @param commissionBase base de calcul de la commission
      * @param totalAmount montant exact à payer : base + frais de service, sans la caution
@@ -58,6 +86,7 @@ public final class PricingService {
             long pricePerDay,
             Band band,
             long rentalAmount,
+            int seasonDays,
             long discountAmount,
             long chauffeurAmount,
             List<Line> options,
@@ -88,22 +117,38 @@ public final class PricingService {
             throw new PricingException(PricingException.Reason.ABOVE_MAX_DAYS);
         }
 
-        long rental = Math.multiplyExact(days, tariff.pricePerDay());
+        // F-PRO-23 : chaque tranche de 24 h prend le prix de saison de sa date de début (heure de Dakar), s'il y en a
+        // un.
+        long seasonDays = 0;
+        long seasonAmount = 0;
+        for (long i = 0; i < days; i++) {
+            LocalDate day =
+                    start.plus(Duration.ofDays(i)).atZone(BusinessTime.ZONE).toLocalDate();
+            Season season = seasonOn(tariff.seasons(), day);
+            if (season != null) {
+                seasonDays++;
+                seasonAmount = Math.addExact(seasonAmount, season.pricePerDay());
+            }
+        }
+        // RG-13 : le forfait dépend de la durée totale, mais ne remplace que les jours hors saison.
+        long normalDays = days - seasonDays;
+        long normalAmount = Math.multiplyExact(normalDays, tariff.pricePerDay());
+        long rental = Math.addExact(normalAmount, seasonAmount);
         Band band = Band.DAY;
-        long tariffAmount = rental;
+        long tariffAmount = normalAmount;
         if (days >= MONTH_DAYS && tariff.pricePerMonth() != null) {
             band = Band.MONTH;
-            tariffAmount = prorata(tariff.pricePerMonth(), days, MONTH_DAYS);
+            tariffAmount = prorata(tariff.pricePerMonth(), normalDays, MONTH_DAYS);
         } else if (days >= WEEK_DAYS && tariff.pricePerWeek() != null) {
             band = Band.WEEK;
-            tariffAmount = prorata(tariff.pricePerWeek(), days, WEEK_DAYS);
+            tariffAmount = prorata(tariff.pricePerWeek(), normalDays, WEEK_DAYS);
         }
-        if (tariffAmount >= rental) {
+        if (tariffAmount >= normalAmount) {
             // Un forfait plus cher que le prix par jour ne s'applique pas : le client paie le moins cher.
             band = Band.DAY;
-            tariffAmount = rental;
+            tariffAmount = normalAmount;
         }
-        long discount = rental - tariffAmount;
+        long discount = normalAmount - tariffAmount;
 
         long chauffeur = 0;
         if (withChauffeur) {
@@ -129,6 +174,7 @@ public final class PricingService {
                 tariff.pricePerDay(),
                 band,
                 rental,
+                (int) seasonDays,
                 discount,
                 chauffeur,
                 List.copyOf(lines),
@@ -137,6 +183,13 @@ public final class PricingService {
                 serviceFee,
                 commissionBase + serviceFee,
                 deposit);
+    }
+
+    private static Season seasonOn(List<Season> seasons, LocalDate day) {
+        if (seasons == null) {
+            return null;
+        }
+        return seasons.stream().filter(season -> season.covers(day)).findFirst().orElse(null);
     }
 
     /** RG-12 : nombre de tranches de 24 h entamées, au moins une. */

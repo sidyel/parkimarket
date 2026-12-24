@@ -13,6 +13,7 @@ import sn.parkimarket.admin.application.SettingService;
 import sn.parkimarket.listing.application.ListingViews.View;
 import sn.parkimarket.listing.domain.Listing;
 import sn.parkimarket.listing.domain.ListingOption;
+import sn.parkimarket.listing.domain.ListingSeason;
 import sn.parkimarket.listing.domain.ListingStatus;
 import sn.parkimarket.listing.domain.ListingType;
 import sn.parkimarket.listing.domain.RentalTerms;
@@ -53,7 +54,30 @@ public class ListingService {
             Long deposit,
             Integer minDays,
             Integer maxDays,
-            List<ListingOption> options) {}
+            List<ListingOption> options,
+            List<ListingSeason> seasons) {
+
+        public Rental(
+                long pricePerDay,
+                Long pricePerWeek,
+                Long pricePerMonth,
+                Long chauffeurPricePerDay,
+                Long deposit,
+                Integer minDays,
+                Integer maxDays,
+                List<ListingOption> options) {
+            this(
+                    pricePerDay,
+                    pricePerWeek,
+                    pricePerMonth,
+                    chauffeurPricePerDay,
+                    deposit,
+                    minDays,
+                    maxDays,
+                    options,
+                    null);
+        }
+    }
 
     public record Sale(
             long price,
@@ -184,6 +208,10 @@ public class ListingService {
             throw locked();
         }
         listing.changeOptions(options);
+        // F-PRO-23 : sans la liste, les périodes existantes ne changent pas.
+        if (rental.seasons() != null) {
+            applySeasons(listing, rental.seasons(), held);
+        }
         rentals.save(new RentalTerms(
                 listing.getId(),
                 rental.pricePerDay(),
@@ -193,6 +221,43 @@ public class ListingService {
                 rental.deposit(),
                 min,
                 max));
+    }
+
+    /**
+     * F-PRO-23 : périodes de tarif saisonnier. Les prix changent tout de suite ; le nom, texte libre, suit la règle des
+     * options. Jamais de chevauchement (aussi garanti par la base) ; la liste est enregistrée triée par date.
+     */
+    private void applySeasons(Listing listing, List<ListingSeason> asked, boolean held) {
+        if (asked.size() > settings.getInt("listings.max_seasons")) {
+            throw ListingErrors.invalid("seasons");
+        }
+        List<ListingSeason> seasons = asked.stream()
+                .map(season -> new ListingSeason(
+                        blankToNull(season.name()), season.startsOn(), season.endsOn(), season.pricePerDay()))
+                .sorted(java.util.Comparator.comparing(ListingSeason::startsOn))
+                .toList();
+        for (int i = 0; i < seasons.size(); i++) {
+            ListingSeason season = seasons.get(i);
+            if (season.endsOn().isBefore(season.startsOn()) || season.pricePerDay() < 1) {
+                throw ListingErrors.invalid("seasons");
+            }
+            if (i > 0 && !seasons.get(i - 1).endsOn().isBefore(season.startsOn())) {
+                throw ListingErrors.conflict(
+                        ListingErrors.SEASON_OVERLAP, "Deux périodes de tarif saisonnier se chevauchent.");
+            }
+        }
+        List<String> names =
+                seasons.stream().map(season -> String.valueOf(season.name())).toList();
+        List<String> current = listing.getSeasons().stream()
+                .map(season -> String.valueOf(season.name()))
+                .toList();
+        if (held && !names.equals(current)) {
+            throw locked();
+        }
+        // Vider puis réécrire : une mise à jour position par position pourrait croiser deux périodes.
+        listing.changeSeasons(List.of());
+        listings.saveAndFlush(listing);
+        listing.changeSeasons(seasons);
     }
 
     private void applySale(Listing listing, Sale sale, boolean held) {

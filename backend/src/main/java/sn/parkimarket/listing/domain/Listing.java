@@ -87,6 +87,11 @@ public class Listing extends BaseEntity {
     @OrderColumn(name = "position")
     private List<ListingOption> options = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "listing_seasons", joinColumns = @JoinColumn(name = "listing_id"))
+    @OrderColumn(name = "position")
+    private List<ListingSeason> seasons = new ArrayList<>();
+
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "listing_photos", joinColumns = @JoinColumn(name = "listing_id"))
     @OrderColumn(name = "position")
@@ -264,6 +269,11 @@ public class Listing extends BaseEntity {
         if (!titleCustom) {
             this.title = generatedTitle;
         }
+    }
+
+    public void changeSeasons(List<ListingSeason> next) {
+        this.seasons.clear();
+        this.seasons.addAll(next);
     }
 
     public void changeOptions(List<ListingOption> next) {

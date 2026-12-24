@@ -14,6 +14,10 @@ export interface ReservationQuote {
     days: number;
     pricePerDay: number;
     rentalAmount: number;
+    /**
+     * Jours facturés au prix de saison
+     */
+    seasonDays: number;
     discountAmount: number;
     chauffeurAmount: number;
     optionsAmount: number;

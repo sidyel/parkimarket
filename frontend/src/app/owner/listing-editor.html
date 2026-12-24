@@ -102,6 +102,57 @@
               <input pmInput formControlName="maxDays" type="number" min="1" />
             </pm-field>
 
+            <fieldset class="editor__options" formArrayName="seasons" data-seasons>
+              <legend>{{ 'listings.fields.seasons' | translate }}</legend>
+              <p class="editor__hint">{{ 'listings.fields.seasonsHint' | translate }}</p>
+              @for (season of form.controls.seasons.controls; track season; let index = $index) {
+                <div class="editor__option" [formGroupName]="index" data-season>
+                  <input
+                    formControlName="name"
+                    maxlength="60"
+                    [attr.aria-label]="'listings.fields.seasonName' | translate"
+                    [placeholder]="'listings.fields.seasonName' | translate"
+                  />
+                  <input
+                    formControlName="startsOn"
+                    type="date"
+                    [attr.aria-label]="'listings.fields.seasonFrom' | translate"
+                  />
+                  <input
+                    formControlName="endsOn"
+                    type="date"
+                    [attr.aria-label]="'listings.fields.seasonTo' | translate"
+                  />
+                  <input
+                    formControlName="price"
+                    type="number"
+                    min="1"
+                    [attr.aria-label]="'listings.fields.seasonPrice' | translate"
+                    [placeholder]="'listings.fields.seasonPrice' | translate"
+                  />
+                  <button
+                    pmButton
+                    size="sm"
+                    variant="ghost"
+                    type="button"
+                    (click)="removeSeason(index)"
+                  >
+                    {{ 'establishments.dossier.removePhoto' | translate }}
+                  </button>
+                </div>
+              }
+              <button
+                pmButton
+                size="sm"
+                variant="secondary"
+                type="button"
+                data-season-add
+                (click)="addSeason()"
+              >
+                {{ 'listings.fields.addSeason' | translate }}
+              </button>
+            </fieldset>
+
             <fieldset class="editor__options" formArrayName="options">
               <legend>{{ 'listings.fields.options' | translate }}</legend>
               @for (option of form.controls.options.controls; track option; let index = $index) {
