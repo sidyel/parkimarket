@@ -19,6 +19,12 @@ public final class ListingErrors {
     public static final String GONE = "LISTING_GONE";
 
     public static final String DUPLICATE = "LISTING_DUPLICATE";
+
+    /** F-CLI-18 : plus de véhicules que le réglage ne le permet, aucun véhicule, ou deux offres différentes. */
+    public static final String COMPARE_LIMIT = "COMPARE_LIMIT";
+
+    public static final String COMPARE_EMPTY = "COMPARE_EMPTY";
+    public static final String COMPARE_TYPE = "COMPARE_TYPE";
     public static final String INVALID_TRANSITION = "INVALID_STATUS_TRANSITION";
 
     private ListingErrors() {}

@@ -56,7 +56,10 @@ describe('Carte des établissements (F-CLI-13)', () => {
         provideRouter([]),
         provideI18n(),
         { provide: PublicMapService, useValue: { getMap } },
-        { provide: PublicListingsService, useValue: { searchListings } },
+        {
+          provide: PublicListingsService,
+          useValue: { searchListings, getCompareLimit: () => of({ max: 3 }) },
+        },
       ],
     });
     const fixture = TestBed.createComponent(MapPage);

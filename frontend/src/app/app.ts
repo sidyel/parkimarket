@@ -3,13 +3,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { ConsentBanner } from './core/tracking/consent-banner';
+import { CompareBar } from './shared/ui/compare-bar/compare-bar';
 import { Tracking } from './core/tracking/tracking';
 import { Footer } from './shared/layout/footer/footer';
 import { Header } from './shared/layout/header/header';
 
 @Component({
   selector: 'pm-root',
-  imports: [ConsentBanner, Footer, Header, RouterOutlet],
+  imports: [CompareBar, ConsentBanner, Footer, Header, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

@@ -88,6 +88,28 @@ public class PublicListingController {
                 images);
     }
 
+    @io.swagger.v3.oas.annotations.media.Schema(name = "CompareLimit")
+    public record CompareLimit(
+            @io.swagger.v3.oas.annotations.media.Schema(
+                    requiredMode = io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED)
+            int max) {}
+
+    /** F-CLI-18 : le nombre maximal de véhicules comparables (réglage), pour que l'écran n'en propose pas plus. */
+    @GetMapping(value = "/compare/limit", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getCompareLimit")
+    public CompareLimit compareLimit() {
+        return new CompareLimit(listings.compareLimit());
+    }
+
+    /** F-CLI-18 : comparer des véhicules côte à côte (`ids` répété, 3 au plus, même offre). */
+    @GetMapping(value = "/compare", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "comparePublicListings")
+    public List<PublicListingResponse> compare(@RequestParam(name = "ids") List<UUID> ids) {
+        return listings.compare(ids).stream()
+                .map(fiche -> PublicListingResponse.of(fiche, images))
+                .toList();
+    }
+
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "getPublicListing")
     public PublicListingResponse get(@PathVariable UUID id) {

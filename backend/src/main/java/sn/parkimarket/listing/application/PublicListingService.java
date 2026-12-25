@@ -96,6 +96,42 @@ public class PublicListingService {
                 terms.getDepositAmount());
     }
 
+    public int compareLimit() {
+        return settings.getInt("compare.max_vehicles");
+    }
+
+    /**
+     * F-CLI-18 : jusqu'à N véhicules côte à côte (N est un réglage), toujours de la même offre (location avec location,
+     * vente avec vente). Une annonce qui n'est plus en ligne est simplement absente du résultat, pour qu'un favori
+     * retiré ne casse pas la comparaison.
+     */
+    public List<Fiche> compare(List<UUID> ids) {
+        List<UUID> distinct = ids == null ? List.of() : ids.stream().distinct().toList();
+        int max = settings.getInt("compare.max_vehicles");
+        if (distinct.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, ListingErrors.COMPARE_EMPTY, "Aucun véhicule à comparer.");
+        }
+        if (distinct.size() > max) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    ListingErrors.COMPARE_LIMIT,
+                    "Vous pouvez comparer " + max + " véhicules au plus.");
+        }
+        List<Fiche> found =
+                distinct.stream().filter(this::isVisibleListing).map(this::byId).toList();
+        if (found.stream()
+                        .map(fiche -> fiche.view().listing().getType())
+                        .distinct()
+                        .count()
+                > 1) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    ListingErrors.COMPARE_TYPE,
+                    "Comparez des locations entre elles, ou des ventes entre elles.");
+        }
+        return found;
+    }
+
     /** Une annonce en ligne : on peut la signaler, la mettre en favori ou lui écrire. */
     public boolean isVisibleListing(UUID id) {
         return listings.findByIdAndDeletedAtIsNull(id).isPresent() && listings.isVisible(id);

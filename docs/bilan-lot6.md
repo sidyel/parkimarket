@@ -245,3 +245,25 @@ Migration V74 : tables `search_alerts` (critères en JSON, jeton d'arrêt unique
 | Tâche planifiée toutes les heures (verrou ShedLock) | Fait (code) | `SearchAlertJob` ; désactivée en test, l'envoi est prouvé par `sendDue()` |
 
 Aucun champ obligatoire.
+
+## 6.10 Comparateur et liens UTM (F-CLI-18, MKT-15)
+
+Migration V75 : réglages `compare.max_vehicles` (3), `marketing.utm_channels` (Facebook, Instagram, statut WhatsApp, au format `source|support|libellé`), `marketing.utm_campaign_prefix` (`annonce`).
+Écrans : bouton « Comparer » sur chaque carte d'annonce, barre de sélection, page `comparateur`, page `espace/liens`.
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| Comparer côte à côte, dans l'ordre choisi | Fait | `CompareAndShareLinksIT.fCli18_twoRentalsAreComparedSideBySideInTheOrderAsked`, `compare-page.spec.ts` |
+| 3 véhicules au plus ; le plafond est un réglage, publié pour l'écran | Fait | `CompareAndShareLinksIT.fCli18_threeVehiclesAtMostAndTheLimitIsASetting`, `…theLimitIsPublishedForTheScreen…`, `compare-selection.spec.ts` |
+| Même offre : location avec location, vente avec vente (400 `COMPARE_TYPE`, aussi côté écran) | Fait | `CompareAndShareLinksIT.fCli18_aRentalAndASaleCannotBeComparedTogether`, `compare-selection.spec.ts` |
+| Annonce plus en ligne : écartée sans bloquer la comparaison ; même identifiant compté une fois | Fait | `CompareAndShareLinksIT.fCli18_aListingNoLongerOnline…`, `compare-page.spec.ts` |
+| Ni plaque ni châssis dans la comparaison | Fait | `CompareAndShareLinksIT.fCli18_theComparisonNeverShowsThePlate…` |
+| Sélection gardée dans le navigateur (identifiant, offre, titre : rien de personnel) | Fait | `compare-selection.spec.ts` |
+| Utilisable à 360 px : la page ne déborde pas, le tableau défile dans son cadre, libellés collés à gauche, boutons de 44 px | Fait (CI) | `e2e/lot6-comparateur.e2e.ts` (viewport 360 × 740) |
+| Liens UTM : un par annonce en ligne et par réseau, avec source, support et campagne ; pas de lien pour un brouillon | Fait | `CompareAndShareLinksIT.mkt15_eachOnlineListingGetsOneCopyReadyLink…` |
+| Réseaux et nom de campagne lus dans les réglages | Fait | `CompareAndShareLinksIT.mkt15_channelsAndCampaignNameComeFromTheSettings` |
+| Source et campagne retrouvées sur la réservation | Fait | `TrackingIT` (capture à l'arrivée) et `CompareAndShareLinksIT.mkt15_theLinkCarriesTheSourceAndCampaign…` |
+| Accès : autre établissement 404, client 403, sans connexion 401 ; route classée | Fait | `CompareAndShareLinksIT.mkt15_onlyTheTeamOfTheEstablishmentSeesTheLinks`, `OwnerRoutesAccessIT` |
+| Copier le lien d'un geste | Fait | `owner-share-links.spec.ts` |
+
+Aucun champ obligatoire.

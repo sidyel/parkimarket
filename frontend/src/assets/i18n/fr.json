@@ -209,7 +209,10 @@
     "IMPORT_TOO_MANY_ROWS": "Le fichier a trop de lignes : découpez-le en plusieurs fichiers.",
     "IMPORT_EMPTY_FILE": "Le fichier ne contient aucun véhicule.",
     "IMPORT_MISSING_COLUMNS": "Le fichier doit avoir au moins les colonnes Marque et Modèle : utilisez le fichier modèle.",
-    "ALERT_LIMIT": "Vous avez atteint le nombre maximal d’alertes : supprimez-en une pour en créer une autre."
+    "ALERT_LIMIT": "Vous avez atteint le nombre maximal d’alertes : supprimez-en une pour en créer une autre.",
+    "COMPARE_LIMIT": "Vous avez choisi trop de véhicules à comparer.",
+    "COMPARE_TYPE": "Comparez des locations entre elles, ou des ventes entre elles.",
+    "COMPARE_EMPTY": "Aucun véhicule à comparer."
   },
   "login": {
     "metaTitle": "Se connecter – ParkiMarket",
@@ -697,7 +700,8 @@
       "sales": "Ventes",
       "reviews": "Avis",
       "visibility": "Visibilité",
-      "stats": "Statistiques"
+      "stats": "Statistiques",
+      "links": "Liens à partager"
     },
     "visibility": {
       "title": "Être trouvé sur Google",
@@ -2581,5 +2585,55 @@
       "confirm": "Arrêter l’alerte",
       "done": "C’est fait : vous ne recevrez plus de message pour cette alerte."
     }
+  },
+  "compare": {
+    "metaTitle": "Comparer des véhicules – ParkiMarket",
+    "title": "Comparer des véhicules",
+    "bar": "Véhicules à comparer",
+    "add": "Comparer",
+    "remove": "Retirer",
+    "selected": "{{count}} à comparer",
+    "clear": "Vider",
+    "go": "Comparer",
+    "empty": "Aucun véhicule à comparer. Choisissez-en dans une recherche.",
+    "seeSearch": "Faire une recherche",
+    "criterion": "Critère",
+    "yes": "Oui",
+    "no": "Non",
+    "none": "Non renseigné",
+    "notice": {
+      "full": "Vous pouvez comparer {{max}} véhicules au plus.",
+      "type": "Comparez des locations entre elles, ou des ventes entre elles."
+    },
+    "rows": {
+      "price": "Prix",
+      "weekly": "Prix par semaine",
+      "chauffeur": "Chauffeur par jour",
+      "deposit": "Caution",
+      "minDays": "Durée minimale (jours)",
+      "maxDays": "Durée maximale (jours)",
+      "negotiable": "Prix négociable",
+      "condition": "État",
+      "warranty": "Garantie (mois)",
+      "place": "Établissement",
+      "verified": "Établissement vérifié",
+      "category": "Catégorie",
+      "year": "Année",
+      "mileage": "Kilométrage",
+      "fuel": "Carburant",
+      "gearbox": "Boîte",
+      "seats": "Places",
+      "doors": "Portes",
+      "airConditioning": "Climatisation",
+      "documents": "Documents vérifiés"
+    }
+  },
+  "ownerLinks": {
+    "metaTitle": "Liens à partager – ParkiMarket",
+    "title": "Liens à partager",
+    "intro": "Un lien par annonce en ligne et par réseau. Collez-le dans votre publication ou votre statut : les visites et les réservations qui en viennent sont retrouvées.",
+    "empty": "Aucune annonce en ligne : publiez une annonce pour obtenir ses liens.",
+    "copy": "Copier",
+    "copied": "Copié"
   }
 }

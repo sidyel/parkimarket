@@ -18,6 +18,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'espace/reservations', renderMode: RenderMode.Client },
   { path: 'espace/tableau-de-bord', renderMode: RenderMode.Client },
   { path: 'espace/statistiques', renderMode: RenderMode.Client },
+  { path: 'espace/liens', renderMode: RenderMode.Client },
+  { path: 'comparateur', renderMode: RenderMode.Client },
   { path: 'espace/vehicules/:id/maintenance', renderMode: RenderMode.Client },
   { path: 'espace/finances', renderMode: RenderMode.Client },
   { path: 'espace/finances/reglements/:id', renderMode: RenderMode.Client },

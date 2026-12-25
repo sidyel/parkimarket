@@ -52,3 +52,12 @@
     </span>
   </span>
 </a>
+<button
+  type="button"
+  class="card__compare"
+  data-compare-toggle
+  [attr.aria-pressed]="compare.has(item.id)"
+  (click)="toggleCompare()"
+>
+  {{ (compare.has(item.id) ? 'compare.remove' : 'compare.add') | translate }}
+</button>

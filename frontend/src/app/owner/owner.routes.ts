@@ -21,6 +21,10 @@ export const ownerRoutes: Routes = [
     loadComponent: () => import('./owner-stats').then((m) => m.OwnerStatsPage),
   },
   {
+    path: 'liens',
+    loadComponent: () => import('./owner-share-links').then((m) => m.OwnerShareLinks),
+  },
+  {
     path: 'reservations',
     loadComponent: () => import('./owner-reservations').then((m) => m.OwnerReservations),
   },

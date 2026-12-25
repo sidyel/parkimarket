@@ -66,6 +66,10 @@ export const routes: Routes = [
     loadComponent: () => import('./client/alerts/stop-alert').then((m) => m.StopAlert),
   },
   {
+    path: 'comparateur',
+    loadComponent: () => import('./public/compare/compare-page').then((m) => m.ComparePage),
+  },
+  {
     path: 'mes-favoris',
     canActivate: [authGuard],
     loadComponent: () => import('./client/favorites/my-favorites').then((m) => m.MyFavorites),

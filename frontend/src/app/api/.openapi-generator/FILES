@@ -72,6 +72,7 @@ api/owner-reservations.service.ts
 api/owner-reviews.service.ts
 api/owner-sale.service.ts
 api/owner-settlements.service.ts
+api/owner-share-links.service.ts
 api/owner-sold-elsewhere.service.ts
 api/owner-spot-access.service.ts
 api/owner-spot-bookings.service.ts
@@ -137,6 +138,7 @@ model/chat-message.ts
 model/check-out-result.ts
 model/commission-rate-request.ts
 model/commission-rate.ts
+model/compare-limit.ts
 model/conversation-item.ts
 model/conversation-list.ts
 model/conversation-thread.ts
@@ -296,6 +298,8 @@ model/settlement-preview.ts
 model/settlement-reversal-input.ts
 model/settlement-sheet.ts
 model/settlement.ts
+model/share-link.ts
+model/share-links-of-listing.ts
 model/sign-inspection-request.ts
 model/signature-code-request.ts
 model/simulate-payment-request.ts

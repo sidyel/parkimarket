@@ -338,3 +338,8 @@ valeur par défaut qu'il a appliquée en attendant.
 - **Page d'arrêt** : le lien ouvre une page qui demande un clic de confirmation, pour qu'un aperçu de lien ou un antivirus ne supprime pas l'alerte sans le vouloir.
 - **Préférences de notification** : le type `SEARCH_ALERT` suit les règles générales (application toujours, e-mail si prouvé). À confirmer : faut-il une option pour couper l'e-mail sans supprimer l'alerte ?
 
+## Lot 6 – étape 6.10 (24/12/2026)
+- **Comparateur** : la sélection est gardée dans le navigateur de la personne (sans compte), pas sur le serveur. Une personne connectée la retrouve donc seulement sur le même appareil. À confirmer si elle doit suivre le compte.
+- **Critères comparés** : prix, durées, caution, établissement (vérifié ou non), catégorie, année, kilométrage, carburant, boîte, places, portes, climatisation, documents vérifiés. Pas de comparaison des équipements détaillés ni des photos.
+- **Liens UTM** : `utm_source` = le réseau (facebook, instagram, whatsapp), `utm_medium` = social (statut pour WhatsApp), `utm_campaign` = `annonce-` + code de l'annonce. Les réseaux sont dans le réglage `marketing.utm_channels` et l'administrateur peut en ajouter. Seules les annonces en ligne ont des liens.
+

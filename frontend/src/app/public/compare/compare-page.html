@@ -1,0 +1,83 @@
+<div class="compare pm-container">
+  <h1 class="heading-1">{{ 'compare.title' | translate }}</h1>
+  @if (error(); as message) {
+    <p role="alert" class="compare__error">{{ message }}</p>
+  }
+  @if (items(); as list) {
+    @if (list.length === 0) {
+      <p data-compare-empty>{{ 'compare.empty' | translate }}</p>
+      <a routerLink="/location-voiture">{{ 'compare.seeSearch' | translate }}</a>
+    } @else {
+      <div
+        class="compare__scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'compare.title' | translate"
+      >
+        <table class="compare__table" data-compare-table>
+          <thead>
+            <tr>
+              <th scope="col" class="compare__label">
+                <span class="sr-only">{{ 'compare.criterion' | translate }}</span>
+              </th>
+              @for (item of list; track item.id) {
+                <th scope="col" class="compare__vehicle" data-compare-column>
+                  @if (item.photos[0]; as photo) {
+                    <img
+                      class="compare__photo"
+                      width="160"
+                      height="120"
+                      loading="lazy"
+                      [src]="photo.src"
+                      [srcset]="photo.srcset"
+                      sizes="160px"
+                      [alt]="item.title"
+                    />
+                  }
+                  <a [routerLink]="item.path">{{ item.title }}</a>
+                  <button
+                    type="button"
+                    class="compare__drop"
+                    data-compare-drop
+                    (click)="drop(item.id)"
+                  >
+                    {{ 'compare.remove' | translate }}
+                  </button>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.key) {
+              <tr>
+                <th scope="row" class="compare__label">
+                  {{ 'compare.rows.' + row.key | translate }}
+                </th>
+                @for (item of list; track item.id) {
+                  @let value = row.value(item);
+                  <td>
+                    @if (isMissing(value)) {
+                      <span class="compare__none" aria-label="{{ 'compare.none' | translate }}"
+                        >–</span
+                      >
+                    } @else if (row.money) {
+                      {{ $any(value) | fcfa }}
+                    } @else if (row.yesNo) {
+                      {{ (value ? 'compare.yes' : 'compare.no') | translate }}
+                    } @else if (row.key === 'fuel') {
+                      {{ 'vehicles.fuel.' + value | translate }}
+                    } @else if (row.key === 'gearbox') {
+                      {{ 'vehicles.gearbox.' + value | translate }}
+                    } @else {
+                      {{ value }}
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>
